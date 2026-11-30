@@ -19,6 +19,7 @@ const Ciel = preload("res://scripts/planete_v222/ciel.gd")
 const Voyage = preload("res://scripts/planete_v222/voyage.gd")
 const Decor = preload("res://scripts/planete_v222/decor.gd")
 const Nyctals = preload("res://scripts/planete_v222/nyctals.gd")
+const Givres = preload("res://scripts/planete_v222/givres.gd")
 const CENTRE := Vector3(0.0, 0.0, 8000.0)
 const AIRE := Vector3(0.0, 8.0, 8000.0)          # l'aire d'atterrissage, au cœur du cratère
 ## Ce qui reste éveillé quand notre monde s'endort (les systèmes, pas les décors).
@@ -39,6 +40,8 @@ var ciel: Node3D
 var decor: Node3D
 var nyctals: Node3D                 # V223 : Mycélia et ses habitants
 var _nyctals_data: Dictionary = {}
+var givres: Node3D                  # V224 : Pogo-les-Glaces et ses habitants, le peuple du héros
+var _givres_data: Dictionary = {}
 var voyage: Node3D
 var lieu: String = "terre"          # "terre", "aller", "ysmara", "retour"
 var voyages: int = 0
@@ -292,6 +295,13 @@ func construire() -> void:
 	nyctals.load_data(_nyctals_data)
 	nyctals.construire(sol, decor)
 	nyctals.register_interactions(main.get("donjon_v35"))
+	# V224 : la ville des Givrés, sur la banquise
+	givres = Givres.new()
+	add_child(givres)
+	givres.setup(main, self)
+	givres.load_data(_givres_data)
+	givres.construire(sol, decor)
+	givres.register_interactions(main.get("donjon_v35"))
 	ciel = Ciel.new()
 	ciel.name = "Ciel_ysmara"
 	add_child(ciel)
@@ -309,6 +319,8 @@ func montrer_ysmara(oui: bool) -> void:
 	decor.visible = oui
 	nyctals.visible = oui
 	nyctals.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
+	givres.visible = oui
+	givres.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
 	ciel.visible = oui
 	if _we != null:
 		if oui:
@@ -353,7 +365,11 @@ func ride_tick(delta: float) -> void:
 		# (pendant la descente, les décors du cratère se construisent : à l'arrivée, tout est là)
 		if lieu == "aller":
 			decor.suivre(AIRE, 3.0)
-			nyctals.pas()
+			# (un habitant par image : d'abord ceux de Mycélia, puis ceux de Pogo-les-Glaces)
+			if nyctals.en_attente() > 0:
+				nyctals.pas()
+			else:
+				givres.pas()
 	if voyage.en_cours:
 		_placer_passager()
 
@@ -391,6 +407,7 @@ func _ciel_tick(delta: float) -> void:
 	sol.regler_nuit(1.0 - ciel.jour * (1.0 - ciel.espace))
 	decor.regler_nuit(1.0 - ciel.jour)
 	nyctals.regler_nuit(1.0 - ciel.jour)
+	givres.regler_nuit(1.0 - ciel.jour)
 
 
 func _physics_process(delta: float) -> void:
@@ -403,8 +420,12 @@ func _physics_process(delta: float) -> void:
 	var p: Vector3 = main._player_pos_v27() if main.has_method("_player_pos_v27") else Vector3.ZERO
 	sol.suivre(p)
 	decor.suivre(p, 1.5)
-	nyctals.pas()
+	if nyctals.en_attente() > 0:
+		nyctals.pas()
+	else:
+		givres.pas()
 	nyctals.tick(delta, p)
+	givres.tick(delta, p)
 	ciel.espace = 0.0
 	_ciel_tick(delta)
 	# tombé dans le vide : on revient au dernier endroit sûr
@@ -433,7 +454,19 @@ func trouvailles() -> Dictionary:
 		t.merge(nyctals.trouvailles())
 	elif bool(_nyctals_data.get("recompense", false)):
 		t["lanternes_mycelia"] = 1
+	if givres != null:
+		t.merge(givres.trouvailles())
+	elif bool(_givres_data.get("recompense", false)):
+		t["etincelles_pogo"] = 1
 	return t
+
+
+## V224 : la musique sur Ysmara (musique_v51 le demande) : près de la Scène de Pogo-les-Glaces, le soir,
+## le concert ; sinon ce qui était prévu.
+func musique(prevue: String) -> String:
+	if lieu == "ysmara" and givres != null and givres.concert_entendu():
+		return "concert_1"
+	return prevue
 
 
 # =================================================================== sauvegarde
@@ -445,7 +478,8 @@ func serialize() -> Dictionary:
 		l = "ysmara"
 	elif l == "retour":
 		l = "terre"
-	return {"lieu": l, "voyages": voyages, "nyctals": nyctals.serialize() if nyctals != null else _nyctals_data}
+	return {"lieu": l, "voyages": voyages, "nyctals": nyctals.serialize() if nyctals != null else _nyctals_data,
+		"givres": givres.serialize() if givres != null else _givres_data}
 
 
 ## Après le chargement d'une partie : si elle a été sauvée sur Ysmara, on y retourne aussitôt.
@@ -455,6 +489,10 @@ func load_data(d: Dictionary) -> void:
 	_nyctals_data = nd if nd is Dictionary else {}
 	if nyctals != null:
 		nyctals.load_data(_nyctals_data)
+	var gd: Variant = d.get("givres", {})
+	_givres_data = gd if gd is Dictionary else {}
+	if givres != null:
+		givres.load_data(_givres_data)
 	var l: String = str(d.get("lieu", "terre"))
 	if voyage.en_cours:
 		voyage.en_cours = false
@@ -477,6 +515,7 @@ func load_data(d: Dictionary) -> void:
 		sol.suivre(p)
 		decor.tout_construire(p)
 		nyctals.tous_nes()
+		givres.tous_nes()
 		_sur = p
 		if voyage.terre != null:
 			voyage.terre.visible = false

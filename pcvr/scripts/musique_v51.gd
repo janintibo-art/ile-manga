@@ -304,6 +304,10 @@ func _decide(dt: float) -> void:
 	# V62 : à la fête de la lune de Ramure, ce sont les tambours et la flûte du Cercle
 	if gr != null and gr.get("ramure") != null and gr.ramure != null and bool(gr.ramure.fete_heard):
 		want_zone = ""
+	# V224 : sur Ysmara, près de la Scène de Pogo-les-Glaces, le soir : le concert des Engelures
+	var pl224: Node = main.get("planete_v222")
+	if pl224 != null and pl224.has_method("musique"):
+		want_zone = str(pl224.musique(want_zone))
 	# --- combat
 	var fighting: bool = running and _fighting()
 	if fighting:

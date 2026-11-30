@@ -181,8 +181,12 @@ func _build_body() -> void:
 	# V64 : un vrai corps, propre à chaque habitant ; sinon (fiche inconnue), l'ancien.
 	# Le squelette et l'apparence tout de suite ; les maillages quand le joueur approche
 	# (visage_v64 s'en charge, un habitant par image), libérés quand il s'éloigne.
-	if skel != null and Corps64.has_body(str(profile.get("id", ""))):
-		v64 = Corps64.prepare(skel, anim, str(profile.get("id", "")))
+	# (V224 : une fiche peut emprunter le corps d'un autre habitant, clé « corps », et en changer
+	# l'apparence, clé « look64 » : la peau, les yeux, les couleurs des habits, ce qu'on ne porte pas)
+	if skel != null and Corps64.has_body(_corps_id()):
+		v64 = Corps64.prepare(skel, anim, _corps_id())
+		if not v64.is_empty() and profile.has("look64"):
+			v64["look"] = _look64(v64["look"], profile["look64"])
 	if not v64.is_empty():
 		_tete64 = (v64["look"] as Dictionary).get("tete", {})
 		# l'ancien corps (celui du héros) ne sert plus : ni dessiné, ni déformé à chaque image
@@ -197,8 +201,10 @@ func _build_body() -> void:
 			body64_build()
 	else:
 		# V53 : les habitants n'ont pas les pointes et les clous de la tenue du héros.
-		for mi0 in model.find_children("*", "MeshInstance3D", true, false):
-			(mi0 as MeshInstance3D).mesh = _sober_mesh((mi0 as MeshInstance3D).mesh)
+		# (V224 : les Givrés, le peuple du héros, gardent sa tenue telle quelle)
+		if not _tenue_du_heros():
+			for mi0 in model.find_children("*", "MeshInstance3D", true, false):
+				(mi0 as MeshInstance3D).mesh = _sober_mesh((mi0 as MeshInstance3D).mesh)
 		_tint_old_body()
 	# Pieds au sol : décalage mesuré sur la boîte du modèle.
 	floor_offset = 0.0
@@ -251,11 +257,45 @@ func _build_body() -> void:
 
 
 
+## V224 : le nom du corps (data pnj64) : celui de la fiche, ou celui qu'elle emprunte (clé « corps »).
+func _corps_id() -> String:
+	return str(profile.get("corps", profile.get("id", "")))
+
+
+## V224 : l'apparence d'un corps emprunté, retouchée par la fiche. « ch » : peau, levres, iris, sourcils,
+## poils, fard_force… (remplacent ceux du corps) ; « sans » : les pièces de tenue qu'on ne porte pas ;
+## « habits », « habits2 » : la couleur des vêtements (pas des chaussures ni des coiffes « ch_… »).
+static func _look64(look: Dictionary, ch: Dictionary) -> Dictionary:
+	var out: Dictionary = look.duplicate(true)
+	for k in ch:
+		if not (str(k) in ["sans", "habits", "habits2"]):
+			out[k] = ch[k]
+	var sans: Array = ch.get("sans", [])
+	var tenue: Array = []
+	for g in out.get("tenue", []):
+		var nom: String = str((g as Dictionary).get("v", ""))
+		if nom in sans:
+			continue
+		if not nom.begins_with("ch_") and not nom in ["chaussures", "bottes_hautes", "ceinture_ample"]:
+			if ch.has("habits"):
+				g["c"] = ch["habits"]
+			if ch.has("habits2") and (g as Dictionary).has("c2"):
+				g["c2"] = ch["habits2"]
+		tenue.append(g)
+	out["tenue"] = tenue
+	return out
+
+
+## V224 : vrai pour ceux qui portent la tenue du héros, clous et chaînes compris (pnj_givre_v224.gd).
+func _tenue_du_heros() -> bool:
+	return false
+
+
 ## V64 : maillages du corps (peau, visage, yeux, vêtements, cheveux), sur le squelette déjà prêt.
 func body64_build() -> void:
 	if v64.is_empty() or v64.has("peau"):
 		return
-	var p: Dictionary = Corps64.build_full(model, skel, anim, str(profile.get("id", "")))
+	var p: Dictionary = Corps64.build_full(model, skel, anim, _corps_id(), {"look": v64["look"]} if profile.has("look64") else {})
 	for k in p:
 		if k != "positions" and k != "normals":
 			v64[k] = p[k]

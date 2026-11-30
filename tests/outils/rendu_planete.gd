@@ -9,6 +9,9 @@ const Ciel = preload("res://scripts/planete_v222/ciel.gd")
 const Decor = preload("res://scripts/planete_v222/decor.gd")
 const Voyage = preload("res://scripts/planete_v222/voyage.gd")
 const Ville = preload("res://scripts/planete_v222/mycelia.gd")
+const Pogo = preload("res://scripts/planete_v222/pogo.gd")
+const CorpsG = preload("res://scripts/givres_v224/corps.gd")
+const FICHES_G := "res://scripts/pnj/givres_habitants_v224.gd"
 
 
 ## Un faux « main » pour l'atelier : notre monde n'est pas chargé, on lui invente un relief d'îles (pour
@@ -30,6 +33,7 @@ var ciel: Node3D
 var decor: Node3D
 var voyage: Node3D
 var ville: Node3D
+var pogo: Node3D
 var cam: Camera3D
 
 ## [nom, œil (par rapport au centre ; y : au-dessus du sol, ou absolu si > 900), cible, heure, espace]
@@ -52,6 +56,12 @@ var VUES: Array = [
 	["mycelia_place", Vector3(-938, 2.2, 108), Vector3(-955, 6, 70), 11.0, 0.0],
 	["mycelia_haut", Vector3(-900, 60, 170), Vector3(-950, 5, 80), 10.0, 0.0],
 	["mycelia_nuit", Vector3(-915, 3, 100), Vector3(-950, 10, 78), 23.0, 0.0],
+	["pogo", Vector3(-114, 5.0, -768), Vector3(-120, 5, -822), 15.0, 0.0],
+	["pogo_place", Vector3(-108, 1.8, -796), Vector3(-121, 4.5, -822), 11.0, 0.0],
+	["pogo_scene", Vector3(-115.5, 2.3, -850.5), Vector3(-120.5, 2.3, -865), 20.3, 0.0],
+	["pogo_haut", Vector3(-85, 55, -745), Vector3(-120, 0, -825), 10.0, 0.0],
+	["pogo_nuit", Vector3(-104, 2.4, -790), Vector3(-121, 5.0, -824), 23.0, 0.0],
+	["pogo_gens", Vector3(-120.5, 1.5, -809.5), Vector3(-121.5, 1.25, -816), 13.0, 0.0],
 	["anneaux", Vector3(0, 950, 300), Vector3(0, 0, 0), 12.0, 0.0],
 	["anneaux_pres", Vector3(150, 25, 880), Vector3(380, 30, 1250), 12.0, 0.0],
 ]
@@ -83,6 +93,12 @@ func _initialize() -> void:
 	ville.construire(sol)
 	decor.zones_libres.append([Vector2(ville.centre.x, ville.centre.z), 74.0])
 	print("RENDU Mycélia : %d points, %d places, %d portes" % [ville.points.size(), ville.spots.size(), ville.doors.size()])
+	pogo = Pogo.new()
+	monde.add_child(pogo)
+	pogo.construire(sol)
+	decor.zones_libres.append([Vector2(pogo.centre.x, pogo.centre.z), 78.0])
+	print("RENDU Pogo-les-Glaces : %d points, %d places, %d portes" % [pogo.points.size(), pogo.spots.size(), pogo.doors.size()])
+	_givres(monde)
 	ciel = Ciel.new()
 	monde.add_child(ciel)
 	ciel.construire(null, null, sol.bruit)
@@ -104,6 +120,38 @@ func _initialize() -> void:
 	monde.add_child(cam)
 	cam.current = true
 	_vues.call_deferred()
+
+
+## Les Givrés, immobiles, à leur place de la journée (ou du soir : la scène, la fosse), pour les images.
+func _givres(monde: Node3D) -> void:
+	if not ResourceLoader.exists(FICHES_G) or not ResourceLoader.exists("res://assets/models/characters/hero.glb"):
+		return
+	var packed: PackedScene = load("res://assets/models/characters/hero.glb")
+	var soir: bool = quoi == "pogo_scene"
+	var i: int = 0
+	for p in load(FICHES_G).all_profiles():
+		var lieu: String = str(p.get("rendu_soir" if soir else "rendu_jour", ""))
+		if not (pogo.spots as Dictionary).has(lieu):
+			continue
+		var sp: Dictionary = pogo.spots[lieu]
+		var h: Node3D = packed.instantiate()
+		monde.add_child(h)
+		h.global_position = sp["pos"]
+		var f: Vector3 = sp["face"]
+		h.rotation.y = atan2(f.x, f.z)
+		var look: Dictionary = (p.get("givre", {}) as Dictionary).duplicate()
+		look["phase"] = float(i) * 0.37
+		CorpsG.habiller(h, look)
+		var sk: Array = h.find_children("*", "Skeleton3D", true, false)
+		if not sk.is_empty():
+			CorpsG.coiffer(sk[0], look)
+		var ap: AnimationPlayer = h.find_child("AnimationPlayer", true, false)
+		if ap != null and ap.has_animation("Talk_with_Right_Hand_Open") and i % 2 == 0:
+			ap.play("Talk_with_Right_Hand_Open")
+			ap.seek(0.4 + i * 0.3, true)
+			ap.pause()
+		i += 1
+	print("RENDU %d Givrés posés" % i)
 
 
 func _vues() -> void:
@@ -141,6 +189,7 @@ func _vues() -> void:
 		decor.tout_construire(p)
 		decor.regler_nuit(1.0 - ciel.jour)
 		ville.regler_nuit(1.0 - ciel.jour)
+		pogo.regler_nuit(1.0 - ciel.jour)
 		print("RENDU décor : %d tuiles, %d choses, %d ms" % [decor.construites, decor.instances, Time.get_ticks_msec() - t1])
 		for k in 8:
 			ciel.avancer(1.0 / 30.0)

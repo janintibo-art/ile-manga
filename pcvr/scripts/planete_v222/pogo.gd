@@ -1,0 +1,519 @@
+extends Node3D
+## V224 : Pogo-les-Glaces, la ville des Givrés — le peuple du héros — sur la mer gelée de la banquise
+## d'Ysmara (à 830 m au nord du cratère des Arrivées). Au milieu, le Petit Soleil : une grosse boule jaune
+## qui sourit, en haut d'une colonne de glace ; c'est elle qui chauffe la ville, et les Givrés disent qu'ils
+## lui doivent leur teint. Autour : la place et ses bancs de glace ; au nord la Scène (une estrade de glace,
+## un mur d'amplis, la batterie) et sa fosse, où l'on joue et où l'on saute chaque soir ; à l'est le bar
+## « Le Glaçon Pilé » ; à l'ouest le marché (trois étals) ; neuf igloos, chacun avec sa crête de glaçons
+## peinte à la couleur de son habitant ; au sud-ouest les trous de pêche ; au sud, l'allée des braseros et
+## la porte (deux grands pics de glace croisés), du côté du cratère.
+##
+## Tout est construit ici, en quelques maillages (un par matière). Ce script donne aussi aux habitants leurs
+## chemins (points, graph), leurs places (spots) et leurs portes (doors), comme les autres villes du jeu.
+
+const Decor = preload("res://scripts/planete_v222/decor.gd")
+const LOCAL := Vector3(-120.0, 0.0, -820.0)      # par rapport au centre d'Ysmara
+const RAYON := 120.0
+const PROPRIETAIRES := ["verglas", "riff", "tonnerre", "blizzard", "rivette", "bise", "frimas", "stalac", "pogo"]
+const CRETES := [Color(0.12, 0.12, 0.14), Color(0.9, 0.15, 0.2), Color(0.2, 0.5, 1.0), Color(0.1, 0.55, 0.3), Color(0.95, 0.5, 0.1),
+	Color(0.95, 0.35, 0.7), Color(0.45, 0.25, 0.12), Color(0.6, 0.3, 0.9), Color(0.1, 0.8, 0.8)]
+
+var sol: Node
+var centre := Vector3.ZERO                        # le pied du Petit Soleil (monde)
+var points: Dictionary = {}
+var graph: Dictionary = {}
+var spots: Dictionary = {}
+var doors: Dictionary = {}
+var objets: Dictionary = {}
+var maisons: Array = []
+var cordes: Array = []                            # les cinq cordes de la quête (monde)
+var _st: Dictionary = {}
+var _mats: Dictionary = {}
+var _nuit_mats: Array = []
+var _lampes: Array = []                           # [lumière, énergie] : la nuit seulement
+var construite: bool = false
+
+
+func W(x: float, z: float, dy: float = 0.0) -> Vector3:
+	var p := Vector3(centre.x + x, 0.0, centre.z + z)
+	p.y = sol.hauteur(p.x, p.z) + dy
+	return p
+
+
+func _pt(nom: String, p: Vector3) -> String:
+	points[nom] = p
+	return nom
+
+
+func _link(a: String, b: String) -> void:
+	if a == b or not points.has(a) or not points.has(b):
+		return
+	if not graph.has(a):
+		graph[a] = []
+	if not graph.has(b):
+		graph[b] = []
+	if not (graph[a] as Array).has(b):
+		graph[a].append(b)
+	if not (graph[b] as Array).has(a):
+		graph[b].append(a)
+
+
+## Une place : où l'on se tient, vers où l'on regarde, dans quelle posture. Chaque place a son propre point
+## de chemin, relié au point « noeud » ou au plus proche.
+func _spot(nom: String, pos: Vector3, face: Vector3, pose: String, noeud: String = "") -> void:
+	face.y = 0.0
+	var voisin: String = noeud if noeud != "" and points.has(noeud) else _proche(pos)
+	var ici: String = _pt("s_" + nom, Vector3(pos.x, sol.hauteur(pos.x, pos.z) + 0.05, pos.z))
+	_link(ici, voisin)
+	spots[nom] = {"pos": pos, "face": face.normalized() if face.length() > 0.01 else Vector3(0, 0, 1), "pose": pose, "node": ici}
+
+
+func _proche(p: Vector3) -> String:
+	var best: String = ""
+	var bd: float = INF
+	for k in points:
+		var d: float = (points[k] as Vector3).distance_to(p)
+		if d < bd:
+			bd = d
+			best = str(k)
+	return best
+
+
+# =================================================================== les matières, les maillages
+
+func _outil(cle: String) -> SurfaceTool:
+	if not _st.has(cle):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_st[cle] = st
+	return _st[cle]
+
+
+func _matieres() -> void:
+	_mats = {
+		"neige": Decor._mat(Color(1, 1, 1), 0.92),
+		"glace": Decor._mat(Color(1, 1, 1), 0.12, Color(0.35, 0.6, 0.8), 0.12),
+		"sombre": Decor._mat(Color(1, 1, 1), 0.7),
+		"couleur": Decor._mat(Color(1, 1, 1), 0.6),
+		"lueur": Decor._mat(Color(1, 1, 1), 0.4, Color(1.0, 0.8, 0.45), 1.3),
+		"feu": Decor._mat(Color(1.0, 0.55, 0.15), 0.5, Color(1.0, 0.45, 0.1), 2.2),
+		"soleil": Decor._mat(Color(1.0, 0.8, 0.05), 0.45, Color(1.0, 0.72, 0.0), 1.1),
+	}
+	_nuit_mats = [[_mats["lueur"], 1.3], [_mats["feu"], 2.2], [_mats["soleil"], 1.1]]
+
+
+func _disque(cle: String, c: Vector3, r: float, col: Color, n: int = 14) -> void:
+	var st: SurfaceTool = _outil(cle)
+	for i in range(n):
+		var a0: float = TAU * i / n
+		var a1: float = TAU * (i + 1) / n
+		for v in [c, c + Vector3(cos(a1) * r, 0, sin(a1) * r), c + Vector3(cos(a0) * r, 0, sin(a0) * r)]:
+			st.set_color(col)
+			st.add_vertex(v)
+
+
+## Un rond debout (une porte, un hublot, un haut-parleur), face à « n ».
+func _rond(cle: String, c: Vector3, n: Vector3, r: float, col: Color, etire: float = 1.0) -> void:
+	var st: SurfaceTool = _outil(cle)
+	n = n.normalized()
+	var x: Vector3 = n.cross(Vector3.UP).normalized()
+	for i in range(12):
+		var a0: float = TAU * i / 12.0
+		var a1: float = TAU * (i + 1) / 12.0
+		for v in [c, c + x * cos(a0) * r + Vector3.UP * sin(a0) * r * etire, c + x * cos(a1) * r + Vector3.UP * sin(a1) * r * etire]:
+			st.set_color(col)
+			st.add_vertex(v)
+
+
+## Une boîte posée (centre, taille), tournée de « tour » autour de la verticale.
+func _boite(cle: String, c: Vector3, t: Vector3, col: Color, tour: float = 0.0) -> void:
+	var st: SurfaceTool = _outil(cle)
+	var b := Basis(Vector3.UP, tour)
+	var h: Vector3 = t * 0.5
+	var faces: Array = [[Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1)], [Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 1, 0)],
+		[Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(1, 0, 0)], [Vector3(0, -1, 0), Vector3(1, 0, 0), Vector3(0, 0, 1)],
+		[Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0)], [Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0)]]
+	for f in faces:
+		var n: Vector3 = f[0]
+		var u: Vector3 = f[1]
+		var v: Vector3 = f[2]
+		var o: Vector3 = n * h
+		var q: Array = [o - u * h - v * h, o + u * h - v * h, o + u * h + v * h, o - u * h + v * h]
+		for i in [0, 2, 1, 0, 3, 2]:
+			st.set_color(col)
+			st.add_vertex(c + b * (q[i] as Vector3))
+
+
+func _collision_cylindre(p: Vector3, r: float, h: float) -> void:
+	var b := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var cy := CylinderShape3D.new()
+	cy.radius = r
+	cy.height = h
+	cs.shape = cy
+	b.add_child(cs)
+	add_child(b)
+	b.position = p + Vector3.UP * h * 0.5
+
+
+func _collision_boite(c: Vector3, t: Vector3) -> void:
+	var b := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = t
+	cs.shape = bx
+	b.add_child(cs)
+	add_child(b)
+	b.position = c
+
+
+func _lampe(p: Vector3, col: Color, portee: float, energie: float) -> void:
+	var l := OmniLight3D.new()
+	l.light_color = col
+	l.omni_range = portee
+	l.light_energy = 0.0
+	l.shadow_enabled = false
+	l.visible = false
+	add_child(l)
+	l.position = p
+	_lampes.append([l, energie])
+
+
+# =================================================================== la ville
+
+func construire(s: Node) -> void:
+	if construite:
+		return
+	sol = s
+	centre = Vector3(sol.centre.x + LOCAL.x, 0.0, sol.centre.z + LOCAL.z)
+	centre.y = sol.hauteur(centre.x, centre.z)
+	_matieres()
+	_petit_soleil()
+	_place()
+	_scene()
+	_bar()
+	_marche()
+	_igloos()
+	_peche()
+	_allee()
+	_quete()
+	for cle in _st:
+		var st: SurfaceTool = _st[cle]
+		st.generate_normals()
+		var mi := MeshInstance3D.new()
+		mi.name = "Pogo_" + str(cle)
+		mi.mesh = st.commit()
+		mi.material_override = _mats[cle]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cle in ["neige", "glace", "sombre", "couleur"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = 1100.0
+		add_child(mi)
+	_st.clear()
+	construite = true
+
+
+## Le Petit Soleil : une boule jaune qui sourit, en haut de sa colonne de glace.
+func _petit_soleil() -> void:
+	var p: Vector3 = W(0, 0, -0.2)
+	Decor._tige(_outil("glace"), 1.5, 0.9, 8.0, Vector3.ZERO, 10, Color(0.7, 0.88, 1.0), p)
+	for k in range(6):
+		var a: float = TAU * k / 6.0
+		Decor._tige(_outil("glace"), 0.5, 0.0, 2.2 + float(k % 2) * 0.9, Vector3(cos(a) * 0.5, 0, sin(a) * 0.5), 5, Color(0.8, 0.93, 1.0), p + Vector3(cos(a) * 1.7, 0, sin(a) * 1.7))
+	var c: Vector3 = p + Vector3(0, 10.4, 0)
+	Decor._boule(_outil("soleil"), c, Vector3(2.8, 2.8, 2.8), 20, Color(1, 1, 1))
+	# son visage, tourné vers la porte de la ville (le sud) : deux yeux, un sourire
+	var noir := Color(0.08, 0.05, 0.02)
+	for sx in [-1.0, 1.0]:
+		var d := Vector3(sx * 0.3, 0.22, 0.0)
+		d.z = sqrt(1.0 - d.x * d.x - d.y * d.y)
+		_rond("sombre", c + d * 2.83, d, 0.26, noir, 1.9)
+	for i in range(13):
+		var x: float = -0.44 + i * 0.88 / 12.0
+		var y: float = -0.3 - 0.2 * (1.0 - pow(x / 0.44, 2.0)) + 0.08
+		var d2 := Vector3(x, y, 0.0)
+		d2.z = sqrt(1.0 - d2.x * d2.x - d2.y * d2.y)
+		_rond("sombre", c + d2 * 2.83, d2, 0.16, noir)
+	_collision_cylindre(p, 1.6, 8.0)
+	objets["petit_soleil"] = p + Vector3(0, 0.3, 2.4)
+	var lum := OmniLight3D.new()
+	lum.light_color = Color(1.0, 0.82, 0.45)
+	lum.omni_range = 46.0
+	lum.light_energy = 1.4
+	lum.shadow_enabled = false
+	add_child(lum)
+	lum.position = c + Vector3(0, -3.2, 0)
+
+
+func _place() -> void:
+	# le sol de la ville : de la glace vive, bleue, balayée par les habitants (elle tranche sur la neige)
+	_disque("glace", W(0, 0, 0.05), 72.0, Color(0.5, 0.7, 0.88), 40)
+	_disque("glace", W(0, 0, 0.07), 21.0, Color(0.42, 0.62, 0.84), 28)
+	# la place : des dalles de glace claire en rond
+	for k in range(40):
+		var a: float = k * 0.71
+		var r: float = 5.0 + k * 0.42
+		_disque("glace", W(cos(a) * r, sin(a) * r, 0.1), 1.0 + float(k % 3) * 0.3, Color(0.8, 0.92, 1.0).darkened(float(k % 4) * 0.04))
+	var noms: Array = []
+	for k in range(8):
+		var a2: float = TAU * k / 8.0
+		noms.append(_pt("place_%d" % k, W(cos(a2) * 15.0, sin(a2) * 15.0, 0.05)))
+	for k in range(8):
+		_link(noms[k], noms[(k + 1) % 8])
+	# trois bancs : un bloc de glace, une peau dessus ; on s'y chauffe face au Petit Soleil
+	for k in range(3):
+		var a3: float = 0.75 + k * 0.82
+		var b: Vector3 = W(cos(a3) * 8.5, sin(a3) * 8.5)
+		var tour: float = -a3 + PI * 0.5
+		_boite("glace", b + Vector3(0, 0.2, 0), Vector3(2.2, 0.4, 0.7), Color(0.75, 0.9, 1.0), tour)
+		_boite("couleur", b + Vector3(0, 0.42, 0), Vector3(1.9, 0.06, 0.6), [Color(0.6, 0.15, 0.15), Color(0.2, 0.3, 0.6), Color(0.5, 0.35, 0.2)][k], tour)
+		_spot("place_banc_%d" % (k + 1), b + Vector3(0, 0.05, 0), centre - b, "assis")
+	_spot("soleil_1", W(-3.2, 4.2), Vector3(3.2, 0, -4.2), "observer")
+	_spot("soleil_2", W(4.4, 2.6), Vector3(-4.4, 0, -2.6), "bras_croises")
+	_spot("soleil_3", W(0.6, 5.4), Vector3(-0.6, 0, -5.4), "debout")
+
+
+## La Scène, au nord : une estrade de glace, un mur d'amplis, la batterie ; devant, la fosse.
+func _scene() -> void:
+	var sp: Vector3 = W(0.0, -46.0)
+	var haut: float = 0.9
+	_boite("glace", sp + Vector3(0, haut * 0.5, 0), Vector3(15.0, haut, 8.0), Color(0.68, 0.85, 0.98))
+	_collision_boite(sp + Vector3(0, haut * 0.5, 0), Vector3(15.0, haut, 8.0))
+	# le mur d'amplis
+	for i in range(5):
+		for j in range(2):
+			var q: Vector3 = sp + Vector3(-5.6 + i * 2.8, haut + 0.9 + j * 1.8, -3.2)
+			_boite("sombre", q, Vector3(2.6, 1.7, 1.1), Color(0.07, 0.07, 0.08))
+			for sx in [-0.6, 0.6]:
+				_rond("sombre", q + Vector3(sx, 0, 0.56), Vector3(0, 0, 1), 0.5, Color(0.2, 0.2, 0.22))
+				_rond("sombre", q + Vector3(sx, 0, 0.57), Vector3(0, 0, 1), 0.2, Color(0.04, 0.04, 0.05))
+	# deux pics de glace de chaque côté, des projecteurs au bout
+	for sx2 in [-1.0, 1.0]:
+		Decor._tige(_outil("glace"), 0.9, 0.0, 9.0, Vector3(sx2 * -1.2, 0, 0.6), 6, Color(0.75, 0.9, 1.0), sp + Vector3(sx2 * 8.6, 0, -2.0))
+		Decor._boule(_outil("lueur"), sp + Vector3(sx2 * 7.0, 5.2, 0.4), Vector3(0.35, 0.35, 0.35), 8, [Color(1.0, 0.3, 0.5), Color(0.3, 0.7, 1.0)][0 if sx2 < 0.0 else 1])
+		_lampe(sp + Vector3(sx2 * 5.0, 4.6, 1.5), [Color(1.0, 0.3, 0.5), Color(0.3, 0.7, 1.0)][0 if sx2 < 0.0 else 1], 16.0, 2.2)
+	# la batterie
+	var bp: Vector3 = sp + Vector3(0, haut, -1.2)
+	Decor._tige(_outil("couleur"), 0.55, 0.55, 0.5, Vector3.ZERO, 12, Color(0.85, 0.12, 0.15), bp + Vector3(0, 0.25, 0.9))
+	for sx3 in [-1.0, 1.0]:
+		Decor._tige(_outil("couleur"), 0.3, 0.3, 0.32, Vector3.ZERO, 10, Color(0.85, 0.12, 0.15), bp + Vector3(sx3 * 0.75, 0.55, 0.55))
+		Decor._tige(_outil("sombre"), 0.02, 0.02, 1.25, Vector3.ZERO, 4, Color(0.6, 0.6, 0.62), bp + Vector3(sx3 * 1.15, 0, 0.2))
+		_disque("lueur", bp + Vector3(sx3 * 1.15, 1.26, 0.2), 0.34, Color(0.9, 0.75, 0.3), 10)
+	Decor._tige(_outil("sombre"), 0.26, 0.26, 0.48, Vector3.ZERO, 8, Color(0.1, 0.1, 0.12), bp + Vector3(0, 0, -0.1))
+	_pt("scene", W(0.0, -39.5, 0.05))
+	_link("scene", "place_6")
+	_link("scene", "place_5")
+	_link("scene", "place_7")
+	_spot("halle_scene_1", sp + Vector3(0, haut, 2.6), Vector3(0, 0, 1), "chanter", "scene")
+	_spot("halle_scene_2", sp + Vector3(-4.0, haut, 1.8), Vector3(0.2, 0, 1), "guitare", "scene")
+	_spot("halle_scene_3", sp + Vector3(4.0, haut, 1.8), Vector3(-0.2, 0, 1), "basse", "scene")
+	_spot("halle_scene_4", bp + Vector3(0, 0.0, -0.1), Vector3(0, 0, 1), "batterie", "scene")
+	objets["scene"] = sp + Vector3(0, haut, 2.0)
+	# la fosse : cinq places où l'on saute
+	for k in range(5):
+		var f: Vector3 = W(-4.0 + k * 2.0, -37.0 + float(k % 2) * 1.8)
+		_spot("fosse_%d" % (k + 1), f, Vector3(0, 0, -1), "pogo", "scene")
+	_spot("scene_regarde", W(6.5, -34.0), Vector3(-0.3, 0, -1), "bras_croises", "scene")
+
+
+## Un igloo : un dôme de neige, un tunnel d'entrée, une crête de glaçons peinte. Rend le seuil.
+func _igloo(p: Vector3, face: Vector3, r: float, crete: Color, lueur: Color) -> Vector3:
+	face.y = 0.0
+	face = face.normalized()
+	var cote: Vector3 = face.cross(Vector3.UP).normalized()
+	Decor._boule(_outil("neige"), p + Vector3(0, -0.1, 0), Vector3(r, r * 0.95, r), 16, Color(0.86, 0.9, 0.97), 0.0)
+	# un rang de blocs de glace au pied
+	for j in range(14):
+		var ab: float = TAU * j / 14.0
+		_boite("glace", p + Vector3(cos(ab) * r * 1.0, 0.3, sin(ab) * r * 1.0), Vector3(0.7, 0.6, r * 0.46), Color(0.6, 0.78, 0.93), -ab)
+	# le tunnel
+	var t: Vector3 = p + face * (r * 0.95)
+	Decor._boule(_outil("neige"), t + Vector3(0, -0.1, 0), Vector3(1.5, 1.75, 1.5) + Vector3(absf(face.x), 0, absf(face.z)) * 0.9, 12, Color(0.8, 0.86, 0.95), 0.0)
+	var porte: Vector3 = t + face * 1.9
+	_rond("sombre", porte + Vector3(0, 0.95, 0) + face * 0.42, face, 0.72, Color(0.1, 0.07, 0.05), 1.3)
+	# un hublot de chaque côté, qui luit ; un petit soleil peint au-dessus de la porte
+	for s in [-1.0, 1.0]:
+		var dir: Vector3 = (face * 0.55 + cote * s * 0.83).normalized()
+		var q: Vector3 = p + dir * r * 0.93 + Vector3(0, r * 0.36, 0)
+		_rond("lueur", q + dir * 0.08, (dir + Vector3(0, 0.4, 0)).normalized(), 0.42, lueur)
+	_rond("lueur", t + face * 1.72 + Vector3(0, 1.95, 0), (face + Vector3(0, 0.6, 0)).normalized(), 0.3, Color(1.0, 0.8, 0.1))
+	# la crête : des glaçons en rang sur le toit, de l'avant vers l'arrière
+	for k in range(7):
+		var u: float = -0.75 + k * 0.25
+		var pos: Vector3 = p + face * (-u * r * 0.85) + Vector3(0, r * 0.95 * sqrt(maxf(0.0, 1.0 - u * u * 0.72)) - 0.3, 0)
+		var h: float = (2.3 - absf(u) * 1.0) * (r / 4.0)
+		Decor._tige(_outil("couleur"), 0.42 * (r / 4.0), 0.0, h, face * (-0.25 * h), 5, crete.lerp(Color(1, 1, 1), 0.15 * float(k % 2)), pos)
+	_collision_cylindre(p, r * 0.96, 3.0)
+	_lampe(porte + face * 1.4 + Vector3(0, 2.2, 0), lueur.lerp(Color(1, 1, 1), 0.3), 11.0, 1.3)
+	return porte + face * 1.5
+
+
+func _igloos() -> void:
+	var angles: Array = [-0.95, -0.47, 0.47, 0.95, PI - 0.92, PI - 0.46, PI, PI + 0.46, PI + 0.92]
+	var lueurs: Array = [Color(1.0, 0.8, 0.45), Color(1.0, 0.6, 0.35), Color(1.0, 0.9, 0.6)]
+	for k in range(PROPRIETAIRES.size()):
+		var a: float = angles[k]
+		var r: float = 54.0 + float(k % 2) * 7.0
+		var p: Vector3 = W(cos(a) * r, sin(a) * r)
+		var face: Vector3 = centre - p
+		var taille: float = 3.7 + float((k * 5) % 4) * 0.3
+		var seuil: Vector3 = _igloo(p, face, taille, CRETES[k], lueurs[k % 3])
+		seuil.y = sol.hauteur(seuil.x, seuil.z) + 0.05
+		var nom: String = "porte_" + str(PROPRIETAIRES[k])
+		doors[nom] = _pt(nom, seuil)
+		maisons.append({"nom": nom, "pos": p, "face": face.normalized()})
+		var rue: String = _pt("rue_%d" % k, W(cos(a) * 30.0, sin(a) * 30.0, 0.05))
+		_link(nom, rue)
+		var meilleur: String = ""
+		var bd: float = INF
+		for j in range(8):
+			var d: float = (points["place_%d" % j] as Vector3).distance_to(points[rue])
+			if d < bd:
+				bd = d
+				meilleur = "place_%d" % j
+		_link(rue, meilleur)
+		if k > 0 and k != 4:
+			_link(rue, "rue_%d" % (k - 1))
+		_spot("rue_spot_%d" % k, (points[rue] as Vector3) + Vector3(1.2, 0, 0.8), centre - (points[rue] as Vector3), "debout", rue)
+
+
+## Un brasero : un bidon, des braises ; la nuit il éclaire.
+func _brasero(p: Vector3) -> void:
+	p.y = sol.hauteur(p.x, p.z)
+	Decor._tige(_outil("sombre"), 0.36, 0.4, 0.95, Vector3.ZERO, 9, Color(0.16, 0.13, 0.12), p + Vector3(0, -0.05, 0))
+	Decor._boule(_outil("feu"), p + Vector3(0, 0.98, 0), Vector3(0.33, 0.24, 0.33), 8, Color(1, 1, 1))
+	Decor._tige(_outil("feu"), 0.2, 0.0, 0.7, Vector3(0.06, 0, 0.03), 5, Color(1, 1, 1), p + Vector3(0, 1.0, 0))
+	_lampe(p + Vector3(0, 1.7, 0), Color(1.0, 0.6, 0.3), 13.0, 1.6)
+
+
+## « Le Glaçon Pilé », à l'est : le plus gros igloo, son comptoir de glace dehors, trois tabourets.
+func _bar() -> void:
+	var p: Vector3 = W(38.0, 0.0)
+	var face: Vector3 = (centre - p).normalized()
+	var seuil: Vector3 = _igloo(p, face, 5.6, Color(0.2, 0.75, 0.95), Color(1.0, 0.75, 0.4))
+	seuil.y = sol.hauteur(seuil.x, seuil.z) + 0.05
+	_pt("bar", seuil + face * 2.0)
+	_link("bar", "place_0")
+	_link("bar", "place_1")
+	_link("bar", "place_7")
+	objets["bar"] = seuil
+	var cote: Vector3 = face.cross(Vector3.UP).normalized()
+	var cp: Vector3 = seuil + cote * 5.2 + face * 0.6
+	var tour: float = atan2(cote.x, cote.z) + PI * 0.5
+	_boite("glace", cp + Vector3(0, 0.55, 0), Vector3(0.8, 1.1, 3.6), Color(0.7, 0.88, 1.0), tour)
+	for j in range(4):
+		Decor._tige(_outil("lueur"), 0.08, 0.06, 0.3, Vector3.ZERO, 6, [Color(0.4, 0.9, 1.0), Color(1.0, 0.5, 0.6), Color(0.6, 1.0, 0.5), Color(1.0, 0.85, 0.4)][j], cp + cote * (-1.2 + j * 0.8) + Vector3(0, 1.1, 0))
+	_spot("bar_comptoir", cp - face * 1.0, face, "comptoir", "bar")
+	objets["bar_comptoir"] = cp
+	for k in range(3):
+		var tp: Vector3 = cp + face * 1.25 + cote * (-1.3 + k * 1.3)
+		tp.y = sol.hauteur(tp.x, tp.z)
+		Decor._tige(_outil("glace"), 0.3, 0.26, 0.5, Vector3.ZERO, 7, Color(0.8, 0.92, 1.0), tp + Vector3(0, -0.05, 0))
+		_spot("bar_tabouret_%d" % (k + 1), tp + Vector3(0, 0.08, 0), -face, "assis", "bar")
+	_brasero(cp + face * 3.4 + cote * 2.6)
+
+
+## Le marché, à l'ouest : trois étals de glace sous des toiles de couleur.
+func _marche() -> void:
+	var mp: String = _pt("marche", W(-27.0, 4.0, 0.05))
+	_link("marche", "place_4")
+	_link("marche", "place_3")
+	_link("marche", "place_5")
+	objets["marche"] = points[mp]
+	var cols: Array = [Color(0.8, 0.15, 0.2), Color(0.2, 0.45, 0.85), Color(0.95, 0.75, 0.1)]
+	for k in range(3):
+		var a: float = PI - 0.36 + k * 0.36
+		var p: Vector3 = W(cos(a) * 36.0, sin(a) * 36.0 + 4.0)
+		var face: Vector3 = (centre - p).normalized()
+		var cote: Vector3 = face.cross(Vector3.UP).normalized()
+		var tour: float = atan2(cote.x, cote.z) + PI * 0.5
+		_boite("glace", p + Vector3(0, 0.5, 0), Vector3(0.9, 1.0, 2.8), Color(0.72, 0.88, 1.0), tour)
+		# la toile, sur quatre piquets
+		for sa in [-1.0, 1.0]:
+			for sb in [-1.0, 1.0]:
+				Decor._tige(_outil("sombre"), 0.05, 0.05, 2.7, Vector3.ZERO, 4, Color(0.25, 0.2, 0.18), p + cote * sa * 1.6 + face * (sb * 1.2 - 0.6) + Vector3(0, -0.1, 0))
+		_boite("couleur", p - face * 0.6 + Vector3(0, 2.65, 0), Vector3(2.8, 0.08, 3.5), cols[k], tour)
+		for j in range(4):
+			var q: Vector3 = p + cote * (-0.9 + j * 0.6) + Vector3(0, 1.08, 0)
+			if k == 0:
+				Decor._tige(_outil("sombre"), 0.07, 0.0, 0.22, Vector3.ZERO, 5, Color(0.75, 0.76, 0.8), q + Vector3(0, -0.06, 0))
+			elif k == 1:
+				Decor._boule(_outil("couleur"), q + Vector3(0, 0.06, 0), Vector3(0.2, 0.17, 0.2), 8, [Color(0.85, 0.2, 0.2), Color(0.2, 0.5, 0.9), Color(0.95, 0.4, 0.7), Color(0.2, 0.7, 0.4)][j], 0.0)
+			else:
+				Decor._boule(_outil("glace"), q + Vector3(0, 0.03, 0), Vector3(0.3, 0.07, 0.11), 6, Color(0.55, 0.7, 0.85))
+		_spot("marche_etal_%d" % (k + 1), p - face * 1.1, face, "comptoir", "marche")
+		_spot("marche_client_%d" % (k + 1), p + face * 1.5, -face, "observer", "marche")
+		objets["etal_%d" % (k + 1)] = p
+	_brasero(W(-29.0, 9.5))
+
+
+## Les trous de pêche, au sud-ouest : un rond d'eau noire dans la glace, un tabouret.
+func _peche() -> void:
+	_pt("peche", W(-22.0, 33.0, 0.05))
+	_link("peche", "place_3")
+	_link("peche", "place_2")
+	for k in range(2):
+		var hp: Vector3 = W(-27.0 - k * 7.0, 40.0 + k * 5.0)
+		_disque("sombre", hp + Vector3(0, 0.03, 0), 1.25, Color(0.03, 0.08, 0.14), 14)
+		for j in range(9):
+			var a: float = TAU * j / 9.0
+			_boite("glace", hp + Vector3(cos(a) * 1.45, 0.12, sin(a) * 1.45), Vector3(0.5, 0.26, 0.42), Color(0.8, 0.92, 1.0), -a)
+		Decor._tige(_outil("glace"), 0.28, 0.25, 0.45, Vector3.ZERO, 7, Color(0.8, 0.92, 1.0), hp + Vector3(2.3, -0.05, 0.4))
+		_spot("peche_%d" % (k + 1), hp + Vector3(1.95, 0, 0.3), Vector3(-1, 0, -0.15), "pecher", "peche")
+		objets["trou_%d" % (k + 1)] = hp
+
+
+## L'allée des braseros, de la place à la porte de la ville (au sud, du côté du cratère).
+func _allee() -> void:
+	var prec: String = "place_2"
+	for k in range(5):
+		var z: float = 27.0 + k * 15.0
+		var nom: String = _pt("allee_%d" % k, W(sin(k * 0.8) * 2.5, z, 0.05))
+		_link(prec, nom)
+		prec = nom
+		if k % 2 == 0:
+			for s in [-1.0, 1.0]:
+				_brasero(W(sin(k * 0.8) * 2.5 + s * 3.6, z + 3.0))
+	# la porte : deux grands pics de glace qui se croisent
+	var tp: Vector3 = W(0.0, 100.0)
+	for s2 in [-1.0, 1.0]:
+		Decor._tige(_outil("glace"), 1.3, 0.0, 12.0, Vector3(s2 * -5.4, 0, 0), 6, Color(0.72, 0.9, 1.0), tp + Vector3(s2 * 4.6, -0.3, 0))
+		Decor._tige(_outil("glace"), 0.7, 0.0, 4.5, Vector3(s2 * 1.2, 0, 0.5), 5, Color(0.82, 0.94, 1.0), tp + Vector3(s2 * 6.0, -0.3, 0.8))
+		_collision_cylindre(tp + Vector3(s2 * 4.6, 0, 0), 1.1, 4.0)
+	# le petit soleil de la porte
+	Decor._boule(_outil("soleil"), tp + Vector3(0, 6.6, 0), Vector3(0.8, 0.8, 0.8), 12, Color(1, 1, 1))
+	objets["entree"] = tp + Vector3(0, 0.1, 3.0)
+	_spot("entree", tp + Vector3(3.0, 0, -2.0), Vector3(0, 0, 1), "debout", "allee_4")
+	_spot("entree_2", tp + Vector3(-3.0, 0, -4.5), Vector3(0.3, 0, 1), "observer", "allee_4")
+
+
+## Les cinq cordes de la guitare de Riff, emportées par le vent : sur la banquise, autour de la ville.
+func _quete() -> void:
+	cordes.clear()
+	for k in range(5):
+		var a: float = 0.9 + k * 1.27
+		var r: float = 150.0 + float(k % 2) * 35.0
+		cordes.append(W(cos(a) * r, sin(a) * r))
+
+
+func zone_at(p: Vector3) -> String:
+	var d: float = Vector2(p.x - centre.x, p.z - centre.z).length()
+	if d > RAYON:
+		return ""
+	if Vector2(p.x - centre.x, p.z - (centre.z - 40.0)).length() < 14.0:
+		return "po_scene"
+	if d < 20.0:
+		return "po_place"
+	return "po_ville"
+
+
+func contains(p: Vector3) -> bool:
+	return construite and Vector2(p.x - centre.x, p.z - centre.z).length() < RAYON
+
+
+## La nuit, les hublots, les braseros et le Petit Soleil luisent plus fort ; les lampes s'allument.
+func regler_nuit(n: float) -> void:
+	for e in _nuit_mats:
+		(e[0] as StandardMaterial3D).emission_energy_multiplier = float(e[1]) * lerpf(0.6, 1.5, n)
+	var f: float = clampf((n - 0.25) / 0.5, 0.0, 1.0)
+	for e2 in _lampes:
+		(e2[0] as OmniLight3D).visible = f > 0.01
+		(e2[0] as OmniLight3D).light_energy = float(e2[1]) * f

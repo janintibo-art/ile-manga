@@ -1,6 +1,6 @@
 #!/bin/bash
 # Des images d'atelier d'Ysmara, la nouvelle planète (V222) : son sol et son ciel, sans le reste du jeu.
-#     bash tests/outils/rendu_planete.sh DOSSIER [tout | cratere | jungle | jungle_nuit | desert | desert_canyon | banquise | banquise_nuit | recifs | bord | haut | espace]
+#     bash tests/outils/rendu_planete.sh DOSSIER [tout | cratere | jungle | jungle_nuit | desert | desert_canyon | banquise | banquise_nuit | recifs | bord | haut | espace | mycelia… | pogo | pogo_place | pogo_scene | pogo_haut | pogo_nuit | pogo_gens]
 # Il faut xvfb-run (un écran virtuel) : le rendu passe par OpenGL, pas par le moteur du jeu (Forward+).
 # SOURCE : le dossier où prendre les scripts, les shaders et la carte de la planète (par défaut : le dépôt).
 ICI="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -15,6 +15,10 @@ mkdir -p "$COPIE/pcvr/scripts/planete_v222" "$COPIE/pcvr/shaders/planete_v222" "
 cp "$SOURCE"/pcvr/scripts/planete_v222/*.gd "$COPIE/pcvr/scripts/planete_v222/"
 cp "$SOURCE"/pcvr/shaders/planete_v222/*.gdshader "$COPIE/pcvr/shaders/planete_v222/"
 cp "$SOURCE"/pcvr/data/planete_v222/*.bin "$COPIE/pcvr/data/planete_v222/"
+mkdir -p "$COPIE/pcvr/scripts/givres_v224" "$COPIE/pcvr/shaders/givres_v224"
+cp "$SOURCE"/pcvr/scripts/givres_v224/*.gd "$COPIE/pcvr/scripts/givres_v224/"
+cp "$SOURCE"/pcvr/shaders/givres_v224/*.gdshader "$COPIE/pcvr/shaders/givres_v224/"
+[ -f "$SOURCE/pcvr/scripts/pnj/givres_habitants_v224.gd" ] && cp "$SOURCE/pcvr/scripts/pnj/givres_habitants_v224.gd" "$COPIE/pcvr/scripts/pnj/"
 cp "$SOURCE/tests/outils/rendu_planete.gd" "$COPIE/pcvr/rendu_planete.gd"
 cd "$COPIE" && flock /tmp/godot77.lock timeout "${DELAI:-900}" xvfb-run -a -s "-screen 0 1280x800x24" "$GODOT" --path pcvr \
   --rendering-method gl_compatibility --rendering-driver opengl3 --resolution "${TAILLE:-960x540}" --audio-driver Dummy --fixed-fps 30 \

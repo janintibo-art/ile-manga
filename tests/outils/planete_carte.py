@@ -143,10 +143,12 @@ bord = R + bruit(10, 16, 3) * 40.0 - w_recifs * 180.0
 dedans = (D < bord) & ~(gouffre & (w_recifs > 0.5))
 # ------------------------------------------------------------------ les villes
 # chaque ville a son assise : un plateau doux (le relief moyen du lieu), raccordé en pente au reste
-VILLES = [("Mycélia", -950.0, 80.0, 120.0)]          # nom, x, z (par rapport au centre), rayon du plateau
-for nom_v, vx, vz, vr in VILLES:
+# nom, x, z (par rapport au centre), rayon du plateau, niveau imposé (None : le relief moyen, 7 m au moins)
+VILLES = [("Mycélia", -950.0, 80.0, 120.0, None),
+          ("Pogo-les-Glaces", -120.0, -820.0, 115.0, 1.4)]     # V224 : sur la mer gelée, à peine au-dessus
+for nom_v, vx, vz, vr, niv_v in VILLES:
     dv = np.hypot(X - vx, Z - vz)
-    niveau = max(float(h[dv < vr * 0.6].mean()), 7.0)
+    niveau = max(float(h[dv < vr * 0.6].mean()), 7.0) if niv_v is None else niv_v
     k = 1.0 - lisse(vr, vr + 90.0, dv)
     h = h * (1.0 - k) + niveau * k
     print("%s : assise à %.1f m" % (nom_v, niveau))

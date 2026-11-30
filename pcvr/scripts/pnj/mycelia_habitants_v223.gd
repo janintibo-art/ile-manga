@@ -7,8 +7,10 @@ extends RefCounted
 ##    marchande de spores, et Luciole, la tailleuse de cristaux (le marché) ; Phosphore, le lanternier (la
 ##    quête des cinq lanternes éteintes) ; Mousse, la jardinière des spores ; Nacre, la guetteuse du totem ;
 ##    Tamis, le conteur du bassin ; Braisette, une enfant curieuse.
-## Même cerveau et même vie réglée par l'heure que les autres habitants ; leur corps est celui des Lumens
-## (fiche « lumen »), avec leur propre teinte de peau (« teinte »). Les lieux : planete_v222/mycelia.gd.
+## Même cerveau et même vie réglée par l'heure que les autres habitants. Leur corps (V224) : chacun emprunte
+## celui d'un Lumen d'Astralys (clé « corps »), retouché (« look64 », fabriqué par complete()) : la peau
+## sombre de la fiche (« teinte »), pas d'antennes, pieds nus, les étoffes de la fiche ; par-dessus, les
+## lueurs et les objets des Lumens (fiche « lumen »). Les lieux : planete_v222/mycelia.gd.
 
 const Azur = preload("res://scripts/pnj/azur_habitants_v56.gd")
 
@@ -91,6 +93,16 @@ static func complete(d: Dictionary) -> Dictionary:
 			out[k] = BASE[k]
 	out = Azur.complete(out)
 	out["groupe"] = "mycelia"
+	# (V224) leur corps : celui d'un Lumen d'Astralys (clé « corps »), à la peau sombre des Nyctals, sans
+	# antennes ni chaussures, aux étoffes de la fiche
+	if out.has("corps") and not out.has("look64"):
+		var t: Array = out.get("teinte", INDIGO)
+		var az: Dictionary = out.get("azur", {})
+		var y: Array = az.get("yeux", Y_CYAN)
+		out["look64"] = {"peau": t, "poils": [t[0] * 0.5, t[1] * 0.5, t[2] * 0.5], "sourcils": [t[0] * 0.45, t[1] * 0.45, t[2] * 0.5],
+			"levres": [t[0] * 0.75 + 0.08, t[1] * 0.6, t[2] * 0.8], "levres_force": 0.5, "rose": 0.0, "iris": y, "fard_force": 0.0,
+			"cils": [0.08, 0.06, 0.12], "sans": ["ch_lumen_antennes", "chaussures", "bottes_hautes"],
+			"habits": az.get("haut", E_NUIT), "habits2": y}
 	return out
 
 
@@ -103,7 +115,7 @@ static func all_profiles() -> Array:
 
 static func _all() -> Array:
 	return [
-		{"id": "sorgho", "nom": "Sorgho", "titre": "gardien de l'Arbre-Mère", "maison": "porte_sorgho", "village": "mycelia",
+		{"id": "sorgho", "corps": "quasar", "nom": "Sorgho", "titre": "gardien de l'Arbre-Mère", "maison": "porte_sorgho", "village": "mycelia",
 			"agenda": [[7, 12, ["place_banc_1", "veillee_1"]], [12, 14, "auberge_table_1"], [14, 21, ["place_banc_2", "bassin_2", "place_banc_1"]], [21, 1, "veillee_1"], [1, 7, "maison"]],
 			"azur": {"cheveux": E_NUIT, "coiffure": "chauve", "yeux": Y_AMBRE, "haut": E_VIOLET, "taille": 1.04, "carrure": 1.0},
 			"lumen": {"peau": "lavande", "tenue": "toge", "crete": "cristal", "antennes": false, "bijou": "collier", "objet": "baton_lumiere"}, "teinte": INDIGO,
@@ -126,7 +138,7 @@ static func _all() -> Array:
 				"rumeur": [L("Phosphore dit que des lanternes s'éteignent dans la jungle. Il a raison de s'inquiéter : une lanterne qui s'éteint, c'est un chemin qui se perd.", {})],
 				"interpelle": [L("Marche-au-Soleil ! Viens saluer l'arbre.", {"visites_max": 0}, "salut"), L("{surnom} ! L'arbre demandait de tes nouvelles.", {"visites_min": 1})],
 			}},
-		{"id": "lueur", "nom": "Lueur", "titre": "aubergiste de « La Spore qui chante »", "maison": "porte_lueur", "village": "mycelia",
+		{"id": "lueur", "corps": "nebula", "nom": "Lueur", "titre": "aubergiste de « La Spore qui chante »", "maison": "porte_lueur", "village": "mycelia",
 			"agenda": [[8, 22, "auberge_comptoir"], [22, 1, ["veillee_2", "auberge_comptoir"]], [1, 8, "maison"]],
 			"azur": {"cheveux": E_ROSE, "coiffure": "chauve", "yeux": Y_CYAN, "haut": E_OCRE, "taille": 0.98, "carrure": 1.05},
 			"lumen": {"peau": "rose_nacre", "tenue": "robe_longue", "crete": "filaments", "antennes": false, "bijou": "collier", "objet": "plateau"}, "teinte": PRUNE,
@@ -151,7 +163,7 @@ static func _all() -> Array:
 				"interpelle": [L("Marche-au-Soleil ! Tu as l'air d'avoir soif !", {"visites_max": 0}, "salut"), L("{surnom} ! Une tisane ?", {"visites_min": 1})],
 				"boutique": [L("Tisane de lune, gâteau de lune, hydromel de la jungle ! J'achète aussi le miel, les baies, les fruits de chez toi. Tu as {pieces} ronds de métal.", {}, "rire")],
 			}},
-		{"id": "ombelle", "nom": "Ombelle", "titre": "marchande de spores", "maison": "porte_ombelle", "village": "mycelia",
+		{"id": "ombelle", "corps": "aurore_lumen", "nom": "Ombelle", "titre": "marchande de spores", "maison": "porte_ombelle", "village": "mycelia",
 			"agenda": [[8, 13, "marche_etal_1"], [13, 14, "auberge_table_2"], [14, 20, "marche_etal_1"], [20, 21, "bassin_1"], [21, 1, "veillee_3"], [1, 8, "maison"]],
 			"azur": {"cheveux": E_MOUSSE, "coiffure": "chauve", "yeux": Y_MAUVE, "haut": E_MOUSSE, "taille": 1.0, "carrure": 0.9},
 			"lumen": {"peau": "turquoise", "tenue": "tunique", "crete": "filaments", "antennes": false, "bijou": "collier", "objet": "aucun"}, "teinte": BLEU_VERT,
@@ -176,7 +188,7 @@ static func _all() -> Array:
 				"interpelle": [L("Des spores, des spores fraîches !", {}, "salut")],
 				"boutique": [L("Champignons des fées, champignons de lune, poussière, potion de sève ! J'achète ce qui pousse chez toi. Tu as {pieces} ronds de métal.", {})],
 			}},
-		{"id": "luciole", "nom": "Luciole", "titre": "tailleuse de cristaux", "maison": "porte_luciole", "village": "mycelia",
+		{"id": "luciole", "corps": "comete", "nom": "Luciole", "titre": "tailleuse de cristaux", "maison": "porte_luciole", "village": "mycelia",
 			"agenda": [[9, 13, "marche_etal_2"], [13, 14, "auberge_table_3"], [14, 19, "marche_etal_2"], [19, 21, ["bassin_1", "place_banc_3"]], [21, 1, "veillee_4"], [1, 9, "maison"]],
 			"azur": {"cheveux": E_VIOLET, "coiffure": "chauve", "yeux": Y_CYAN, "haut": E_NUIT, "taille": 0.96, "carrure": 0.85},
 			"lumen": {"peau": "bleu_pale", "tenue": "combinaison", "crete": "cristal", "antennes": false, "bijou": "diademe", "objet": "aucun"}, "teinte": NUIT,
@@ -201,7 +213,7 @@ static func _all() -> Array:
 				"interpelle": [L("Marche-au-Soleil. Tu aimes les pierres ?", {})],
 				"boutique": [L("Éclats de cristal, cristaux astraux, lanternes de poche. J'achète les pierres : rubis, perles, obsidienne, fer du ciel. Tu as {pieces} ronds de métal.", {})],
 			}},
-		{"id": "phosphore", "nom": "Phosphore", "titre": "lanternier", "maison": "porte_phosphore", "village": "mycelia",
+		{"id": "phosphore", "corps": "volt", "nom": "Phosphore", "titre": "lanternier", "maison": "porte_phosphore", "village": "mycelia",
 			"agenda": [[7, 12, "atelier"], [12, 13, "auberge_table_1b"], [13, 20, "atelier"], [20, 21, ["rue_spot_3", "rue_spot_5"]], [21, 1, "veillee_2"], [1, 7, "maison"]],
 			"azur": {"cheveux": E_OCRE, "coiffure": "chauve", "yeux": Y_AMBRE, "haut": E_OCRE, "taille": 1.0, "carrure": 1.1},
 			"lumen": {"peau": "or_pale", "tenue": "combinaison", "crete": "filaments", "antennes": false, "bijou": "aucun", "objet": "baton_lumiere"}, "teinte": PRUNE,
@@ -227,7 +239,7 @@ static func _all() -> Array:
 				"rumeur": [L("On dit que les lanternes s'éteignent parce qu'elles boudent. C'est ridicule. … Elles boudent un peu. Il a beaucoup plu.", {}, "rire")],
 				"interpelle": [L("Hé ! Toi qui as de bonnes jambes ! J'ai un service à te demander !", {"visites_max": 0}, "salut"), L("{surnom} ! Des nouvelles de mes lanternes ?", {"visites_min": 1})],
 			}},
-		{"id": "mousse", "nom": "Mousse", "titre": "jardinière des spores", "maison": "porte_mousse", "village": "mycelia",
+		{"id": "mousse", "corps": "nova", "nom": "Mousse", "titre": "jardinière des spores", "maison": "porte_mousse", "village": "mycelia",
 			"agenda": [[6, 12, ["jardin_1", "jardin_2"]], [12, 13, "auberge_table_2"], [13, 19, ["jardin_2", "jardin_1", "bassin_1"]], [19, 21, "place_banc_3"], [21, 1, "veillee_3"], [1, 6, "maison"]],
 			"azur": {"cheveux": E_MOUSSE, "coiffure": "chauve", "yeux": Y_CYAN, "haut": E_MOUSSE, "taille": 0.94, "carrure": 0.95},
 			"lumen": {"peau": "turquoise", "tenue": "tunique", "crete": "filaments", "antennes": false, "bijou": "aucun", "objet": "arrosoir"}, "teinte": BLEU_VERT,
@@ -250,7 +262,7 @@ static func _all() -> Array:
 				"rumeur": [L("Braisette a planté une spore en cachette derrière l'auberge. Personne ne sait ce que c'était. Ça a déjà des yeux. Enfin, des taches. On espère que ce sont des taches.", {}, "rire")],
 				"interpelle": [L("Ne marche pas sur les petits !", {"visites_max": 0}), L("{surnom} ! Viens voir comme ils ont grandi !", {"visites_min": 1}, "salut")],
 			}},
-		{"id": "nacre", "nom": "Nacre", "titre": "guetteuse du totem", "maison": "porte_nacre", "village": "mycelia",
+		{"id": "nacre", "corps": "ionie", "nom": "Nacre", "titre": "guetteuse du totem", "maison": "porte_nacre", "village": "mycelia",
 			"agenda": [[6, 13, "entree"], [13, 14, "auberge_table_3"], [14, 21, ["entree", "entree_2"]], [21, 1, ["entree_2", "veillee_4"]], [1, 6, "maison"]],
 			"azur": {"cheveux": E_NUIT, "coiffure": "chauve", "yeux": Y_MAUVE, "haut": E_NUIT, "taille": 1.06, "carrure": 1.0},
 			"lumen": {"peau": "argent", "tenue": "cape", "crete": "cristal", "antennes": false, "bijou": "aucun", "objet": "baton_lumiere"}, "teinte": NUIT,
@@ -273,7 +285,7 @@ static func _all() -> Array:
 				"rumeur": [L("Sorgho dit que l'arbre reconnaît les pas. C'est moi qui lui fais signe avec ma lanterne quand quelqu'un arrive. Ne lui dis pas : il y tient.", {}, "rire")],
 				"interpelle": [L("Qui va là ? … Bienvenue, je veux dire.", {"visites_max": 0}, "salut"), L("{surnom}. Rien à signaler.", {"visites_min": 1})],
 			}},
-		{"id": "tamis", "nom": "Tamis", "titre": "conteur du bassin", "maison": "porte_tamis", "village": "mycelia",
+		{"id": "tamis", "corps": "vibrato", "nom": "Tamis", "titre": "conteur du bassin", "maison": "porte_tamis", "village": "mycelia",
 			"agenda": [[9, 12, ["bassin_1", "bassin_2"]], [12, 14, ["auberge_table_1", "auberge_table_2"]], [14, 18, ["place_banc_2", "marche_client_1", "marche_client_2"]], [18, 21, "bassin_2"], [21, 1, "veillee_1"], [1, 9, "maison"]],
 			"azur": {"cheveux": E_VIOLET, "coiffure": "chauve", "yeux": Y_AMBRE, "haut": E_ROSE, "taille": 1.0, "carrure": 0.9},
 			"lumen": {"peau": "lavande", "tenue": "robe_longue", "crete": "filaments", "antennes": false, "bijou": "collier", "objet": "livre"}, "teinte": INDIGO,
@@ -296,7 +308,7 @@ static func _all() -> Array:
 				"rumeur": [L("Lueur prétend que le champignon qui m'a parlé, c'était elle, cachée derrière. Mais alors, qui me répondait quand elle est partie ? Hein ? Elle n'a pas de réponse à ça.", {}, "rire")],
 				"interpelle": [L("Toi ! Tu as une tête à aimer les histoires !", {"visites_max": 0}, "salut"), L("{surnom} ! J'en ai une nouvelle !", {"visites_min": 1})],
 			}},
-		{"id": "braisette", "nom": "Braisette", "titre": "enfant de Mycélia", "maison": "porte_braisette", "village": "mycelia",
+		{"id": "braisette", "corps": "pixel", "nom": "Braisette", "titre": "enfant de Mycélia", "maison": "porte_braisette", "village": "mycelia",
 			"agenda": [[8, 12, ["jardin_2", "place_banc_3", "bassin_1"]], [12, 13, "auberge_table_3"], [13, 18, ["marche_client_3", "rue_spot_2", "rue_spot_6", "entree_2"]], [18, 20, ["bassin_1", "place_banc_2"]], [20, 22, "veillee_3"], [22, 8, "maison"]],
 			"azur": {"cheveux": E_ROSE, "coiffure": "chauve", "yeux": Y_AMBRE, "haut": [0.85, 0.55, 0.25], "enfant": true, "taille": 0.72},
 			"lumen": {"peau": "rose_nacre", "tenue": "enfant", "crete": "filaments", "antennes": false, "bijou": "aucun", "objet": "aucun"}, "teinte": PRUNE,

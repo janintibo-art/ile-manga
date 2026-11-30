@@ -64,6 +64,33 @@ func _serie() -> void:
 		if h223b.get_parent() != ny or not (h223b in npcs_v31):
 			hors223 += 1
 	_ok(hors223 == 0, "ils vivent sous le nœud d'Ysmara, et le jeu les connaît (%s)" % ", ".join(noms223))
+	# (V224) leur corps : celui d'un Lumen, emprunté et retouché — plus l'ancien corps des habitants
+	var sans_corps223: Array = []
+	var antennes223: int = 0
+	var clairs223: int = 0
+	for h223d in ny.habitants:
+		if h223d.v64.is_empty() or not (h223d.profile as Dictionary).has("corps"):
+			sans_corps223.append(str(h223d.display_name))
+			continue
+		var lk223: Dictionary = h223d.v64["look"]
+		var pe223: Array = lk223.get("peau", [1, 1, 1])
+		if float(pe223[0]) + float(pe223[1]) + float(pe223[2]) > 1.4:
+			clairs223 += 1
+		for g223 in lk223.get("tenue", []):
+			if str(g223.get("v", "")) in ["ch_lumen_antennes", "chaussures", "bottes_hautes"]:
+				antennes223 += 1
+	_ok(sans_corps223.is_empty(), "chacun a un vrai corps, emprunté à un Lumen (sans : %s)" % str(sans_corps223))
+	_ok(clairs223 == 0 and antennes223 == 0, "à la peau sombre des Nyctals, sans antennes, pieds nus")
+	var lumen223: Node = null
+	for n223b in npcs_v31:
+		if str(n223b.profile.get("id", "")) == "nova":
+			lumen223 = n223b
+	if lumen223 != null and not lumen223.v64.is_empty():
+		var pl223: Array = (lumen223.v64["look"] as Dictionary).get("peau", [0, 0, 0])
+		var tl223: Array = []
+		for g223b in (lumen223.v64["look"] as Dictionary).get("tenue", []):
+			tl223.append(str(g223b.get("v", "")))
+		_ok(float(pl223[1]) > 0.7 and tl223.has("ch_lumen_antennes"), "le Lumen qui prête son corps garde sa peau et ses antennes")
 	temps_v56.set_hour(10.0)
 	await _att(0.5)
 	var nacre223: Node3D = ny.by_id["nacre"]

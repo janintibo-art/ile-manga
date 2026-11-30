@@ -597,7 +597,8 @@ static func build_full(model: Node3D, skel: Skeleton3D, anim: AnimationPlayer, i
 	var d: Dictionary = read_bin(DIR + id + ".bin")
 	if d.is_empty():
 		return {}
-	var look: Dictionary = d.get("look", {})
+	# (V224 : « look » dans opts : l'apparence retouchée d'un corps emprunté, pnj_v31._look64)
+	var look: Dictionary = opts.get("look", d.get("look", {}))
 	var outfit: Array = opts.get("tenue", look.get("tenue", []))
 	var parts: Dictionary = build(model, skel, anim, id, outfit)
 	if parts.is_empty():
