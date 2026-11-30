@@ -425,6 +425,12 @@ func _cam() -> Camera3D:
 
 # =================================================================== les coups
 
+## V221 : le module des coups, s'il est là et prêt (il lui faut la magie de la V219).
+func _coups_v221() -> Node:
+	var cp: Node = main.get("coups_v221") if main != null else null
+	return cp if cp != null and is_instance_valid(cp) and cp.has_method("pret") and bool(cp.pret()) else null
+
+
 ## Un coup qui porte, en `at`, venu de `from`, avec l'arme `item` (« » : les poings).
 func impact(at: Vector3, crit: bool, item: String, from: Vector3 = Vector3.INF) -> void:
 	var a: Dictionary = Armes.ame(item)
@@ -435,6 +441,18 @@ func impact(at: Vector3, crit: bool, item: String, from: Vector3 = Vector3.INF) 
 	_n("impact")
 	if crit:
 		_n("critique")
+	# V221 : l'entaille, les éclats que l'air tord, l'âme de l'arme (coups_v221) ; le poids du coup reste ici
+	var cp221: Node = _coups_v221()
+	if cp221 != null:
+		cp221.impact(at, crit, item, from)
+		if g == "bois":
+			var dir_b: Vector3 = (at - from).normalized() if from != Vector3.INF and at.distance_to(from) > 0.01 else Vector3.UP
+			_burst(at, {"amount": 9, "life": 0.9, "v0": 1.5, "v1": 3.2, "dir": dir_b + Vector3.UP * 0.3, "spread": 70.0, "grav": Vector3(0, -9.0, 0),
+				"size": 0.035, "mesh": "box", "add": false, "cols": [Color(0.62, 0.44, 0.26), Color(0.5, 0.35, 0.2)]})
+		hitstop(0.085 if crit else 0.045)
+		shake(0.07 if crit else 0.03)
+		haptic(0.75 if crit else 0.4, 0.12 if crit else 0.06)
+		return
 	var big: float = 1.6 if crit else 1.0
 	var dirv: Vector3 = Vector3.UP
 	if from != Vector3.INF:
@@ -528,6 +546,12 @@ func slash_wave(origin: Vector3, facing: Vector3, item: String) -> void:
 	facing.y = 0.0
 	facing = facing.normalized() if facing.length() > 0.01 else Vector3.FORWARD
 	_n("croissant")
+	# V221 : une lame d'énergie vivante
+	var cp221: Node = _coups_v221()
+	if cp221 != null:
+		cp221.lame(origin, facing, item)
+		shake(0.05)
+		return
 	for e in [[a["c"], 1.0], [a["c2"], 0.86]]:
 		var mi := MeshInstance3D.new()
 		mi.mesh = crescent_mesh()
@@ -548,6 +572,13 @@ func slash_wave(origin: Vector3, facing: Vector3, item: String) -> void:
 func whirl(center: Vector3, item: String) -> void:
 	var a: Dictionary = Armes.ame(item)
 	_n("tourbillon")
+	# V221 : un anneau d'énergie, la poussière soulevée, une vague au sol
+	var cp221: Node = _coups_v221()
+	if cp221 != null:
+		cp221.tourbillon(center, item)
+		shake(0.06)
+		haptic(0.6, 0.15)
+		return
 	for e in [[a["c"], 1.0, 1.0, -16.0], [a["c2"], 0.8, 1.25, -20.0]]:
 		var mi := MeshInstance3D.new()
 		mi.mesh = crescent_mesh(true)

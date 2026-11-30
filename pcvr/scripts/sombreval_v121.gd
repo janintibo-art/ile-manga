@@ -1870,6 +1870,9 @@ func _free_spot(x: float, z: float) -> Vector2:
 
 func _on_zombie_died(_m: Node3D) -> void:
 	state["vaincus"] = int(state.get("vaincus", 0)) + 1
+	# V221 : son corps se consume et s'en va en poussière de lumière
+	if main.get("coups_v221") != null:
+		main.coups_v221.mort(_m)
 	var n: int = int(state["vaincus"])
 	if n == 10:
 		say("Dix morts-vivants repoussés… mais il en revient toujours. Tant que le comte règnera sur Sombreval, ils ne s'arrêteront pas.", 7.0)

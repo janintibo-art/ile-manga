@@ -330,6 +330,9 @@ func _heal_player() -> void:
 
 func _on_died(m: Node3D) -> void:
 	kills += 1
+	# V221 : son corps se consume et s'en va en poussière de lumière
+	if main.get("coups_v221") != null:
+		main.coups_v221.mort(m)
 	donjon.state["victoires"] = int(donjon.state.get("victoires", 0)) + 1
 	# V63 : de l'expérience pour chaque monstre vaincu
 	if main.get("progression_v63") != null and main.progression_v63 != null:

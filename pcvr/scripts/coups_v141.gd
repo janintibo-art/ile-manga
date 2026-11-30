@@ -276,7 +276,11 @@ func _tombe(t: Node3D, r: Dictionary) -> void:
 	var cote: Vector3 = t.global_basis.x * float((r["lat"] as Vector3).x) if r.has("lat") else (r["dir"] as Vector3)
 	cote.y = 0.0
 	var at: Vector3 = t.global_position + cote.normalized() * float(t.get("hit_height")) * 1.4
-	if fx != null:
+	# V221 : un nuage de poussière que l'air roule (coups_v221)
+	var cp221: Node = _coups_v221()
+	if cp221 != null:
+		cp221.chute(at)
+	elif fx != null:
 		fx._puffs(at + Vector3.UP * 0.12, 12, Color(0.62, 0.56, 0.46, 0.6), 0.4, 1.5, 1.2, 0.4, 1.5, 0.12, 0.5)
 	if main != null and main.has_method("sfx"):
 		main.sfx("chute_corps", at)
@@ -291,6 +295,12 @@ func a_terre(t: Node) -> bool:
 
 # =================================================================== l'onde de choc au sol
 
+## V221 : le module des coups, s'il est là et prêt (il lui faut la magie de la V219).
+func _coups_v221() -> Node:
+	var cp: Node = main.get("coups_v221") if main != null else null
+	return cp if cp != null and is_instance_valid(cp) and cp.has_method("pret") and bool(cp.pret()) else null
+
+
 ## Le sol frappé de toute sa force (coup plongeant, coup frappé au sol) : l'onde, la poussière,
 ## les éclats de pierre, la fente qui s'efface.
 func onde_sol(at: Vector3, rayon: float) -> void:
@@ -300,20 +310,25 @@ func onde_sol(at: Vector3, rayon: float) -> void:
 		return
 	var gy: float = float(fx._ground_y(at + Vector3.UP * 0.5, at.y))
 	var c := Vector3(at.x, gy, at.z)
-	var rg: MeshInstance3D = fx._flat(c + Vector3.UP * 0.06, Vector3.UP, fx.ring_tex(), Color(1.0, 0.9, 0.7), 1.0)
-	fx._add(rg, 0.42, Color(1.0, 0.9, 0.7), rg.get_meta("mat"), 0.4, rayon * 2.3)
-	var rg2: MeshInstance3D = fx._flat(c + Vector3.UP * 0.05, Vector3.UP, fx.ring_tex(), Color(0.85, 0.7, 0.45), 1.0)
-	fx._add(rg2, 0.7, Color(0.85, 0.7, 0.45), rg2.get_meta("mat"), 0.3, rayon * 1.5)
-	# l'anneau de poussière qui roule vers l'extérieur
-	for k in range(22):
-		var ang: float = TAU * float(k) / 22.0 + randf_range(-0.1, 0.1)
-		var d := Vector3(cos(ang), 0.0, sin(ang))
-		var q: MeshInstance3D = fx._quad(c + d * 0.5 + Vector3.UP * 0.3, preload("res://scripts/armes_v129.gd").dot(), Color(0.64, 0.58, 0.48, 0.75), 1.0, true, false)
-		fx._add(q, randf_range(0.9, 1.4), Color(0.64, 0.58, 0.48, 0.75), q.get_meta("mat"), 0.6, 2.1, "pop", {"vel": d * randf_range(3.5, 5.5) + Vector3.UP * 0.5})
+	# V221 : des vagues irrégulières, une poussière que l'air roule (coups_v221) ; sans lui, les cercles d'avant
+	var cp221: Node = _coups_v221()
+	if cp221 != null:
+		cp221.onde_sol(c, rayon)
+	else:
+		var rg: MeshInstance3D = fx._flat(c + Vector3.UP * 0.06, Vector3.UP, fx.ring_tex(), Color(1.0, 0.9, 0.7), 1.0)
+		fx._add(rg, 0.42, Color(1.0, 0.9, 0.7), rg.get_meta("mat"), 0.4, rayon * 2.3)
+		var rg2: MeshInstance3D = fx._flat(c + Vector3.UP * 0.05, Vector3.UP, fx.ring_tex(), Color(0.85, 0.7, 0.45), 1.0)
+		fx._add(rg2, 0.7, Color(0.85, 0.7, 0.45), rg2.get_meta("mat"), 0.3, rayon * 1.5)
+		# l'anneau de poussière qui roule vers l'extérieur
+		for k in range(22):
+			var ang: float = TAU * float(k) / 22.0 + randf_range(-0.1, 0.1)
+			var d := Vector3(cos(ang), 0.0, sin(ang))
+			var q: MeshInstance3D = fx._quad(c + d * 0.5 + Vector3.UP * 0.3, preload("res://scripts/armes_v129.gd").dot(), Color(0.64, 0.58, 0.48, 0.75), 1.0, true, false)
+			fx._add(q, randf_range(0.9, 1.4), Color(0.64, 0.58, 0.48, 0.75), q.get_meta("mat"), 0.6, 2.1, "pop", {"vel": d * randf_range(3.5, 5.5) + Vector3.UP * 0.5})
+		fx._light(c + Vector3.UP * 0.4, Color(1.0, 0.85, 0.6), 3.0, 5.0, 0.18)
 	# les éclats de pierre et les mottes de terre
 	fx._burst(c + Vector3.UP * 0.1, {"amount": 22, "life": 0.9, "v0": 3.0, "v1": 6.5, "dir": Vector3.UP, "spread": 60.0, "grav": Vector3(0, -14.0, 0),
 		"size": 0.09, "mesh": "box", "add": false, "cols": [Color(0.42, 0.38, 0.32), Color(0.3, 0.27, 0.22)]})
-	fx._light(c + Vector3.UP * 0.4, Color(1.0, 0.85, 0.6), 3.0, 5.0, 0.18)
 	_fente_au_sol(c, rayon)
 	fx.shake(0.16)
 	fx.haptic(0.9, 0.22)
@@ -329,9 +344,14 @@ func coup_final(at: Vector3, dir: Vector3, touche: bool = true) -> void:
 		return
 	var gy: float = float(fx._ground_y(at + Vector3.UP * 0.5, at.y - 1.0))
 	var c := Vector3(at.x, gy, at.z)
-	var rg: MeshInstance3D = fx._flat(c + Vector3.UP * 0.05, Vector3.UP, fx.ring_tex(), Color(1.0, 0.95, 0.85), 1.0)
-	fx._add(rg, 0.32, Color(1.0, 0.95, 0.85), rg.get_meta("mat"), 0.3, 2.6)
-	fx._puffs(c + Vector3.UP * 0.2 + dir * 0.3, 7, Color(0.66, 0.6, 0.5, 0.45), 0.3, 1.1, 0.8, 0.6, 1.8, 0.1, 0.35)
+	# V221 : une vague rasante, la poussière chassée devant soi (coups_v221)
+	var cp221: Node = _coups_v221()
+	if cp221 != null:
+		cp221.final(c, dir)
+	else:
+		var rg: MeshInstance3D = fx._flat(c + Vector3.UP * 0.05, Vector3.UP, fx.ring_tex(), Color(1.0, 0.95, 0.85), 1.0)
+		fx._add(rg, 0.32, Color(1.0, 0.95, 0.85), rg.get_meta("mat"), 0.3, 2.6)
+		fx._puffs(c + Vector3.UP * 0.2 + dir * 0.3, 7, Color(0.66, 0.6, 0.5, 0.45), 0.3, 1.1, 0.8, 0.6, 1.8, 0.1, 0.35)
 	if touche:
 		fx.hitstop(0.05)
 		fx.shake(0.07)

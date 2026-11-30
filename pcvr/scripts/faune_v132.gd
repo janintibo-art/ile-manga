@@ -828,6 +828,9 @@ func shove(v: Vector3) -> void:
 
 func _on_died(m: Node3D) -> void:
 	betes.erase(m)
+	# V221 : son corps se consume et s'en va en poussière de lumière
+	if main.get("coups_v221") != null:
+		main.coups_v221.mort(m)
 	_cool[str(m.kind)] = 25.0
 	# la tomate qui a éclaté d'elle-même ne rapporte rien
 	if m.get("_explose") == true:

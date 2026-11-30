@@ -1555,7 +1555,7 @@ func spin_attack() -> void:
 	if main.get("combat_fx_v129") != null:
 		main.combat_fx_v129.whirl(body.global_position, weapon)
 	if main.combat_v28 != null:
-		for k in range(6):
+		for k in range(0 if main.get("coups_v221") != null else 6):
 			var a: float = TAU * k / 6.0
 			main.combat_v28.puff(body.global_position + Vector3(cos(a), 0.9, sin(a)) * Vector3(1.4, 1.0, 1.4), Color(0.6, 0.85, 1.0))
 
@@ -1600,7 +1600,7 @@ func vr_spin() -> void:
 		main.combat_v28.critical = true
 		main.combat_v28.strike_around(vb.global_position + Vector3.UP * 1.1, 2.6, dmg * 2)
 		main.combat_v28.critical = false
-		for k in range(6):
+		for k in range(0 if main.get("coups_v221") != null else 6):
 			var a: float = TAU * k / 6.0
 			main.combat_v28.puff(vb.global_position + Vector3(cos(a) * 1.4, 0.9, sin(a) * 1.4), Color(0.6, 0.85, 1.0))
 	if main.has_method("sfx"):
