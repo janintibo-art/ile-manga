@@ -54695,6 +54695,21 @@
   "Astuce : en VR, B tenu ouvre la roue des pouvoirs ; B tapé lance le pouvoir choisi.": "Tip: in VR, holding B opens the power wheel; a quick press casts the chosen power.",
   "dégâts : %d": "damage: %d",
   "Pouvoir choisi : %s (B pour le lancer)": "Power chosen: %s (B to cast it)",
-  "Astuce : en VR, pour refermer une roue sans rien choisir, éloignez la main.": "Tip: in VR, to close a wheel without choosing anything, move your hand away."
+  "Astuce : en VR, pour refermer une roue sans rien choisir, éloignez la main.": "Tip: in VR, to close a wheel without choosing anything, move your hand away.",
+  "E : monter dans le Vaisseau des Lumens (partir pour Ysmara)": "E: board the Lumen Ship (leave for Ysmara)",
+  "Gâchette : partir pour Ysmara": "Trigger: leave for Ysmara",
+  "E : monter dans le Vaisseau des Lumens (rentrer chez nous)": "E: board the Lumen Ship (go back home)",
+  "Gâchette : rentrer chez nous": "Trigger: go back home",
+  "Ionie : « Le Vaisseau des Lumens part pour Ysmara, notre planète sœur, de l'autre côté du ciel. Le voyage dure moins d'une minute. » Gâchette encore une fois pour décoller.": "Ionie: “The Lumen Ship leaves for Ysmara, our sister planet, on the other side of the sky. The trip takes less than a minute.” Trigger once more to take off.",
+  "Ionie : « Le Vaisseau des Lumens part pour Ysmara, notre planète sœur, de l'autre côté du ciel. Le voyage dure moins d'une minute. » E encore une fois pour décoller.": "Ionie: “The Lumen Ship leaves for Ysmara, our sister planet, on the other side of the sky. The trip takes less than a minute.” Press E once more to take off.",
+  "Le Vaisseau des Lumens peut te ramener chez toi, à Astralys. Gâchette encore une fois pour décoller.": "The Lumen Ship can take you back home, to Astralys. Trigger once more to take off.",
+  "Le Vaisseau des Lumens peut te ramener chez toi, à Astralys. E encore une fois pour décoller.": "The Lumen Ship can take you back home, to Astralys. Press E once more to take off.",
+  "Le vaisseau s'élève. Sous le dôme, les feux tournent de plus en plus vite…": "The ship rises. Under the dome, the lights spin faster and faster…",
+  "Le vaisseau s'élève au-dessus du cratère. Ysmara s'éloigne…": "The ship rises above the crater. Ysmara drifts away…",
+  "Ysmara ! Le cratère des Arrivées. Au nord, la banquise et ses aurores ; à l'est, les récifs du vide ; au sud, le désert de cristal ; à l'ouest, la jungle qui luit la nuit. Le vaisseau t'attend ici pour rentrer.": "Ysmara! The Crater of Arrivals. To the north, the ice field and its auroras; to the east, the Reefs of the Void; to the south, the Crystal Desert; to the west, the jungle that glows at night. The ship waits for you here to go back.",
+  "De retour à Astralys. Le Vaisseau des Lumens se repose sur son aire.": "Back in Astralys. The Lumen Ship rests on its pad.",
+  "Tu as glissé dans le vide… Les Lumens te repêchent d'un rayon de lumière.": "You slipped into the void… The Lumens fish you out with a beam of light.",
+  "Ton aéronef est resté chez nous : sur Ysmara, on marche (le Vaisseau des Lumens te ramène quand tu veux).": "Your aircraft stayed back home: on Ysmara, you walk (the Lumen Ship takes you back whenever you want).",
+  "Ces lieux sont chez nous, de l'autre côté du ciel : le Vaisseau des Lumens t'y ramène (au cratère des Arrivées).": "Those places are back home, on the other side of the sky: the Lumen Ship takes you there (at the Crater of Arrivals)."
  }
 }

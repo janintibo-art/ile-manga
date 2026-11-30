@@ -93,6 +93,7 @@ var trainee_v34: Node3D
 var combat_fx_v129: Node3D
 var magie_v219: Node3D                     # V219 : les matières des sorts (flammes, fumée, givre, éclairs)
 var coups_v221: Node3D                     # V221 : les coups d'arme (l'entaille, la lame d'énergie, l'ennemi qui se consume)
+var planete_v222: Node3D                   # V222 : Ysmara, la planète plate des Lumens, et le voyage pour y aller
 # V141 : les sensations des coups (l'ennemi plie, titube, tombe ; l'onde de choc au sol).
 var coups_v141: Node3D
 # V130 : un signe au-dessus des personnages qui ont « un truc en plus » (quête, secret, commerce).
@@ -233,6 +234,7 @@ func _ready() -> void:
 	_create_v120()
 	_create_v132()
 	_create_v201()
+	_create_v222()
 	await chargement_v131.pas("fin")
 	_create_manette_v74()
 	print("ILE_MANGA_NATIVE: scene construite; OpenXR actif = ", xr_active)
@@ -285,6 +287,9 @@ func _configure_quality() -> void:
 
 
 func _height_at(x: float, z: float) -> float:
+	# V222 : notre monde dort, on est sur Ysmara (ou on y arrive) : le sol est le sien
+	if planete_v222 != null and planete_v222.reprend_hauteur(x, z):
+		return planete_v222.hauteur(x, z)
 	var land: float = _height_land_v55(x, z)
 	# V55 : le fond de la mer (au large, la pente des îles s'arrête sur lui)
 	if mer_v55 != null:
@@ -1532,6 +1537,10 @@ func _start_save_slot(slot: int, new_game: bool) -> void:
 		var vie72: Variant = SaveStore.read_slot(slot).get("vie", null)
 		if vie72 != null:
 			hero_v28.set_health(clampi(int(vie72), 1, int(hero_v28.HP_MAX)))
+	# V222 : une partie sauvée sur Ysmara y reprend (notre monde s'endort, Ysmara se construit)
+	if planete_v222 != null:
+		var ydata: Variant = {} if new_game else SaveStore.read_slot(slot).get("ysmara", {})
+		planete_v222.load_data(ydata if ydata is Dictionary else {})
 	last_ok_v29.clear()
 	autosave_clock = 0.0
 
@@ -1655,6 +1664,8 @@ func _save_slot(slot: int, a_part: bool = false) -> bool:
 		extra["ombrelac"] = ombrelac_ext.serialize()
 	if foraine_v209 != null and foraine_v209.ile != null:
 		extra["foraine"] = foraine_v209.serialize()
+	if planete_v222 != null:
+		extra["ysmara"] = planete_v222.serialize()
 	if jeux_v147 != null:
 		extra["jeux"] = jeux_v147.serialize()
 	if compagnons_animaux_v76 != null:
@@ -1760,7 +1771,10 @@ func _physics_process(delta: float) -> void:
 		_sauve_a_part_v218 = false
 		if not SaveStore.tache_reussie_v218():
 			_show_message_v28("La sauvegarde a échoué (disque plein ou dossier protégé ?). Ta partie précédente est intacte.")
-	if aeronef_v76 != null and aeronef_v76.riding:
+	if planete_v222 != null and planete_v222.en_voyage():
+		# V222 : à bord du Vaisseau des Lumens, entre notre monde et Ysmara (il nous porte)
+		planete_v222.ride_tick(delta)
+	elif aeronef_v76 != null and aeronef_v76.riding:
 		# V76 : à bord de son aéronef (de l'Alouette au Glisseur stellaire)
 		aeronef_v76.ride_tick(delta)
 	elif ciel_v54 != null and ciel_v54.riding:
@@ -2049,8 +2063,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_G and game_started and ciel_v54 != null and not game_menu.opened and (inventory_v28 == null or not inventory_v28.opened) and (dialogue_v31 == null or not dialogue_v31.opened):
 			ciel_v54.call_eagle()
 		elif event.keycode == KEY_N and game_started and aeronef_v76 != null and not game_menu.opened and (inventory_v28 == null or not inventory_v28.opened) and (dialogue_v31 == null or not dialogue_v31.opened):
-			# V76 : appeler son aéronef (ou déplier l'Alouette)
-			aeronef_v76.call_vehicle()
+			# V76 : appeler son aéronef (ou déplier l'Alouette) ; V222 : il est resté chez nous
+			if planete_v222 != null and not planete_v222.sur_terre():
+				planete_v222.dire("Ton aéronef est resté chez nous : sur Ysmara, on marche (le Vaisseau des Lumens te ramène quand tu veux).", 5.0)
+			else:
+				aeronef_v76.call_vehicle()
 		elif event.keycode == KEY_T and game_started and teleport_v58 != null and not game_menu.opened and (inventory_v28 == null or not inventory_v28.opened) and (dialogue_v31 == null or not dialogue_v31.opened):
 			open_teleport_v58()
 		elif event.keycode == KEY_H and game_started and inventory_v28 != null and not game_menu.opened and (dialogue_v31 == null or not dialogue_v31.opened):
@@ -2784,6 +2801,11 @@ func _on_equip_v28(item_id: String) -> void:
 
 
 func _respawn_v28() -> void:
+	# V222 : sur Ysmara, on se réveille au cratère des Arrivées, près du vaisseau
+	if planete_v222 != null and not planete_v222.sur_terre():
+		var r222: Array = planete_v222.point_de_retour()
+		place_player_v35(r222[0], r222[1])
+		return
 	if aeronef_v76 != null:
 		aeronef_v76.force_end()
 	if compagnons_animaux_v76 != null:
@@ -2939,7 +2961,9 @@ func _vr_actions_v28(delta: float) -> void:
 		vr_x_hold_v76 += delta
 		if vr_x_hold_v76 >= 0.6 and not vr_buttons_v28.get("x_long", false):
 			vr_buttons_v28["x_long"] = true
-			if aeronef_v76 != null:
+			if planete_v222 != null and not planete_v222.sur_terre():
+				planete_v222.dire("Ton aéronef est resté chez nous : sur Ysmara, on marche (le Vaisseau des Lumens te ramène quand tu veux).", 5.0)
+			elif aeronef_v76 != null:
 				aeronef_v76.call_vehicle()
 	else:
 		if vr_buttons_v28.get("x", false) and not vr_buttons_v28.get("x_long", false) and ciel_v54 != null:
@@ -4748,6 +4772,14 @@ func _create_v132() -> void:
 
 
 ## V201 : le parachute et les kiosques du Saut des Nuées, au bord des îles flottantes.
+## V222 : Ysmara, la planète plate des Lumens : le Vaisseau des Lumens attend au Spatioport d'Astralys.
+func _create_v222() -> void:
+	planete_v222 = preload("res://scripts/planete_v222/planete.gd").new()
+	add_child(planete_v222)
+	planete_v222.setup(self)
+	planete_v222.register_interactions(donjon_v35)
+
+
 func _create_v201() -> void:
 	parachute_v201 = preload("res://scripts/parachute_v201.gd").new()
 	parachute_v201.setup(self)

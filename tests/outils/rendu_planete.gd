@@ -1,0 +1,145 @@
+extends SceneTree
+## V222 : des images d'atelier d'Ysmara, la nouvelle planète, sans le reste du jeu : son sol (planete_v222/
+## sol.gd), son ciel (ciel.gd), vus de près dans chaque région, le jour et la nuit, de haut, et de l'espace.
+## Arguments : DOSSIER [tout | le nom d'une vue].
+## Le rendu passe par OpenGL (xvfb) : c'est une approximation du jeu (Forward+ sur le PC).
+
+const Sol = preload("res://scripts/planete_v222/sol.gd")
+const Ciel = preload("res://scripts/planete_v222/ciel.gd")
+const Decor = preload("res://scripts/planete_v222/decor.gd")
+const Voyage = preload("res://scripts/planete_v222/voyage.gd")
+
+
+## Un faux « main » pour l'atelier : notre monde n'est pas chargé, on lui invente un relief d'îles (pour
+## l'image de notre monde vu de l'espace).
+class FauxMain:
+	extends Node
+	var fn := FastNoiseLite.new()
+
+	func _height_at(x: float, z: float) -> float:
+		var d: float = Vector2(x - 311.0, z - 495.0).length()
+		return fn.get_noise_2d(x * 0.6, z * 0.6) * 160.0 + 40.0 - d * 0.03
+const CENTRE := Vector3(0, 0, 8000)
+
+var out: String = ""
+var quoi: String = "tout"
+var n_img: int = 0
+var sol: Node3D
+var ciel: Node3D
+var decor: Node3D
+var voyage: Node3D
+var cam: Camera3D
+
+## [nom, œil (par rapport au centre ; y : au-dessus du sol, ou absolu si > 900), cible, heure, espace]
+var VUES: Array = [
+	["cratere", Vector3(30, 14, 150), Vector3(0, 6, -40), 10.0, 0.0],
+	["jungle", Vector3(-880, 4, 120), Vector3(-1100, 10, 40), 10.5, 0.0],
+	["jungle_nuit", Vector3(-880, 4, 120), Vector3(-1100, 10, 40), 22.5, 0.0],
+	["desert", Vector3(150, 6, 880), Vector3(380, 30, 1250), 16.0, 0.0],
+	["desert_canyon", Vector3(-300, 3, 1100), Vector3(-200, 20, 1400), 9.0, 0.0],
+	["banquise", Vector3(60, 5, -760), Vector3(180, 150, -1350), 11.0, 0.0],
+	["banquise_nuit", Vector3(60, 5, -760), Vector3(180, 150, -1350), 23.5, 0.0],
+	["recifs", Vector3(1000, 4, -80), Vector3(1500, -40, -150), 18.2, 0.0],
+	["bord", Vector3(-1900, 8, 300), Vector3(-2400, -200, 400), 14.0, 0.0],
+	["haut", Vector3(0, 1600, 2900), Vector3(0, 0, 0), 10.0, 0.0],
+	["espace", Vector3(0, 5200, 7200), Vector3(0, 0, 0), 10.0, 1.0],
+	["vaisseau", Vector3(14, 3, 16), Vector3(0, 3, 0), 16.5, 0.0],
+	["voyage_terre", Vector3(0, 14000, -3500), Vector3(311, 0, -7505), 10.0, 1.0],
+	["voyage_arrivee", Vector3(0, 2400, 1100), Vector3(0, 0, 0), 10.0, 0.0],
+	["anneaux", Vector3(0, 950, 300), Vector3(0, 0, 0), 12.0, 0.0],
+	["anneaux_pres", Vector3(150, 25, 880), Vector3(380, 30, 1250), 12.0, 0.0],
+]
+
+
+func _initialize() -> void:
+	var a: PackedStringArray = OS.get_cmdline_user_args()
+	out = a[0] if a.size() > 0 else "/tmp/rendu_planete"
+	quoi = a[1] if a.size() > 1 else "tout"
+	DirAccess.make_dir_recursive_absolute(out)
+	var monde := Node3D.new()
+	root.add_child(monde)
+	sol = Sol.new()
+	monde.add_child(sol)
+	var t0: int = Time.get_ticks_msec()
+	if not sol.charger(CENTRE):
+		print("RENDU la carte ne se charge pas")
+		quit(1)
+		return
+	print("RENDU carte chargée en %d ms" % (Time.get_ticks_msec() - t0))
+	t0 = Time.get_ticks_msec()
+	sol.construire()
+	print("RENDU sol construit en %d ms" % (Time.get_ticks_msec() - t0))
+	decor = Decor.new()
+	monde.add_child(decor)
+	decor.setup(sol)
+	ciel = Ciel.new()
+	monde.add_child(ciel)
+	ciel.construire(null, null, sol.bruit)
+	var fm := FauxMain.new()
+	monde.add_child(fm)
+	voyage = Voyage.new()
+	monde.add_child(voyage)
+	voyage.setup(fm)
+	voyage.vaisseau.global_position = CENTRE + Vector3(0, 8, 0)
+	while not voyage.carte_terre_prete:
+		voyage.preparer_terre(50.0)
+	voyage.terre.visible = true
+	var we := WorldEnvironment.new()
+	we.environment = ciel.env
+	monde.add_child(we)
+	cam = Camera3D.new()
+	cam.far = 40000.0
+	cam.fov = 68.0
+	monde.add_child(cam)
+	cam.current = true
+	_vues.call_deferred()
+
+
+func _vues() -> void:
+	for i in 5:
+		await process_frame
+	for v in VUES:
+		if quoi != "tout" and quoi != str(v[0]):
+			continue
+		# (les vues « anneaux » : un diagnostic, chaque anneau du sol d'une couleur ; seulement sur demande)
+		if quoi == "tout" and str(v[0]).begins_with("anneaux"):
+			continue
+		var oeil: Vector3 = v[1]
+		var cible: Vector3 = v[2]
+		var p: Vector3 = CENTRE + oeil
+		if oeil.y < 900.0:
+			p.y = maxf(sol.hauteur(p.x, p.z), 0.0) + oeil.y
+		if str(v[0]).begins_with("voyage"):
+			# (on regarde depuis le dôme : le vaisseau est là, autour de l'œil)
+			voyage.vaisseau.global_transform = Transform3D(Basis(Vector3.UP, 0.3), p - Vector3(0, 2.4, 0))
+		var c: Vector3 = CENTRE + cible
+		if str(v[0]) == "vaisseau":
+			voyage.vaisseau.global_transform = Transform3D(Basis(Vector3.UP, 0.6), CENTRE + Vector3(0, 8, 0))
+		ciel.espace = float(v[4])
+		ciel.regler(float(v[3]))
+		sol.regler_nuit(1.0 - ciel.jour)
+		cam.global_position = p
+		cam.look_at(c, Vector3.UP)
+		sol.suivre(p)
+		if str(v[0]).begins_with("anneaux"):
+			var tt: Array = [Color.RED, Color.ORANGE, Color.YELLOW, Color.GREEN, Color.CYAN, Color.BLUE, Color.MAGENTA, Color.WHITE]
+			for l in range(sol._anneaux.size()):
+				var cc: Color = tt[l]
+				(sol._anneaux[l][1] as ShaderMaterial).set_shader_parameter("teinte_essai", Vector3(cc.r, cc.g, cc.b))
+		var t1: int = Time.get_ticks_msec()
+		decor.tout_construire(p)
+		decor.regler_nuit(1.0 - ciel.jour)
+		print("RENDU décor : %d tuiles, %d choses, %d ms" % [decor.construites, decor.instances, Time.get_ticks_msec() - t1])
+		for k in 8:
+			ciel.avancer(1.0 / 30.0)
+			await process_frame
+		await _shot(str(v[0]))
+	quit()
+
+
+func _shot(nom: String) -> void:
+	await process_frame
+	n_img += 1
+	var img: Image = root.get_texture().get_image()
+	img.save_png("%s/%02d_%s.png" % [out, n_img, nom])
+	print("RENDU ", nom, " ", sol.nom_region(cam.global_position.x, cam.global_position.z))

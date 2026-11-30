@@ -333,6 +333,11 @@ func _process(delta: float) -> void:
 func go(id: String) -> bool:
 	if busy or not known():
 		return false
+	# V222 : depuis Ysmara (ou en plein voyage), les lieux de notre monde sont de l'autre côté du ciel
+	var ys222: Node = main.get("planete_v222")
+	if ys222 != null and not ys222.sur_terre():
+		ys222.dire("Ces lieux sont chez nous, de l'autre côté du ciel : le Vaisseau des Lumens t'y ramène (au cratère des Arrivées).", 6.0)
+		return false
 	var fe: Node = main.get("feerie_v58")
 	if fe != null and not fe._can_travel():
 		return false

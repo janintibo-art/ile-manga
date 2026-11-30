@@ -54695,6 +54695,21 @@
   "Astuce : en VR, B tenu ouvre la roue des pouvoirs ; B tapé lance le pouvoir choisi.": "Consejo: en RV, mantener B abre la rueda de poderes; una pulsación breve lanza el poder elegido.",
   "dégâts : %d": "daño: %d",
   "Pouvoir choisi : %s (B pour le lancer)": "Poder elegido: %s (B para lanzarlo)",
-  "Astuce : en VR, pour refermer une roue sans rien choisir, éloignez la main.": "Consejo: en RV, para cerrar una rueda sin elegir nada, aleja la mano."
+  "Astuce : en VR, pour refermer une roue sans rien choisir, éloignez la main.": "Consejo: en RV, para cerrar una rueda sin elegir nada, aleja la mano.",
+  "E : monter dans le Vaisseau des Lumens (partir pour Ysmara)": "E: subir a la Nave de los Lúmenes (partir hacia Ysmara)",
+  "Gâchette : partir pour Ysmara": "Gatillo: partir hacia Ysmara",
+  "E : monter dans le Vaisseau des Lumens (rentrer chez nous)": "E: subir a la Nave de los Lúmenes (volver a casa)",
+  "Gâchette : rentrer chez nous": "Gatillo: volver a casa",
+  "Ionie : « Le Vaisseau des Lumens part pour Ysmara, notre planète sœur, de l'autre côté du ciel. Le voyage dure moins d'une minute. » Gâchette encore une fois pour décoller.": "Ionie: «La Nave de los Lúmenes parte hacia Ysmara, nuestro planeta hermano, al otro lado del cielo. El viaje dura menos de un minuto.» Gatillo una vez más para despegar.",
+  "Ionie : « Le Vaisseau des Lumens part pour Ysmara, notre planète sœur, de l'autre côté du ciel. Le voyage dure moins d'une minute. » E encore une fois pour décoller.": "Ionie: «La Nave de los Lúmenes parte hacia Ysmara, nuestro planeta hermano, al otro lado del cielo. El viaje dura menos de un minuto.» Pulsa E una vez más para despegar.",
+  "Le Vaisseau des Lumens peut te ramener chez toi, à Astralys. Gâchette encore une fois pour décoller.": "La Nave de los Lúmenes puede llevarte a casa, a Astralys. Gatillo una vez más para despegar.",
+  "Le Vaisseau des Lumens peut te ramener chez toi, à Astralys. E encore une fois pour décoller.": "La Nave de los Lúmenes puede llevarte a casa, a Astralys. Pulsa E una vez más para despegar.",
+  "Le vaisseau s'élève. Sous le dôme, les feux tournent de plus en plus vite…": "La nave se eleva. Bajo la cúpula, las luces giran cada vez más rápido…",
+  "Le vaisseau s'élève au-dessus du cratère. Ysmara s'éloigne…": "La nave se eleva sobre el cráter. Ysmara se aleja…",
+  "Ysmara ! Le cratère des Arrivées. Au nord, la banquise et ses aurores ; à l'est, les récifs du vide ; au sud, le désert de cristal ; à l'ouest, la jungle qui luit la nuit. Le vaisseau t'attend ici pour rentrer.": "¡Ysmara! El Cráter de las Llegadas. Al norte, el campo de hielo y sus auroras; al este, los Arrecifes del Vacío; al sur, el Desierto de Cristal; al oeste, la jungla que brilla de noche. La nave te espera aquí para volver.",
+  "De retour à Astralys. Le Vaisseau des Lumens se repose sur son aire.": "De vuelta en Astralys. La Nave de los Lúmenes descansa en su plataforma.",
+  "Tu as glissé dans le vide… Les Lumens te repêchent d'un rayon de lumière.": "Te has resbalado al vacío… Los Lúmenes te rescatan con un rayo de luz.",
+  "Ton aéronef est resté chez nous : sur Ysmara, on marche (le Vaisseau des Lumens te ramène quand tu veux).": "Tu aeronave se quedó en casa: en Ysmara se camina (la Nave de los Lúmenes te lleva de vuelta cuando quieras).",
+  "Ces lieux sont chez nous, de l'autre côté du ciel : le Vaisseau des Lumens t'y ramène (au cratère des Arrivées).": "Esos lugares están en casa, al otro lado del cielo: la Nave de los Lúmenes te lleva allí (en el Cráter de las Llegadas)."
  }
 }
