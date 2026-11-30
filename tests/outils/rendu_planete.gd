@@ -8,6 +8,7 @@ const Sol = preload("res://scripts/planete_v222/sol.gd")
 const Ciel = preload("res://scripts/planete_v222/ciel.gd")
 const Decor = preload("res://scripts/planete_v222/decor.gd")
 const Voyage = preload("res://scripts/planete_v222/voyage.gd")
+const Ville = preload("res://scripts/planete_v222/mycelia.gd")
 
 
 ## Un faux « main » pour l'atelier : notre monde n'est pas chargé, on lui invente un relief d'îles (pour
@@ -28,6 +29,7 @@ var sol: Node3D
 var ciel: Node3D
 var decor: Node3D
 var voyage: Node3D
+var ville: Node3D
 var cam: Camera3D
 
 ## [nom, œil (par rapport au centre ; y : au-dessus du sol, ou absolu si > 900), cible, heure, espace]
@@ -46,6 +48,10 @@ var VUES: Array = [
 	["vaisseau", Vector3(14, 3, 16), Vector3(0, 3, 0), 16.5, 0.0],
 	["voyage_terre", Vector3(0, 14000, -3500), Vector3(311, 0, -7505), 10.0, 1.0],
 	["voyage_arrivee", Vector3(0, 2400, 1100), Vector3(0, 0, 0), 10.0, 0.0],
+	["mycelia", Vector3(-865, 5, 84), Vector3(-950, 9, 80), 17.5, 0.0],
+	["mycelia_place", Vector3(-938, 2.2, 108), Vector3(-955, 6, 70), 11.0, 0.0],
+	["mycelia_haut", Vector3(-900, 60, 170), Vector3(-950, 5, 80), 10.0, 0.0],
+	["mycelia_nuit", Vector3(-915, 3, 100), Vector3(-950, 10, 78), 23.0, 0.0],
 	["anneaux", Vector3(0, 950, 300), Vector3(0, 0, 0), 12.0, 0.0],
 	["anneaux_pres", Vector3(150, 25, 880), Vector3(380, 30, 1250), 12.0, 0.0],
 ]
@@ -72,6 +78,11 @@ func _initialize() -> void:
 	decor = Decor.new()
 	monde.add_child(decor)
 	decor.setup(sol)
+	ville = Ville.new()
+	monde.add_child(ville)
+	ville.construire(sol)
+	decor.zones_libres.append([Vector2(ville.centre.x, ville.centre.z), 74.0])
+	print("RENDU Mycélia : %d points, %d places, %d portes" % [ville.points.size(), ville.spots.size(), ville.doors.size()])
 	ciel = Ciel.new()
 	monde.add_child(ciel)
 	ciel.construire(null, null, sol.bruit)
@@ -129,6 +140,7 @@ func _vues() -> void:
 		var t1: int = Time.get_ticks_msec()
 		decor.tout_construire(p)
 		decor.regler_nuit(1.0 - ciel.jour)
+		ville.regler_nuit(1.0 - ciel.jour)
 		print("RENDU décor : %d tuiles, %d choses, %d ms" % [decor.construites, decor.instances, Time.get_ticks_msec() - t1])
 		for k in 8:
 			ciel.avancer(1.0 / 30.0)

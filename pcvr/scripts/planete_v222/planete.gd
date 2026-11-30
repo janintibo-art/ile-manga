@@ -18,6 +18,7 @@ const Sol = preload("res://scripts/planete_v222/sol.gd")
 const Ciel = preload("res://scripts/planete_v222/ciel.gd")
 const Voyage = preload("res://scripts/planete_v222/voyage.gd")
 const Decor = preload("res://scripts/planete_v222/decor.gd")
+const Nyctals = preload("res://scripts/planete_v222/nyctals.gd")
 const CENTRE := Vector3(0.0, 0.0, 8000.0)
 const AIRE := Vector3(0.0, 8.0, 8000.0)          # l'aire d'atterrissage, au cœur du cratère
 ## Ce qui reste éveillé quand notre monde s'endort (les systèmes, pas les décors).
@@ -36,6 +37,8 @@ var main: Node
 var sol: Node3D
 var ciel: Node3D
 var decor: Node3D
+var nyctals: Node3D                 # V223 : Mycélia et ses habitants
+var _nyctals_data: Dictionary = {}
 var voyage: Node3D
 var lieu: String = "terre"          # "terre", "aller", "ysmara", "retour"
 var voyages: int = 0
@@ -282,6 +285,13 @@ func construire() -> void:
 	decor.name = "Decor_ysmara"
 	add_child(decor)
 	decor.setup(sol)
+	# V223 : la première ville, Mycélia (ses habitants naissent un par image)
+	nyctals = Nyctals.new()
+	add_child(nyctals)
+	nyctals.setup(main, self)
+	nyctals.load_data(_nyctals_data)
+	nyctals.construire(sol, decor)
+	nyctals.register_interactions(main.get("donjon_v35"))
 	ciel = Ciel.new()
 	ciel.name = "Ciel_ysmara"
 	add_child(ciel)
@@ -297,6 +307,8 @@ func montrer_ysmara(oui: bool) -> void:
 	sol.visible = oui
 	sol.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
 	decor.visible = oui
+	nyctals.visible = oui
+	nyctals.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
 	ciel.visible = oui
 	if _we != null:
 		if oui:
@@ -341,6 +353,7 @@ func ride_tick(delta: float) -> void:
 		# (pendant la descente, les décors du cratère se construisent : à l'arrivée, tout est là)
 		if lieu == "aller":
 			decor.suivre(AIRE, 3.0)
+			nyctals.pas()
 	if voyage.en_cours:
 		_placer_passager()
 
@@ -377,6 +390,7 @@ func _ciel_tick(delta: float) -> void:
 	ciel.avancer(delta)
 	sol.regler_nuit(1.0 - ciel.jour * (1.0 - ciel.espace))
 	decor.regler_nuit(1.0 - ciel.jour)
+	nyctals.regler_nuit(1.0 - ciel.jour)
 
 
 func _physics_process(delta: float) -> void:
@@ -389,6 +403,8 @@ func _physics_process(delta: float) -> void:
 	var p: Vector3 = main._player_pos_v27() if main.has_method("_player_pos_v27") else Vector3.ZERO
 	sol.suivre(p)
 	decor.suivre(p, 1.5)
+	nyctals.pas()
+	nyctals.tick(delta, p)
 	ciel.espace = 0.0
 	_ciel_tick(delta)
 	# tombé dans le vide : on revient au dernier endroit sûr
@@ -410,6 +426,16 @@ func point_de_retour() -> Array:
 	return [AIRE + Vector3(0, 0.1, 9.0), Vector3.FORWARD]
 
 
+## Ce que le joueur a trouvé sur Ysmara (pour les conversations des habitants).
+func trouvailles() -> Dictionary:
+	var t: Dictionary = {"ysmara": 1 if voyages > 0 else 0}
+	if nyctals != null:
+		t.merge(nyctals.trouvailles())
+	elif bool(_nyctals_data.get("recompense", false)):
+		t["lanternes_mycelia"] = 1
+	return t
+
+
 # =================================================================== sauvegarde
 
 func serialize() -> Dictionary:
@@ -419,12 +445,16 @@ func serialize() -> Dictionary:
 		l = "ysmara"
 	elif l == "retour":
 		l = "terre"
-	return {"lieu": l, "voyages": voyages}
+	return {"lieu": l, "voyages": voyages, "nyctals": nyctals.serialize() if nyctals != null else _nyctals_data}
 
 
 ## Après le chargement d'une partie : si elle a été sauvée sur Ysmara, on y retourne aussitôt.
 func load_data(d: Dictionary) -> void:
 	voyages = int(d.get("voyages", 0))
+	var nd: Variant = d.get("nyctals", {})
+	_nyctals_data = nd if nd is Dictionary else {}
+	if nyctals != null:
+		nyctals.load_data(_nyctals_data)
 	var l: String = str(d.get("lieu", "terre"))
 	if voyage.en_cours:
 		voyage.en_cours = false
@@ -446,6 +476,7 @@ func load_data(d: Dictionary) -> void:
 			p = r[0]
 		sol.suivre(p)
 		decor.tout_construire(p)
+		nyctals.tous_nes()
 		_sur = p
 		if voyage.terre != null:
 			voyage.terre.visible = false

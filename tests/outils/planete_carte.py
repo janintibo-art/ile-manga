@@ -141,6 +141,16 @@ h += np.exp(-((D - 360.0) / 50.0) ** 2) * 40.0 * (1.0 - centre * 0.5)
 # le sol s'arrête net au bord (une falaise vers le vide) ; à l'est, le bord se défait en îlots
 bord = R + bruit(10, 16, 3) * 40.0 - w_recifs * 180.0
 dedans = (D < bord) & ~(gouffre & (w_recifs > 0.5))
+# ------------------------------------------------------------------ les villes
+# chaque ville a son assise : un plateau doux (le relief moyen du lieu), raccordé en pente au reste
+VILLES = [("Mycélia", -950.0, 80.0, 120.0)]          # nom, x, z (par rapport au centre), rayon du plateau
+for nom_v, vx, vz, vr in VILLES:
+    dv = np.hypot(X - vx, Z - vz)
+    niveau = max(float(h[dv < vr * 0.6].mean()), 7.0)
+    k = 1.0 - lisse(vr, vr + 90.0, dv)
+    h = h * (1.0 - k) + niveau * k
+    print("%s : assise à %.1f m" % (nom_v, niveau))
+
 # l'eau n'est jamais profonde : on y marche (lacs et rivières ont un fond plat, à 1 m sous la surface)
 h = np.maximum(h, -1.1)
 h = np.where(dedans, h, BAS)

@@ -21,6 +21,7 @@ var _sortes: Dictionary = {}         # nom -> {mesh, region, densite, ...}
 var _centre_vu := Vector2i(99999, 99999)
 var construites: int = 0
 var instances: int = 0
+var zones_libres: Array = []         # [centre (Vector2), rayon] : là, pas de décor sauvage (les villes)
 
 
 func setup(s: Node) -> void:
@@ -36,6 +37,8 @@ static func _mat(c: Color, rough: float = 0.8, em: Color = Color(0, 0, 0), em_fo
 	m.vertex_color_use_as_albedo = true
 	m.roughness = rough
 	m.metallic = metal
+	# (les deux faces : un chapeau se voit de dessus comme de dessous)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if em_force > 0.0:
 		m.emission_enabled = true
 		m.emission = em
@@ -279,8 +282,15 @@ func _tuile(k: Vector2i) -> Node3D:
 				var hz: float = sol.hauteur(x, z + 2.0) - sol.hauteur(x, z - 2.0)
 				if Vector2(hx, hz).length() / 4.0 > float(so["pente"]) * 2.0:
 					continue
-				# (pas sur l'aire d'atterrissage)
+				# (pas sur l'aire d'atterrissage, ni dans une ville)
 				if Vector2(x - sol.centre.x, z - sol.centre.z).length() < 70.0:
+					continue
+				var pris: bool = false
+				for zl in zones_libres:
+					if (zl[0] as Vector2).distance_to(Vector2(x, z)) < float(zl[1]):
+						pris = true
+						break
+				if pris:
 					continue
 			else:
 				# un rocher flotte au-dessus du vide (ou près du bord)

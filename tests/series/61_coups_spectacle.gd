@@ -90,7 +90,7 @@ func _cercles221(depuis221: int) -> int:
 	var liste221: Array = combat_fx_v129._fx
 	for i221 in range(depuis221, liste221.size()):
 		var noeud221: Variant = (liste221[i221] as Dictionary).get("node")
-		if noeud221 is MeshInstance3D and is_instance_valid(noeud221) and (noeud221 as MeshInstance3D).has_meta("mat"):
+		if is_instance_valid(noeud221) and noeud221 is MeshInstance3D and (noeud221 as MeshInstance3D).has_meta("mat"):
 			var mat221: StandardMaterial3D = (noeud221 as MeshInstance3D).get_meta("mat") as StandardMaterial3D
 			if mat221 != null and mat221.albedo_texture == combat_fx_v129.ring_tex():
 				n221 += 1
@@ -158,7 +158,7 @@ func _serie() -> void:
 	var obj221: Array = cp221.dernier.get("impact", [])
 	var jets221: int = 0
 	for objet221 in obj221:
-		if objet221 is GPUParticles3D and (objet221 as GPUParticles3D).get_parent() == mg221:
+		if is_instance_valid(objet221) and objet221 is GPUParticles3D and (objet221 as GPUParticles3D).get_parent() == mg221:
 			jets221 += 1
 	_ok(jets221 >= 1, "les éclats sont des particules de la carte graphique (%d jet)" % jets221)
 	await _att(0.7)
@@ -167,9 +167,10 @@ func _serie() -> void:
 	# --- un coup critique : deux entailles en croix, une vague au sol
 	var c0_221: int = _lances221("critique")
 	var sol0_221: int = 0
+	var avant221: Dictionary = {}
 	for c221 in mg221.get_children():
 		if c221 is MeshInstance3D and not c221.is_queued_for_deletion():
-			sol0_221 += 1
+			avant221[c221.get_instance_id()] = true
 	var bas221: Vector3 = _pos() + f221 * 1.6
 	bas221.y = _height_at(bas221.x, bas221.z) + 0.9
 	fx221.impact(bas221, true, "epee_naine", from221)
@@ -182,7 +183,7 @@ func _serie() -> void:
 		_ok(absf(x1_221.dot(x2_221)) < 0.6, "elles se croisent (%.0f°)" % rad_to_deg(acos(clampf(absf(x1_221.dot(x2_221)), 0.0, 1.0))))
 	var sol1_221: int = 0
 	for c221 in mg221.get_children():
-		if c221 is MeshInstance3D and not c221.is_queued_for_deletion():
+		if c221 is MeshInstance3D and not c221.is_queued_for_deletion() and not avant221.has(c221.get_instance_id()):
 			sol1_221 += 1
 	_ok(sol1_221 >= sol0_221 + 2, "un éclat et une vague au sol (%d objets de plus)" % (sol1_221 - sol0_221))
 	await _att(0.8)
@@ -228,7 +229,7 @@ func _serie() -> void:
 		var s0_221: float = grand221.scale.x
 		var sillage221: GPUParticles3D = null
 		for ob221 in cp221.dernier.get("lame", []):
-			if ob221 is GPUParticles3D and not (ob221 as GPUParticles3D).one_shot:
+			if is_instance_valid(ob221) and ob221 is GPUParticles3D and not (ob221 as GPUParticles3D).one_shot:
 				sillage221 = ob221
 		_ok(sillage221 != null and sillage221.emitting and grand221.has_node("Attache_magie"), "un jet de poussière de lumière la suit : son sillage")
 		await _att(0.2)
