@@ -207,6 +207,21 @@ func lacher_rover() -> void:
 		rover.lacher()
 
 
+## V229 : envoyé chez nous d'un coup (le mode testeur, un réveil) alors qu'on était sur Ysmara : sans cela,
+## notre monde restait endormi et Ysmara affichée — les deux planètes se mélangeaient. On rentre pour de bon :
+## Ysmara se range, notre monde se réveille, le vaisseau nous attend à Astralys.
+func envoye_v229(at: Vector3) -> void:
+	if lieu != "ysmara" or Vector2(at.x, at.z).length() > 5000.0 or at.y < -200.0:
+		return
+	lieu = "terre"
+	montrer_ysmara(false)
+	reveiller_terre()
+	_poser_a_astralys()
+	if voyage.terre != null:
+		voyage.terre.visible = false
+	print("ILE_MANGA_V229: envoyé chez nous depuis Ysmara (", at.round(), ") : notre monde se réveille")
+
+
 func rappeler_rover() -> void:
 	if rover == null or en_rover():
 		return

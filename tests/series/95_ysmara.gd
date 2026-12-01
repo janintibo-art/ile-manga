@@ -49,6 +49,8 @@ func _serie() -> void:
 		await _att(0.25)
 		t222 += 0.25
 	Engine.time_scale = 1.0
+	# (Ysmara s'affiche à l'image qui suit le sommeil de notre monde : on la laisse passer)
+	await _images(3)
 	_ok(ys.terre_endormie(), "au saut, notre monde s'endort (%d morceaux)" % ys._endormis.size())
 	_ok(v222.global_position.y > 3000.0, "c'était haut dans le ciel (%.0f m)" % v222.global_position.y)
 	if elfes222 != null:

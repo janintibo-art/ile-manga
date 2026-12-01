@@ -255,6 +255,17 @@ func _serie() -> void:
 		_ok(meme225.process_mode != Node.PROCESS_MODE_DISABLED and not veille_v218.lents.has(meme225.get_instance_id()), "au deuxième voyage : la veille l'a rendue avant de s'endormir (elle vit, elle n'est pas figée)")
 		ys225.load_data({"lieu": "terre", "voyages": 2})
 		await _att(0.4)
+	# --- V229 : envoyé chez nous d'un coup depuis Ysmara (le mode testeur) : les deux mondes ne se mélangent pas
+	ys225.load_data({"lieu": "ysmara", "voyages": 2})
+	await _att(0.6)
+	ys225.monter_rover()
+	await _att(0.3)
+	_ok(ys225.lieu == "ysmara" and ys225.terre_endormie() and ys225.en_rover(), "sur Ysmara, au volant : notre monde dort")
+	place_player_v35(Vector3(2.0, _height_at(2.0, 8.0) + 0.3, 8.0), Vector3(0, 0, -1))
+	await _att(0.5)
+	_ok(ys225.lieu == "terre" and not ys225.terre_endormie(), "téléporté au village depuis Ysmara : on est chez nous, notre monde est réveillé")
+	_ok(not ys225.sol.visible and not ys225.ciel.visible and not rv225.is_visible_in_tree() and not ys225.en_rover(), "et Ysmara est rangée (le sol, le ciel, le Bourlingueur), on a lâché le volant")
+	_ok(_pos().distance_to(Vector3(2.0, _pos().y, 8.0)) < 3.0, "on est bien au village")
 	ys225.load_data({})
 	# (le réglage d'avant l'essai, et le fichier tel qu'il était)
 	if choisi_avant225:

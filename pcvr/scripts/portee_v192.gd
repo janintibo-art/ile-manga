@@ -80,19 +80,26 @@ func _regler_nappe(g: MultiMeshInstance3D) -> void:
 			get_tree().create_timer(3.0).timeout.connect(_regler.bind(g))
 		return
 	var boite: AABB = mm.mesh.get_aabb()
+	# (V229 : toute la nappe lue en UNE fois — lire les pièces une à une fait attendre le second cœur à
+	# chaque appel : des milliers d'attentes au chargement)
+	var tampon: PackedFloat32Array = mm.buffer
+	var pas_f: int = 12 + (4 if mm.use_colors else 0) + (4 if mm.use_custom_data else 0)
+	if mm.transform_format != MultiMesh.TRANSFORM_3D or tampon.size() < nb * pas_f:
+		return
 	var pas: int = maxi(1, nb / 1500)
 	var etendue := AABB()
 	var premier: bool = true
 	var echelle: float = 0.0
 	var i: int = 0
 	while i < nb:
-		var t: Transform3D = mm.get_instance_transform(i)
-		echelle = maxf(echelle, t.basis.get_scale().abs()[t.basis.get_scale().abs().max_axis_index()])
+		var o: int = i * pas_f
+		var origine := Vector3(tampon[o + 3], tampon[o + 7], tampon[o + 11])
+		echelle = maxf(echelle, maxf(Vector3(tampon[o], tampon[o + 4], tampon[o + 8]).length(), maxf(Vector3(tampon[o + 1], tampon[o + 5], tampon[o + 9]).length(), Vector3(tampon[o + 2], tampon[o + 6], tampon[o + 10]).length())))
 		if premier:
-			etendue = AABB(t.origin, Vector3.ZERO)
+			etendue = AABB(origine, Vector3.ZERO)
 			premier = false
 		else:
-			etendue = etendue.expand(t.origin)
+			etendue = etendue.expand(origine)
 		i += pas
 	# (sans carte graphique — les essais — le moteur ne rend pas la place des pièces : on ne règle rien)
 	if nb > 1 and etendue.size == Vector3.ZERO:

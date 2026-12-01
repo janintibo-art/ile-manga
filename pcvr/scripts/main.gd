@@ -1101,7 +1101,7 @@ func _init_native_xr() -> void:
 			(native_vr as OpenXRInterface).vrs_min_radius = 32.0
 			(native_vr as OpenXRInterface).vrs_strength = 0.6
 		print("ILE_MANGA_V199: rendu fovéal (bord de l'image allégé, centre net)")
-		print("ILE_MANGA_V199: préparation de l'image sur un second cœur : ", int(ProjectSettings.get_setting_with_override("rendering/driver/threads/thread_model")) == 2)
+		print("ILE_MANGA_V199: préparation de l'image sur un second cœur : ", str(ProjectSettings.get_setting("rendering/driver/threads/thread_model", 0)) == "2" or ("separate" in OS.get_cmdline_args() and "--render-thread" in OS.get_cmdline_args()))
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		pc_camera.current = false
 		pc_root.visible = false
@@ -3472,6 +3472,8 @@ func place_player_v35(at: Vector3, facing: Vector3) -> void:
 	# V225 : pareil au volant du Bourlingueur, sur Ysmara
 	if planete_v222 != null and planete_v222.en_rover():
 		planete_v222.lacher_rover()
+	if planete_v222 != null:
+		planete_v222.envoye_v229(at)
 	if xr_active:
 		var head: Vector3 = xr_camera.global_position
 		var head_offset := Vector3(head.x - xr_origin.global_position.x, 0.0, head.z - xr_origin.global_position.z)

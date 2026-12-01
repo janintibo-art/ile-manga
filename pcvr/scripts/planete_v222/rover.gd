@@ -43,6 +43,11 @@ var poussiere: CPUParticles3D
 var _nuit: float = 0.0
 var _tour: float = 0.0
 var _penche: Basis = Basis.IDENTITY
+## V229 : le cap de la vue dans le casque, tenu ici. Avant, on le relisait chaque image sur la vue elle-même :
+## dès qu'elle penchait (sensations fortes, extrêmes), la lecture était faussée d'un rien, l'erreur
+## s'ajoutait d'image en image, et l'on tournait sur son siège. Et en montant, on gardait le sens dans
+## lequel on était arrivé : on se retrouvait assis de travers.
+var _cap_vue: float = 0.0
 var _dit_t: float = 0.0
 var _a_vr: bool = true
 var _cam_avant: float = 1.0
@@ -474,6 +479,8 @@ func monter() -> void:
 		h.cam_distance = 1.6
 	main.sfx("atterrissage", global_position, -8.0)
 	if bool(main.xr_active):
+		# assis face à la route : le regard dans l'axe du 4x4, où que l'on regardait en montant
+		_cap_vue = cap - float(main.xr_camera.rotation.y)
 		planete.dire("Le Bourlingueur. Stick gauche : avancer, reculer, tourner ; gâchette droite : turbo. Bouton A : descendre. Pour les grands sauts : les dunes du désert de cristal, au sud.", 7.0)
 	else:
 		planete.dire("Le Bourlingueur. Z, S : avancer, reculer ; Q, D : tourner ; Maj : turbo. E : descendre. Pour les grands sauts : les dunes du désert de cristal, au sud.", 7.0)
@@ -614,7 +621,7 @@ func avancer(delta: float) -> void:
 	poussiere.emitting = absf(vitesse) > 2.5 and not en_l_air
 	lampe.visible = conduit and _nuit > 0.5
 	if tourne != 0.0 and conduit and bool(main.xr_active):
-		main.xr_origin.rotation.y += tourne
+		_cap_vue += tourne
 
 
 ## La hauteur : au sol il suit le terrain ; s'il file plus haut que le sol ne le porte (une bosse prise
@@ -692,7 +699,7 @@ func _placer_conducteur() -> void:
 			_secoue = 0.0
 	if bool(main.xr_active):
 		# la vue penche avec le véhicule selon les sensations (0 : l'horizon reste droit)
-		var yaw: float = main.xr_origin.rotation.y
+		var yaw: float = _cap_vue
 		var penche: Basis = Basis.IDENTITY
 		var inc: float = Sensations.p("inclinaison")
 		if inc > 0.0:
@@ -720,7 +727,7 @@ func _redresser() -> void:
 	_tete_y = 0.0
 	_secoue = 0.0
 	if main != null and bool(main.get("xr_active")) and main.get("xr_origin") != null:
-		main.xr_origin.rotation = Vector3(0.0, main.xr_origin.rotation.y, 0.0)
+		main.xr_origin.rotation = Vector3(0.0, _cap_vue, 0.0)
 
 
 ## Au repos (personne au volant) : il finit de s'arrêter. La nuit : les phares et les feux brillent plus.
