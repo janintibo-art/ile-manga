@@ -9,6 +9,7 @@ signal resume_requested
 const Saves = preload("res://scripts/save_manager.gd")
 const Langue = preload("res://scripts/langue_v104.gd")
 const Public = preload("res://scripts/public_v111.gd")
+const Sensations = preload("res://scripts/sensations_v225.gd")
 ## V111 : au début d'une nouvelle partie (ou en reprenant une partie si rien n'a encore été choisi),
 ## le menu demande la version : Tout public ou Public averti. [action, emplacement] en attente.
 const PUBLIC_CHOIX := ["Tout public  —  sans alcool, pour toute la famille", "Public averti  —  rhum, grog, insultes salées, bagarres plus rudes"]
@@ -279,6 +280,11 @@ func _show_view(which: String) -> void:
 		options.append_array(PUBLIC_CHOIX)
 		options.append("Retour")
 		selection = 1 if Public.averti() else 0
+	elif view == "sensations":
+		# V225 : juste après la version, les sensations (le mal de mer, au choix)
+		options.append_array(Sensations.CHOIX)
+		options.append("Retour")
+		selection = Sensations.NIVEAUX.find(Sensations.niveau)
 	elif view == "settings":
 		# V51 : volumes de la musique, des bruitages et des ambiances
 		var mu: Node = _music()
@@ -290,6 +296,8 @@ func _show_view(which: String) -> void:
 		options.append(_version_option())
 		# V126 : la luminosité (pour les lieux sombres : château, donjons, nuit)
 		options.append(Lumi126.libelle())
+		# V225 : les sensations (en voiture, en vol : la vue penche, ça secoue)
+		options.append(Sensations.libelle())
 		# V199 : en VR, la vue dans la peau du héros ou de dehors
 		var vue: Variant = get_parent().get("vue_v199") if get_parent() != null else null
 		if xr_mode and vue != null:
@@ -316,6 +324,8 @@ func _redraw() -> void:
 		var lines: PackedStringArray = PackedStringArray(["LES MONDES DE TRAVERS  •  " + _version_v21(), "", Langue.t("6 emplacements de sauvegarde"), ""])
 		if view == "public":
 			lines = PackedStringArray(["LES MONDES DE TRAVERS  •  " + _version_v21(), "", Langue.t("Quelle version du jeu ?"), ""])
+		elif view == "sensations":
+			lines = PackedStringArray(["LES MONDES DE TRAVERS  •  " + _version_v21(), "", Langue.t("Quelles sensations ?"), ""])
 		vr_text.text = "\n".join(lines)
 		# V199 : une ligne par choix, la barre dorée derrière le choix en cours
 		for i in range(vr_rangees.size()):
@@ -331,7 +341,7 @@ func _redraw() -> void:
 			n.queue_free()
 		heading.text = {"home": "✦  LES MONDES DE TRAVERS  ✦", "new": "✦  NOUVELLE PARTIE  ✦", "load": "✦  CHARGER UNE PARTIE  ✦",
 			"save": "✦  SAUVEGARDER  ✦", "delete": "✦  EFFACER UNE SAUVEGARDE  ✦", "settings": "✦  PARAMÈTRES  ✦", "confirm": "✦  ÊTES-VOUS SÛR ?  ✦",
-			"public": "✦  QUELLE VERSION ?  ✦"}.get(view, "✦  LES MONDES DE TRAVERS  ✦")
+			"public": "✦  QUELLE VERSION ?  ✦", "sensations": "✦  QUELLES SENSATIONS ?  ✦"}.get(view, "✦  LES MONDES DE TRAVERS  ✦")
 		frame.modulate.a = 0.84
 		for i in range(options.size()):
 			var choice: String = options[i]
@@ -358,7 +368,7 @@ func _redraw() -> void:
 			footer.text = "6 emplacements  •  F5 : sauvegarde rapide"
 			footer.add_theme_color_override("font_color", Color(0.82, 0.79, 0.64))
 			list_box.add_child(footer)
-		if view == "public":
+		if view == "public" or view == "sensations":
 			var note_p := Label.new()
 			note_p.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			note_p.text = "Tu pourras changer d'avis dans les Paramètres."
@@ -436,6 +446,12 @@ func _activate(index: int) -> void:
 			_show_view("settings")
 			selection = keep2
 			_redraw()
+		elif action.begins_with("Sensations : "):
+			Sensations.choisir(Sensations.suivant())
+			var keep225: int = index
+			_show_view("settings")
+			selection = keep225
+			_redraw()
 		elif action.begins_with("Luminosité : "):
 			Lumi126.suivante(get_parent())
 			var keep3: int = index
@@ -491,10 +507,25 @@ func _activate(index: int) -> void:
 			return
 		Public.choisir("averti" if index == 1 else "tout")
 		Langue.choisir(Langue.code, false)
+		# V225 : puis les sensations (pour une nouvelle partie, ou tant qu'on ne les a jamais choisies)
+		if _apres_public.size() == 2 and (bool(_apres_public[1]) or not Sensations.choisi):
+			_show_view("sensations")
+			return
 		var todo: Array = _apres_public
 		_apres_public = []
 		if todo.size() == 2:
 			_load_or_create(int(todo[0]), bool(todo[1]))
+		else:
+			_show_view("home")
+	elif view == "sensations":
+		if index >= Sensations.CHOIX.size():
+			_show_view("public")
+			return
+		Sensations.choisir(Sensations.NIVEAUX[index])
+		var todo225: Array = _apres_public
+		_apres_public = []
+		if todo225.size() == 2:
+			_load_or_create(int(todo225[0]), bool(todo225[1]))
 		else:
 			_show_view("home")
 	elif view == "confirm":

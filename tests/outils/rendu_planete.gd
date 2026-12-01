@@ -50,6 +50,12 @@ var VUES: Array = [
 	["haut", Vector3(0, 1600, 2900), Vector3(0, 0, 0), 10.0, 0.0],
 	["espace", Vector3(0, 5200, 7200), Vector3(0, 0, 0), 10.0, 1.0],
 	["vaisseau", Vector3(14, 3, 16), Vector3(0, 3, 0), 16.5, 0.0],
+	["vaisseau_dedans", Vector3(0, 0, 0), Vector3(0, 0, 0), 16.5, 0.0],
+	["vaisseau_dessous", Vector3(0, 0, 0), Vector3(0, 0, 0), 10.5, 0.0],
+	["rover", Vector3(0, 0, 0), Vector3(0, 0, 0), 15.5, 0.0],
+	["rover_arriere", Vector3(0, 0, 0), Vector3(0, 0, 0), 10.5, 0.0],
+	["rover_volant", Vector3(0, 0, 0), Vector3(0, 0, 0), 11.0, 0.0],
+	["rover_nuit", Vector3(0, 0, 0), Vector3(0, 0, 0), 23.0, 0.0],
 	["voyage_terre", Vector3(0, 14000, -3500), Vector3(311, 0, -7505), 10.0, 1.0],
 	["voyage_arrivee", Vector3(0, 2400, 1100), Vector3(0, 0, 0), 10.0, 0.0],
 	["mycelia", Vector3(-865, 5, 84), Vector3(-950, 9, 80), 17.5, 0.0],
@@ -65,6 +71,19 @@ var VUES: Array = [
 	["anneaux", Vector3(0, 950, 300), Vector3(0, 0, 0), 12.0, 0.0],
 	["anneaux_pres", Vector3(150, 25, 880), Vector3(380, 30, 1250), 12.0, 0.0],
 ]
+
+
+class FaussePlanete extends Node3D:
+	var sol: Node3D
+	var CENTRE: Vector3
+	var construite: bool = true
+	func hauteur(x: float, z: float) -> float:
+		return sol.hauteur(x, z)
+	func dire(_t: String, _s: float = 0.0) -> void:
+		pass
+
+
+var rover: Node3D
 
 
 func _initialize() -> void:
@@ -111,6 +130,14 @@ func _initialize() -> void:
 	while not voyage.carte_terre_prete:
 		voyage.preparer_terre(50.0)
 	voyage.terre.visible = true
+	var fp := FaussePlanete.new()
+	fp.sol = sol
+	fp.CENTRE = CENTRE
+	monde.add_child(fp)
+	rover = load("res://scripts/planete_v222/rover.gd").new()
+	monde.add_child(rover)
+	rover.setup(fp, fm)
+	rover.poser(CENTRE.x + 13.0, CENTRE.z - 6.0, 0.5)
 	var we := WorldEnvironment.new()
 	we.environment = ciel.env
 	monde.add_child(we)
@@ -158,7 +185,7 @@ func _vues() -> void:
 	for i in 5:
 		await process_frame
 	for v in VUES:
-		if quoi != "tout" and quoi != str(v[0]):
+		if quoi != "tout" and not (str(v[0]) in quoi.split(",")):
 			continue
 		# (les vues « anneaux » : un diagnostic, chaque anneau du sol d'une couleur ; seulement sur demande)
 		if quoi == "tout" and str(v[0]).begins_with("anneaux"):
@@ -174,6 +201,31 @@ func _vues() -> void:
 		var c: Vector3 = CENTRE + cible
 		if str(v[0]) == "vaisseau":
 			voyage.vaisseau.global_transform = Transform3D(Basis(Vector3.UP, 0.6), CENTRE + Vector3(0, 8, 0))
+		var nom: String = str(v[0])
+		if nom.begins_with("vaisseau_"):
+			var vt := Transform3D(Basis(Vector3.UP, 0.6), CENTRE + Vector3(0, 8, 0))
+			voyage.vaisseau.global_transform = vt
+			voyage.vaisseau.puissance = 0.2
+			voyage.vaisseau.animer(0.4)
+			if nom == "vaisseau_dedans":
+				p = vt * Vector3(0.5, 3.35, 2.2)
+				c = vt * Vector3(-0.1, 2.5, -1.5)
+			else:
+				p = vt * Vector3(5.0, -0.1, 12.5)
+				c = vt * Vector3(0, 1.2, 2.0)
+		if nom.begins_with("rover"):
+			var rt: Transform3D = rover.global_transform
+			if nom == "rover_volant":
+				p = rt * Vector3(-0.48, 1.95, 0.5)
+				c = rt * Vector3(-0.2, 1.3, -6.0)
+			elif nom == "rover_arriere":
+				p = rt * Vector3(-4.2, 2.4, 5.2)
+				c = rt * Vector3(0, 1.1, 0)
+			else:
+				p = rt * Vector3(4.6, 2.0, -5.0)
+				c = rt * Vector3(0, 1.0, 0)
+			rover.tick(0.03, 1.0 if nom == "rover_nuit" else 0.0)
+			rover.lampe.visible = nom == "rover_nuit"
 		ciel.espace = float(v[4])
 		ciel.regler(float(v[3]))
 		sol.regler_nuit(1.0 - ciel.jour)

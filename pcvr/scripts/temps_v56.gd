@@ -20,6 +20,7 @@ const FOG_NIGHT := Color(0.045, 0.06, 0.1)
 ## V121 : Sombreval, la ville morte : un ciel bas, une lumière blafarde, une brume gris-vert
 const FOG_SOMBRE := Color(0.2, 0.23, 0.21)
 var sombre: float = 0.0                 # 0 ailleurs, 1 au cœur de Sombreval (réglé par sombreval_v121)
+var eclat: float = 0.0                  # V225 : 0 ailleurs, 1 le jour à Astralys (on y baisse la lumière)
 
 var main: Node
 var hour: float = 9.0
@@ -184,6 +185,15 @@ func apply() -> void:
 			else:
 				sun.light_energy = MOON_ENERGY * moon_k
 				sun.light_color = Color(0.62, 0.72, 1.0)
+			# V225 : à Astralys (la cité blanche, à 380 m dans le ciel), le plein soleil brûlait le sol et les
+			# dômes : tout virait au blanc, les couleurs étaient fades (vu dans le casque et sur les photos du
+			# PC). Là-haut, le jour, le soleil et le ciel éclairent un tiers de moins.
+			eclat = 0.0
+			if main != null and main.has_method("_player_pos_v27"):
+				var pj: Vector3 = main._player_pos_v27()
+				eclat = smoothstep(480.0, 300.0, Vector2(pj.x + 820.0, pj.z + 760.0).length()) * smoothstep(250.0, 330.0, pj.y) * clampf(w_day + w_dusk * 0.6, 0.0, 1.0)
+			if eclat > 0.0 and use_sun:
+				sun.light_energy *= 1.0 - 0.34 * eclat
 			if sombre > 0.0:
 				sun.light_energy *= 1.0 - 0.62 * sombre
 				sun.light_color = sun.light_color.lerp(Color(0.72, 0.78, 0.8), 0.7 * sombre)
@@ -197,7 +207,7 @@ func apply() -> void:
 				var fo: Node = main.get("foret_v52")
 				if fo != null:
 					fk = float(fo.k)
-				env.ambient_light_energy = _amb_base * (1.0 + 1.6 * fk) * (1.0 + 2.4 * w_night + 0.6 * w_dusk) * (1.0 - 0.35 * sombre)
+				env.ambient_light_energy = _amb_base * (1.0 + 1.6 * fk) * (1.0 + 2.4 * w_night + 0.6 * w_dusk) * (1.0 - 0.35 * sombre) * (1.0 - 0.38 * eclat)
 	if sky_mat != null:
 		sky_mat.set_shader_parameter("day", w_day)
 		sky_mat.set_shader_parameter("dusk", w_dusk)

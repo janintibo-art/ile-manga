@@ -19,6 +19,7 @@ mkdir -p "$COPIE/pcvr/scripts/givres_v224" "$COPIE/pcvr/shaders/givres_v224"
 cp "$SOURCE"/pcvr/scripts/givres_v224/*.gd "$COPIE/pcvr/scripts/givres_v224/"
 cp "$SOURCE"/pcvr/shaders/givres_v224/*.gdshader "$COPIE/pcvr/shaders/givres_v224/"
 [ -f "$SOURCE/pcvr/scripts/pnj/givres_habitants_v224.gd" ] && cp "$SOURCE/pcvr/scripts/pnj/givres_habitants_v224.gd" "$COPIE/pcvr/scripts/pnj/"
+cp "$SOURCE/pcvr/scripts/sensations_v225.gd" "$COPIE/pcvr/scripts/"
 cp "$SOURCE/tests/outils/rendu_planete.gd" "$COPIE/pcvr/rendu_planete.gd"
 cd "$COPIE" && flock /tmp/godot77.lock timeout "${DELAI:-900}" xvfb-run -a -s "-screen 0 1280x800x24" "$GODOT" --path pcvr \
   --rendering-method gl_compatibility --rendering-driver opengl3 --resolution "${TAILLE:-960x540}" --audio-driver Dummy --fixed-fps 30 \

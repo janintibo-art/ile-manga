@@ -20,8 +20,10 @@ const Voyage = preload("res://scripts/planete_v222/voyage.gd")
 const Decor = preload("res://scripts/planete_v222/decor.gd")
 const Nyctals = preload("res://scripts/planete_v222/nyctals.gd")
 const Givres = preload("res://scripts/planete_v222/givres.gd")
+const Rover = preload("res://scripts/planete_v222/rover.gd")
 const CENTRE := Vector3(0.0, 0.0, 8000.0)
 const AIRE := Vector3(0.0, 8.0, 8000.0)          # l'aire d'atterrissage, au cœur du cratère
+const GARAGE := Vector3(13.0, 0.0, 7994.0)       # V225 : là où le Bourlingueur (le 4x4 lunaire) attend, près du vaisseau
 ## Ce qui reste éveillé quand notre monde s'endort (les systèmes, pas les décors).
 const EVEILLES := ["Portee_v192", "Socle_VR_v205", "Joueur_ecran", "Heros_PC", "Physique_Quest3", "Physique_PC",
 	"Combat_v28", "Combat_fx_v129", "Magie_v219", "Coups_v221", "Coups_v141", "Indicateurs_v130", "Inventaire_v28",
@@ -42,6 +44,9 @@ var nyctals: Node3D                 # V223 : Mycélia et ses habitants
 var _nyctals_data: Dictionary = {}
 var givres: Node3D                  # V224 : Pogo-les-Glaces et ses habitants, le peuple du héros
 var _givres_data: Dictionary = {}
+var rover: Node3D                   # V225 : le Bourlingueur, le 4x4 lunaire
+var _rover_data: Dictionary = {}
+var _rover_inter: Dictionary = {}
 var voyage: Node3D
 var lieu: String = "terre"          # "terre", "aller", "ysmara", "retour"
 var voyages: int = 0
@@ -105,6 +110,14 @@ func register_interactions(d: Node) -> void:
 	d._interactions.append({"id": "ysmara_rentrer", "pos": AIRE + Vector3.UP * 0.6, "radius": 7.5,
 		"text": "E : monter dans le Vaisseau des Lumens (rentrer chez nous)", "vr": "Gâchette : rentrer chez nous",
 		"call": func(): me.demander_retour(), "when": func(): return me.lieu == "ysmara"})
+	# V225 : le Bourlingueur (ce point suit le 4x4 : voir _physics_process)
+	_rover_inter = {"id": "ysmara_rover", "pos": GARAGE + Vector3.UP * 8.6, "radius": 3.6,
+		"text": "E : monter dans le Bourlingueur (le 4x4 lunaire)", "vr": "Gâchette : conduire le Bourlingueur",
+		"call": func(): me.monter_rover(), "when": func(): return me.lieu == "ysmara" and me.rover != null and not me.rover.conduit}
+	d._interactions.append(_rover_inter)
+	d._interactions.append({"id": "ysmara_rover_appel", "pos": GARAGE + Vector3.UP * 8.6, "radius": 4.0,
+		"text": "E : faire revenir le Bourlingueur ici", "vr": "Gâchette : faire revenir le Bourlingueur",
+		"call": func(): me.rappeler_rover(), "when": func(): return me.lieu == "ysmara" and me.rover != null and not me.rover.conduit and me.rover.global_position.distance_to(me.garage()) > 40.0})
 
 
 func dire(texte: String, s: float = 6.0) -> void:
@@ -120,6 +133,49 @@ func sur_terre() -> bool:
 
 func en_voyage() -> bool:
 	return lieu == "aller" or lieu == "retour"
+
+
+# =================================================================== V225 : le Bourlingueur
+
+func en_rover() -> bool:
+	return rover != null and bool(rover.conduit)
+
+
+## Quelque chose porte le joueur (le vaisseau, le 4x4) : main appelle ride_tick à la place de la marche.
+func nous_porte() -> bool:
+	return en_voyage() or en_rover()
+
+
+func garage() -> Vector3:
+	return Vector3(GARAGE.x, hauteur(GARAGE.x, GARAGE.z), GARAGE.z)
+
+
+func monter_rover() -> void:
+	if rover == null or lieu != "ysmara" or en_rover():
+		return
+	var inv: Node = main.get("inventory_v28")
+	if inv != null and bool(inv.get("opened")):
+		inv.close()
+	rover.monter()
+
+
+func descendre_rover() -> void:
+	if en_rover():
+		rover.quitter()
+
+
+## Le joueur est envoyé ailleurs (un réveil, une téléportation) : le 4x4 reste où il est.
+func lacher_rover() -> void:
+	if en_rover():
+		rover.lacher()
+
+
+func rappeler_rover() -> void:
+	if rover == null or en_rover():
+		return
+	var g: Vector3 = garage()
+	rover.poser(g.x, g.z, 0.5)
+	dire("Un rayon de lumière, et le Bourlingueur est de retour au cratère.", 4.0)
 
 
 # =================================================================== partir, rentrer
@@ -156,6 +212,7 @@ func demander_retour() -> void:
 
 
 func _embarquer(vers_ysmara: bool) -> void:
+	lacher_rover()
 	lieu = "aller" if vers_ysmara else "retour"
 	voyages += 1
 	var inv: Node = main.get("inventory_v28")
@@ -217,7 +274,7 @@ func _on_arrive() -> void:
 		h.leave_ride()
 	_sur = pied
 	if vers_ysmara:
-		dire("Ysmara ! Le cratère des Arrivées. Au nord, la banquise et ses aurores ; à l'est, les récifs du vide ; au sud, le désert de cristal ; à l'ouest, la jungle qui luit la nuit. Le vaisseau t'attend ici pour rentrer.", 10.0)
+		dire("Ysmara ! Le cratère des Arrivées. Au nord, la banquise et ses aurores ; à l'est, les récifs du vide ; au sud, le désert de cristal ; à l'ouest, la jungle qui luit la nuit. Le vaisseau t'attend ici pour rentrer. Et le Bourlingueur, le 4x4 lunaire des Lumens, est garé juste à côté : il est à toi.", 10.0)
 	else:
 		dire("De retour à Astralys. Le Vaisseau des Lumens se repose sur son aire.", 5.0)
 
@@ -228,6 +285,12 @@ func endormir_terre() -> void:
 	if not _endormis.is_empty():
 		return
 	var t0: int = Time.get_ticks_msec()
+	# V225 : la veille (V218) s'endort avec notre monde. Les habitants qu'elle tenait « au ralenti » ne
+	# seraient plus jamais visités ni réveillés : au deuxième voyage, ceux d'Ysmara (mis au ralenti pendant
+	# qu'on était rentré chez nous) restaient figés, visage immobile. On les lui fait tous rendre d'abord.
+	var veille: Node = main.get("veille_v218")
+	if veille != null and veille.has_method("tout_reveiller"):
+		veille.tout_reveiller()
 	for c in main.get_children():
 		var nom: String = str(c.name)
 		if c == self or nom in EVEILLES or c is CanvasLayer or c is WorldEnvironment:
@@ -302,11 +365,17 @@ func construire() -> void:
 	givres.load_data(_givres_data)
 	givres.construire(sol, decor)
 	givres.register_interactions(main.get("donjon_v35"))
+	# V225 : le Bourlingueur attend près du vaisseau (ou là où on l'a laissé)
+	rover = Rover.new()
+	add_child(rover)
+	rover.setup(self, main)
 	ciel = Ciel.new()
 	ciel.name = "Ciel_ysmara"
 	add_child(ciel)
 	ciel.construire(_we.environment if _we != null else null, _soleil_terre, sol.bruit)
 	construite = true
+	rover.poser(GARAGE.x, GARAGE.z, 0.5)
+	rover.load_data(_rover_data)
 	print("ILE_MANGA_V222: Ysmara construite en %d ms" % (Time.get_ticks_msec() - t0))
 
 
@@ -320,6 +389,7 @@ func montrer_ysmara(oui: bool) -> void:
 	nyctals.visible = oui
 	nyctals.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
 	givres.visible = oui
+	rover.visible = oui
 	givres.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
 	ciel.visible = oui
 	if _we != null:
@@ -348,6 +418,9 @@ func reprend_hauteur(x: float, z: float) -> bool:
 
 ## Pendant le voyage : main l'appelle à la place des déplacements du héros.
 func ride_tick(delta: float) -> void:
+	if en_rover():
+		rover.ride_tick(delta)
+		return
 	if not voyage.en_cours:
 		return
 	if lieu == "aller" and not voyage.carte_terre_prete:
@@ -426,6 +499,8 @@ func _physics_process(delta: float) -> void:
 		givres.pas()
 	nyctals.tick(delta, p)
 	givres.tick(delta, p)
+	rover.tick(delta, 1.0 - ciel.jour)
+	_rover_inter["pos"] = rover.global_position + Vector3.UP * 0.9
 	ciel.espace = 0.0
 	_ciel_tick(delta)
 	# tombé dans le vide : on revient au dernier endroit sûr
@@ -458,6 +533,8 @@ func trouvailles() -> Dictionary:
 		t.merge(givres.trouvailles())
 	elif bool(_givres_data.get("recompense", false)):
 		t["etincelles_pogo"] = 1
+	if (rover != null and float(rover.parcouru) > 200.0) or float(_rover_data.get("parcouru", 0.0)) > 200.0:
+		t["bourlingueur"] = 1
 	return t
 
 
@@ -479,7 +556,8 @@ func serialize() -> Dictionary:
 	elif l == "retour":
 		l = "terre"
 	return {"lieu": l, "voyages": voyages, "nyctals": nyctals.serialize() if nyctals != null else _nyctals_data,
-		"givres": givres.serialize() if givres != null else _givres_data}
+		"givres": givres.serialize() if givres != null else _givres_data,
+		"rover": rover.serialize() if rover != null and construite else _rover_data}
 
 
 ## Après le chargement d'une partie : si elle a été sauvée sur Ysmara, on y retourne aussitôt.
@@ -493,6 +571,13 @@ func load_data(d: Dictionary) -> void:
 	_givres_data = gd if gd is Dictionary else {}
 	if givres != null:
 		givres.load_data(_givres_data)
+	var rd: Variant = d.get("rover", {})
+	_rover_data = rd if rd is Dictionary else {}
+	if rover != null:
+		rover.lacher()
+		if construite:
+			rover.poser(GARAGE.x, GARAGE.z, 0.5)
+			rover.load_data(_rover_data)
 	var l: String = str(d.get("lieu", "terre"))
 	if voyage.en_cours:
 		voyage.en_cours = false

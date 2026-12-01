@@ -17,19 +17,34 @@ float hash(vec2 p) {
 	return fract(p.x * p.y);
 }
 
-vec3 etoiles(vec3 d, float densite) {
-	vec2 uv = vec2(atan(d.x, d.z) / 6.2832 + 0.5, d.y * 0.5 + 0.5) * vec2(900.0, 450.0);
-	vec2 cel = floor(uv);
-	float h = hash(cel);
-	float seuil = 1.0 - densite;
+float hash3(vec3 p) {
+	p = fract(p * vec3(443.897, 441.423, 437.195));
+	p += dot(p, p.yzx + 19.19);
+	return fract((p.x + p.y) * p.z);
+}
+
+// V225 : un champ d'étoiles sur une grille en volume (pas d'étirement vers le zénith), une étoile au plus
+// par case, plus ou moins brillante, bleutée ou dorée, qui scintille. Avant, elles faisaient un seul point
+// d'écran et il y en avait six fois moins que dans le ciel de chez nous : on ne les voyait presque pas.
+vec3 champ(vec3 d, float cases, float seuil, float rayon) {
+	vec3 p = d * cases;
+	vec3 cel = floor(p);
+	float h = hash3(cel);
 	if (h < seuil) {
 		return vec3(0.0);
 	}
-	vec2 f = fract(uv) - 0.5 - (vec2(hash(cel + 7.1), hash(cel + 3.3)) - 0.5) * 0.6;
-	float p = smoothstep(0.22, 0.0, length(f));
-	float v = (h - seuil) / densite;
-	vec3 teinte = mix(vec3(0.7, 0.8, 1.0), vec3(1.0, 0.85, 0.7), hash(cel + 1.7));
-	return teinte * p * (0.4 + v * 2.5);
+	vec3 centre = cel + 0.5 + (vec3(hash3(cel + 7.1), hash3(cel + 3.3), hash3(cel + 5.7)) - 0.5) * 0.5;
+	float k = (h - seuil) / (1.0 - seuil);
+	float scint = 0.72 + 0.28 * sin(temps * (1.3 + h * 4.0) + h * 40.0);
+	float pt = smoothstep(rayon * (0.6 + k * 0.6), 0.0, length(p - centre));
+	vec3 teinte = mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.86, 0.68), hash3(cel + 1.7));
+	return teinte * pt * pt * (0.5 + k * k * 3.2) * scint;
+}
+
+vec3 etoiles(vec3 d, float esp) {
+	vec3 e = champ(d, 95.0, 0.9, 0.34) * 1.25 + champ(d, 210.0, 0.93, 0.3) * 0.8;
+	e += champ(d, 330.0, 0.9, 0.3) * 0.7 * esp;
+	return e;
 }
 
 void sky() {
@@ -46,7 +61,8 @@ void sky() {
 	c = mix(c, vec3(0.0), espace);
 	float nuitf = max(1.0 - jour, espace);
 	// les étoiles et la nébuleuse
-	c += etoiles(d, mix(0.012, 0.03, espace)) * nuitf * step(-0.05 + espace * -2.0, d.y);
+	float voit = max(smoothstep(0.75, 0.25, jour), espace);
+	c += etoiles(d, espace) * voit * smoothstep(-0.02 - espace * 2.0, 0.1 - espace * 2.0, d.y);
 	vec2 nu = vec2(atan(d.x, d.z) * 0.6, d.y * 1.4);
 	float neb = texture(bruit, nu * 0.35 + 0.1).r * texture(bruit, nu * 0.9 - 0.3).r;
 	c += mix(vec3(0.35, 0.1, 0.55), vec3(0.1, 0.4, 0.6), texture(bruit, nu * 0.2).r) * smoothstep(0.25, 0.6, neb) * nuitf * 0.5;

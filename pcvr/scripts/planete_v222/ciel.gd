@@ -39,7 +39,7 @@ func construire(modele_env: Environment, modele_soleil: DirectionalLight3D, brui
 	env.fog_light_color = Color(0.55, 0.42, 0.72)
 	env.fog_light_energy = 1.0
 	env.fog_sky_affect = 0.25
-	env.fog_aerial_perspective = 0.55
+	env.fog_aerial_perspective = 0.4
 	env.volumetric_fog_enabled = false
 	vespa = DirectionalLight3D.new()
 	vespa.name = "Vespa_ysmara"
@@ -82,8 +82,8 @@ func regler(h: float) -> void:
 	var j: float = jour * (1.0 - espace)
 	vespa.look_at_from_position(Vector3.ZERO, -d1, Vector3.UP if absf(d1.y) < 0.99 else Vector3.FORWARD)
 	ilo.look_at_from_position(Vector3.ZERO, -d2, Vector3.UP if absf(d2.y) < 0.99 else Vector3.FORWARD)
-	vespa.light_energy = maxf(0.0, smoothstep(-0.05, 0.2, d1.y)) * 1.25 + espace * 1.0
-	ilo.light_energy = maxf(0.0, smoothstep(-0.05, 0.2, d2.y)) * 0.35
+	vespa.light_energy = maxf(0.0, smoothstep(-0.05, 0.2, d1.y)) * 1.0 + espace * 1.0
+	ilo.light_energy = maxf(0.0, smoothstep(-0.05, 0.2, d2.y)) * 0.26
 	vespa.visible = vespa.light_energy > 0.01
 	ilo.visible = ilo.light_energy > 0.01
 	sky_mat.set_shader_parameter("dir_soleil", d1)
@@ -91,7 +91,7 @@ func regler(h: float) -> void:
 	sky_mat.set_shader_parameter("jour", jour)
 	sky_mat.set_shader_parameter("espace", espace)
 	# la nuit d'Ysmara n'est pas noire : la lune, les étoiles, les plantes qui luisent
-	env.ambient_light_energy = lerpf(0.45, 1.0, j)
+	env.ambient_light_energy = lerpf(0.45, 0.74, j)        # V225 : le jour d'Ysmara était trop clair, les couleurs fades
 	env.fog_light_color = Color(0.55, 0.42, 0.72).lerp(Color(0.08, 0.06, 0.16), 1.0 - jour)
 	env.fog_density = lerpf(0.00022, 0.0, espace)
 

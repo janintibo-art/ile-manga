@@ -1771,8 +1771,9 @@ func _physics_process(delta: float) -> void:
 		_sauve_a_part_v218 = false
 		if not SaveStore.tache_reussie_v218():
 			_show_message_v28("La sauvegarde a échoué (disque plein ou dossier protégé ?). Ta partie précédente est intacte.")
-	if planete_v222 != null and planete_v222.en_voyage():
-		# V222 : à bord du Vaisseau des Lumens, entre notre monde et Ysmara (il nous porte)
+	if planete_v222 != null and planete_v222.nous_porte():
+		# V222 : à bord du Vaisseau des Lumens, entre notre monde et Ysmara (il nous porte) ; V225 : ou au
+		# volant du Bourlingueur, le 4x4 lunaire d'Ysmara
 		planete_v222.ride_tick(delta)
 	elif aeronef_v76 != null and aeronef_v76.riding:
 		# V76 : à bord de son aéronef (de l'Alouette au Glisseur stellaire)
@@ -2695,6 +2696,10 @@ func _door_distance_v28() -> float:
 
 ## E : bateau (monter / débarquer), sinon ramasser l'objet le plus proche, sinon la porte.
 func _interact_v28() -> void:
+	# V225 : au volant du Bourlingueur, E : descendre
+	if planete_v222 != null and planete_v222.en_rover():
+		planete_v222.descendre_rover()
+		return
 	# V76 : à bord de l'aéronef, E demande à se poser
 	if aeronef_v76 != null and aeronef_v76.riding:
 		aeronef_v76.request_landing()
@@ -3464,6 +3469,9 @@ func place_player_v35(at: Vector3, facing: Vector3) -> void:
 		boat_v29.driving = false
 		boat_v29.speed = 0.0
 		boat_v29._spy_off_now()
+	# V225 : pareil au volant du Bourlingueur, sur Ysmara
+	if planete_v222 != null and planete_v222.en_rover():
+		planete_v222.lacher_rover()
 	if xr_active:
 		var head: Vector3 = xr_camera.global_position
 		var head_offset := Vector3(head.x - xr_origin.global_position.x, 0.0, head.z - xr_origin.global_position.z)
