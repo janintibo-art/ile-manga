@@ -61,6 +61,14 @@ static func spawn(parent: Node3D, main_node: Node, profile: Dictionary, pos: Vec
 			if profile.has("crayon"):
 				npc.free()
 				npc = (load("res://scripts/pnj/pnj_crayon_v101.gd") as Script).new()
+			# V227 : les peuples d'Ysmara, chez eux et dans leurs boutiques : les Givrés (le corps du héros),
+			# les Trognes (le gabarit, les oreilles, les crocs)
+			if profile.has("givre"):
+				npc.free()
+				npc = (load("res://scripts/pnj/pnj_givre_v224.gd") as Script).new()
+			elif profile.has("monstre"):
+				npc.free()
+				npc = (load("res://scripts/pnj/pnj_trogne_v227.gd") as Script).new()
 	parent.add_child(npc)
 	npc.setup(main_node, profile, {"ici": pos}, {"ici": []}, "ici")
 	var stub := Node.new()

@@ -22,6 +22,7 @@ const Brins = preload("res://scripts/planete_v222/brins.gd")
 const Airs = preload("res://scripts/planete_v222/airs.gd")
 const Nyctals = preload("res://scripts/planete_v222/nyctals.gd")
 const Givres = preload("res://scripts/planete_v222/givres.gd")
+const Trognes = preload("res://scripts/planete_v222/trognes.gd")
 const Rover = preload("res://scripts/planete_v222/rover.gd")
 const CENTRE := Vector3(0.0, 0.0, 8000.0)
 const AIRE := Vector3(0.0, 8.0, 8000.0)          # l'aire d'atterrissage, au cœur du cratère
@@ -32,7 +33,7 @@ const EVEILLES := ["Portee_v192", "Socle_VR_v205", "Joueur_ecran", "Heros_PC", "
 	"Heros_v28", "Dialogue_v31", "Trainee_v34", "Bruitages_v50", "Musique_v51", "Temps_v56", "Journal_v56",
 	"Teleportation_v58", "Progression_v63", "Pouvoirs_v63", "Bavardages_v65", "Sorts_v67", "Elements_v143",
 	"Cibles_v144", "Roue_v145", "Roue_armes_v220", "Testeur_v78", "Deblocage_v176", "Manette_v74", "Popularite_v120",
-	"Jeux_v147", "Chargement_v131", "Planete_v222"]
+	"Jeux_v147", "Chargement_v131", "Planete_v222", "Maisons_v81"]
 ## Éveillés, mais leurs décors s'endorment (ils tiennent des choses dont tout le jeu se sert).
 const EVEILLES_VIDES := {"Temple_englouti_v35": ["_vr_hint"]}
 ## Ces systèmes-là travaillent sur les décors de notre monde : ils s'endorment avec lui.
@@ -46,6 +47,8 @@ var nyctals: Node3D                 # V223 : Mycélia et ses habitants
 var _nyctals_data: Dictionary = {}
 var givres: Node3D                  # V224 : Pogo-les-Glaces et ses habitants, le peuple du héros
 var _givres_data: Dictionary = {}
+var trognes: Node3D                 # V227 : Grouillebourg, la ville des monstres (gobelins, ogres, trolls…)
+var _trognes_data: Dictionary = {}
 var airs: Node3D                    # V226 : les spores, le sable, les flocons, les lucioles
 var brins: Node3D                   # V226 : les petites choses du sol, autour du joueur
 var rover: Node3D                   # V225 : le Bourlingueur, le 4x4 lunaire
@@ -143,6 +146,36 @@ func en_voyage() -> bool:
 
 func en_rover() -> bool:
 	return rover != null and bool(rover.conduit)
+
+
+## V227 : vrai quand le joueur est dans une maison d'Ysmara (maisons_v81 : la pièce est bâtie ailleurs).
+func dedans() -> bool:
+	var mz: Variant = main.get("maisons_v81") if main != null else null
+	return mz != null and is_instance_valid(mz) and bool(mz.get("inside"))
+
+
+## Les portes d'une ville d'Ysmara, notées pour maisons_v81 : chaque maison (on entre chez son habitant),
+## puis ses boutiques ({door, out, metier, proprio, nom, enseigne}) et ses remises ({door, out, remise}).
+func noter_portes(ville: Node3D, style: String, boutiques: Array = [], style_boutique: String = "") -> void:
+	var KitV = load("res://scripts/azur_kit_v56.gd")
+	var B170V = load("res://scripts/boutiques_v170.gd")
+	for m in ville.maisons:
+		var nom: String = str(m["nom"])
+		if not (ville.points as Dictionary).has(nom):
+			continue
+		KitV.PORTES_V81.append({"door": ville.points[nom], "out": (m["face"] as Vector3).normalized(), "w": 7.6, "d": 7.0, "style": style,
+			"floors": 1, "owner": nom.trim_prefix("porte_"), "ysmara": true})
+	for b in boutiques:
+		var door: Vector3 = b["door"]
+		var out: Vector3 = b.get("out", ville.centre - door)
+		out.y = 0.0
+		if bool(b.get("remise", false)):
+			# (une remise : personne dedans ; ce que la ville y a entassé)
+			KitV.PORTES_V81.append({"door": door, "out": out.normalized(), "w": 6.4, "d": 5.8, "style": style, "floors": 1, "owner": "",
+				"histoire": "vide", "entrer": str(b.get("entrer", "E : entrer")), "ysmara": true})
+			continue
+		if B170V.porte(door, out, style_boutique if style_boutique != "" else style, str(b["metier"]), str(b["proprio"]), str(b["nom"]), str(b["enseigne"])):
+			(KitV.PORTES_V81[KitV.PORTES_V81.size() - 1] as Dictionary)["ysmara"] = true
 
 
 ## Quelque chose porte le joueur (le vaisseau, le 4x4) : main appelle ride_tick à la place de la marche.
@@ -285,6 +318,8 @@ func _process(_delta: float) -> void:
 				nyctals.pas()
 			elif givres != null and givres.en_attente() > 0:
 				givres.pas()
+			elif trognes != null and trognes.en_attente() > 0:
+				trognes.pas()
 			else:
 				_saut_etape = 5
 		_:
@@ -370,9 +405,11 @@ func _endormir(n: Node) -> void:
 
 func reveiller_terre() -> void:
 	for e in _endormis:
-		var n: Node = e[0]
-		if not is_instance_valid(n):
+		# (un morceau détruit pendant qu'on était sur Ysmara : on le saute, sinon tout le réveil s'arrête)
+		var v: Variant = e[0]
+		if not is_instance_valid(v):
 			continue
+		var n: Node = v
 		n.process_mode = int(e[1])
 		if int(e[2]) >= 0:
 			(n as Node3D).visible = int(e[2]) == 1
@@ -393,7 +430,9 @@ func terre_endormie() -> bool:
 ## tout est prêt. construire() les enchaîne d'un coup (un chargement de partie, les essais).
 var etapes_faites: int = 0
 var etapes_ms: Array = []           # [nom, ms] de chaque étape (la dernière construction)
-const ETAPES := ["sol_carte", "sol_grille", "decor", "brins", "airs", "mycelia_ville", "mycelia_gens", "pogo_ville", "pogo_gens", "rover", "ciel"]
+var _etape_ms: float = 0.0          # le temps déjà passé sur une étape faite en plusieurs images
+var _etape_pire: float = 0.0        # sa plus longue image
+const ETAPES := ["sol_carte", "sol_grille", "decor", "brins", "airs", "mycelia_ville", "mycelia_gens", "pogo_ville", "pogo_gens", "grouille_ville", "grouille_gens", "rover", "ciel"]
 
 
 func construire() -> void:
@@ -451,17 +490,38 @@ func construire_une_etape() -> bool:
 			nyctals.register_interactions(main.get("donjon_v35"))
 		"pogo_ville":
 			# V224 : la ville des Givrés, sur la banquise
-			givres = Givres.new()
-			add_child(givres)
-			givres.visible = false
-			givres.setup(main, self)
-			givres.load_data(_givres_data)
-			givres.construire(sol, decor)
+			# (V227 : en plusieurs images : tant qu'elle n'est pas finie, on reste sur cette étape)
+			if givres == null:
+				givres = Givres.new()
+				add_child(givres)
+				givres.visible = false
+				givres.setup(main, self)
+				givres.load_data(_givres_data)
+			if not givres.construire(sol, decor):
+				_etape_ms += float(Time.get_ticks_usec() - t0) / 1000.0
+				_etape_pire = maxf(_etape_pire, float(Time.get_ticks_usec() - t0) / 1000.0)
+				return true
 		"pogo_gens":
 			givres.register_interactions(main.get("donjon_v35"))
+		"grouille_ville":
+			# V227 : la ville des Trognes, dans le désert de cristal
+			# (en plusieurs images : tant qu'elle n'est pas finie, on reste sur cette étape)
+			if trognes == null:
+				trognes = Trognes.new()
+				add_child(trognes)
+				trognes.visible = false
+				trognes.setup(main, self)
+				trognes.load_data(_trognes_data)
+			if not trognes.construire(sol, decor):
+				_etape_ms += float(Time.get_ticks_usec() - t0) / 1000.0
+				_etape_pire = maxf(_etape_pire, float(Time.get_ticks_usec() - t0) / 1000.0)
+				return true
+		"grouille_gens":
+			trognes.register_interactions(main.get("donjon_v35"))
 			# (rien ne pousse sur les places des villes, ni sous le vaisseau)
 			brins.villes([Vector4(nyctals.ville.centre.x, nyctals.ville.centre.z, 74.0, 0.0),
-				Vector4(givres.ville.centre.x, givres.ville.centre.z, 78.0, 0.0), Vector4(AIRE.x, AIRE.z, 9.0, 0.0)])
+				Vector4(givres.ville.centre.x, givres.ville.centre.z, 103.0, 0.0), Vector4(AIRE.x, AIRE.z, 9.0, 0.0),
+				Vector4(trognes.ville.centre.x, trognes.ville.centre.z, 96.0, 0.0)])
 		"rover":
 			# V225 : le Bourlingueur attend près du vaisseau (ou là où on l'a laissé)
 			rover = Rover.new()
@@ -474,7 +534,10 @@ func construire_une_etape() -> bool:
 			add_child(ciel)
 			ciel.construire(_we.environment if _we != null else null, _soleil_terre, sol.bruit)
 			ciel.visible = false
-	etapes_ms.append([nom, float(Time.get_ticks_usec() - t0) / 1000.0])
+	_etape_pire = maxf(_etape_pire, float(Time.get_ticks_usec() - t0) / 1000.0)
+	etapes_ms.append([nom, float(Time.get_ticks_usec() - t0) / 1000.0 + _etape_ms, _etape_pire])
+	_etape_ms = 0.0
+	_etape_pire = 0.0
 	etapes_faites += 1
 	if etapes_faites >= ETAPES.size():
 		construite = true
@@ -507,6 +570,8 @@ func montrer_ysmara(oui: bool) -> void:
 	givres.visible = oui
 	rover.visible = oui
 	givres.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
+	trognes.visible = oui
+	trognes.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
 	ciel.visible = oui
 	if _we != null:
 		if oui:
@@ -596,6 +661,7 @@ func _ciel_tick(delta: float) -> void:
 	airs.regler_nuit(1.0 - ciel.jour)
 	nyctals.regler_nuit(1.0 - ciel.jour)
 	givres.regler_nuit(1.0 - ciel.jour)
+	trognes.regler_nuit(1.0 - ciel.jour)
 
 
 func _physics_process(delta: float) -> void:
@@ -606,6 +672,15 @@ func _physics_process(delta: float) -> void:
 	if lieu != "ysmara" or not construite:
 		return
 	var p: Vector3 = main._player_pos_v27() if main.has_method("_player_pos_v27") else Vector3.ZERO
+	# V227 : dans une maison (la pièce est bâtie ailleurs, loin sous le sol) : Ysmara attend dehors, telle
+	# quelle — ni le sol ni le décor ne suivent, le ciel ne touche pas à la lumière de la pièce, et l'on
+	# n'est pas « tombé dans le vide »
+	if dedans():
+		nyctals.tick(delta, _sur)
+		givres.tick(delta, _sur)
+		trognes.tick(delta, _sur)
+		rover.tick(delta, 1.0 - ciel.jour)
+		return
 	sol.suivre(p)
 	decor.suivre(p, 1.5)
 	brins.suivre(p)
@@ -613,6 +688,7 @@ func _physics_process(delta: float) -> void:
 	_naitre(delta)
 	nyctals.tick(delta, p)
 	givres.tick(delta, p)
+	trognes.tick(delta, p)
 	rover.tick(delta, 1.0 - ciel.jour)
 	_rover_inter["pos"] = rover.global_position + Vector3.UP * 0.9
 	ciel.espace = 0.0
@@ -641,8 +717,10 @@ func _naitre(delta: float) -> void:
 	_naissance_t = 0.2
 	if nyctals.en_attente() > 0:
 		nyctals.pas()
-	else:
+	elif givres.en_attente() > 0:
 		givres.pas()
+	else:
+		trognes.pas()
 
 
 ## Un retour à la vie, un chargement de partie… sur Ysmara : on y reste, au cratère.
@@ -661,6 +739,10 @@ func trouvailles() -> Dictionary:
 		t.merge(givres.trouvailles())
 	elif bool(_givres_data.get("recompense", false)):
 		t["etincelles_pogo"] = 1
+	if trognes != null:
+		t.merge(trognes.trouvailles())
+	elif bool(_trognes_data.get("recompense", false)):
+		t["rouages_grouillebourg"] = 1
 	if (rover != null and float(rover.parcouru) > 200.0) or float(_rover_data.get("parcouru", 0.0)) > 200.0:
 		t["bourlingueur"] = 1
 	return t
@@ -685,6 +767,7 @@ func serialize() -> Dictionary:
 		l = "terre"
 	return {"lieu": l, "voyages": voyages, "nyctals": nyctals.serialize() if nyctals != null else _nyctals_data,
 		"givres": givres.serialize() if givres != null else _givres_data,
+		"trognes": trognes.serialize() if trognes != null else _trognes_data,
 		"rover": rover.serialize() if rover != null and construite else _rover_data}
 
 
@@ -699,6 +782,10 @@ func load_data(d: Dictionary) -> void:
 	_givres_data = gd if gd is Dictionary else {}
 	if givres != null:
 		givres.load_data(_givres_data)
+	var td: Variant = d.get("trognes", {})
+	_trognes_data = td if td is Dictionary else {}
+	if trognes != null:
+		trognes.load_data(_trognes_data)
 	var rd: Variant = d.get("rover", {})
 	_rover_data = rd if rd is Dictionary else {}
 	if rover != null:
@@ -729,6 +816,7 @@ func load_data(d: Dictionary) -> void:
 		decor.tout_construire(p)
 		nyctals.tous_nes()
 		givres.tous_nes()
+		trognes.tous_nes()
 		_sur = p
 		if voyage.terre != null:
 			voyage.terre.visible = false

@@ -35,6 +35,7 @@ var brins: Node3D
 var voyage: Node3D
 var ville: Node3D
 var pogo: Node3D
+var grouille: Node3D
 var cam: Camera3D
 
 ## [nom, œil (par rapport au centre ; y : au-dessus du sol, ou absolu si > 900), cible, heure, espace]
@@ -74,6 +75,11 @@ var VUES: Array = [
 	["pogo_scene", Vector3(-115.5, 2.3, -850.5), Vector3(-120.5, 2.3, -865), 20.3, 0.0],
 	["pogo_haut", Vector3(-85, 55, -745), Vector3(-120, 0, -825), 10.0, 0.0],
 	["pogo_nuit", Vector3(-104, 2.4, -790), Vector3(-121, 5.0, -824), 23.0, 0.0],
+	["grouille_gueule", Vector3(478, 3.0, 652), Vector3(550, 8, 750), 15.0, 0.0],
+	["grouille_place", Vector3(520, 3.0, 720), Vector3(556, 4.0, 760), 11.0, 0.0],
+	["grouille_haut", Vector3(470, 60, 660), Vector3(550, 0, 750), 10.0, 0.0],
+	["grouille_bricole", Vector3(551, 2.6, 766), Vector3(548, 4.2, 786), 14.0, 0.0],
+	["grouille_nuit", Vector3(533, 3.0, 728), Vector3(552, 4.5, 753), 23.0, 0.0],
 	["pogo_gens", Vector3(-120.5, 1.5, -809.5), Vector3(-121.5, 1.25, -816), 13.0, 0.0],
 	["anneaux", Vector3(0, 950, 300), Vector3(0, 0, 0), 12.0, 0.0],
 	["anneaux_pres", Vector3(150, 25, 880), Vector3(380, 30, 1250), 12.0, 0.0],
@@ -122,11 +128,16 @@ func _initialize() -> void:
 	pogo = Pogo.new()
 	monde.add_child(pogo)
 	pogo.construire(sol)
-	decor.zones_libres.append([Vector2(pogo.centre.x, pogo.centre.z), 78.0])
+	decor.zones_libres.append([Vector2(pogo.centre.x, pogo.centre.z), 103.0])
+	grouille = load("res://scripts/planete_v222/grouillebourg.gd").new()
+	monde.add_child(grouille)
+	grouille.construire(sol)
+	decor.zones_libres.append([Vector2(grouille.centre.x, grouille.centre.z), 96.0])
+	print("RENDU Grouillebourg : %d points, %d places, %d portes, relief %s" % [grouille.points.size(), grouille.spots.size(), grouille.doors.size(), str(grouille.rouages_perdus)])
 	brins = load("res://scripts/planete_v222/brins.gd").new()
 	monde.add_child(brins)
 	brins.construire(sol)
-	brins.villes([Vector4(ville.centre.x, ville.centre.z, 74.0, 0.0), Vector4(pogo.centre.x, pogo.centre.z, 78.0, 0.0), Vector4(CENTRE.x, CENTRE.z, 9.0, 0.0)])
+	brins.villes([Vector4(ville.centre.x, ville.centre.z, 74.0, 0.0), Vector4(pogo.centre.x, pogo.centre.z, 103.0, 0.0), Vector4(CENTRE.x, CENTRE.z, 9.0, 0.0), Vector4(grouille.centre.x, grouille.centre.z, 96.0, 0.0)])
 	print("RENDU Pogo-les-Glaces : %d points, %d places, %d portes" % [pogo.points.size(), pogo.spots.size(), pogo.doors.size()])
 	_givres(monde)
 	ciel = Ciel.new()
@@ -255,6 +266,7 @@ func _vues() -> void:
 		brins.regler_nuit(1.0 - ciel.jour)
 		ville.regler_nuit(1.0 - ciel.jour)
 		pogo.regler_nuit(1.0 - ciel.jour)
+		grouille.regler_nuit(1.0 - ciel.jour)
 		print("RENDU décor : %d tuiles, %d choses, %d ms" % [decor.construites, decor.instances, Time.get_ticks_msec() - t1])
 		for k in 8:
 			ciel.avancer(1.0 / 30.0)

@@ -33,24 +33,34 @@ func setup(m: Node, p: Node) -> void:
 
 
 ## Construit la ville (une fois) et prépare la naissance des habitants.
-func construire(sol: Node, decor: Node) -> void:
-	if ville != null:
-		return
+var _ms: int = 0
+
+
+func construire(sol: Node, decor: Node) -> bool:
+	if ville != null and ville.construite:
+		return true
 	var t0: int = Time.get_ticks_msec()
-	ville = Ville.new()
-	ville.name = "Pogo"
-	add_child(ville)
-	ville.construire(sol)
+	if ville == null:
+		ville = Ville.new()
+		ville.name = "Pogo"
+		add_child(ville)
+	# (V227 : en plusieurs appels, un morceau à chaque fois ; vrai quand tout est fini)
+	if not ville.construire_etape(sol):
+		_ms += Time.get_ticks_msec() - t0
+		return false
 	# pas de glaçons sauvages dans la ville ni sur son allée
-	decor.zones_libres.append([Vector2(ville.centre.x, ville.centre.z), 78.0])
+	decor.zones_libres.append([Vector2(ville.centre.x, ville.centre.z), 103.0])
 	for k in range(5):
 		var a: Vector3 = ville.points["allee_%d" % k]
 		decor.zones_libres.append([Vector2(a.x, a.z), 9.0])
 	_poser_etincelles()
+	# V227 : on entre partout (chez chacun, au bar, dans les boutiques, dans les réserves)
+	planete.noter_portes(ville, "boucan", ville.portes_v227)
 	_eclat_soleil()
 	if ResourceLoader.exists(HABITANTS) and ResourceLoader.exists(PNJ):
 		_a_naitre = load(HABITANTS).all_profiles()
-	print("ILE_MANGA_V224: Pogo-les-Glaces construite en %d ms" % (Time.get_ticks_msec() - t0))
+	print("ILE_MANGA_V224: Pogo-les-Glaces construite en %d ms" % (_ms + Time.get_ticks_msec() - t0))
+	return true
 
 
 ## Un habitant naît à chaque appel (planete_v222 l'appelle à chaque image tant qu'il en reste).

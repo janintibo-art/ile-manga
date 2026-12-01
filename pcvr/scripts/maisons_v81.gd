@@ -529,6 +529,11 @@ func person(role: String, x: float, z: float, yaw: float, pose: String, nom: Str
 	if str(ctx.get("style", "")) == "moai":
 		var Mini = load("res://scripts/pnj/mini_moai_v88.gd")
 		return person_moai(nom if nom != "" else str(Mini.NOMS[(ctx["rng"] as RandomNumberGenerator).randi() % Mini.NOMS.size()]), x, z, yaw, pose, {"h": 0.75 if role in ["garcon", "fille"] else 1.0})
+	# V227 : sur Ysmara, les clients d'une boutique sont des gens de la ville (pas des gens de notre monde)
+	if bool(cur.get("ysmara", false)):
+		var fy: Node = _person_ysmara(x, z, yaw, pose)
+		if fy != null:
+			return fy
 	var prof: Dictionary = Gens.pick(str(ctx["style"]), role, ctx["rng"])
 	if nom == "":
 		nom = Gens.prenom(str(ctx["style"]), role, ctx["rng"])
@@ -538,6 +543,34 @@ func person(role: String, x: float, z: float, yaw: float, pose: String, nom: Str
 	var f: Node = Figurant.spawn(room, main, prof, R.P(x, y, z), face, pose)
 	people.append(f)
 	return f
+
+
+## V227 : un habitant de la ville d'Ysmara où est la porte (pas celui qui tient la boutique, pas deux fois
+## le même) ; null s'il n'en reste pas.
+func _person_ysmara(x: float, z: float, yaw: float, pose: String) -> Node:
+	var pl: Variant = main.get("planete_v222")
+	if pl == null:
+		return null
+	var pris: Array = [str(cur.get("proprio", "")), str(cur.get("owner", ""))]
+	for f0 in people:
+		if is_instance_valid(f0) and f0.get("npc") != null and is_instance_valid(f0.npc):
+			pris.append(str((f0.npc.get("profile") as Dictionary).get("id", "")))
+	for chef in [pl.get("nyctals"), pl.get("givres"), pl.get("trognes")]:
+		if chef == null or not is_instance_valid(chef) or not chef.contains(cur["door"]):
+			continue
+		var libres: Array = []
+		for h in chef.habitants:
+			if is_instance_valid(h) and not (str((h.get("profile") as Dictionary).get("id", "")) in pris):
+				libres.append(h)
+		if libres.is_empty():
+			return null
+		var n: Node = libres[(ctx["rng"] as RandomNumberGenerator).randi() % libres.size()]
+		var p: Dictionary = (n.get("profile") as Dictionary).duplicate(true)
+		var face: Vector3 = Basis(Vector3.UP, deg_to_rad(yaw)) * Vector3(0, 0, 1)
+		var f: Node = Figurant.spawn(room, main, p, R.P(x, 0.0, z), face, pose)
+		people.append(f)
+		return f
+	return null
 
 
 ## V88 : un petit Moaï (pnj/mini_moai_v88.gd), à la place d'un habitant ; x, z, yaw en repère de la pièce.

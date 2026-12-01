@@ -107,7 +107,7 @@ func _serie() -> void:
 	_ok(mc226 != null and mc226.albedo_texture != null and mc226.normal_texture != null and mc226.uv1_triplanar, "la coque du vaisseau a sa matière (plaques, relief)")
 
 	# --- la fluidité : Ysmara se construit par étapes, les tuiles et les collisions aussi
-	_ok(ys226.ETAPES.size() == 11 and ys226.etapes_ms.size() == 11, "Ysmara s'est construite en %d étapes" % ys226.etapes_ms.size())
+	_ok(ys226.ETAPES.size() == 13 and ys226.etapes_ms.size() == 13, "Ysmara s'est construite en %d étapes" % ys226.etapes_ms.size())
 	var dc226: Node3D = ys226.decor
 	var ou226: Vector3 = ys226.CENTRE + Vector3(-1100, 0, -300)
 	dc226._centre_vu = Vector2i(99999, 99999)
@@ -154,7 +154,7 @@ func _serie() -> void:
 	_ok(str(ys226.lieu) == "ysmara", "le voyage arrive (%d s)" % ((Time.get_ticks_msec() - t226v) / 1000))
 	_ok(images226 >= 3 and alpha_min226 > 0.98, "pendant le changement de monde (%d images), l'éclair couvre tout (au moins %.2f)" % [images226, alpha_min226])
 	_ok(not ys226.voyage.tenir_eclair and not ec226.visible and ys226.saut_ms.size() >= 3, "puis il retombe (%d images mesurées)" % ys226.saut_ms.size())
-	_ok(ys226.nyctals.en_attente() == 0 and ys226.givres.en_attente() == 0 and ys226.sol.visible, "à l'arrivée : tout le monde est né, Ysmara est là")
+	_ok(ys226.nyctals.en_attente() == 0 and ys226.givres.en_attente() == 0 and ys226.trognes.en_attente() == 0 and ys226.sol.visible, "à l'arrivée : tout le monde est né, Ysmara est là")
 
 	# --- de retour chez nous : plus rien de tout ça
 	ys226.load_data({"lieu": "terre", "voyages": 1})

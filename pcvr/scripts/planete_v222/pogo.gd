@@ -26,6 +26,8 @@ var spots: Dictionary = {}
 var doors: Dictionary = {}
 var objets: Dictionary = {}
 var maisons: Array = []
+var portes_v227: Array = []        # V227 : les boutiques et les réserves où l'on entre (pour maisons_v81)
+var decor_pose: int = 0            # combien de bonshommes, de luges, de tas… ont trouvé leur place
 var cordes: Array = []                            # les cinq cordes de la quête (monde)
 var _st: Dictionary = {}
 var _mats: Dictionary = {}
@@ -181,34 +183,58 @@ func _lampe(p: Vector3, col: Color, portee: float, energie: float) -> void:
 
 # =================================================================== la ville
 
-func construire(s: Node) -> void:
+## V227 : la ville se construit en plusieurs fois (une par image, derrière l'éclair du saut) : chaque appel
+## fait un morceau ; vrai quand tout est fini.
+var _etape: int = 0
+
+
+func construire_etape(s: Node) -> bool:
 	if construite:
-		return
-	sol = s
-	centre = Vector3(sol.centre.x + LOCAL.x, 0.0, sol.centre.z + LOCAL.z)
-	centre.y = sol.hauteur(centre.x, centre.z)
-	_matieres()
-	_petit_soleil()
-	_place()
-	_scene()
-	_bar()
-	_marche()
-	_igloos()
-	_peche()
-	_allee()
-	_quete()
-	for cle in _st:
-		var st: SurfaceTool = _st[cle]
-		st.generate_normals()
-		var mi := MeshInstance3D.new()
-		mi.name = "Pogo_" + str(cle)
-		mi.mesh = st.commit()
-		mi.material_override = _mats[cle]
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cle in ["neige", "glace", "sombre", "couleur"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.visibility_range_end = 1100.0
-		add_child(mi)
-	_st.clear()
-	construite = true
+		return true
+	match _etape:
+		0:
+			sol = s
+			centre = Vector3(sol.centre.x + LOCAL.x, 0.0, sol.centre.z + LOCAL.z)
+			centre.y = sol.hauteur(centre.x, centre.z)
+			_matieres()
+			_petit_soleil()
+			_place()
+			_scene()
+			_bar()
+			_marche()
+		1:
+			_igloos()
+			_peche()
+			_allee()
+			_quete()
+		2:
+			_boutiques()
+			_reserves()
+		3:
+			_rempart()
+			_chemins()
+		4:
+			_decor_v227()
+		_:
+			for cle in _st:
+				var st: SurfaceTool = _st[cle]
+				st.generate_normals()
+				var mi := MeshInstance3D.new()
+				mi.name = "Pogo_" + str(cle)
+				mi.mesh = st.commit()
+				mi.material_override = _mats[cle]
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cle in ["neige", "glace", "sombre", "couleur"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				mi.visibility_range_end = 1100.0
+				add_child(mi)
+			_st.clear()
+			construite = true
+	_etape += 1
+	return construite
+
+
+func construire(s: Node) -> void:
+	while not construire_etape(s):
+		pass
 
 
 ## Le Petit Soleil : une boule jaune qui sourit, en haut de sa colonne de glace.
@@ -395,6 +421,7 @@ func _bar() -> void:
 	_link("bar", "place_1")
 	_link("bar", "place_7")
 	objets["bar"] = seuil
+	portes_v227.append({"door": seuil, "out": face, "metier": "cafe", "proprio": "blizzard", "nom": "au Glaçon Pilé", "enseigne": "Le Glaçon Pilé"})
 	var cote: Vector3 = face.cross(Vector3.UP).normalized()
 	var cp: Vector3 = seuil + cote * 5.2 + face * 0.6
 	var tour: float = atan2(cote.x, cote.z) + PI * 0.5
@@ -483,6 +510,257 @@ func _allee() -> void:
 	objets["entree"] = tp + Vector3(0, 0.1, 3.0)
 	_spot("entree", tp + Vector3(3.0, 0, -2.0), Vector3(0, 0, 1), "debout", "allee_4")
 	_spot("entree_2", tp + Vector3(-3.0, 0, -4.5), Vector3(0.3, 0, 1), "observer", "allee_4")
+
+
+
+# =================================================================== V227 : une ville plus fournie
+
+## Un igloo de plus à l'angle « a », à « r » du Petit Soleil : rend [le seuil, la direction de la rue, le pied].
+func _igloo_a(a: float, r: float, rayon: float, crete: Color, lueur: Color) -> Array:
+	var p: Vector3 = W(cos(a) * r, sin(a) * r)
+	var face: Vector3 = centre - p
+	face.y = 0.0
+	face = face.normalized()
+	var seuil: Vector3 = _igloo(p, face, rayon, crete, lueur)
+	seuil.y = sol.hauteur(seuil.x, seuil.z) + 0.05
+	return [seuil, face, p]
+
+
+## Une enseigne plantée dans la neige : un mât noir, une planche de couleur, son dessin (0 un bonnet,
+## 1 un clou, 2 une guitare, 3 un poisson).
+func _enseigne(seuil: Vector3, face: Vector3, col: Color, dessin: int) -> void:
+	var cote: Vector3 = face.cross(Vector3.UP).normalized()
+	var pied: Vector3 = seuil + cote * 2.4 + face * 0.3
+	pied.y = sol.hauteur(pied.x, pied.z)
+	Decor._tige(_outil("sombre"), 0.08, 0.06, 3.6, Vector3.ZERO, 5, Color(0.12, 0.12, 0.14), pied + Vector3(0, -0.2, 0))
+	var c: Vector3 = pied + Vector3(0, 3.0, 0)
+	var tour: float = atan2(cote.x, cote.z) + PI * 0.5
+	_boite("couleur", c, Vector3(0.1, 0.95, 1.5), col, tour)
+	for s in [-1.0, 1.0]:
+		var q: Vector3 = c + face * s * 0.07
+		match dessin:
+			0:
+				Decor._boule(_outil("couleur"), q + Vector3(0, -0.1, 0), Vector3(0.3, 0.32, 0.05), 8, Color(0.95, 0.9, 0.2), 0.0)
+				Decor._boule(_outil("neige"), q + Vector3(0, 0.26, 0), Vector3(0.1, 0.1, 0.05), 6, Color(1, 1, 1))
+			1:
+				Decor._tige(_outil("sombre"), 0.07, 0.0, 0.6, Vector3.ZERO, 5, Color(0.8, 0.82, 0.86), q + Vector3(0, -0.3, 0))
+				_rond("sombre", q + Vector3(0, -0.3, 0) + face * s * 0.01, face * s, 0.16, Color(0.8, 0.82, 0.86))
+			2:
+				Decor._boule(_outil("couleur"), q + Vector3(0, -0.14, 0), Vector3(0.26, 0.22, 0.05), 8, Color(0.9, 0.15, 0.2))
+				_boite("sombre", q + Vector3(0, 0.2, 0), Vector3(0.03, 0.5, 0.08), Color(0.1, 0.1, 0.12), tour)
+			_:
+				Decor._boule(_outil("glace"), q, Vector3(0.36, 0.17, 0.05), 8, Color(0.5, 0.7, 0.9))
+	# un petit soleil au bout du mât
+	Decor._boule(_outil("soleil"), pied + Vector3(0, 3.75, 0), Vector3(0.2, 0.2, 0.2), 8, Color(1, 1, 1))
+
+
+func _boutiques() -> void:
+	# quatre boutiques de plus, sur un second rang d'igloos, plus près de la place
+	var liste: Array = [
+		[0.72, Color(0.95, 0.85, 0.2), 0, "chapelier", "bise", "aux Bonnets de Bise", "Les Bonnets de Bise", "bonnets"],
+		[-0.72, Color(0.95, 0.5, 0.1), 1, "forge", "rivette", "à la Clouterie de Rivette", "La Clouterie de Rivette", "clouterie"],
+		[3.86, Color(0.9, 0.15, 0.2), 2, "atelier", "riff", "au local des Engelures", "Le local des Engelures", "local"],
+		[1.25, Color(0.2, 0.5, 1.0), 3, "poissonnerie", "frimas", "à la Poissonnerie de Frimas", "La Poissonnerie de Frimas", "poissonnerie"],
+	]
+	for e in liste:
+		var b: Array = _igloo_a(float(e[0]), 43.0, 4.9, e[1], Color(1.0, 0.8, 0.5))
+		_enseigne(b[0], b[1], e[1], int(e[2]))
+		portes_v227.append({"door": b[0], "out": b[1], "metier": str(e[3]), "proprio": str(e[4]), "nom": str(e[5]), "enseigne": str(e[6]), "pied": b[2], "rayon": 4.9})
+		objets[str(e[7])] = b[0]
+
+
+func _reserves() -> void:
+	# cinq petits igloos derrière les autres : les réserves (le bois, le poisson séché, les vieux amplis)
+	var angles: Array = [0.0, 1.25, 2.45, -1.25, -1.9]
+	for k in range(angles.size()):
+		var b: Array = _igloo_a(float(angles[k]), 76.0, 2.8, Color(0.6, 0.78, 0.93), Color(1.0, 0.85, 0.6))
+		portes_v227.append({"door": b[0], "out": b[1], "remise": true, "entrer": "E : entrer dans la réserve", "pied": b[2], "rayon": 2.8})
+	objets["reserve"] = (portes_v227[portes_v227.size() - 1] as Dictionary)["door"]
+
+
+## Le rempart : un mur de blocs de neige et de pics de glace tout autour, ouvert au sud sur la porte.
+func _rempart() -> void:
+	var n: int = 96
+	for k in range(n):
+		var a: float = TAU * k / n
+		if absf(wrapf(a - PI * 0.5, -PI, PI)) < 0.085:
+			continue
+		var p: Vector3 = W(cos(a) * 99.0, sin(a) * 99.0)
+		var h: float = 1.5 + absf(sin(k * 1.7)) * 0.7
+		_boite("neige", p + Vector3(0, h * 0.5 - 0.2, 0), Vector3(1.6, h, 6.7), Color(0.88, 0.92, 0.98).darkened(float(k % 3) * 0.04), -a)
+		if k % 3 == 0:
+			Decor._tige(_outil("glace"), 0.6, 0.0, 3.4 + absf(sin(k * 2.3)) * 2.4, Vector3(cos(a) * 0.8, 0, sin(a) * 0.8), 5, Color(0.72, 0.9, 1.0), p + Vector3(0, h - 0.4, 0))
+		if k % 8 == 4:
+			# un fanion planté sur le mur
+			Decor._tige(_outil("sombre"), 0.05, 0.04, 3.2, Vector3.ZERO, 4, Color(0.12, 0.12, 0.14), p + Vector3(0, h - 0.3, 0))
+			_boite("couleur", p + Vector3(-sin(a) * 0.55, h + 2.5, cos(a) * 0.55), Vector3(0.05, 0.7, 1.1), CRETES[(k / 8) % CRETES.size()], -a)
+
+
+## Un chemin de neige tassée de a à b : des plaques bleutées.
+func _chemin(a: Vector3, b: Vector3, large: float = 1.0) -> void:
+	var n: int = maxi(1, int(Vector2(a.x - b.x, a.z - b.z).length() / 1.5))
+	for i in range(n + 1):
+		var q: Vector3 = a.lerp(b, float(i) / n)
+		q += Vector3(sin(i * 2.3) * 0.2, 0, cos(i * 1.7) * 0.2)
+		q.y = sol.hauteur(q.x, q.z) + 0.04
+		_disque("neige", q, large * (0.9 + 0.2 * sin(i * 1.3)), Color(0.74, 0.82, 0.94).darkened(float(i % 3) * 0.03), 8)
+
+
+func _place_proche(p: Vector3) -> String:
+	var best: String = "place_0"
+	var bd: float = INF
+	for j in range(8):
+		if not points.has("place_%d" % j):
+			continue
+		var d: float = (points["place_%d" % j] as Vector3).distance_to(p)
+		if d < bd:
+			bd = d
+			best = "place_%d" % j
+	return best
+
+
+func _chemins() -> void:
+	for k in range(PROPRIETAIRES.size()):
+		_chemin(points["porte_" + str(PROPRIETAIRES[k])], points["rue_%d" % k])
+		_chemin(points["rue_%d" % k], points[_place_proche(points["rue_%d" % k])])
+	for e in portes_v227:
+		var d: Vector3 = e["door"]
+		if not bool((e as Dictionary).get("remise", false)):
+			_chemin(d, points[_place_proche(d)])
+	var prec: Vector3 = points["place_2"]
+	for k in range(5):
+		_chemin(prec, points["allee_%d" % k], 1.5)
+		prec = points["allee_%d" % k]
+	_chemin(prec, objets["entree"], 1.5)
+	_chemin(points["place_6"], points["scene"], 1.3)
+	_chemin(points["place_3"], points["peche"])
+	_chemin(points["peche"], objets["trou_1"])
+	_chemin(points["peche"], objets["trou_2"])
+
+
+## Un bonhomme de neige à crête : trois boules, deux yeux de charbon, la crête de sa couleur.
+func _bonhomme(p: Vector3, vers: Vector3, crete: Color) -> void:
+	p.y = sol.hauteur(p.x, p.z)
+	vers.y = 0.0
+	vers = vers.normalized()
+	var cote: Vector3 = vers.cross(Vector3.UP).normalized()
+	Decor._boule(_outil("neige"), p + Vector3(0, 0.5, 0), Vector3(0.62, 0.58, 0.62), 10, Color(0.95, 0.97, 1.0))
+	Decor._boule(_outil("neige"), p + Vector3(0, 1.3, 0), Vector3(0.45, 0.42, 0.45), 10, Color(0.95, 0.97, 1.0))
+	Decor._boule(_outil("soleil"), p + Vector3(0, 1.95, 0), Vector3(0.34, 0.34, 0.34), 10, Color(1, 1, 1))
+	for s in [-1.0, 1.0]:
+		Decor._boule(_outil("sombre"), p + Vector3(0, 2.0, 0) + vers * 0.3 + cote * s * 0.12, Vector3(0.05, 0.07, 0.04), 5, Color(0.05, 0.05, 0.06))
+		Decor._tige(_outil("sombre"), 0.03, 0.02, 0.7, cote * s * 0.5, 4, Color(0.25, 0.18, 0.12), p + Vector3(0, 1.3, 0) + cote * s * 0.4)
+	for k in range(5):
+		var u: float = -0.5 + k * 0.25
+		Decor._tige(_outil("couleur"), 0.07, 0.0, 0.38 - absf(u) * 0.25, Vector3.ZERO, 4, crete, p + Vector3(0, 2.2 + sqrt(maxf(0.0, 0.25 - u * u)) * 0.2, 0) - vers * u * 0.5)
+
+
+## Une luge chargée de bûches.
+func _luge(p: Vector3, tour: float) -> void:
+	p.y = sol.hauteur(p.x, p.z)
+	var b := Basis(Vector3.UP, tour)
+	for s in [-1.0, 1.0]:
+		_boite("sombre", p + b * Vector3(0, 0.12, s * 0.35), Vector3(2.0, 0.08, 0.08), Color(0.3, 0.2, 0.14), tour)
+	_boite("sombre", p + Vector3(0, 0.3, 0), Vector3(1.6, 0.08, 0.8), Color(0.42, 0.28, 0.18), tour)
+	for j in range(4):
+		_boite("sombre", p + b * Vector3(-0.5 + (j % 2) * 0.9, 0.5 + (j / 2) * 0.28, 0), Vector3(0.26, 0.26, 0.9), Color(0.4, 0.26, 0.16).darkened(0.1 * (j % 2)), tour)
+
+
+## Une guirlande de lampions entre deux toits.
+func _guirlande(q0: Vector3, q1: Vector3, creux: float) -> void:
+	for j in range(1, 9):
+		var f: float = j / 9.0
+		var m: Vector3 = q0.lerp(q1, f) - Vector3(0, sin(f * PI) * creux, 0)
+		Decor._boule(_outil("lueur"), m, Vector3(0.16, 0.2, 0.16), 5, [Color(1.0, 0.8, 0.3), Color(1.0, 0.4, 0.4), Color(0.4, 0.8, 1.0), Color(0.5, 1.0, 0.5)][j % 4])
+		var m2: Vector3 = q0.lerp(q1, (j - 1) / 9.0) - Vector3(0, sin((j - 1) / 9.0 * PI) * creux, 0)
+		Decor._tige(_outil("sombre"), 0.02, 0.02, m.distance_to(m2), (m - m2) - Vector3(0, m.distance_to(m2), 0), 3, Color(0.1, 0.1, 0.12), m2)
+
+
+## Vrai si rien n'est construit autour de « q » à moins de « marge ».
+func _libre(q: Vector3, marge: float) -> bool:
+	var d: float = Vector2(q.x - centre.x, q.z - centre.z).length()
+	if d < 20.0 or d > 94.0:
+		return false
+	for k in points:
+		var pp: Vector3 = points[k]
+		if Vector2(pp.x - q.x, pp.z - q.z).length() < marge * 0.75:
+			return false
+	for nom in spots:
+		var sp: Vector3 = spots[nom]["pos"]
+		if Vector2(sp.x - q.x, sp.z - q.z).length() < marge:
+			return false
+	for m in maisons:
+		var mp: Vector3 = m["pos"]
+		if Vector2(mp.x - q.x, mp.z - q.z).length() < marge + 6.5:
+			return false
+	for e in portes_v227:
+		var ep: Vector3 = e.get("pied", e["door"])
+		if Vector2(ep.x - q.x, ep.z - q.z).length() < marge + float(e.get("rayon", 5.6)) + 3.0:
+			return false
+	for nom2 in ["scene", "marche", "etal_1", "etal_2", "etal_3", "trou_1", "trou_2", "bar_comptoir"]:
+		var op: Vector3 = objets[nom2]
+		if Vector2(op.x - q.x, op.z - q.z).length() < marge + (12.0 if nom2 == "scene" else 5.0):
+			return false
+	# (ni dans l'allée, au sud)
+	if q.z - centre.z > 12.0 and absf(q.x - centre.x) < 7.5:
+		return false
+	return true
+
+
+func _decor_v227() -> void:
+	# des guirlandes de lampions d'un igloo à l'autre
+	for k in range(1, maisons.size()):
+		var a: Vector3 = maisons[k - 1]["pos"]
+		var b: Vector3 = maisons[k]["pos"]
+		if a.distance_to(b) < 40.0:
+			_guirlande(a + Vector3(0, 5.6, 0), b + Vector3(0, 5.6, 0), 1.6)
+	# des mâts à fanions autour de la place, des guirlandes de mât en mât
+	var mats: Array = []
+	for k in range(8):
+		var an: float = TAU * k / 8.0 + 0.39
+		var mp: Vector3 = W(cos(an) * 22.5, sin(an) * 22.5)
+		Decor._tige(_outil("sombre"), 0.09, 0.06, 5.6, Vector3.ZERO, 5, Color(0.12, 0.12, 0.14), mp + Vector3(0, -0.2, 0))
+		_boite("couleur", mp + Vector3(-sin(an) * 0.6, 4.9, cos(an) * 0.6), Vector3(0.05, 0.75, 1.15), CRETES[k % CRETES.size()], -an)
+		mats.append(mp + Vector3(0, 5.3, 0))
+	for k in range(8):
+		_guirlande(mats[k], mats[(k + 1) % 8], 1.1)
+	# des bonshommes de neige à crête, des luges, des congères, des sculptures de glace, des braseros
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 22424
+	var essais: int = 0
+	while decor_pose < 54 and essais < 700:
+		essais += 1
+		var a2: float = rng.randf() * TAU
+		var r: float = rng.randf_range(21.0, 92.0)
+		var q: Vector3 = W(cos(a2) * r, sin(a2) * r)
+		if not _libre(q, 3.6):
+			continue
+		decor_pose += 1
+		match decor_pose % 6:
+			0:
+				_bonhomme(q, centre - q, CRETES[decor_pose % CRETES.size()])
+			1:
+				_luge(q, rng.randf() * TAU)
+			2:
+				# une congère : des bosses de neige
+				for j in range(3):
+					Decor._boule(_outil("neige"), q + Vector3(rng.randf_range(-1.2, 1.2), 0.1, rng.randf_range(-1.2, 1.2)), Vector3(rng.randf_range(1.0, 1.9), rng.randf_range(0.5, 0.9), rng.randf_range(1.0, 1.9)), 9, Color(0.9, 0.94, 0.99), 0.0)
+			3:
+				# une sculpture de glace : des pics en bouquet
+				for j in range(4):
+					Decor._tige(_outil("glace"), 0.32, 0.0, rng.randf_range(1.6, 3.6), Vector3(rng.randf_range(-0.7, 0.7), 0, rng.randf_range(-0.7, 0.7)), 5, Color(0.72, 0.9, 1.0), q + Vector3(rng.randf_range(-0.4, 0.4), -0.2, rng.randf_range(-0.4, 0.4)))
+			4:
+				# un tas de bûches sous sa neige
+				for j in range(5):
+					_boite("sombre", q + Vector3(0, 0.18 + (j / 3) * 0.3, -0.35 + (j % 3) * 0.35), Vector3(1.5, 0.28, 0.3), Color(0.4, 0.26, 0.16).darkened(0.08 * (j % 2)), a2)
+				Decor._boule(_outil("neige"), q + Vector3(0, 0.62, 0), Vector3(0.9, 0.2, 0.7), 8, Color(0.95, 0.97, 1.0), 0.0)
+			_:
+				if decor_pose % 12 == 5:
+					_brasero(q)
+				else:
+					# une caisse d'ampli abandonnée dans la neige
+					_boite("sombre", q + Vector3(0, 0.45, 0), Vector3(0.9, 1.0, 0.6), Color(0.1, 0.1, 0.12), a2)
+					_rond("sombre", q + Vector3(0, 0.45, 0) + Vector3(sin(a2), 0, cos(a2)) * 0.31, Vector3(sin(a2), 0, cos(a2)), 0.3, Color(0.3, 0.3, 0.33))
 
 
 ## Les cinq cordes de la guitare de Riff, emportées par le vent : sur la banquise, autour de la ville.

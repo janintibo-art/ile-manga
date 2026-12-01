@@ -46,6 +46,9 @@ func construire(sol: Node, decor: Node) -> void:
 		var a: Vector3 = ville.points["allee_%d" % k]
 		decor.zones_libres.append([Vector2(a.x, a.z), 9.0])
 	_poser_lanternes()
+	# V227 : on entre chez chacun, et à l'auberge
+	planete.noter_portes(ville, "ramure", [{"door": ville.objets["auberge"], "metier": "cafe", "proprio": "lueur",
+		"nom": "à « La Spore qui chante »", "enseigne": "La Spore qui chante"}])
 	if ResourceLoader.exists(HABITANTS) and ResourceLoader.exists(PNJ):
 		_a_naitre = load(HABITANTS).all_profiles()
 	print("ILE_MANGA_V223: Mycélia construite en %d ms" % (Time.get_ticks_msec() - t0))
