@@ -45,6 +45,9 @@ func _regler(n: Variant) -> void:
 	var g := n as GeometryInstance3D
 	if g.visibility_range_end > 0.0 or g.visibility_range_begin > 0.0 or g.has_meta("portee_libre"):
 		return
+	if g is MultiMeshInstance3D:
+		_regler_nappe(g as MultiMeshInstance3D)
+		return
 	var ab: AABB = g.get_aabb()
 	if ab.size == Vector3.ZERO:
 		return
@@ -54,3 +57,59 @@ func _regler(n: Variant) -> void:
 		return
 	g.visibility_range_end = p
 	reglees += 1
+
+
+## V228 : les objets posés par nappes (les enrochements des jetées, les ruines, les guirlandes, les jardins
+## des tours… : un seul nœud pour des centaines de pièces). La nappe entière fait plus de TAILLE_MAX m : elle
+## n'avait donc aucune portée, et ses milliers de petites pièces étaient dessinées de partout. La règle est
+## la même que pour un objet seul, appliquée à UNE pièce de la nappe : la nappe n'est plus dessinée quand
+## on est plus loin de son centre que son rayon + la portée d'une de ses pièces. Une nappe de grandes pièces
+## (des tours) reste visible de partout.
+var nappes_v228: int = 0
+
+
+func _regler_nappe(g: MultiMeshInstance3D) -> void:
+	var mm: MultiMesh = g.multimesh
+	if mm == null or mm.mesh == null:
+		return
+	var nb: int = mm.instance_count
+	if nb <= 0:
+		# (pas encore remplie : on y revient une fois, un peu plus tard)
+		if not g.has_meta("portee_revue_v228"):
+			g.set_meta("portee_revue_v228", true)
+			get_tree().create_timer(3.0).timeout.connect(_regler.bind(g))
+		return
+	var boite: AABB = mm.mesh.get_aabb()
+	var pas: int = maxi(1, nb / 1500)
+	var etendue := AABB()
+	var premier: bool = true
+	var echelle: float = 0.0
+	var i: int = 0
+	while i < nb:
+		var t: Transform3D = mm.get_instance_transform(i)
+		echelle = maxf(echelle, t.basis.get_scale().abs()[t.basis.get_scale().abs().max_axis_index()])
+		if premier:
+			etendue = AABB(t.origin, Vector3.ZERO)
+			premier = false
+		else:
+			etendue = etendue.expand(t.origin)
+		i += pas
+	# (sans carte graphique — les essais — le moteur ne rend pas la place des pièces : on ne règle rien)
+	if nb > 1 and etendue.size == Vector3.ZERO:
+		return
+	var s: Vector3 = g.global_transform.basis.get_scale().abs()
+	var piece: float = boite.size.length() * echelle * s[s.max_axis_index()]
+	var large: float = (etendue.size * s).length() + piece
+	var p: float = 0.0
+	if large < TAILLE_MAX:
+		p = portee(large)
+	else:
+		var pp: float = portee(piece)
+		if pp > 0.0:
+			p = large * 0.55 + pp
+	if p <= 0.0:
+		return
+	g.visibility_range_end = p
+	reglees += 1
+	nappes_v228 += 1
+
