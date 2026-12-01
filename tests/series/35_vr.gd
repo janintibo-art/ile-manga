@@ -92,6 +92,24 @@ func _serie() -> void:
 	m._close()
 	await _images(2)
 	_ok(not m.vr_rayon.visible and not p.visible, "menu fermé : plus de rayon ni de panneau")
+	# V230 : les Paramètres (14 lignes dans le casque) tiennent dans le panneau, « Retour » compris
+	m.open_menu()
+	m._show_view("settings")
+	await _images(2)
+	var n230: int = m.options.size()
+	var der230: Label3D = m.vr_rangees[n230 - 1]
+	_ok(n230 <= m.vr_rangees.size() and der230.visible and str(m.options[n230 - 1]) == "Retour", "Paramètres dans le casque : %d lignes, toutes affichées, « Retour » la dernière" % n230)
+	_ok(der230.position.y > -0.62, "« Retour » est dans le panneau, au-dessus de l'aide (à %.2f m)" % der230.position.y)
+	var faux230: Array[String] = []
+	for i230 in range(15):
+		faux230.append("Choix %d" % i230)
+	faux230.append("Retour")
+	m.options = faux230
+	m._redraw()
+	var bas230: Label3D = m.vr_rangees[15]
+	_ok(bas230.visible and bas230.position.y > -0.62 and bas230.text.ends_with("Retour"), "avec 16 lignes, elles se resserrent : la dernière reste dans le panneau (à %.2f m)" % bas230.position.y)
+	_ok(absf(float(m.vr_rangees[1].position.y) - float(m.vr_rangees[2].position.y) - float(m.rangee_h())) < 0.001 and float(m.rangee_h()) < 0.075, "le rayon vise les lignes resserrées (%.3f m par ligne)" % float(m.rangee_h()))
+	m._close()
 	m.queue_free()
 	o2.queue_free()
 	# ------------------------------------------------------------------ la vue de dehors

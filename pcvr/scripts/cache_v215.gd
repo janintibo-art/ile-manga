@@ -62,8 +62,20 @@ func setup(main_node: Node) -> void:
 	name = "Cache_v215"
 
 
+## V230 : la boîte de chaque objet (dans son propre repère) est demandée UNE fois, puis gardée. Pour les
+## objets posés par nappes, la demander fait attendre le second cœur du processeur (celui qui prépare
+## l'image) : le contrôle la demandait pour 150 objets par image dès qu'on marchait — mesuré au casque,
+## 100 000 attentes en un quart d'heure, et des images de plus de 100 ms.
+var _boites_v230: Dictionary = {}       # objet (id) -> sa boîte, dans son repère
+
+
 func _boite(g: GeometryInstance3D) -> AABB:
-	return g.global_transform * g.get_aabb()
+	var id: int = g.get_instance_id()
+	var b: Variant = _boites_v230.get(id)
+	if b == null:
+		b = g.get_aabb()
+		_boites_v230[id] = b
+	return g.global_transform * (b as AABB)
 
 
 ## Le recensement : qui est sous terre chez les elfes, qui est posé sur une île aérienne. Il se fait peu
@@ -73,6 +85,7 @@ func recenser() -> void:
 	tout_montrer()
 	pret = false
 	racines.clear()
+	_boites_v230.clear()
 	iles.clear()
 	_file.clear()
 	var el: Node = main.get("elfes_v41")

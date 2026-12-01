@@ -26,7 +26,10 @@ var vr_text: Label3D
 var vr_help: Label3D
 ## V199 : en VR, le menu est posé devant soi dans le monde (il ne suit plus la tête) ; un rayon part de
 ## la manette droite : la ligne visée s'éclaire, la gâchette la choisit (le joystick marche toujours).
-const RANGEES_VR := 13
+const RANGEES_VR := 20
+## V230 : les Paramètres comptent 14 lignes dans le casque pour 13 places : « Retour » ne s'affichait plus.
+## Jusqu'à 13 lignes rien ne change ; au-delà, les lignes se resserrent pour tenir toutes dans le panneau.
+const RANGEES_PLEINES := 13
 const RANGEE_H := 0.075
 const RANGEE_HAUT := 0.36
 var vr_rangees: Array = []                 # les lignes du menu (Label3D)
@@ -237,7 +240,7 @@ func _viser() -> int:
 			if absf(loc.x) < 0.95 and absf(loc.y) < 0.725:
 				longueur = tt
 				vr_point.global_position = hit + plan_n * 0.005
-				var k: int = int(round((RANGEE_HAUT - loc.y) / RANGEE_H))
+				var k: int = int(round((RANGEE_HAUT - loc.y) / rangee_h()))
 				if k >= 0 and k < options.size() and absf(loc.x) < 0.9:
 					ligne = k
 	vr_point.visible = longueur < 3.0
@@ -317,6 +320,11 @@ func _show_view(which: String) -> void:
 		options.append_array(["Graphismes : PC/VR automatiques", "Retour"])
 	_redraw()
 
+## La hauteur d'une ligne du menu dans le casque : resserrée quand il y en a plus de RANGEES_PLEINES.
+func rangee_h() -> float:
+	return RANGEE_H * minf(1.0, float(RANGEES_PLEINES) / float(maxi(options.size(), 1)))
+
+
 func _redraw() -> void:
 	if not opened:
 		return
@@ -328,14 +336,18 @@ func _redraw() -> void:
 			lines = PackedStringArray(["LES MONDES DE TRAVERS  •  " + _version_v21(), "", Langue.t("Quelles sensations ?"), ""])
 		vr_text.text = "\n".join(lines)
 		# V199 : une ligne par choix, la barre dorée derrière le choix en cours
+		var rh: float = rangee_h()
 		for i in range(vr_rangees.size()):
 			var r: Label3D = vr_rangees[i]
 			r.visible = i < options.size()
+			r.position.y = RANGEE_HAUT - rh * i
+			r.pixel_size = 0.0013 * rh / RANGEE_H
 			if i < options.size():
 				r.text = ("➤  " if i == selection else "") + Langue.t(options[i])
 				r.modulate = Color(1.0, 0.95, 0.8) if i == selection else Color(0.8, 0.88, 1.0)
 		vr_surbrillance.visible = selection >= 0 and selection < options.size()
-		vr_surbrillance.position.y = RANGEE_HAUT - RANGEE_H * selection
+		vr_surbrillance.position.y = RANGEE_HAUT - rh * selection
+		vr_surbrillance.scale.y = rh / RANGEE_H
 	else:
 		for n in list_box.get_children():
 			n.queue_free()
