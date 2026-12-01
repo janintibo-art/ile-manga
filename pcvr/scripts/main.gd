@@ -287,8 +287,18 @@ func _configure_quality() -> void:
 		RenderingServer.directional_shadow_atlas_set_size(8192, true)
 		print("ILE_MANGA_V24: PC ultra, MSAA 4x + TAA, ombres 8192, filtrage ultra")
 	else:
-		RenderingServer.directional_shadow_atlas_set_size(4096, true)
-		print("ILE_MANGA_V24: VR haute qualite, MSAA 4x, ombres 4096")
+		# V233 : « priorité fluidité » (Menu > Paramètres > Fluidité VR) : lissage ×2 et ombres 2048, choisis
+		# ici, une fois, au lancement — les changer en cours de partie arrête le rendu dans le casque.
+		# Mesuré au village : 36 images par seconde en lissage ×4, 73 en « priorité fluidité ».
+		var cfg233 := ConfigFile.new()
+		var priorite233: bool = cfg233.load("user://reglages_son.cfg") == OK and bool(cfg233.get_value("vr", "fluide", true)) and bool(cfg233.get_value("vr", "priorite", false))
+		if priorite233:
+			vp.msaa_3d = Viewport.MSAA_2X
+			RenderingServer.directional_shadow_atlas_set_size(2048, true)
+			print("ILE_MANGA_V233: VR priorité fluidité, MSAA 2x, ombres 2048")
+		else:
+			RenderingServer.directional_shadow_atlas_set_size(4096, true)
+			print("ILE_MANGA_V24: VR haute qualite, MSAA 4x, ombres 4096")
 
 
 func _height_at(x: float, z: float) -> float:

@@ -258,7 +258,12 @@ func _serie() -> void:
 	fl.basculer()
 	_ok(fl.fluide and fl.priorite and fl.libelle() == "Fluidité VR : priorité fluidité", "puis à priorité fluidité")
 	_ok(is_equal_approx(maison.lod_bias, fl.BIAIS_LOURD) and maison.mesh == fl.casques[maison], "priorité fluidité garde tout ce que fait optimisée")
-	_ok(get_viewport().msaa_3d == (Viewport.MSAA_2X if xr_active else get_viewport().msaa_3d), "le lissage ×2 et les ombres 2048 ne s'appliquent que dans le casque (ici : %s)" % ("casque" if xr_active else "écran, rien ne change"))
+	var lissage233: int = get_viewport().msaa_3d
+	_ok(get_viewport().msaa_3d == lissage233 and not fl.priorite_lancee, "le lissage ne change pas en cours de partie (il se choisit au lancement)")
+	var xr233: bool = xr_active
+	xr_active = true
+	_ok(fl.libelle() == "Fluidité VR : priorité fluidité (au prochain lancement)", "dans le casque, le menu l'annonce : « %s »" % fl.libelle())
+	xr_active = xr233
 	fl.basculer()
 	_ok(not fl.fluide and not fl.priorite and fl.libelle() == "Fluidité VR : détail maximum", "puis au détail maximum")
 	for c231 in [["fluide", avant231[0]], ["priorite", avant231[1]]]:

@@ -55250,6 +55250,9 @@
   "Relief qui cache : non": "Terrain hides objects: off",
   "Fluidité VR : priorité fluidité": "VR smoothness: smoothness first",
   "Fluidité VR : optimisée": "VR smoothness: optimised",
-  "Fluidité VR : détail maximum": "VR smoothness: maximum detail"
+  "Fluidité VR : détail maximum": "VR smoothness: maximum detail",
+  "Fluidité VR : priorité fluidité (au prochain lancement)": "VR smoothness: smoothness first (from next launch)",
+  "Fluidité VR : optimisée (au prochain lancement)": "VR smoothness: optimised (from next launch)",
+  "Fluidité VR : détail maximum (au prochain lancement)": "VR smoothness: maximum detail (from next launch)"
  }
 }
