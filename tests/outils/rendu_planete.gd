@@ -31,6 +31,7 @@ var n_img: int = 0
 var sol: Node3D
 var ciel: Node3D
 var decor: Node3D
+var brins: Node3D
 var voyage: Node3D
 var ville: Node3D
 var pogo: Node3D
@@ -49,6 +50,12 @@ var VUES: Array = [
 	["bord", Vector3(-1900, 8, 300), Vector3(-2400, -200, 400), 14.0, 0.0],
 	["haut", Vector3(0, 1600, 2900), Vector3(0, 0, 0), 10.0, 0.0],
 	["espace", Vector3(0, 5200, 7200), Vector3(0, 0, 0), 10.0, 1.0],
+	["sol_cratere", Vector3(60, 1.7, 60), Vector3(72, 0.3, 48), 15.0, 0.0],
+	["sol_jungle", Vector3(-700, 1.7, 100), Vector3(-712, 0.3, 90), 15.0, 0.0],
+	["sol_desert", Vector3(150, 1.7, 700), Vector3(162, 0.3, 712), 15.0, 0.0],
+	["sol_glace", Vector3(100, 1.7, -600), Vector3(112, 0.3, -612), 15.0, 0.0],
+	["sol_recifs", Vector3(700, 1.7, -100), Vector3(712, 0.3, -110), 15.0, 0.0],
+	["sol_recifs_nuit", Vector3(700, 1.7, -100), Vector3(712, 0.3, -110), 23.0, 0.0],
 	["vaisseau", Vector3(14, 3, 16), Vector3(0, 3, 0), 16.5, 0.0],
 	["vaisseau_dedans", Vector3(0, 0, 0), Vector3(0, 0, 0), 16.5, 0.0],
 	["vaisseau_dessous", Vector3(0, 0, 0), Vector3(0, 0, 0), 10.5, 0.0],
@@ -116,6 +123,10 @@ func _initialize() -> void:
 	monde.add_child(pogo)
 	pogo.construire(sol)
 	decor.zones_libres.append([Vector2(pogo.centre.x, pogo.centre.z), 78.0])
+	brins = load("res://scripts/planete_v222/brins.gd").new()
+	monde.add_child(brins)
+	brins.construire(sol)
+	brins.villes([Vector4(ville.centre.x, ville.centre.z, 74.0, 0.0), Vector4(pogo.centre.x, pogo.centre.z, 78.0, 0.0), Vector4(CENTRE.x, CENTRE.z, 9.0, 0.0)])
 	print("RENDU Pogo-les-Glaces : %d points, %d places, %d portes" % [pogo.points.size(), pogo.spots.size(), pogo.doors.size()])
 	_givres(monde)
 	ciel = Ciel.new()
@@ -240,6 +251,8 @@ func _vues() -> void:
 		var t1: int = Time.get_ticks_msec()
 		decor.tout_construire(p)
 		decor.regler_nuit(1.0 - ciel.jour)
+		brins.suivre(p)
+		brins.regler_nuit(1.0 - ciel.jour)
 		ville.regler_nuit(1.0 - ciel.jour)
 		pogo.regler_nuit(1.0 - ciel.jour)
 		print("RENDU décor : %d tuiles, %d choses, %d ms" % [decor.construites, decor.instances, Time.get_ticks_msec() - t1])

@@ -71,6 +71,8 @@ func basculer() -> void:
 	cfg.set_value("vr", "fluide", fluide)
 	cfg.save(REGLAGES)
 	appliquer()
+	# V226 : noté au journal (pour savoir, en relisant une partie, dans quel mode on jouait à quel moment)
+	print("ILE_MANGA_V199: fluidité VR ", "optimisée" if fluide else "au détail maximum", " (changée dans le menu)")
 
 
 func _ajoute(n: Node) -> void:

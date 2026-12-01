@@ -41,6 +41,9 @@ var _dessous: MeshInstance3D
 var _corps: StaticBody3D
 var _forme: HeightMapShape3D
 var _col_centre := Vector2(INF, INF)
+var _col_vise := Vector2.ZERO        # V226 : le carré en cours de calcul
+var _col_data := PackedFloat32Array()
+var _col_rang: int = 0
 var nuit: float = 0.0               # 0 le jour, 1 la nuit (la jungle et les récifs s'illuminent)
 
 
@@ -139,6 +142,14 @@ func nom_region(x: float, z: float) -> String:
 	return best
 
 
+const MATIERES := {"t_sable": "astralys/sable_stellaire.png", "t_sable_n": "astralys/sable_stellaire_n.png",
+	"t_mousse": "astralys/mousse_astrale.png", "t_mousse_n": "astralys/mousse_astrale_n.png",
+	"t_roche": "astralys/roche_astrale.png", "t_roche_n": "astralys/roche_astrale_n.png", "t_roche_e": "astralys/roche_astrale_e.png",
+	"t_givre": "astralys/herbe_lunaire.png", "t_givre_n": "astralys/herbe_lunaire_n.png",
+	"t_pierre": "terrain/stone.jpg", "t_pierre_n": "terrain/stone_n.png",
+	"t_falaise": "terrain/rock.jpg", "t_falaise_n": "terrain/rock_n.png"}
+
+
 func dans_le_vide(x: float, z: float) -> bool:
 	return hauteur(x, z) < centre.y + BAS + 2.0
 
@@ -216,6 +227,13 @@ func _regler(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("origine", Vector3(centre.x, centre.y, centre.z))
 	m.set_shader_parameter("taille", TAILLE)
 	m.set_shader_parameter("bas", BAS)
+	# V226 : les matières du jeu (leur grain, leur relief) sur le sol
+	for t in MATIERES:
+		var chemin: String = "res://assets/textures/" + str(MATIERES[t])
+		if ResourceLoader.exists(chemin):
+			m.set_shader_parameter(t, load(chemin))
+		else:
+			m.set_shader_parameter("details", 0.0)
 
 
 ## Une grille de CASES x CASES cases de 1 m (l'anneau l est mis à l'échelle 2^l), centrée ; avec un trou
@@ -292,8 +310,20 @@ func suivre(joueur: Vector3) -> void:
 			var fin: Array = _anneaux[l - 1]
 			(a[1] as ShaderMaterial).set_shader_parameter("dedans", Vector3((fin[0] as Node3D).global_position.x, (fin[0] as Node3D).global_position.z, float(CASES) * 0.5 * float(fin[2])))
 	var c2 := Vector2(joueur.x, joueur.z)
-	if c2.distance_to(_col_centre) > 24.0:
-		_collisions(c2)
+	# V226 : le carré des collisions se recalcule en cinq images (13 rangées chacune) au lieu d'une seule :
+	# au volant du Bourlingueur, à 108 km/h, il change toutes les 0,8 s. (Le tout premier se fait d'un coup.)
+	if not _col_data.is_empty() and c2.distance_to(_col_centre) <= 48.0:
+		_collisions_suite(13)
+	elif c2.distance_to(_col_centre) > 24.0:
+		if _col_centre.x == INF or c2.distance_to(_col_centre) > 48.0:
+			# (le premier carré, ou une téléportation : d'un coup, on ne doit jamais passer à travers le sol)
+			_collisions(c2)
+		else:
+			var s2: float = COL_PAS * 2.0
+			_col_vise = Vector2(roundf(c2.x / s2) * s2, roundf(c2.y / s2) * s2)
+			_col_data.resize(COL_POINTS * COL_POINTS)
+			_col_rang = 0
+			_collisions_suite(13)
 
 
 func materiaux() -> Array:
@@ -306,7 +336,24 @@ func regler_nuit(n: float) -> void:
 		(m as ShaderMaterial).set_shader_parameter("nuit", n)
 
 
+func _collisions_suite(rangees: int) -> void:
+	var h: int = COL_POINTS / 2
+	var fin: int = mini(_col_rang + rangees, COL_POINTS)
+	for z in range(_col_rang, fin):
+		var wz: float = _col_vise.y + (z - h) * COL_PAS - centre.z
+		var i: int = z * COL_POINTS
+		for x in range(COL_POINTS):
+			_col_data[i + x] = hauteur_locale(_col_vise.x + (x - h) * COL_PAS - centre.x, wz)
+	_col_rang = fin
+	if _col_rang >= COL_POINTS:
+		_col_centre = _col_vise
+		_forme.map_data = _col_data
+		_corps.global_position = Vector3(_col_centre.x, centre.y, _col_centre.y)
+		_col_data = PackedFloat32Array()
+
+
 func _collisions(c2: Vector2) -> void:
+	_col_data = PackedFloat32Array()
 	var s: float = COL_PAS * 2.0
 	_col_centre = Vector2(roundf(c2.x / s) * s, roundf(c2.y / s) * s)
 	var data := PackedFloat32Array()

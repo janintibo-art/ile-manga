@@ -38,6 +38,23 @@ static func _nacre() -> StandardMaterial3D:
 	m.clearcoat_enabled = true
 	m.clearcoat = 0.6
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	# V226 : la coque reçoit sa matière (des plaques rivetées, leur relief, leurs petits voyants) : elle
+	# attendait dans le jeu depuis Astralys. Posée par les trois axes : pas besoin de dépliage.
+	var t: String = "res://assets/textures/astralys/coque_soucoupe"
+	if ResourceLoader.exists(t + ".png"):
+		m.albedo_texture = load(t + ".png")
+		m.albedo_color = Color(0.95, 0.96, 1.0)
+		m.uv1_triplanar = true
+		m.uv1_scale = Vector3(0.3, 0.3, 0.3)
+		if ResourceLoader.exists(t + "_n.png"):
+			m.normal_enabled = true
+			m.normal_texture = load(t + "_n.png")
+			m.normal_scale = 0.8
+		if ResourceLoader.exists(t + "_e.png"):
+			m.emission_enabled = true
+			m.emission_texture = load(t + "_e.png")
+			m.emission = Color(1, 1, 1)
+			m.emission_energy_multiplier = 1.6
 	return m
 
 

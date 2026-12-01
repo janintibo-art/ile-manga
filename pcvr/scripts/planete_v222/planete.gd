@@ -18,6 +18,8 @@ const Sol = preload("res://scripts/planete_v222/sol.gd")
 const Ciel = preload("res://scripts/planete_v222/ciel.gd")
 const Voyage = preload("res://scripts/planete_v222/voyage.gd")
 const Decor = preload("res://scripts/planete_v222/decor.gd")
+const Brins = preload("res://scripts/planete_v222/brins.gd")
+const Airs = preload("res://scripts/planete_v222/airs.gd")
 const Nyctals = preload("res://scripts/planete_v222/nyctals.gd")
 const Givres = preload("res://scripts/planete_v222/givres.gd")
 const Rover = preload("res://scripts/planete_v222/rover.gd")
@@ -44,6 +46,8 @@ var nyctals: Node3D                 # V223 : Mycélia et ses habitants
 var _nyctals_data: Dictionary = {}
 var givres: Node3D                  # V224 : Pogo-les-Glaces et ses habitants, le peuple du héros
 var _givres_data: Dictionary = {}
+var airs: Node3D                    # V226 : les spores, le sable, les flocons, les lucioles
+var brins: Node3D                   # V226 : les petites choses du sol, autour du joueur
 var rover: Node3D                   # V225 : le Bourlingueur, le 4x4 lunaire
 var _rover_data: Dictionary = {}
 var _rover_inter: Dictionary = {}
@@ -237,18 +241,66 @@ func _embarquer(vers_ysmara: bool) -> void:
 
 
 ## Le saut : on passe d'un monde à l'autre (l'éclair le cache).
+## V226 : le signal arrive quand l'éclair couvre tout d'une lumière unie. À l'aller on lui demande de
+## rester plein, et le changement de monde se fait derrière lui, étalé sur plusieurs images (_process) :
+## Ysmara se construit étape par étape, notre monde s'endort, Ysmara paraît. Avant, tout se faisait en une
+## image, sous un éclair encore transparent : une seconde d'image figée dans le casque.
+var _saut_etape: int = 0            # 0 : rien ; 1 : construire ; 2 : endormir notre monde ; 3 : montrer ; 4 : les habitants naissent ; 5 : fini
+var saut_ms: Array = []             # la durée de chaque image du dernier saut (pour les essais et la sonde)
+
+
 func _on_saut() -> void:
 	if lieu == "aller":
-		endormir_terre()
-		construire()
-		montrer_ysmara(true)
-		if voyage.terre != null:
-			voyage.terre.visible = true
+		voyage.tenir_eclair = true
+		_saut_etape = 1
+		saut_ms.clear()
 	elif lieu == "retour":
 		montrer_ysmara(false)
 		reveiller_terre()
 		if voyage.terre != null:
 			voyage.terre.visible = false
+
+
+func _process(_delta: float) -> void:
+	if _saut_etape == 0:
+		return
+	var t0: int = Time.get_ticks_usec()
+	match _saut_etape:
+		1:
+			if construite or not construire_une_etape():
+				_saut_etape = 2
+		2:
+			endormir_terre()
+			_saut_etape = 3
+		3:
+			if construite:
+				montrer_ysmara(true)
+			if voyage.terre != null:
+				voyage.terre.visible = true
+			_saut_etape = 4
+		4:
+			# les habitants naissent ici aussi, un par image (le premier de chaque peuple charge son corps :
+			# un quart de seconde à lui seul, mesuré — invisible derrière l'éclair)
+			if nyctals != null and nyctals.en_attente() > 0:
+				nyctals.pas()
+			elif givres != null and givres.en_attente() > 0:
+				givres.pas()
+			else:
+				_saut_etape = 5
+		_:
+			_saut_etape = 0
+			voyage.tenir_eclair = false
+			var pire: float = 0.0
+			for m in saut_ms:
+				pire = maxf(pire, float(m))
+			print("ILE_MANGA_V226: le saut vers Ysmara, derrière l'éclair : %d images, la plus longue %d ms" % [saut_ms.size(), int(pire)])
+			return
+	saut_ms.append(float(Time.get_ticks_usec() - t0) / 1000.0)
+
+
+## Le saut est-il en train de se faire (l'éclair tenu plein) ?
+func saut_en_cours() -> bool:
+	return _saut_etape != 0
 
 
 func _on_arrive() -> void:
@@ -336,47 +388,109 @@ func terre_endormie() -> bool:
 
 # =================================================================== Ysmara
 
+## V226 : Ysmara se construisait d'un bloc à l'instant du saut : 954 ms d'image figée dans le casque (mesuré
+## le 30 novembre). Elle se construit maintenant par étapes, une par image, dès qu'on embarque : au saut,
+## tout est prêt. construire() les enchaîne d'un coup (un chargement de partie, les essais).
+var etapes_faites: int = 0
+var etapes_ms: Array = []           # [nom, ms] de chaque étape (la dernière construction)
+const ETAPES := ["sol_carte", "sol_grille", "decor", "brins", "airs", "mycelia_ville", "mycelia_gens", "pogo_ville", "pogo_gens", "rover", "ciel"]
+
+
 func construire() -> void:
+	while not construite:
+		if not construire_une_etape():
+			return
+
+
+## Une étape de plus. Faux si la construction ne peut pas continuer (la carte ne se charge pas).
+func construire_une_etape() -> bool:
 	if construite:
-		return
-	var t0: int = Time.get_ticks_msec()
-	sol = Sol.new()
-	sol.name = "Sol_ysmara"
-	add_child(sol)
-	if not sol.charger(CENTRE):
-		push_error("V222 : la carte d'Ysmara ne se charge pas")
-		return
-	sol.construire()
-	decor = Decor.new()
-	decor.name = "Decor_ysmara"
-	add_child(decor)
-	decor.setup(sol)
-	# V223 : la première ville, Mycélia (ses habitants naissent un par image)
-	nyctals = Nyctals.new()
-	add_child(nyctals)
-	nyctals.setup(main, self)
-	nyctals.load_data(_nyctals_data)
-	nyctals.construire(sol, decor)
-	nyctals.register_interactions(main.get("donjon_v35"))
-	# V224 : la ville des Givrés, sur la banquise
-	givres = Givres.new()
-	add_child(givres)
-	givres.setup(main, self)
-	givres.load_data(_givres_data)
-	givres.construire(sol, decor)
-	givres.register_interactions(main.get("donjon_v35"))
-	# V225 : le Bourlingueur attend près du vaisseau (ou là où on l'a laissé)
-	rover = Rover.new()
-	add_child(rover)
-	rover.setup(self, main)
-	ciel = Ciel.new()
-	ciel.name = "Ciel_ysmara"
-	add_child(ciel)
-	ciel.construire(_we.environment if _we != null else null, _soleil_terre, sol.bruit)
-	construite = true
-	rover.poser(GARAGE.x, GARAGE.z, 0.5)
-	rover.load_data(_rover_data)
-	print("ILE_MANGA_V222: Ysmara construite en %d ms" % (Time.get_ticks_msec() - t0))
+		return true
+	var t0: int = Time.get_ticks_usec()
+	var nom: String = ETAPES[etapes_faites]
+	match nom:
+		"sol_carte":
+			etapes_ms.clear()
+			sol = Sol.new()
+			sol.name = "Sol_ysmara"
+			add_child(sol)
+			sol.visible = false
+			if not sol.charger(CENTRE):
+				push_error("V222 : la carte d'Ysmara ne se charge pas")
+				sol.queue_free()
+				sol = null
+				return false
+		"sol_grille":
+			sol.construire()
+		"decor":
+			decor = Decor.new()
+			decor.name = "Decor_ysmara"
+			add_child(decor)
+			decor.visible = false
+			decor.setup(sol)
+		"brins":
+			# V226 : les petites choses du sol (cailloux, touffes, éclats, champignons), autour du joueur
+			brins = Brins.new()
+			add_child(brins)
+			brins.visible = false
+			brins.construire(sol)
+		"airs":
+			airs = Airs.new()
+			add_child(airs)
+			airs.visible = false
+			airs.construire(sol)
+		"mycelia_ville":
+			# V223 : la première ville, Mycélia (ses habitants naissent un par image)
+			nyctals = Nyctals.new()
+			add_child(nyctals)
+			nyctals.visible = false
+			nyctals.setup(main, self)
+			nyctals.load_data(_nyctals_data)
+			nyctals.construire(sol, decor)
+		"mycelia_gens":
+			nyctals.register_interactions(main.get("donjon_v35"))
+		"pogo_ville":
+			# V224 : la ville des Givrés, sur la banquise
+			givres = Givres.new()
+			add_child(givres)
+			givres.visible = false
+			givres.setup(main, self)
+			givres.load_data(_givres_data)
+			givres.construire(sol, decor)
+		"pogo_gens":
+			givres.register_interactions(main.get("donjon_v35"))
+			# (rien ne pousse sur les places des villes, ni sous le vaisseau)
+			brins.villes([Vector4(nyctals.ville.centre.x, nyctals.ville.centre.z, 74.0, 0.0),
+				Vector4(givres.ville.centre.x, givres.ville.centre.z, 78.0, 0.0), Vector4(AIRE.x, AIRE.z, 9.0, 0.0)])
+		"rover":
+			# V225 : le Bourlingueur attend près du vaisseau (ou là où on l'a laissé)
+			rover = Rover.new()
+			add_child(rover)
+			rover.visible = false
+			rover.setup(self, main)
+		"ciel":
+			ciel = Ciel.new()
+			ciel.name = "Ciel_ysmara"
+			add_child(ciel)
+			ciel.construire(_we.environment if _we != null else null, _soleil_terre, sol.bruit)
+			ciel.visible = false
+	etapes_ms.append([nom, float(Time.get_ticks_usec() - t0) / 1000.0])
+	etapes_faites += 1
+	if etapes_faites >= ETAPES.size():
+		construite = true
+		rover.poser(GARAGE.x, GARAGE.z, 0.5)
+		rover.load_data(_rover_data)
+		var total: float = 0.0
+		var pire: Array = ["", 0.0]
+		for e in etapes_ms:
+			total += float(e[1])
+			if float(e[1]) > float(pire[1]):
+				pire = e
+		# (construite pendant qu'on est encore chez nous : elle reste cachée et endormie jusqu'au saut)
+		if lieu != "ysmara":
+			montrer_ysmara(false)
+		print("ILE_MANGA_V222: Ysmara construite en %d ms, %d étapes (la plus longue : %s, %d ms)" % [int(total), etapes_ms.size(), str(pire[0]), int(pire[1])])
+	return true
 
 
 ## Ysmara visible (son sol, son ciel, sa lumière) ou cachée (on est chez nous).
@@ -386,6 +500,8 @@ func montrer_ysmara(oui: bool) -> void:
 	sol.visible = oui
 	sol.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
 	decor.visible = oui
+	brins.visible = oui
+	airs.visible = oui
 	nyctals.visible = oui
 	nyctals.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
 	givres.visible = oui
@@ -436,13 +552,10 @@ func ride_tick(delta: float) -> void:
 		ciel.espace = voyage.espace()
 		_ciel_tick(delta)
 		# (pendant la descente, les décors du cratère se construisent : à l'arrivée, tout est là)
-		if lieu == "aller":
-			decor.suivre(AIRE, 3.0)
-			# (un habitant par image : d'abord ceux de Mycélia, puis ceux de Pogo-les-Glaces)
-			if nyctals.en_attente() > 0:
-				nyctals.pas()
-			else:
-				givres.pas()
+		if lieu == "aller" and _saut_etape == 0:
+			decor.suivre(AIRE, 2.0)
+			# (V226 : les habitants sont nés derrière l'éclair ; s'il en reste, un toutes les 0,2 s)
+			_naitre(delta)
 	if voyage.en_cours:
 		_placer_passager()
 
@@ -479,6 +592,8 @@ func _ciel_tick(delta: float) -> void:
 	ciel.avancer(delta)
 	sol.regler_nuit(1.0 - ciel.jour * (1.0 - ciel.espace))
 	decor.regler_nuit(1.0 - ciel.jour)
+	brins.regler_nuit(1.0 - ciel.jour)
+	airs.regler_nuit(1.0 - ciel.jour)
 	nyctals.regler_nuit(1.0 - ciel.jour)
 	givres.regler_nuit(1.0 - ciel.jour)
 
@@ -493,10 +608,9 @@ func _physics_process(delta: float) -> void:
 	var p: Vector3 = main._player_pos_v27() if main.has_method("_player_pos_v27") else Vector3.ZERO
 	sol.suivre(p)
 	decor.suivre(p, 1.5)
-	if nyctals.en_attente() > 0:
-		nyctals.pas()
-	else:
-		givres.pas()
+	brins.suivre(p)
+	airs.suivre(p, delta)
+	_naitre(delta)
 	nyctals.tick(delta, p)
 	givres.tick(delta, p)
 	rover.tick(delta, 1.0 - ciel.jour)
@@ -515,6 +629,20 @@ func _physics_process(delta: float) -> void:
 		if absf(p.y - g) < 1.5 and not sol.dans_le_vide(p.x + 6.0, p.z) and not sol.dans_le_vide(p.x - 6.0, p.z) \
 				and not sol.dans_le_vide(p.x, p.z + 6.0) and not sol.dans_le_vide(p.x, p.z - 6.0):
 			_sur = Vector3(p.x, g + 0.1, p.z)
+
+
+var _naissance_t: float = 0.0
+
+
+func _naitre(delta: float) -> void:
+	_naissance_t -= delta
+	if _naissance_t > 0.0:
+		return
+	_naissance_t = 0.2
+	if nyctals.en_attente() > 0:
+		nyctals.pas()
+	else:
+		givres.pas()
 
 
 ## Un retour à la vie, un chargement de partie… sur Ysmara : on y reste, au cratère.

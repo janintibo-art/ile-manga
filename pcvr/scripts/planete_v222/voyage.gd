@@ -35,6 +35,9 @@ var _ligne: int = 0
 var carte_terre_prete: bool = false
 var _eclair: MeshInstance3D
 var _eclair_t: float = -1.0
+var _eclair_parti: bool = false
+var _eclair_plein: bool = false
+var tenir_eclair: bool = false      # V226 : l'éclair reste plein (le monde se construit derrière)
 
 
 func setup(m: Node) -> void:
@@ -152,6 +155,9 @@ func partir(depart: Vector3, arrivee: Vector3, vers_ysmara: bool) -> void:
 	yaw = atan2(-dir.x, -dir.z)
 	t = 0.0
 	_saut_fait = false
+	_eclair_parti = false
+	_eclair_plein = false
+	tenir_eclair = false
 	en_cours = true
 	vaisseau.visible = true
 	vaisseau.global_transform = Transform3D(Basis(Vector3.UP, yaw), depart)
@@ -222,15 +228,29 @@ func avancer(delta: float) -> Vector3:
 	vaisseau.global_transform = Transform3D(b, p)
 	vaisseau.puissance = clampf(v.length() / 300.0, 0.25, 1.0)
 	vaisseau.animer(delta)
-	if not _saut_fait and t >= _t_saut:
-		_saut_fait = true
+	# V226 : le saut se faisait au DÉBUT de l'éclair (encore transparent) : on voyait l'image se figer
+	# une seconde (mesuré dans le casque). L'éclair monte d'abord jusqu'à tout couvrir d'une lumière unie ;
+	# alors seulement le monde change (« saut »), et l'éclair reste plein tant que planete_v222 le demande
+	# (tenir_eclair : elle construit Ysmara, une étape par image) ; puis il retombe.
+	if not _eclair_parti and t >= _t_saut:
+		_eclair_parti = true
+		_eclair_plein = false
 		_eclair_t = 0.0
-		saut.emit()
 	if _eclair_t >= 0.0:
-		_eclair_t += delta
+		var pas_e: float = minf(delta, 0.05)
+		if not _saut_fait:
+			_eclair_t = minf(_eclair_t + pas_e, 0.45)
+			if _eclair_t >= 0.45:
+				if _eclair_plein:
+					_saut_fait = true
+					saut.emit()
+				# (une image entièrement couverte a été montrée avant de changer de monde)
+				_eclair_plein = true
+		elif not tenir_eclair:
+			_eclair_t += pas_e
 		var a: float = sin(clampf(_eclair_t / 0.9, 0.0, 1.0) * PI)
 		_eclair.visible = a > 0.01
-		(_eclair.material_override as StandardMaterial3D).albedo_color.a = a * 0.92
+		(_eclair.material_override as StandardMaterial3D).albedo_color.a = a
 		if _eclair_t > 0.9:
 			_eclair_t = -1.0
 			_eclair.visible = false
