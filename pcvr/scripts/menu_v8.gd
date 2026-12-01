@@ -317,6 +317,10 @@ func _show_view(which: String) -> void:
 		var para: Variant = get_parent().get("parachute_v201") if get_parent() != null else null
 		if xr_mode and para != null:
 			options.append(str(para.libelle_confort()))
+		# V232 : ce que le relief cache n'est pas dessiné (oui / non, pour comparer)
+		var occ: Variant = get_parent().get("occlusion_v232") if get_parent() != null else null
+		if occ != null:
+			options.append(str(occ.libelle()))
 		options.append_array(["Graphismes : PC/VR automatiques", "Retour"])
 	_redraw()
 
@@ -477,6 +481,14 @@ func _activate(index: int) -> void:
 			var keep4: int = index
 			_show_view("settings")
 			selection = keep4
+			_redraw()
+		elif action.begins_with("Relief qui cache : "):
+			var occ2: Variant = get_parent().get("occlusion_v232") if get_parent() != null else null
+			if occ2 != null:
+				occ2.basculer()
+			var keep232: int = index
+			_show_view("settings")
+			selection = keep232
 			_redraw()
 		elif action.begins_with("Fluidité VR : "):
 			var flu2: Variant = get_parent().get("fluidite_v199") if get_parent() != null else null

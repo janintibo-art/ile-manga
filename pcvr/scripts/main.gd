@@ -37,6 +37,7 @@ var vue_v199: Node                         # V199 : la vue VR (dans la peau / de
 var parachute_v201: Node3D                 # V201 : le parachute (le Saut des Nuées)
 var allege_v211: Node                      # V211 : le détail allégé de loin, progressivement
 var cache_v215: Node                       # V215 : ce qu'on ne peut pas voir n'est pas dessiné
+var occlusion_v232: Node                   # V232 : ce que le relief cache n'est pas dessiné
 var veille_v218: Node                      # V218 : ce qui est loin du joueur ne travaille plus à chaque image
 var _sauve_a_part_v218: bool = false       # V218 : une sauvegarde automatique est en train de s'écrire à part
 var _pres_npc_v218: Node3D                 # V218 : l'habitant le plus proche, cherché une fois par pas de physique
@@ -251,6 +252,10 @@ func _ready() -> void:
 	cache_v215 = preload("res://scripts/cache_v215.gd").new()
 	add_child(cache_v215)
 	cache_v215.setup(self)
+	# V232 : ce que le relief cache n'est pas dessiné (le processeur en décide, sur plusieurs cœurs)
+	occlusion_v232 = preload("res://scripts/occlusion_v232.gd").new()
+	add_child(occlusion_v232)
+	occlusion_v232.setup(self)
 	# V218 : ce qui est loin du joueur ne travaille plus à chaque image (les habitants endormis ou rentrés
 	# chez eux, les particules hors de portée) : voir veille_v218.gd
 	veille_v218 = preload("res://scripts/veille_v218.gd").new()

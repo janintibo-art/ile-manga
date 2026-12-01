@@ -55245,6 +55245,11 @@
   "ENTRE ! Pardon. Je parle fort, c'est la taille. Glouton, ogre et cuisinier. N'aie pas peur : je ne mange que ce qui est dans la marmite. Et tu n'y tiendrais pas.": "¡ENTRA! Perdón. Hablo fuerte, es por el tamaño. Glouton, ogro y cocinero. No tengas miedo: solo como lo que hay en la olla. Y tú no cabrías.",
   "Moi, je n'ai rien perdu. Va voir Bidouille : sa Grande Bricole sème ses rouages comme un vieux troll sème ses dents.": "Yo no he perdido nada. Ve a ver a Bidouille: su Gran Cachivache suelta engranajes como un trol viejo suelta dientes.",
   "Le cinquième rouage ! À Grouillebourg, la Grande Bricole se remet à tourner, à cliqueter et à clignoter. Bidouille t'a fait porter 60 pièces, trois éclats de cristal et une potion de sève.": "¡El quinto engranaje! En Grouillebourg, el Gran Cachivache vuelve a girar, a traquetear y a parpadear. Bidouille te ha mandado 60 monedas, tres esquirlas de cristal y una poción de savia.",
-  "Bidouille": "Bidouille"
+  "Bidouille": "Bidouille",
+  "Relief qui cache : oui": "El relieve oculta objetos: sí",
+  "Relief qui cache : non": "El relieve oculta objetos: no",
+  "Fluidité VR : priorité fluidité": "Fluidez VR: prioridad a la fluidez",
+  "Fluidité VR : optimisée": "Fluidez VR: optimizada",
+  "Fluidité VR : détail maximum": "Fluidez VR: máximo detalle"
  }
 }

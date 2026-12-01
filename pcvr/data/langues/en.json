@@ -55245,6 +55245,11 @@
   "ENTRE ! Pardon. Je parle fort, c'est la taille. Glouton, ogre et cuisinier. N'aie pas peur : je ne mange que ce qui est dans la marmite. Et tu n'y tiendrais pas.": "COME IN! Sorry. I talk loud, it's my size. Glouton, ogre and cook. Don't be afraid: I only eat what's in the pot. And you wouldn't fit.",
   "Moi, je n'ai rien perdu. Va voir Bidouille : sa Grande Bricole sème ses rouages comme un vieux troll sème ses dents.": "Me, I haven't lost anything. Go see Bidouille: his Great Contraption sheds cogs like an old troll sheds teeth.",
   "Le cinquième rouage ! À Grouillebourg, la Grande Bricole se remet à tourner, à cliqueter et à clignoter. Bidouille t'a fait porter 60 pièces, trois éclats de cristal et une potion de sève.": "The fifth cog! In Grouillebourg, the Great Contraption starts turning, clicking and blinking again. Bidouille has sent you 60 coins, three crystal shards and a sap potion.",
-  "Bidouille": "Bidouille"
+  "Bidouille": "Bidouille",
+  "Relief qui cache : oui": "Terrain hides objects: on",
+  "Relief qui cache : non": "Terrain hides objects: off",
+  "Fluidité VR : priorité fluidité": "VR smoothness: smoothness first",
+  "Fluidité VR : optimisée": "VR smoothness: optimised",
+  "Fluidité VR : détail maximum": "VR smoothness: maximum detail"
  }
 }
