@@ -23,6 +23,9 @@ const SEUIL_FLUIDE := 1.0
 const SEUIL_MAX := 0.6
 const LOURD := 200000            # triangles : au-delà, un modèle est « lourd »
 const BIAIS_LOURD := 0.5         # ses versions allégées arrivent deux fois plus tôt
+const OMBRES_VR := 4096          # la carte des ombres du soleil dans le casque (main._configure_quality)
+const OMBRES_PRIORITE := 2048    # et en « priorité fluidité »
+var _ombres: int = OMBRES_VR
 const PLANTE_BASSE := 0.7        # m : en dessous, une nappe de plantes ne fait pas d'ombre
 
 # V203 : les versions « casque », rangées par nombre de triangles du modèle d'origine
@@ -40,6 +43,12 @@ var main: Node
 var entiers: Dictionary = {}     # modèle lourd -> son maillage d'origine
 var casques: Dictionary = {}     # modèle lourd -> sa version « casque »
 var fluide: bool = true
+## V231 : un troisième choix, « priorité fluidité ». Mesuré au casque : à 36 images par seconde le processeur
+## ne travaille que 4 ms par image (il a droit à 14) : c'est le rendu qui ne suit pas. Ce mode garde tout
+## ce que fait « optimisée » et allège en plus le travail de la carte graphique : le lissage des bords passe
+## de ×4 à ×2, et la carte des ombres du soleil de 4096 à 2048 points. L'image est un peu moins fine ; on
+## l'allume et on l'éteint dans le menu pour comparer.
+var priorite: bool = false
 var lourds: Array = []           # les modèles lourds trouvés
 var basses: Array = []           # les nappes de petites plantes
 var _poids: Dictionary = {}      # maillage -> triangles
@@ -52,27 +61,42 @@ func setup(main_node: Node) -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(REGLAGES) == OK:
 		fluide = bool(cfg.get_value("vr", "fluide", true))
+		priorite = fluide and bool(cfg.get_value("vr", "priorite", false))
 	main.add_child(self)
 	for n in main.find_children("*", "GeometryInstance3D", true, false):
 		_regler(n)
 	get_tree().node_added.connect(_ajoute)
 	appliquer()
-	print("ILE_MANGA_V199: fluidité VR ", "optimisée" if fluide else "au détail maximum")
+	print("ILE_MANGA_V199: fluidité VR ", nom_mode())
+
+
+func nom_mode() -> String:
+	return "priorité fluidité" if priorite else ("optimisée" if fluide else "au détail maximum")
 
 
 func libelle() -> String:
+	if priorite:
+		return "Fluidité VR : priorité fluidité"
 	return "Fluidité VR : optimisée" if fluide else "Fluidité VR : détail maximum"
 
 
+## Dans le menu : optimisée → priorité fluidité → détail maximum → optimisée.
 func basculer() -> void:
-	fluide = not fluide
+	if priorite:
+		priorite = false
+		fluide = false
+	elif fluide:
+		priorite = true
+	else:
+		fluide = true
 	var cfg := ConfigFile.new()
 	cfg.load(REGLAGES)
 	cfg.set_value("vr", "fluide", fluide)
+	cfg.set_value("vr", "priorite", priorite)
 	cfg.save(REGLAGES)
 	appliquer()
 	# V226 : noté au journal (pour savoir, en relisant une partie, dans quel mode on jouait à quel moment)
-	print("ILE_MANGA_V199: fluidité VR ", "optimisée" if fluide else "au détail maximum", " (changée dans le menu)")
+	print("ILE_MANGA_V199: fluidité VR ", nom_mode(), " (changée dans le menu)")
 
 
 func _ajoute(n: Node) -> void:
@@ -154,6 +178,15 @@ func appliquer() -> void:
 	if vp != null:
 		vp.mesh_lod_threshold = SEUIL_FLUIDE if fluide else SEUIL_MAX
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if fluide else RenderingServer.SHADOW_QUALITY_SOFT_ULTRA)
+	# V231 : le lissage et la carte des ombres (dans le casque seulement : le jeu sur PC garde les siens)
+	if vp != null and main != null and bool(main.get("xr_active")):
+		var lissage: int = Viewport.MSAA_2X if priorite else Viewport.MSAA_4X
+		if vp.msaa_3d != lissage:
+			vp.msaa_3d = lissage
+		var ombres: int = OMBRES_PRIORITE if priorite else OMBRES_VR
+		if ombres != _ombres:
+			_ombres = ombres
+			RenderingServer.directional_shadow_atlas_set_size(ombres, true)
 	for mi in lourds:
 		if is_instance_valid(mi):
 			(mi as MeshInstance3D).lod_bias = BIAIS_LOURD if fluide else 1.0

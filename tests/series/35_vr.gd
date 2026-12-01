@@ -249,6 +249,25 @@ func _serie() -> void:
 	fl.appliquer()
 	_ok(is_equal_approx(maison.lod_bias, 1.0) and is_equal_approx(get_viewport().mesh_lod_threshold, fl.SEUIL_MAX) and basse.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON and maison.mesh == fl.entiers[maison], "détail maximum : tout revient comme avant")
 	_ok(fl.libelle() == "Fluidité VR : détail maximum", "le réglage se lit dans les Paramètres (%s)" % fl.libelle())
+	# V231 : le troisième choix, « priorité fluidité » (optimisée → priorité → détail maximum → optimisée)
+	var cfg231 := ConfigFile.new()
+	cfg231.load(fl.REGLAGES)
+	var avant231: Array = [cfg231.get_value("vr", "fluide", null), cfg231.get_value("vr", "priorite", null)]
+	fl.basculer()
+	_ok(fl.fluide and not fl.priorite and fl.libelle() == "Fluidité VR : optimisée", "le menu : du détail maximum on passe à optimisée")
+	fl.basculer()
+	_ok(fl.fluide and fl.priorite and fl.libelle() == "Fluidité VR : priorité fluidité", "puis à priorité fluidité")
+	_ok(is_equal_approx(maison.lod_bias, fl.BIAIS_LOURD) and maison.mesh == fl.casques[maison], "priorité fluidité garde tout ce que fait optimisée")
+	_ok(get_viewport().msaa_3d == (Viewport.MSAA_2X if xr_active else get_viewport().msaa_3d), "le lissage ×2 et les ombres 2048 ne s'appliquent que dans le casque (ici : %s)" % ("casque" if xr_active else "écran, rien ne change"))
+	fl.basculer()
+	_ok(not fl.fluide and not fl.priorite and fl.libelle() == "Fluidité VR : détail maximum", "puis au détail maximum")
+	for c231 in [["fluide", avant231[0]], ["priorite", avant231[1]]]:
+		if c231[1] == null:
+			if cfg231.has_section_key("vr", c231[0]):
+				cfg231.erase_section_key("vr", c231[0])
+		else:
+			cfg231.set_value("vr", c231[0], c231[1])
+	cfg231.save(fl.REGLAGES)
 	fl.queue_free()
 	# ------------------------------------------------------------------ V205 : debout ou assis
 	var po205: Node = load("res://scripts/vr_posture_v205.gd").new()
