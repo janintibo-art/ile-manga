@@ -67,6 +67,19 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
 - Un rendu d'atelier de la planète entière (toutes les villes) dépasse dix minutes pour sept vues : le
   lancer en arrière-plan avec `DELAI=1500`.
 
+## La Guilde et la cordée (V237)
+- `bool(n.get("x"))` plante quand la propriété n'existe pas (`get` rend `null`, et `bool(null)` n'existe
+  pas) : écrire `n.get("x") == true`. Les araignées de cristal n'ont pas de `asleep`.
+- `planete.hauteur()` rend 0 tant qu'Ysmara n'est pas finie (`construite`) : pendant la construction d'une
+  ville, prendre `ville.sol.hauteur()`.
+- Évanoui sur Ysmara, `monstres_v36.respawn_player` allait chercher le point de départ le plus proche… chez
+  nous. Toute planète ou zone à monstres doit avoir sa branche (V237 : `planete.point_de_reveil()`).
+- Un compagnon pris sur un habitant : enlever l'objet tenu de sa fiche (`demon.objet`), sinon il tient deux
+  armes. Une copie de la matière des cristaux pour les armes (en bouquet, elles brûlaient au blanc).
+- Les textes composés : un texte à trous (`%s`, `%d`) se traduit par un « motif » (`{}`, `{n}`) ; une
+  phrase recollée morceau par morceau ne se traduit pas, sauf si les morceaux sont séparés par deux espaces
+  (`langue_v104._decoupe`). Outils : `tests/outils/textes_neufs.py` puis `textes_fusion.py`.
+
 ## Les tests et l'atelier
 - Un rendu d'atelier passe par OpenGL sous écran virtuel : ce n'est pas l'image du jeu (Forward+).
   Le dire à chaque aperçu.

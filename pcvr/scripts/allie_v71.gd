@@ -151,12 +151,29 @@ func setup(main_node: Node, manager: Node, ally_id: String, prof: Dictionary, sl
 	_build_body()
 
 
+## V237 : le rôle de combat (les Sondeurs de Vertige reprennent ceux des compagnons de Montjoie :
+## « petronille » soigne et bénit, « violette » foudroie, « tancrede » charge, « barde » chante une
+## bénédiction, "" se bat simplement). Par défaut : l'identifiant.
+func _role() -> String:
+	return id
+
+
+## V237 : les maladresses (Pétronille trébuche, Tancrède se prend dans sa cape, Violette se foudroie).
+func _clumsy() -> bool:
+	return true
+
+
+## V237 : un coup ordinaire : [délai, dégâts].
+func _melee_stats() -> Array:
+	return [1.8 if _role() == "petronille" else 1.4, 1 if _role() == "petronille" else 3]
+
+
 func display_name() -> String:
 	return str(profile.get("nom", id.capitalize()))
 
 
 func _endurance_max() -> int:
-	match id:
+	match _role():
 		"tancrede":
 			return 9
 		"violette":
@@ -453,7 +470,7 @@ func _tick_timers(delta: float) -> void:
 	if not _pending.is_empty():
 		_pending["t"] = float(_pending["t"]) - delta
 	# Pétronille soigne le joueur blessé, où qu'on soit (sauf assise ou par terre)
-	if id == "petronille" and _heal_cd <= 0.0 and not (state in ["assis", "chute", "attend", "depart"]):
+	if _role() == "petronille" and _heal_cd <= 0.0 and not (state in ["assis", "chute", "attend", "depart"]):
 		var hero: Node = main.get("hero_v28")
 		if hero != null and int(hero.hp) > 0 and int(hero.hp) < int(hero.HP_MAX) and _player_feet().distance_to(global_position) < 16.0:
 			_heal()
@@ -466,10 +483,10 @@ func _timed_state(delta: float) -> void:
 			_play("al71/sort", 0.15)
 			if target != null and is_instance_valid(target):
 				_face(target.global_position - global_position, delta, 6.0)
-			if id == "violette" and _t <= 0.3 and not _pending.has("bolt_done"):
+			if _role() == "violette" and _t <= 0.3 and not _pending.has("bolt_done"):
 				_pending = {"t": 0.0, "bolt_done": true}
 				_cast_bolt()
-			elif id == "petronille" and _t <= 0.3 and not _pending.has("bless_done"):
+			elif _role() in ["petronille", "barde"] and _t <= 0.3 and not _pending.has("bless_done"):
 				_pending = {"t": 0.0, "bless_done": true}
 				_bless()
 		"prie":
@@ -516,7 +533,7 @@ func _follow(delta: float, pp: Vector3) -> void:
 		var ok: bool = _walk_dir(to_g / d, sp, delta)
 		_stuck(delta, ok, d)
 		# Pétronille trébuche sur rien
-		if id == "petronille" and sp >= RUN and _trip_cd <= 0.0 and _rng.randf() < delta * 0.08:
+		if _role() == "petronille" and _clumsy() and sp >= RUN and _trip_cd <= 0.0 and _rng.randf() < delta * 0.08:
 			_trip("atterrissage")
 	else:
 		_speed = 0.0
@@ -669,7 +686,7 @@ func _valid_monster(m: Variant) -> bool:
 	var n: Node3D = m as Node3D
 	if n == null or not n.is_inside_tree() or not n.visible:
 		return false
-	if str(n.get("state")) in ["mort", "rendu", "dort"] or str(n.get("kind")) == "navet" or bool(n.get("asleep")):
+	if str(n.get("state")) in ["mort", "rendu", "dort"] or str(n.get("kind")) == "navet" or n.get("asleep") == true:
 		return false
 	if n.has_method("is_hittable") and not bool(n.is_hittable()):
 		return false
@@ -703,7 +720,7 @@ func _pick_target(pp: Vector3) -> void:
 		if dm > 26.0:
 			continue
 		var sc: float = Vector2(dp.x, dp.z).length()
-		if id == "tancrede":
+		if _role() == "tancrede":
 			var sp: Dictionary = n.get("spec") if n.get("spec") != null else {}
 			sc = -float(sp.get("pv", 1)) * 10.0 + dm * 0.5
 		if sc < best_s:
@@ -717,7 +734,7 @@ func _pick_target(pp: Vector3) -> void:
 func _start_fight(m: Node3D) -> void:
 	_in_fight = true
 	_calm_t = 0.0
-	match id:
+	match _role():
 		"petronille":
 			if _rng.randf() < 0.8 and state == "suit":
 				state = "prie"
@@ -743,7 +760,7 @@ func _fight(delta: float, pp: Vector3) -> void:
 	to_t.y = 0.0
 	var d: float = to_t.length()
 	var reach: float = float(target.get("hit_radius")) + 1.05
-	match id:
+	match _role():
 		"violette":
 			# elle garde ses distances, et foudroie
 			if _bolt_cd <= 0.0 and d < 13.0:
@@ -776,6 +793,14 @@ func _fight(delta: float, pp: Vector3) -> void:
 			if tp_from_player > 6.0 and d > reach:
 				_follow(delta, pp)
 				return
+		"barde":
+			# la chanson de cordée : une bénédiction de temps en temps, puis il se bat
+			if _bless_cd <= 0.0:
+				state = "sort"
+				_t = 1.0
+				_bless_cd = 30.0
+				_pending.clear()
+				return
 		"tancrede":
 			if state == "charge":
 				_t -= delta
@@ -807,13 +832,13 @@ func _fight(delta: float, pp: Vector3) -> void:
 
 func _melee() -> void:
 	_attack_i += 1
-	var cd: float = 1.8 if id == "petronille" else 1.4
-	_atk_cd = cd
+	var st: Array = _melee_stats()
+	_atk_cd = float(st[0])
 	var slashes: Array = ["v28/slash1", "v28/slash2", "v28/slash3"]
-	_play(slashes[_attack_i % 3] if id == "tancrede" else "v28/slash1", 0.08, 1.0 if id == "tancrede" else 0.85)
+	_play(slashes[_attack_i % 3] if _role() == "tancrede" else "v28/slash1", 0.08, 1.0 if _role() == "tancrede" else 0.85)
 	_cur_anim = ""
-	var dmg: int = 1 if id == "petronille" else 3
-	var miss: bool = id == "tancrede" and _rng.randf() < 1.0 / 3.0
+	var dmg: int = int(st[1])
+	var miss: bool = _role() == "tancrede" and _clumsy() and _rng.randf() < 1.0 / 3.0
 	_pending = {"t": 0.3, "dmg": 0 if miss else dmg, "target": target, "miss": miss}
 	_spend()
 
@@ -852,7 +877,7 @@ func _spend() -> void:
 
 ## Tancrède arrive au bout de sa charge : un grand coup… ou les pieds dans la cape.
 func _charge_hit() -> void:
-	if _rng.randf() < 1.0 / 3.0:
+	if _clumsy() and _rng.randf() < 1.0 / 3.0:
 		_trip("chute_armure")
 		return
 	_play("v28/slash3", 0.08, 1.1)
@@ -960,7 +985,7 @@ func _cast_bolt() -> void:
 			if Vector2(n.global_position.x - at.x, n.global_position.z - at.z).length() < 3.5 + float(n.get("hit_radius")) and absf(n.global_position.y - at.y) < 3.0:
 				n.take_hit(6, at + Vector3(0.01, 0, 0.01))
 	_spend()
-	if _rng.randf() < 0.2:
+	if _clumsy() and _rng.randf() < 0.2:
 		# une fois sur cinq, la foudre la frappe aussi
 		_self_zap = true
 		get_tree().create_timer(0.3).timeout.connect(_zap_self)

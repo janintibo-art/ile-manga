@@ -771,6 +771,16 @@ func point_de_retour() -> Array:
 	return [AIRE + Vector3(0, 0.1, 9.0), Vector3.FORWARD]
 
 
+## V237 : évanoui sur Ysmara : on se réveille sur la place du Fanal de Vertige (les Éclats nous y ont
+## remonté), ou au cratère des Arrivées si la ville n'est pas construite.
+func point_de_reveil() -> Array:
+	if eclats != null and eclats.ville != null and eclats.ville.construite and eclats.ville.points.has("place_0"):
+		var p: Vector3 = eclats.ville.points["place_0"]
+		dire("Des Éclats t'ont ramené à Vertige, sur une civière de cordes. Druse dit que tu es entier. Elle a vérifié deux fois.", 7.0)
+		return [p + Vector3(0, 0.1, 0), Vector3.FORWARD]
+	return point_de_retour()
+
+
 ## Ce que le joueur a trouvé sur Ysmara (pour les conversations des habitants).
 func trouvailles() -> Dictionary:
 	var t: Dictionary = {"ysmara": 1 if voyages > 0 else 0}

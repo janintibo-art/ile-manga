@@ -189,7 +189,9 @@ static func _all() -> Array:
 				],
 				"ile": [
 					L("Vertige tient au bord par ses pitons, et par l'habitude. Les Trognes clouent, les Givrés sculptent, les Nyctals font pousser. Nous, on s'accroche.", {}),
-					L("La Guilde prend qui veut descendre, d'où qu'il vienne. Même une Peau-tendre. Bientôt, le tableau des descentes s'ouvrira aux étrangers : reviens me voir.", {"sujet_min": ["ile", 1]}),
+					L("La Guilde prend qui veut descendre, d'où qu'il vienne. Même une Peau-tendre. Bientôt, le tableau des descentes s'ouvrira aux étrangers : reviens me voir.", {"sujet_min": ["ile", 1], "pas_trouve": "sondeur_inscrit"}),
+					L("Tu as ta carte et ta Corde. Le tableau des descentes t'est ouvert : commence par l'épreuve de cordée. Viens me la demander.", {"a_trouve": "sondeur_inscrit", "pas_trouve": "nid_vertige"}),
+					L("Ta cordée est revenue entière du nid. Je l'ai dit à la Veillée. Personne n'a applaudi : chez nous, on hoche la tête. Tout le monde a hoché la tête.", {"a_trouve": "nid_vertige"}),
 				],
 				"rumeur": [L("On raconte que le fond du Gouffre donne sur l'autre côté de la planète. Si c'est vrai, quelqu'un a très mal rangé le monde.", {}, "rire")],
 				"interpelle": [L("Toi, la Peau-tendre ! Approche, qu'on voie si tu as le pied sûr.", {"visites_max": 0}, "salut"), L("{surnom} ! Viens, j'ai une carte à te montrer.", {"visites_min": 1})],
@@ -214,7 +216,9 @@ static func _all() -> Array:
 				"ile": [
 					L("J'ai cinq lignes ouvertes dans le registre : cinq Sondeurs descendus, jamais notés remontés. Leurs plaques de descente traînent quelque part dans les récifs, autour de la ville. Si tu en croises une, elle luit comme du laiton neuf : ramasse-la.", {}),
 					L("Le tableau des descentes, derrière moi : chaque plaque est un endroit du Gouffre où il reste quelque chose à comprendre. Il y en a plus que de Sondeurs.", {}),
-					L("Une cordée, c'est trois ou quatre. Jamais seul : en bas, c'est la corde de l'autre qui te remonte. Quand la Guilde t'inscrira, tu choisiras les tiens ici même.", {"sujet_min": ["ile", 1]}),
+					L("Une cordée, c'est trois ou quatre. Jamais seul : en bas, c'est la corde de l'autre qui te remonte. Quand la Guilde t'inscrira, tu choisiras les tiens ici même.", {"sujet_min": ["ile", 1], "pas_trouve": "sondeur_inscrit"}),
+					L("Tu veux ta carte de Sondeur ? L'épreuve d'entrée, ce sont justement ces plaques perdues. Rapporte-les toutes, et je t'inscris.", {"sujet_min": ["ile", 1], "pas_trouve": "plaques_vertige"}),
+					L("Ta ligne du registre n'est plus vide ! Choisis bien ta cordée : quelqu'un devant, quelqu'un qui soigne, et quelqu'un qui chante, si tu aimes les chansons.", {"a_trouve": "sondeur_inscrit"}, "rire"),
 				],
 				"rumeur": [L("Grenat prétend qu'il a vu le quatrième palier. Je n'ai rien dans le registre. Et ce qui n'est pas dans le registre n'a pas eu lieu.", {}, "rire")],
 				"interpelle": [L("Excuse-moi ! Tu n'es pas dans mon registre. Viens que je te note.", {"visites_max": 0}, "salut"), L("{surnom} ! Ta ligne t'attend.", {"visites_min": 1})],
@@ -346,7 +350,8 @@ static func _all() -> Array:
 			"aime": {"biere_naine": 2.5, "ragout_nain": 2.5, "sardines_grillees": 1.5}, "deteste": {"fleur_lune": -0.2},
 			"repliques": {
 				"accueil": [
-					L("… Basalte. Le Treuil. Personne ne descend sans moi. Personne ne remonte sans moi. … Toi, tu ne descends pas encore. Ordre de la Guilde.", {"visites_max": 0}),
+					L("… Basalte. Le Treuil. Personne ne descend sans moi. Personne ne remonte sans moi. … Toi, tu ne descends pas encore. Ordre de la Guilde.", {"visites_max": 0, "pas_trouve": "sondeur_inscrit"}),
+					L("… Basalte. Le Treuil. Personne ne descend sans moi. … Tu as une carte de Sondeur. Bien. Pas encore. Bientôt.", {"visites_max": 0, "a_trouve": "sondeur_inscrit"}),
 					L("{surnom}. … La nacelle est en haut. Elle attend. Moi aussi.", {"visites_min": 1}),
 				],
 				"humeur": [L("… Ça va. La corde ne grince pas.", {})],
@@ -356,7 +361,8 @@ static func _all() -> Array:
 				],
 				"ile": [
 					L("Le Gouffre fait du bruit, la nuit. Les autres disent : le vent. … Le vent ne frappe pas à la porte.", {}),
-					L("Quand la Guilde t'inscrira, reviens. Je te descendrai. Doucement, la première fois.", {"sujet_min": ["ile", 1]}),
+					L("Quand la Guilde t'inscrira, reviens. Je te descendrai. Doucement, la première fois.", {"sujet_min": ["ile", 1], "pas_trouve": "sondeur_inscrit"}),
+					L("… Tu as ta carte. Bien. Je change les cordes du Treuil. Quand Silex ouvrira le premier palier, je te descendrai.", {"a_trouve": "sondeur_inscrit"}),
 				],
 				"rumeur": [L("… Opale m'apporte de la soupe à midi. Elle note que j'ai mangé. Dans le registre.", {})],
 				"interpelle": [L("Hé. Pas si près du bord.", {"visites_max": 0}), L("{surnom}. … Bonjour.", {"visites_min": 1})],

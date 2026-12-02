@@ -10,6 +10,8 @@ extends Node3D
 const Ville = preload("res://scripts/planete_v222/vertige.gd")
 const HABITANTS := "res://scripts/pnj/eclats_habitants_v236.gd"
 const PNJ := "res://scripts/pnj/pnj_eclat_v236.gd"
+const Cordee = preload("res://scripts/planete_v222/cordee.gd")
+const Guilde = preload("res://scripts/planete_v222/guilde_sondeurs.gd")
 
 var main: Node
 var planete: Node
@@ -26,12 +28,21 @@ var _plaques: Array = []             # [nœud, lumière]
 var _visite_t: float = 0.0
 var _horloge: float = 0.0
 var _ms: float = 0.0
+var cordee: Node                     # V237 : la cordée du joueur (deux ou trois Sondeurs)
+var guilde: Node3D                   # V237 : la Guilde des Sondeurs (l'inscription, les Cordes, l'épreuve du nid)
+var _guilde_data: Dictionary = {}
 
 
 func setup(m: Node, p: Node) -> void:
 	main = m
 	planete = p
 	name = "Eclats_v236"
+	cordee = Cordee.new()
+	add_child(cordee)
+	cordee.setup_cordee(m, self, p)
+	guilde = Guilde.new()
+	add_child(guilde)
+	guilde.setup(m, self, cordee)
 
 
 ## Construit la ville (une fois, en plusieurs appels : un morceau à chaque fois) et prépare la naissance des
@@ -53,6 +64,7 @@ func construire(sol: Node, decor: Node) -> bool:
 		var a: Vector3 = ville.points["allee_%d" % k]
 		decor.zones_libres.append([Vector2(a.x, a.z), 9.0])
 	_poser_plaques()
+	guilde.load_data(_guilde_data)
 	# on entre chez chacun, et à la taverne
 	planete.noter_portes(ville, "cliquetis", ville.portes_v236, "boucan_entrepot")
 	if ResourceLoader.exists(HABITANTS) and ResourceLoader.exists(PNJ):
@@ -245,10 +257,14 @@ func register_interactions(d: Node) -> void:
 		d._interactions.append({"id": "plaque_vertige_%d" % i, "pos": (_plaques[i][0] as Node3D).position, "radius": 3.4,
 			"text": "E : ramasser la plaque de descente", "vr": "Gâchette : ramasser la plaque de descente",
 			"call": func(): me.ramasser(idx), "when": func(): return me.planete.lieu == "ysmara" and not bool(me.ramassees[idx])})
+	guilde.register_interactions(d)
+	guilde.register_services()
 
 
 func trouvailles() -> Dictionary:
-	return {"plaques_vertige": 1 if recompense else 0, "vertige": 1 if visite else 0}
+	var t: Dictionary = {"plaques_vertige": 1 if recompense else 0, "vertige": 1 if visite else 0}
+	t.merge(guilde.trouvailles())
+	return t
 
 
 ## À chaque image sur Ysmara : les plaques qui tournent sur elles-mêmes, la nacelle du Treuil qui se
@@ -257,6 +273,7 @@ func tick(delta: float, joueur: Vector3) -> void:
 	if ville == null:
 		return
 	_horloge += delta
+	guilde.tick(delta, joueur)
 	for i in range(_plaques.size()):
 		var n: Node3D = _plaques[i][0]
 		if n.visible:
@@ -285,7 +302,8 @@ func regler_nuit(n: float) -> void:
 
 
 func serialize() -> Dictionary:
-	return {"ramassees": ramassees.duplicate(), "recompense": recompense, "visite": visite, "gouffre_vu": gouffre_vu}
+	return {"ramassees": ramassees.duplicate(), "recompense": recompense, "visite": visite, "gouffre_vu": gouffre_vu,
+		"guilde": guilde.serialize() if ville != null else _guilde_data}
 
 
 func load_data(d: Dictionary) -> void:
@@ -297,5 +315,9 @@ func load_data(d: Dictionary) -> void:
 	recompense = bool(d.get("recompense", false))
 	visite = bool(d.get("visite", false))
 	gouffre_vu = bool(d.get("gouffre_vu", false))
+	var gd: Variant = d.get("guilde", {})
+	_guilde_data = gd if gd is Dictionary else {}
+	if ville != null:
+		guilde.load_data(_guilde_data)
 	if not _plaques.is_empty():
 		_peindre()

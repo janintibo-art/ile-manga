@@ -241,6 +241,12 @@ func _vr_faint() -> void:
 ## proche, cœurs pleins.
 func respawn_player() -> void:
 	var p: Vector3 = main._player_pos_v27()
+	# V237 : sur Ysmara (l'épreuve du nid de Vertige) : on se réveille à Vertige, ou au cratère des Arrivées
+	if main.get("planete_v222") != null and main.planete_v222 != null and str(main.planete_v222.lieu) == "ysmara":
+		var ry: Array = main.planete_v222.point_de_reveil()
+		main.place_player_v35(ry[0], ry[1])
+		_heal_player()
+		return
 	# V124 : à Sombreval, ou dans le château du comte
 	if main.get("sombreval_v121") != null and main.sombreval_v121 != null and main.sombreval_v121.ile != null and main.sombreval_v121.owns_point(p):
 		main.sombreval_v121.on_faint(p)

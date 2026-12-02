@@ -544,6 +544,10 @@ const ITEMS := {
 	"carte_aventurier": {"name": "Carte d'aventurier", "art": "ta Carte d'aventurier", "kind": "quete", "sorte": "Guilde des Aventuriers de Montjoie", "max": 1,
 		"desc": "Une carte de cuir épais, à ton nom, avec ton portrait (très ressemblant, sauf le nez) et la lettre de ton rang dans un rond rouge. Églantine la tamponne à chaque contrat rendu. Clac, le tampon, y a laissé sa marque.",
 		"effet": "Tu regardes ta carte d'aventurier. Ton portrait te regarde aussi. Le nez, vraiment, ce n'est pas ça."},
+	# V237 : la carte de Sondeur de la Guilde de Vertige (Ysmara)
+	"carte_sondeur": {"name": "Carte de Sondeur", "art": "ta carte de Sondeur", "kind": "quete", "sorte": "Guilde des Sondeurs de Vertige", "max": 1,
+		"desc": "Une plaque de laiton gravée à ton nom par Opale, percée pour la porter à la ceinture. Une encoche par Corde gagnée. Au dos, la devise des Sondeurs : « On remonte toujours. »",
+		"effet": "Tu fais tourner ta carte de Sondeur entre tes doigts. Elle est froide, lourde, et un peu fière d'elle."},
 	"chapelet_soleil": {"name": "Chapelet du soleil", "art": "le chapelet du soleil", "kind": "quete", "sorte": "Objet de quête : Sœur Pétronille", "max": 1,
 		"desc": "Un chapelet de perles de bois clair, avec un petit soleil d'or au bout. Celui de Sœur Pétronille, avalé par la Grenouille Reine du lac. Il sent un peu la vase (et beaucoup la grenouille)."},
 	"cristal_orage": {"name": "Cristal d'orage", "art": "un cristal d'orage", "kind": "quete", "sorte": "Objet de quête : Violette", "max": 3,

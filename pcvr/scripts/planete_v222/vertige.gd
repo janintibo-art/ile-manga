@@ -31,6 +31,7 @@ var objets: Dictionary = {}
 var maisons: Array = []                           # {nom, pos, face}
 var portes_v236: Array = []                       # les boutiques où l'on entre (pour maisons_v81)
 var plaques_perdues: Array = []                   # les cinq plaques de la quête (monde)
+var nid: Vector3                                  # V237 : le nid d'araignées de cristal (l'épreuve de cordée)
 var nacelle: Node3D                               # la nacelle du Grand Treuil (elle se balance)
 var bord_treuil: float = 84.0                     # où commence le vide, sur l'axe du Treuil (m du Fanal)
 var _st: Dictionary = {}                          # matière -> SurfaceTool
@@ -893,6 +894,15 @@ func _quete() -> void:
 			p = A(deg, r)
 			essais += 1
 		plaques_perdues.append(p)
+	# V237 : le nid d'araignées de cristal, l'épreuve de la première cordée (entre deux plaques, plus près)
+	var rn: float = 150.0
+	var pn: Vector3 = A(-68.0, rn)
+	var en: int = 0
+	while en < 24 and (sol.dans_le_vide(pn.x, pn.z) or sol.hauteur(pn.x, pn.z) < sol.centre.y + 0.5 or _pres_du_vide(pn, 14.0)):
+		rn *= 0.94
+		pn = A(-68.0 + en * 3.0, rn)
+		en += 1
+	nid = pn
 
 
 func _pres_du_vide(p: Vector3, marge: float) -> bool:

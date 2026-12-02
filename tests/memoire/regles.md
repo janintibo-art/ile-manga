@@ -26,7 +26,8 @@
 
 Séries qui échouent parfois en groupe et passent seules (acceptable) : 41, 43, 44, 46, 48_ombrelac,
 50 à 57, 58_corps, 90, 61_coups_spectacle, 01_demarrage, 31_relief_cache.
-Depuis la V236, `95_ysmara_eclats` fait partie de la seconde moitié.
+Depuis la V236, `95_ysmara_eclats` fait partie de la seconde moitié ; depuis la V237, `95_ysmara_guilde`
+aussi (juste après).
 
 ## Ce que reçoit l'auteur
 - Le zip `ile_manga_pcvr_vN.zip` et l'aperçu (dire honnêtement que c'est un rendu d'atelier ; si rien
@@ -49,6 +50,8 @@ Depuis la V236, `95_ysmara_eclats` fait partie de la seconde moitié.
   `menu.options` est un `Array[String]`.
 - Les tests n'ont pas de carte graphique : les transformations, tampons et boîtes des MultiMesh n'y
   sont pas lisibles.
-- Traductions : `pcvr/data/langues/en.json` et `es.json`, clé `textes`, écrits avec
-  `json.dumps(d, ensure_ascii=False, indent=1)` et le saut de ligne final d'origine.
+- Traductions : `pcvr/data/langues/en.json` et `es.json`, clé `textes` (et `motifs` pour les textes à
+  trous), écrits avec `json.dumps(d, ensure_ascii=False, indent=1)` et le saut de ligne final d'origine.
+  Depuis la V237 : `python3 tests/outils/textes_neufs.py scripts… > fr.json`, deux listes alignées, puis
+  `python3 tests/outils/textes_fusion.py fr.json en.json es.json`.
 - Tout réglage d'image se décide avec l'auteur : montrer avec et sans, mesurer, puis demander.
