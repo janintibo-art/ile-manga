@@ -41,6 +41,9 @@ var vr_rayon: MeshInstance3D
 var vr_point: MeshInstance3D
 var _vr_trigger_ready: bool = false
 var _vr_b_ready: bool = false
+## V235 : un panneau sans habitant en face (le mode testeur) est posé une fois, puis il reste là : il
+## suivait le regard à chaque page et glissait vers la gauche.
+var _vr_libre_v235: bool = false
 var _npc: Node3D
 var _portrait_vp: SubViewport           # V53 : portrait du personnage (PC)
 var _portrait_cam: Camera3D
@@ -237,6 +240,7 @@ func _lignes(t: String) -> int:
 func open(npc: Node3D) -> void:
 	_npc = npc
 	opened = true
+	_vr_libre_v235 = false
 	_vr_trigger_ready = false
 	_vr_b_ready = false
 	if _layer != null:
@@ -269,10 +273,11 @@ func _mood_color(word: String) -> Color:
 
 
 ## Affiche une réplique et ses choix (liste de {id, label}).
-func show_line(who: String, mood_word: String, text: String, new_choices: Array) -> void:
+## V235 : « direct » : les réponses tout de suite, sans « Continuer » (les menus du mode testeur).
+func show_line(who: String, mood_word: String, text: String, new_choices: Array, direct: bool = false) -> void:
 	# V77 : plusieurs réponses possibles après un vrai texte : on valide d'abord la lecture
 	choices = new_choices
-	_gate = new_choices.size() > 1 and text.strip_edges().length() > 24
+	_gate = not direct and new_choices.size() > 1 and text.strip_edges().length() > 24
 	selection = 0
 	_shown_t = 0.0
 	if _layer != null:
@@ -439,6 +444,12 @@ func _place_vr() -> void:
 		var regard: Vector3 = -main.xr_camera.global_basis.z
 		regard.y = 0.0
 		regard = regard.normalized() if regard.length() > 0.01 else Vector3.FORWARD
+		# V235 : déjà posé, encore à portée et pas dans le dos : il ne bouge plus d'une page à l'autre
+		var vers235: Vector3 = _vr_panel.global_position - head
+		vers235.y = 0.0
+		if _vr_libre_v235 and vers235.length() < 2.4 and vers235.length() > 0.3 and vers235.normalized().dot(regard) > 0.0:
+			return
+		_vr_libre_v235 = true
 		_vr_panel.global_position = head + regard * 1.3 + Vector3.DOWN * 0.15
 		_vr_panel.look_at(head, Vector3.UP)
 		_vr_panel.rotate_object_local(Vector3.UP, PI)

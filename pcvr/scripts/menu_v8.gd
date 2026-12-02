@@ -23,6 +23,7 @@ var heading: Label
 var menu_glow_time: float = 0.0
 var vr_panel: Node3D
 var vr_text: Label3D
+var vr_titre: Label3D                      # V235 : le nom du jeu, en or, dans le bandeau
 var vr_help: Label3D
 ## V199 : en VR, le menu est posé devant soi dans le monde (il ne suit plus la tête) ; un rayon part de
 ## la manette droite : la ligne visée s'éclaire, la gâchette la choisit (le joystick marche toujours).
@@ -130,18 +131,46 @@ func _make_vr_panel() -> void:
 	background.mesh = rect
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color(0.045, 0.095, 0.17, 0.97)
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	# V235 : un fond plein : transparent, il se dessinait parfois par-dessus le titre et l'aide (ternis)
+	material.albedo_color = Color(0.03, 0.075, 0.135)
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	background.material_override = material
 	background.position.z = -0.03
 	vr_panel.add_child(background)
+	# V235 : un cadre doré autour du panneau, un bandeau pour le titre, un filet doré dessous et un autre
+	# au-dessus de l'aide ; le nom du jeu en or, le titre de la page en dessous
+	for d235 in [[Vector2(1.94, 1.49), Vector3(0, 0, -0.034), Color(0.98, 0.76, 0.32, 1.0)], [Vector2(1.9, 0.27), Vector3(0, 0.59, -0.024), Color(0.075, 0.16, 0.27, 1.0)],
+			[Vector2(1.78, 0.005), Vector3(0, 0.447, -0.02), Color(0.98, 0.76, 0.32, 1.0)], [Vector2(1.78, 0.003), Vector3(0, -0.595, -0.02), Color(0.5, 0.42, 0.24, 1.0)]]:
+		var deco := MeshInstance3D.new()
+		var qd := QuadMesh.new()
+		qd.size = d235[0]
+		deco.mesh = qd
+		var md := StandardMaterial3D.new()
+		md.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		md.albedo_color = d235[2]
+		if (d235[2] as Color).a < 1.0:
+			md.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		md.cull_mode = BaseMaterial3D.CULL_DISABLED
+		deco.material_override = md
+		deco.position = d235[1]
+		deco.name = "Deco_v235_%d" % vr_panel.get_child_count()
+		vr_panel.add_child(deco)
+	vr_titre = Label3D.new()
+	vr_titre.font_size = 64
+	vr_titre.pixel_size = 0.0015
+	vr_titre.outline_size = 10
+	vr_titre.modulate = Color(1.0, 0.82, 0.47)
+	vr_titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vr_titre.position = Vector3(0, 0.635, 0.0)
+	vr_panel.add_child(vr_titre)
 	vr_text = Label3D.new()
-	vr_text.font_size = 52
-	vr_text.pixel_size = 0.0015
+	vr_text.font_size = 44
+	vr_text.pixel_size = 0.0014
+	vr_text.outline_size = 8
+	vr_text.modulate = Color(0.74, 0.92, 1.0)
 	vr_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vr_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	vr_text.position = Vector3(0, 0.53, 0.0)
+	vr_text.position = Vector3(0, 0.515, 0.0)
 	vr_panel.add_child(vr_text)
 	vr_surbrillance = MeshInstance3D.new()
 	var barre := QuadMesh.new()
@@ -151,6 +180,7 @@ func _make_vr_panel() -> void:
 	mb.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mb.albedo_color = Color(0.99, 0.76, 0.32, 0.28)
 	mb.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mb.render_priority = -1
 	vr_surbrillance.material_override = mb
 	vr_surbrillance.position = Vector3(0, RANGEE_HAUT, -0.015)
 	vr_panel.add_child(vr_surbrillance)
@@ -166,9 +196,10 @@ func _make_vr_panel() -> void:
 		vr_panel.add_child(r)
 		vr_rangees.append(r)
 	vr_help = Label3D.new()
-	vr_help.text = "Visez avec la manette droite, gâchette : valider  |  Joystick droit : choisir  |  Bouton ≡ gauche : menu"
+	vr_help.text = "Visez avec la manette droite, gâchette : valider  |  Joystick droit : choisir  |  Bouton ≡ gauche : ouvrir ou fermer"
 	vr_help.font_size = 34
 	vr_help.pixel_size = 0.001
+	vr_help.modulate = Color(0.66, 0.76, 0.86)
 	vr_help.position = Vector3(0, -0.64, 0.01)
 	vr_panel.add_child(vr_help)
 	# le rayon de la manette et son point lumineux
@@ -289,39 +320,48 @@ func _show_view(which: String) -> void:
 		options.append("Retour")
 		selection = Sensations.NIVEAUX.find(Sensations.niveau)
 	elif view == "settings":
+		# V235 : les Paramètres sont rangés par rubrique (ils faisaient une seule liste de 14 lignes)
+		options.append_array(["Son", "Jeu", "Image et fluidité"])
+		if xr_mode:
+			options.append("Confort VR")
+		options.append("Retour")
+	elif view == "set_son":
 		# V51 : volumes de la musique, des bruitages et des ambiances
 		var mu: Node = _music()
 		if mu != null:
 			options = [mu.volume_label("musique"), mu.volume_label("bruitages"), mu.volume_label("ambiances")]
-		# V104 : la langue du jeu
+		options.append("Retour")
+	elif view == "set_jeu":
+		# V104 : la langue du jeu ; V111 : Tout public / Public averti ; V225 : les sensations
 		options.append("Langue : " + Langue.nom(Langue.code))
-		# V111 : Tout public / Public averti
 		options.append(_version_option())
+		options.append(Sensations.libelle())
+		options.append("Retour")
+	elif view == "set_image":
 		# V126 : la luminosité (pour les lieux sombres : château, donjons, nuit)
 		options.append(Lumi126.libelle())
-		# V225 : les sensations (en voiture, en vol : la vue penche, ça secoue)
-		options.append(Sensations.libelle())
-		# V199 : en VR, la vue dans la peau du héros ou de dehors
-		var vue: Variant = get_parent().get("vue_v199") if get_parent() != null else null
-		if xr_mode and vue != null:
-			options.append(str(vue.libelle()))
-			options.append(str(vue.libelle_rotation()))
 		var flu: Variant = get_parent().get("fluidite_v199") if get_parent() != null else null
 		if xr_mode and flu != null:
 			options.append(str(flu.libelle()))
-		# V205 : en VR, jouer debout ou assis
-		var pos205: Variant = get_parent().get("posture_v205") if get_parent() != null else null
-		if xr_mode and pos205 != null:
-			options.append(str(pos205.libelle()))
-		# V201 : en VR, un voile sombre sur les bords de la vue pendant la chute libre (au choix)
-		var para: Variant = get_parent().get("parachute_v201") if get_parent() != null else null
-		if xr_mode and para != null:
-			options.append(str(para.libelle_confort()))
 		# V232 : ce que le relief cache n'est pas dessiné (oui / non, pour comparer)
 		var occ: Variant = get_parent().get("occlusion_v232") if get_parent() != null else null
 		if occ != null:
 			options.append(str(occ.libelle()))
 		options.append_array(["Graphismes : PC/VR automatiques", "Retour"])
+	elif view == "set_vr":
+		# V199 : la vue dans la peau du héros ou de dehors, la rotation ; V205 : debout ou assis ;
+		# V201 : un voile sombre sur les bords de la vue pendant la chute libre
+		var vue: Variant = get_parent().get("vue_v199") if get_parent() != null else null
+		if vue != null:
+			options.append(str(vue.libelle()))
+			options.append(str(vue.libelle_rotation()))
+		var pos205: Variant = get_parent().get("posture_v205") if get_parent() != null else null
+		if pos205 != null:
+			options.append(str(pos205.libelle()))
+		var para: Variant = get_parent().get("parachute_v201") if get_parent() != null else null
+		if para != null:
+			options.append(str(para.libelle_confort()))
+		options.append("Retour")
 	_redraw()
 
 ## La hauteur d'une ligne du menu dans le casque : resserrée quand il y en a plus de RANGEES_PLEINES.
@@ -333,12 +373,8 @@ func _redraw() -> void:
 	if not opened:
 		return
 	if xr_mode:
-		var lines: PackedStringArray = PackedStringArray(["LES MONDES DE TRAVERS  •  " + _version_v21(), "", Langue.t("6 emplacements de sauvegarde"), ""])
-		if view == "public":
-			lines = PackedStringArray(["LES MONDES DE TRAVERS  •  " + _version_v21(), "", Langue.t("Quelle version du jeu ?"), ""])
-		elif view == "sensations":
-			lines = PackedStringArray(["LES MONDES DE TRAVERS  •  " + _version_v21(), "", Langue.t("Quelles sensations ?"), ""])
-		vr_text.text = "\n".join(lines)
+		vr_titre.text = "✦  LES MONDES DE TRAVERS  ✦"
+		vr_text.text = Langue.t(titre_v235()) + ("   •   " + _version_v21() if view == "home" else "")
 		# V199 : une ligne par choix, la barre dorée derrière le choix en cours
 		var rh: float = rangee_h()
 		for i in range(vr_rangees.size()):
@@ -356,7 +392,8 @@ func _redraw() -> void:
 		for n in list_box.get_children():
 			n.queue_free()
 		heading.text = {"home": "✦  LES MONDES DE TRAVERS  ✦", "new": "✦  NOUVELLE PARTIE  ✦", "load": "✦  CHARGER UNE PARTIE  ✦",
-			"save": "✦  SAUVEGARDER  ✦", "delete": "✦  EFFACER UNE SAUVEGARDE  ✦", "settings": "✦  PARAMÈTRES  ✦", "confirm": "✦  ÊTES-VOUS SÛR ?  ✦",
+			"save": "✦  SAUVEGARDER  ✦", "delete": "✦  EFFACER UNE SAUVEGARDE  ✦", "settings": "✦  PARAMÈTRES  ✦", "set_son": "✦  PARAMÈTRES  ›  SON  ✦", "set_jeu": "✦  PARAMÈTRES  ›  JEU  ✦",
+			"set_image": "✦  PARAMÈTRES  ›  IMAGE ET FLUIDITÉ  ✦", "set_vr": "✦  PARAMÈTRES  ›  CONFORT VR  ✦", "confirm": "✦  ÊTES-VOUS SÛR ?  ✦",
 			"public": "✦  QUELLE VERSION ?  ✦", "sensations": "✦  QUELLES SENSATIONS ?  ✦"}.get(view, "✦  LES MONDES DE TRAVERS  ✦")
 		frame.modulate.a = 0.84
 		for i in range(options.size()):
@@ -441,17 +478,29 @@ func _activate(index: int) -> void:
 			"Quitter":
 				_ask_confirm("quit", 0)
 	elif view == "settings":
+		match action:
+			"Son":
+				_show_view("set_son")
+			"Jeu":
+				_show_view("set_jeu")
+			"Image et fluidité":
+				_show_view("set_image")
+			"Confort VR":
+				_show_view("set_vr")
+			"Retour":
+				_show_view("home")
+	elif view.begins_with("set_"):
 		var mu: Node = _music()
 		var keys := ["musique", "bruitages", "ambiances"]
-		if mu != null and index < 3:
+		if view == "set_son" and mu != null and index < 3:
 			mu.cycle_volume(keys[index])
-			_show_view("settings")
+			_show_view(view)
 			selection = index
 			_redraw()
 		elif action.begins_with("Langue : "):
 			Langue.choisir(Langue.suivante())
 			var keep: int = index
-			_show_view("settings")
+			_show_view(view)
 			selection = keep
 			_redraw()
 		elif action.begins_with("Version : "):
@@ -459,19 +508,19 @@ func _activate(index: int) -> void:
 			Public.choisir(Public.suivant())
 			Langue.choisir(Langue.code, false)
 			var keep2: int = index
-			_show_view("settings")
+			_show_view(view)
 			selection = keep2
 			_redraw()
 		elif action.begins_with("Sensations : "):
 			Sensations.choisir(Sensations.suivant())
 			var keep225: int = index
-			_show_view("settings")
+			_show_view(view)
 			selection = keep225
 			_redraw()
 		elif action.begins_with("Luminosité : "):
 			Lumi126.suivante(get_parent())
 			var keep3: int = index
-			_show_view("settings")
+			_show_view(view)
 			selection = keep3
 			_redraw()
 		elif action.begins_with("Vue VR : "):
@@ -479,7 +528,7 @@ func _activate(index: int) -> void:
 			if vue2 != null:
 				vue2.basculer()
 			var keep4: int = index
-			_show_view("settings")
+			_show_view(view)
 			selection = keep4
 			_redraw()
 		elif action.begins_with("Relief qui cache : "):
@@ -487,7 +536,7 @@ func _activate(index: int) -> void:
 			if occ2 != null:
 				occ2.basculer()
 			var keep232: int = index
-			_show_view("settings")
+			_show_view(view)
 			selection = keep232
 			_redraw()
 		elif action.begins_with("Fluidité VR : "):
@@ -495,7 +544,7 @@ func _activate(index: int) -> void:
 			if flu2 != null:
 				flu2.basculer()
 			var keep7: int = index
-			_show_view("settings")
+			_show_view(view)
 			selection = keep7
 			_redraw()
 		elif action.begins_with("Posture VR : "):
@@ -503,7 +552,7 @@ func _activate(index: int) -> void:
 			if pos205b != null:
 				pos205b.basculer()
 			var keep205: int = index
-			_show_view("settings")
+			_show_view(view)
 			selection = keep205
 			_redraw()
 		elif action.begins_with("Confort de chute : "):
@@ -511,7 +560,7 @@ func _activate(index: int) -> void:
 			if para2 != null:
 				para2.basculer_confort()
 			var keep5: int = index
-			_show_view("settings")
+			_show_view(view)
 			selection = keep5
 			_redraw()
 		elif action.begins_with("Rotation VR : "):
@@ -519,11 +568,14 @@ func _activate(index: int) -> void:
 			if vue3 != null:
 				vue3.basculer_rotation()
 			var keep6: int = index
-			_show_view("settings")
+			_show_view(view)
 			selection = keep6
 			_redraw()
 		elif action == "Retour":
-			_show_view("home")
+			var rub235: int = ["set_son", "set_jeu", "set_image", "set_vr"].find(view)
+			_show_view("settings")
+			selection = clampi(rub235, 0, options.size() - 1)
+			_redraw()
 	elif view == "public":
 		if index >= PUBLIC_CHOIX.size():
 			_apres_public = []
@@ -667,6 +719,24 @@ func _close() -> void:
 		vr_point.visible = false
 	else:
 		frame.visible = false
+
+## V235 : une seconde pression sur le bouton menu referme le menu et reprend la partie.
+func fermer_v235() -> void:
+	if not opened or not playing:
+		return
+	_confirm = []
+	_apres_public = []
+	_close()
+	resume_requested.emit()
+
+
+## Le titre de la page en cours (sous le nom du jeu).
+func titre_v235() -> String:
+	return {"home": "Un horizon, mille histoires", "new": "Nouvelle partie", "load": "Charger une partie", "save": "Sauvegarder",
+		"delete": "Effacer une sauvegarde", "settings": "Paramètres", "set_son": "Paramètres  ›  Son", "set_jeu": "Paramètres  ›  Jeu",
+		"set_image": "Paramètres  ›  Image et fluidité", "set_vr": "Paramètres  ›  Confort VR", "confirm": "Êtes-vous sûr ?",
+		"public": "Quelle version du jeu ?", "sensations": "Quelles sensations ?"}.get(view, "")
+
 
 func open_menu() -> void:
 	opened = true

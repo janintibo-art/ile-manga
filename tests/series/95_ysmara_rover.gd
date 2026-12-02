@@ -121,7 +121,7 @@ func _serie() -> void:
 	_ok(game_menu.options.size() == 5 and str(game_menu.options[3]).contains("extrêmes") and game_menu.selection == 1, "le menu demande : douces, normales, fortes, extrêmes (normales choisies)")
 	game_menu._activate(2)
 	_ok(str(S225.niveau) == "fortes" and S225.choisi and game_menu.view == "home", "on choisit « fortes » : c'est retenu")
-	game_menu._show_view("settings")
+	game_menu._show_view("set_jeu")
 	var ligne225: int = -1
 	for k225o in range(game_menu.options.size()):
 		if str(game_menu.options[k225o]).begins_with("Sensations : "):

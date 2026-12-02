@@ -126,7 +126,7 @@ func open_menu() -> void:
 		{"id": "position", "label": "Position à l'écran : " + ("OUI (cacher)" if position_on else "non (afficher)")},
 		{"id": "fermer", "label": "(Fermer)"},
 	]
-	main.ask_v69(_anchor, "Mode testeur", "malin", "Que veux-tu faire ?", ch, _pick)
+	main.ask_v69(_anchor, "Mode testeur", "malin", "Que veux-tu faire ?", ch, _pick, true)
 
 
 func _menu_voyage() -> void:
@@ -194,7 +194,7 @@ func _menu_pages(titre: String, items: Array, page: int) -> void:
 	if page > 0:
 		ch.append({"id": "mpage:%d" % (page - 1), "label": "◂ Précédents"})
 	ch.append({"id": "menu", "label": "(Retour)"})
-	main.ask_v69(_anchor, "Mode testeur", "malin", titre + ("  (page %d / %d)" % [page + 1, n] if n > 1 else ""), ch, _pick)
+	main.ask_v69(_anchor, "Mode testeur", "malin", titre + ("  (page %d / %d)" % [page + 1, n] if n > 1 else ""), ch, _pick, true)
 
 
 ## V123 : le héros (niveau, caractéristiques, talents, sceaux, sorts).
@@ -211,7 +211,7 @@ func _menu_heros() -> void:
 		{"id": "h_tout", "label": "Tout d'un coup (et les armes, les outils, la forge)"},
 		{"id": "menu", "label": "(Retour)"},
 	]
-	main.ask_v69(_anchor, "Mode testeur", "malin", "Le héros", ch, _pick)
+	main.ask_v69(_anchor, "Mode testeur", "malin", "Le héros", ch, _pick, true)
 
 
 ## V123 : les armes, les outils, la forge, l'Alouette.
@@ -224,7 +224,7 @@ func _menu_armes() -> void:
 		{"id": "a_parachute", "label": "Le parachute (pour sauter des îles flottantes)"},
 		{"id": "menu", "label": "(Retour)"},
 	]
-	main.ask_v69(_anchor, "Mode testeur", "malin", "Armes, outils et forge", ch, _pick)
+	main.ask_v69(_anchor, "Mode testeur", "malin", "Armes, outils et forge", ch, _pick, true)
 
 
 func _consts(n: Object) -> Dictionary:
@@ -433,7 +433,7 @@ func _pick(id: String) -> void:
 		"heure":
 			var ch: Array = [{"id": "h:7.5", "label": "Le matin (7 h 30)"}, {"id": "h:12.0", "label": "Midi"},
 				{"id": "h:18.5", "label": "Le soir (18 h 30)"}, {"id": "h:22.5", "label": "La nuit (22 h 30)"}, {"id": "menu", "label": "(Retour)"}]
-			main.ask_v69(_anchor, "Mode testeur", "malin", "Quelle heure ?", ch, _pick)
+			main.ask_v69(_anchor, "Mode testeur", "malin", "Quelle heure ?", ch, _pick, true)
 		"invincible":
 			invincible = not invincible
 			main._show_message_v28("Mode testeur : invincible " + ("activé" if invincible else "désactivé") + ".")
@@ -709,7 +709,7 @@ func _open_list(kind: String, items: Array, page: int) -> void:
 	if _page > 0:
 		ch.append({"id": "page:%d" % (_page - 1), "label": "◂ Précédents"})
 	ch.append({"id": "menu", "label": "(Retour)"})
-	main.ask_v69(_anchor, "Mode testeur", "malin", "Page %d / %d" % [_page + 1, (items.size() - 1) / PAGE + 1], ch, _pick)
+	main.ask_v69(_anchor, "Mode testeur", "malin", "Page %d / %d" % [_page + 1, (items.size() - 1) / PAGE + 1], ch, _pick, true)
 
 
 func _go(i: int) -> void:

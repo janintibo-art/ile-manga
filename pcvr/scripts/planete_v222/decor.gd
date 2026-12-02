@@ -47,6 +47,20 @@ static func _mat(c: Color, rough: float = 0.8, em: Color = Color(0, 0, 0), em_fo
 	return m
 
 
+## V235 : la glace des massifs : lisse, des reflets nets sur les facettes, un liseré clair sur les arêtes,
+## une lueur bleue au cœur (les couleurs viennent des sommets).
+static func _glace_v235() -> StandardMaterial3D:
+	var m: StandardMaterial3D = _mat(Color(1, 1, 1), 0.09, Color(0.25, 0.55, 1.0), 0.3, 0.05)
+	m.metallic_specular = 0.9
+	m.rim_enabled = true
+	m.rim = 0.55
+	m.rim_tint = 0.4
+	m.clearcoat_enabled = true
+	m.clearcoat = 0.5
+	m.clearcoat_roughness = 0.1
+	return m
+
+
 ## Un cylindre (r0 en bas, r1 en haut), courbé : le haut part de « pli ».
 static func _tige(st: SurfaceTool, r0: float, r1: float, h: float, pli: Vector3, n: int, col: Color, base: Vector3 = Vector3.ZERO) -> void:
 	var etages: int = 6
@@ -99,6 +113,45 @@ static func _prisme(st: SurfaceTool, base: Vector3, axe: Vector3, r: float, h: f
 		for v in [p0, q0, p1, p1, q0, q1, q0, pointe, q1]:
 			st.set_color(col)
 			st.add_vertex(v)
+
+
+## V235 : une lame de glace à facettes : un pied, un ventre plus large, une épaule, une pointe décalée ; les
+## arêtes sont inégales et chaque étage tourne un peu (la glace ne pousse pas en tube). La couleur monte
+## du bleu profond au givre blanc.
+static func _eclat_v235(st: SurfaceTool, rng: RandomNumberGenerator, base: Vector3, axe: Vector3, r: float, h: float, n: int) -> void:
+	var ax: Vector3 = axe.normalized()
+	var b := Basis.looking_at(ax, Vector3.RIGHT if absf(ax.y) > 0.9 else Vector3.UP)
+	var etages: Array = [[0.0, 0.9, Color(0.26, 0.5, 0.88)], [0.2, 1.0, Color(0.42, 0.7, 0.97)], [0.6, 0.8, Color(0.68, 0.87, 1.0)], [0.86, 0.5, Color(0.9, 0.97, 1.0)]]
+	var anneaux: Array = []
+	var tour: float = rng.randf_range(0.0, TAU)
+	# (des facettes franches : pas de lissage entre les faces)
+	st.set_smooth_group(-1)
+	for e in etages:
+		var pts: Array = []
+		tour += rng.randf_range(-0.22, 0.22)
+		for i in range(n):
+			var a: float = tour + TAU * float(i) / n
+			var rr: float = r * float(e[1]) * rng.randf_range(0.62, 1.25)
+			pts.append(base + ax * (h * float(e[0])) + b * Vector3(cos(a) * rr, sin(a) * rr, 0.0))
+		anneaux.append(pts)
+	var pointe: Vector3 = base + ax * h + b * Vector3(rng.randf_range(-0.45, 0.45) * r, rng.randf_range(-0.45, 0.45) * r, 0.0)
+	for e in range(etages.size() - 1):
+		var c0: Color = etages[e][2]
+		var c1: Color = etages[e + 1][2]
+		for i in range(n):
+			var p0: Vector3 = anneaux[e][i]
+			var p1: Vector3 = anneaux[e][(i + 1) % n]
+			var q0: Vector3 = anneaux[e + 1][i]
+			var q1: Vector3 = anneaux[e + 1][(i + 1) % n]
+			for vc in [[p0, c0], [q0, c1], [p1, c0], [p1, c0], [q0, c1], [q1, c1]]:
+				st.set_color(vc[1])
+				st.add_vertex(vc[0])
+	var ch: Color = etages[etages.size() - 1][2]
+	for i in range(n):
+		for vc in [[anneaux[3][i], ch], [pointe, Color(1, 1, 1)], [anneaux[3][(i + 1) % n], ch]]:
+			st.set_color(vc[1])
+			st.add_vertex(vc[0])
+	st.set_smooth_group(0)
 
 
 func _fin(st: SurfaceTool) -> ArrayMesh:
@@ -165,8 +218,22 @@ func _definir() -> void:
 	st = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	rng.seed = 2222
+	# V235 : un vrai massif de glace au lieu de quatre prismes : une grande lame au milieu, des lames
+	# moyennes qui s'écartent, des éclats au pied, des blocs brisés sous la neige. Chaque lame a un ventre,
+	# une épaule et une pointe, des arêtes inégales, du bleu profond au pied jusqu'au givre blanc en haut.
+	_eclat_v235(st, rng, Vector3(0, -0.6, 0), Vector3(rng.randf_range(-0.08, 0.08), 1.0, rng.randf_range(-0.08, 0.08)), 1.25, 12.0, 5)
 	for k in range(4):
-		_prisme(st, Vector3(rng.randf_range(-0.8, 0.8), -0.5, rng.randf_range(-0.8, 0.8)), Vector3(rng.randf_range(-0.25, 0.25), 1.0, rng.randf_range(-0.25, 0.25)), rng.randf_range(0.5, 1.1), rng.randf_range(4.0, 11.0), 5, Color(1, 1, 1))
+		var a235: float = TAU * (float(k) + rng.randf_range(-0.25, 0.25)) / 4.0
+		var d235: float = rng.randf_range(1.0, 1.7)
+		_eclat_v235(st, rng, Vector3(cos(a235) * d235, -0.5, sin(a235) * d235), Vector3(cos(a235) * rng.randf_range(0.18, 0.5), 1.0, sin(a235) * rng.randf_range(0.18, 0.5)), rng.randf_range(0.55, 0.95), rng.randf_range(4.5, 8.5), 5)
+	for k in range(6):
+		var b235: float = TAU * (float(k) + rng.randf_range(-0.3, 0.3)) / 6.0 + 0.5
+		var e235: float = rng.randf_range(2.0, 3.1)
+		_eclat_v235(st, rng, Vector3(cos(b235) * e235, -0.3, sin(b235) * e235), Vector3(cos(b235) * rng.randf_range(0.4, 0.9), 1.0, sin(b235) * rng.randf_range(0.4, 0.9)), rng.randf_range(0.22, 0.42), rng.randf_range(1.2, 2.8), 4)
+	for k in range(4):
+		var c235: float = TAU * float(k) / 4.0 + 1.1
+		var f235: float = rng.randf_range(2.2, 3.4)
+		_boule(st, Vector3(cos(c235) * f235, 0.1, sin(c235) * f235), Vector3(rng.randf_range(0.8, 1.4), rng.randf_range(0.4, 0.7), rng.randf_range(0.7, 1.2)), 6, Color(0.93, 0.97, 1.0), -0.3)
 	var aiguille: ArrayMesh = _fin(st)
 	# --- les récifs : une flèche de cristal, un rocher flottant
 	st = SurfaceTool.new()
@@ -195,7 +262,7 @@ func _definir() -> void:
 		"cristaux": {"mesh": cristaux, "mat": _mat(Color(1, 1, 1), 0.08, Color(1.0, 0.4, 0.8), 0.5, 0.1), "region": "desert", "n": 18, "ech": [0.6, 2.4], "pente": 0.5, "ombre": true, "portee": 600.0, "teintes": [Color(1.0, 0.45, 0.75), Color(0.5, 0.75, 1.0), Color(0.95, 0.85, 1.0)]},
 		"spirale": {"mesh": spirale, "mat": _mat(Color(1, 1, 1), 0.85), "region": "desert", "n": 34, "ech": [0.7, 1.4], "pente": 0.3, "ombre": false, "portee": 220.0},
 		"bloc": {"mesh": bloc, "mat": _mat(Color(0.62, 0.27, 0.16), 0.95), "region": "desert", "n": 14, "ech": [0.5, 2.6], "pente": 0.7, "ombre": true, "portee": 500.0},
-		"aiguille": {"mesh": aiguille, "mat": _mat(Color(0.7, 0.88, 1.0), 0.1, Color(0.4, 0.7, 1.0), 0.25, 0.1), "region": "glace", "n": 16, "ech": [0.5, 1.8], "pente": 0.4, "ombre": true, "portee": 650.0},
+		"aiguille": {"mesh": aiguille, "mat": _glace_v235(), "region": "glace", "n": 16, "ech": [0.5, 1.8], "pente": 0.4, "ombre": true, "portee": 650.0, "teintes": [Color(1, 1, 1), Color(0.86, 0.95, 1.0), Color(0.92, 0.9, 1.0), Color(0.82, 1.0, 0.98)]},
 		"neige": {"mesh": bloc, "mat": _mat(Color(0.9, 0.94, 1.0), 0.7), "region": "glace", "n": 12, "ech": [0.4, 1.6], "pente": 0.5, "ombre": true, "portee": 400.0},
 		"fleche": {"mesh": fleche, "mat": _mat(Color(0.3, 0.85, 1.0), 0.1, Color(0.2, 0.8, 1.0), 0.9, 0.2), "region": "recifs", "n": 7, "ech": [0.5, 1.4], "pente": 0.5, "ombre": true, "portee": 900.0},
 		"flottant": {"mesh": flottant, "mat": _mat(Color(0.12, 0.1, 0.15), 0.8), "region": "recifs", "n": 3, "ech": [0.8, 2.4], "pente": 2.0, "ombre": true, "portee": 1200.0, "flotte": true},

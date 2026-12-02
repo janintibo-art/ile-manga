@@ -28,6 +28,8 @@
 ## pour cette photo et les suivantes ; "fov" : l'angle de la caméra (50 au départ).
 ## V234 : "relief" : true ou false (« Relief qui cache », occlusion_v232.gd) ; "lissage" : 2 ou 4 ; "ombres" : la
 ## taille de la carte des ombres du soleil — pour cette photo et les suivantes.
+## V235 : "recoins" : true ou false (l'ombrage des recoins, SSAO) ; "halo" : true ou false (le halo des lumières,
+## glow) — pour cette photo et les suivantes.
 ## V192 : la fluidité. Avant chaque photo, on mesure le jeu pendant "mesure" secondes (2 par défaut, en tête
 ## de liste ; 0 : pas de mesure), sans synchro verticale : le temps de chaque image (médiane et pire 5 %),
 ## le temps de la carte graphique et du processeur pour le rendu, les appels de dessin, les triangles, la
@@ -122,6 +124,19 @@ func _pp_une(p: Dictionary) -> int:
 	if p.has("ombres"):
 		# V234 : la taille de la carte des ombres du soleil (2048, 4096, 8192)
 		RenderingServer.directional_shadow_atlas_set_size(int(p["ombres"]), true)
+		await _images(10)
+	if p.has("recoins") or p.has("halo"):
+		# V235 : l'ombrage des recoins (SSAO) et le halo des lumières (glow), allumés ou éteints, pour cette
+		# photo et les suivantes (au PC seulement : on mesure ce qu'ils coûtent)
+		var env235: Environment = get_viewport().find_world_3d().environment
+		if env235 != null:
+			if p.has("recoins"):
+				env235.ssao_enabled = bool(p["recoins"])
+			if p.has("halo"):
+				env235.glow_enabled = bool(p["halo"])
+			print("PHOTOS recoins (SSAO) : ", env235.ssao_enabled, ", halo (glow) : ", env235.glow_enabled)
+		else:
+			print("PHOTOS recoins / halo : pas d'environnement trouvé")
 		await _images(10)
 	if p.has("tour"):
 		return await _pp_tour(p)

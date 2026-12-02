@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Le paquet de photos pour la copie de contrôle : faire_photos.py LISTE.json SORTIE.zip
+jeu/scripts, jeu/shaders, jeu/data du dépôt ; puis main.gd (avec l'outil de photos), project.godot et la liste
+fabriqués par tests/outils/photos_pc.py."""
+import os, shutil, subprocess, sys, zipfile
+S = "/tmp/claude-0/-home-claude/c04ef94c-736f-5d07-973d-ac07388850cd/scratchpad"
+liste, out = sys.argv[1], sys.argv[2]
+src = "/root/ile-manga/pcvr"
+base = S + "/photos_paquet"
+dst = base + "/jeu"
+shutil.rmtree(base, ignore_errors=True)
+os.makedirs(dst)
+shutil.copytree(src + "/scripts", dst + "/scripts")
+shutil.copytree(src + "/shaders", dst + "/shaders")
+shutil.copytree(src + "/data/planete_v222", dst + "/data/planete_v222")
+os.makedirs(dst + "/data/langues")
+for f in ("en.json", "es.json"):
+    shutil.copy(src + "/data/langues/" + f, dst + "/data/langues/" + f)
+tmp = S + "/photos_sortie"
+shutil.rmtree(tmp, ignore_errors=True)
+subprocess.check_call([sys.executable, "/root/ile-manga/tests/outils/photos_pc.py", tmp, liste])
+shutil.copy(tmp + "/main.gd", dst + "/scripts/main.gd")
+shutil.copy(tmp + "/project.godot", dst + "/project.godot")
+shutil.copy(tmp + "/photos_liste.json", base + "/photos_liste.json")
+if os.path.exists(out):
+    os.remove(out)
+n = 0
+with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+    for racine, dossiers, fichiers in os.walk(base):
+        dossiers.sort()
+        rel = os.path.relpath(racine, base)
+        if rel != ".":
+            z.write(racine, rel + "/")
+        for f in sorted(fichiers):
+            if f.endswith(".uid") or f.endswith(".import"):
+                continue
+            p = os.path.join(racine, f)
+            z.write(p, os.path.relpath(p, base))
+            n += 1
+print(out, n, "fichiers", os.path.getsize(out) // 1024, "Ko")

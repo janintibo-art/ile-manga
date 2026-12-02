@@ -1766,8 +1766,14 @@ func _physics_process(delta: float) -> void:
 				menu_panorama.current = true
 		elif menu_panorama.current:
 			pc_camera.current = true
-	if game_menu != null and xr_active and game_started and not game_menu.opened and left_hand.get_float("menu_button") > 0.8:
-		game_menu.open_menu()
+	# V235 : le bouton menu ouvre le menu, et une seconde pression le referme (on reprend la partie)
+	var bouton235: bool = xr_active and left_hand != null and left_hand.get_float("menu_button") > 0.8
+	if game_menu != null and game_started and bouton235 and not _bouton_menu_v235:
+		if game_menu.opened:
+			game_menu.fermer_v235()
+		else:
+			game_menu.open_menu()
+	_bouton_menu_v235 = bouton235
 	_doors_update_v27()
 	if game_menu != null and (game_menu.opened or not game_started):
 		return
@@ -4207,7 +4213,10 @@ func _apply_reply_v31(npc: Node3D, r: Dictionary) -> void:
 ## à cb(id). Le même dialogue sert pour toute la suite des questions.
 var riddle_v69: Callable = Callable()
 
-func ask_v69(speaker: Node3D, who: String, mood: String, text: String, choices: Array, cb: Callable) -> void:
+var _bouton_menu_v235: bool = false
+
+
+func ask_v69(speaker: Node3D, who: String, mood: String, text: String, choices: Array, cb: Callable, direct: bool = false) -> void:
 	if dialogue_v31 == null:
 		return
 	if talking_npc_v31 != null:
@@ -4218,7 +4227,7 @@ func ask_v69(speaker: Node3D, who: String, mood: String, text: String, choices: 
 		dialogue_v31.open(speaker)
 		sfx("ui_dialogue")
 	riddle_v69 = cb
-	dialogue_v31.show_line(who, mood, text, choices)
+	dialogue_v31.show_line(who, mood, text, choices, direct)
 
 
 ## V96 : le faux virus de Monsieur Fil (neo_v94.virus) occupe-t-il l'écran ?

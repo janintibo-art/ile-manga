@@ -1,0 +1,58 @@
+# La fluidité : ce qu'on a mesuré
+
+## Le constat de fond
+Dans le casque, sur la Terre du jeu, **c'est la carte graphique qui limite** : 36 images par seconde
+au village alors que le fil principal ne prend que 4 ms. Le processeur tourne à 10 % : lui donner
+plus de travail ne soulage pas la carte, sauf à lui faire trier ce qu'elle n'a pas à dessiner.
+Ysmara est jugée assez fluide par l'auteur.
+
+## Dans le casque (Quest 3 par Link, 72 Hz)
+| Version | Endroit | Réglage | Résultat |
+|---|---|---|---|
+| V229-V230 | village | lissage ×4, ombres 4096 | 36 i/s |
+| V231 | village | « priorité fluidité » : lissage ×2, ombres 2048 | 73 i/s |
+| V232 + priorité | promenade | relief qui cache allumé | « nettement mieux, encore des petits sauts » (ressenti) |
+| avant V234 | première minute | préparation des modèles lointains | environ 25 i/s, à revérifier |
+
+## Sur l'écran du PC (1280×720, vrai moteur), V234, vue du village
+| Lissage | Ombres | Temps de la carte graphique |
+|---|---|---|
+| ×4 | 8192 | 11,5 ms |
+| ×2 | 8192 | 10,6 ms |
+| ×4 | 4096 | environ 9,5 ms |
+| ×4 | 2048 | 8,8 ms |
+| ×2 | 2048 | 7,8 ms |
+
+À cette taille d'écran, les ombres pèsent plus que le lissage (environ 3 ms contre 1 ms). Dans le
+casque le lissage pèse davantage, parce qu'il y a bien plus de points.
+
+## Le relief qui cache (V232), mesuré en V234 sur 24 vues
+- Objets dessinés : de 0 à 25 % de moins selon l'endroit (village 5 478 → 4 058 ; grande île
+  1 245 → 654 ; la plupart des vues ne changent pas).
+- Carte graphique : presque rien (village 9,95 → 9,52 ms).
+- Processeur de rendu : 0,3 à 1 ms **de plus** sur plusieurs vues.
+- Rien ne disparaît à tort (paires de photos comparées : seuls bougent nuages, eau, herbe, bêtes).
+- Conclusion : tel qu'il est (le sol seulement), il rapporte peu. Les bâtiments ne cachent rien.
+- La vue du village dessine 22 à 27 millions de triangles en mode écran (les modèles lourds n'y sont
+  pas remplacés par leur version « casque »).
+
+Relevés bruts : `mesures_relief_v234.csv`.
+
+## Les leviers, du plus sûr au plus incertain
+1. Lissage et taille des ombres, choisis au lancement (fait : « priorité fluidité »).
+2. L'ombrage des recoins (SSAO) et le halo (glow) sont allumés aussi dans le casque : jamais mesurés
+   avant la V235 (séance `outils/photos_effets.json`).
+3. Les ombres des lumières lointaines (six lumières à ombre) : en attente de mesures.
+4. Résolution de rendu réduite ou FSR : possible, non essayé, l'auteur ne veut pas de nouveau
+   chantier pour l'instant.
+5. Rendu « Mobile » à la place de Forward+ : reprendre tous les shaders ; écarté.
+6. Ray tracing : coûte des images, n'en donne pas ; écarté.
+
+## Ce que font déjà les scripts
+- `portee_v192.gd` : la distance d'affichage selon la taille de l'objet (et des nappes depuis V228).
+- `vr_fluidite_v199.gd` : les trois modes (détail maximum, optimisée, priorité fluidité), les
+  modèles « casque » plus légers de `res://allege/`.
+- `allege_loin_v211.gd` : les modèles simplifiés de loin, fabriqués après le chargement.
+- `cache_v215.gd` : ce que cachent les Racines et le dessus des îles flottantes.
+- `veille_v218.gd` : la mise en veille de ce qui est loin.
+- `occlusion_v232.gd` : le relief qui cache.

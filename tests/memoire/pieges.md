@@ -1,0 +1,52 @@
+# Les pièges déjà rencontrés
+
+Chaque ligne a coûté du temps une fois. La relire avant de toucher au même endroit.
+
+## Le moteur
+- **Lire le serveur de rendu depuis le jeu fait attendre le jeu** quand le rendu a son propre fil
+  (`--render-thread separate`) : `MultiMeshInstance3D.get_aabb`, `get_instance_transform`,
+  `multimesh.buffer`, `surface_get_arrays`, `mesh_get_surface`, les listes de paramètres de shader.
+  - V228 : une lecture par instance = 8 384 attentes, cinq minutes de chargement. Remède : lire
+    `mm.buffer` une seule fois.
+  - V215 : `get_aabb` sur les nappes à chaque image = 100 000 attentes, 10 i/s en marchant. Remède :
+    garder les boîtes en mémoire (V230), puis deux premières lectures par image au plus (V234).
+- `not RenderingServer.is_on_render_thread()`, appelé depuis le jeu, sert à savoir si le rendu a son
+  propre fil. Un audit extérieur conteste ce test : à confirmer avec la valeur que la sonde écrit
+  dans le journal du casque.
+- **Changer le lissage ou la carte des ombres en cours de partie dans le casque** : écran noir trente
+  secondes plus tard. Remède : au lancement seulement.
+- Un `print` qui convertit sans précaution un réglage du projet (`int(...get_setting_with_override)`)
+  a fait échouer toute l'initialisation du casque (blocage à 60 i/s). Remède : toujours des
+  affichages qui supportent une valeur vide.
+- `SurfaceTool.generate_normals()` lisse les faces qui partagent un point : pour des facettes
+  franches (cristaux, glace), `st.set_smooth_group(-1)` avant d'ajouter les points.
+- Un fond de panneau transparent peut se dessiner par-dessus les textes placés loin de son centre
+  (titre et aide ternis). Remède : fond plein, et `render_priority = -1` sur la barre de sélection.
+- `surface_get_lod_count` n'existe pas : `RenderingServer.mesh_get_surface(...)["lods"]`.
+- L'occlusion de Godot rapporte moins en Forward+ (il y a déjà une passe de profondeur) et en plein
+  air ; son effet en réalité virtuelle n'est pas documenté.
+
+## Le jeu
+- `reveiller_terre` s'arrêtait sur un objet déjà libéré : vérifier `is_instance_valid` sur chaque
+  entrée d'une liste gardée longtemps.
+- Le menu des Paramètres avait 14 lignes pour 13 places dans le casque : « Retour » invisible. Les
+  lignes se resserrent au-delà de 13 (V230) et les Paramètres sont rangés par rubrique (V235).
+- Le dialogue demande « Continuer » avant les réponses dès que le texte dépasse 24 lettres : pour
+  un menu (mode testeur), passer `direct = true` à `ask_v69` / `show_line`.
+- Un panneau posé « devant le regard » à chaque page dérive du côté où l'on regarde pour viser : le
+  poser une fois, et ne le reposer que s'il est dans le dos ou trop loin.
+- Le rover : garder le cap de la vue à part du cap de la voiture, sinon on tourne sur son siège.
+- En quittant Ysmara par le mode testeur, il faut rendormir Ysmara et réveiller la Terre
+  (`planete.envoye_v229`), sinon les deux planètes se mélangent.
+- Les teintes d'Astralys : une texture claire (moyenne vers 200 sur 255) avec une teinte blanche,
+  un vernis et une lueur donne un blanc brûlé en plein soleil. Teinter à 0,55-0,7 (V235).
+
+## Les tests et l'atelier
+- Un rendu d'atelier passe par OpenGL sous écran virtuel : ce n'est pas l'image du jeu (Forward+).
+  Le dire à chaque aperçu.
+- Le jeu entier ne tient pas en mémoire ici avec un écran : pour voir le vrai jeu, passer par les
+  photos sur le PC de l'auteur.
+- `tests/outils/analyser.sh` ne sait analyser que les scripts sous `pcvr/`.
+- Une série qui lit le jeu une image trop tôt échoue au hasard : attendre `_images(3)` après un saut.
+- Un calcul trop fin par point (25 sondages par sommet pour le relief) : sonder une grille une fois
+  par dalle, ligne par ligne.

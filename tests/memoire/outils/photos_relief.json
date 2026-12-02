@@ -1,0 +1,963 @@
+{
+ "dossier": "relief_v234",
+ "mesure": 2.0,
+ "photos": [
+  {
+   "nom": "astralys_bas_village",
+   "oeil": [
+    -692,
+    384,
+    -634
+   ],
+   "cible": [
+    0,
+    0,
+    0
+   ],
+   "attente": 4.0,
+   "fov": 60,
+   "relief": false
+  },
+  {
+   "nom": "astralys_bas_sud",
+   "oeil": [
+    -692,
+    384,
+    -634
+   ],
+   "cible": [
+    -300,
+    0,
+    300
+   ],
+   "attente": 4.0,
+   "fov": 60
+  },
+  {
+   "nom": "astralys_bas_est",
+   "oeil": [
+    -692,
+    384,
+    -634
+   ],
+   "cible": [
+    300,
+    0,
+    -300
+   ],
+   "attente": 4.0,
+   "fov": 60
+  },
+  {
+   "nom": "astralys_aplomb",
+   "oeil": [
+    -692,
+    384,
+    -634
+   ],
+   "cible": [
+    -560,
+    0,
+    -500
+   ],
+   "attente": 4.0,
+   "fov": 60
+  },
+  {
+   "nom": "village_000_relief_non",
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    2.0,
+    13.5,
+    -292.0
+   ],
+   "attente": 2.5,
+   "relief": false,
+   "fov": 75
+  },
+  {
+   "nom": "village_090_relief_non",
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    302.0,
+    13.5,
+    7.999999999999981
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "village_180_relief_non",
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    2.000000000000037,
+    13.5,
+    308.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "village_270_relief_non",
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    -298.0,
+    13.5,
+    8.000000000000055
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "montjoie_000_relief_non",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    11,
+    165.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "montjoie_090_relief_non",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    861.0,
+    11,
+    465.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "montjoie_180_relief_non",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    11,
+    765.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "montjoie_270_relief_non",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    261.0,
+    11,
+    465.00000000000006
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "boucan_000_relief_non",
+   "oeil": [
+    -28,
+    7,
+    732
+   ],
+   "cible": [
+    -28.0,
+    12,
+    432.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "boucan_090_relief_non",
+   "oeil": [
+    -28,
+    7,
+    732
+   ],
+   "cible": [
+    272.0,
+    12,
+    732.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "boucan_180_relief_non",
+   "oeil": [
+    -28,
+    7,
+    732
+   ],
+   "cible": [
+    -27.999999999999964,
+    12,
+    1032.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "boucan_270_relief_non",
+   "oeil": [
+    -28,
+    7,
+    732
+   ],
+   "cible": [
+    -328.0,
+    12,
+    732.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "larsen_000_relief_non",
+   "oeil": [
+    -380,
+    7,
+    -781
+   ],
+   "cible": [
+    -380.0,
+    12,
+    -1081.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "larsen_090_relief_non",
+   "oeil": [
+    -380,
+    7,
+    -781
+   ],
+   "cible": [
+    -80.0,
+    12,
+    -781.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "larsen_180_relief_non",
+   "oeil": [
+    -380,
+    7,
+    -781
+   ],
+   "cible": [
+    -379.99999999999994,
+    12,
+    -481.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "larsen_270_relief_non",
+   "oeil": [
+    -380,
+    7,
+    -781
+   ],
+   "cible": [
+    -680.0,
+    12,
+    -781.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "grande_ile_000_relief_non",
+   "oeil": [
+    829,
+    36,
+    -162
+   ],
+   "cible": [
+    829.0,
+    41,
+    -462.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "grande_ile_090_relief_non",
+   "oeil": [
+    829,
+    36,
+    -162
+   ],
+   "cible": [
+    1129.0,
+    41,
+    -162.00000000000003
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "grande_ile_180_relief_non",
+   "oeil": [
+    829,
+    36,
+    -162
+   ],
+   "cible": [
+    829.0,
+    41,
+    138.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "grande_ile_270_relief_non",
+   "oeil": [
+    829,
+    36,
+    -162
+   ],
+   "cible": [
+    529.0,
+    41,
+    -161.99999999999994
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "braise_000_relief_non",
+   "oeil": [
+    -693,
+    6,
+    354
+   ],
+   "cible": [
+    -693.0,
+    11,
+    54.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "braise_090_relief_non",
+   "oeil": [
+    -693,
+    6,
+    354
+   ],
+   "cible": [
+    -393.0,
+    11,
+    354.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "braise_180_relief_non",
+   "oeil": [
+    -693,
+    6,
+    354
+   ],
+   "cible": [
+    -693.0,
+    11,
+    654.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "braise_270_relief_non",
+   "oeil": [
+    -693,
+    6,
+    354
+   ],
+   "cible": [
+    -993.0,
+    11,
+    354.00000000000006
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "village_000_relief_oui",
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    2.0,
+    13.5,
+    -292.0
+   ],
+   "attente": 2.5,
+   "relief": true,
+   "fov": 75
+  },
+  {
+   "nom": "village_090_relief_oui",
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    302.0,
+    13.5,
+    7.999999999999981
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "village_180_relief_oui",
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    2.000000000000037,
+    13.5,
+    308.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "village_270_relief_oui",
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    -298.0,
+    13.5,
+    8.000000000000055
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "montjoie_000_relief_oui",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    11,
+    165.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "montjoie_090_relief_oui",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    861.0,
+    11,
+    465.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "montjoie_180_relief_oui",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    11,
+    765.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "montjoie_270_relief_oui",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    261.0,
+    11,
+    465.00000000000006
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "boucan_000_relief_oui",
+   "oeil": [
+    -28,
+    7,
+    732
+   ],
+   "cible": [
+    -28.0,
+    12,
+    432.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "boucan_090_relief_oui",
+   "oeil": [
+    -28,
+    7,
+    732
+   ],
+   "cible": [
+    272.0,
+    12,
+    732.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "boucan_180_relief_oui",
+   "oeil": [
+    -28,
+    7,
+    732
+   ],
+   "cible": [
+    -27.999999999999964,
+    12,
+    1032.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "boucan_270_relief_oui",
+   "oeil": [
+    -28,
+    7,
+    732
+   ],
+   "cible": [
+    -328.0,
+    12,
+    732.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "larsen_000_relief_oui",
+   "oeil": [
+    -380,
+    7,
+    -781
+   ],
+   "cible": [
+    -380.0,
+    12,
+    -1081.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "larsen_090_relief_oui",
+   "oeil": [
+    -380,
+    7,
+    -781
+   ],
+   "cible": [
+    -80.0,
+    12,
+    -781.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "larsen_180_relief_oui",
+   "oeil": [
+    -380,
+    7,
+    -781
+   ],
+   "cible": [
+    -379.99999999999994,
+    12,
+    -481.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "larsen_270_relief_oui",
+   "oeil": [
+    -380,
+    7,
+    -781
+   ],
+   "cible": [
+    -680.0,
+    12,
+    -781.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "grande_ile_000_relief_oui",
+   "oeil": [
+    829,
+    36,
+    -162
+   ],
+   "cible": [
+    829.0,
+    41,
+    -462.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "grande_ile_090_relief_oui",
+   "oeil": [
+    829,
+    36,
+    -162
+   ],
+   "cible": [
+    1129.0,
+    41,
+    -162.00000000000003
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "grande_ile_180_relief_oui",
+   "oeil": [
+    829,
+    36,
+    -162
+   ],
+   "cible": [
+    829.0,
+    41,
+    138.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "grande_ile_270_relief_oui",
+   "oeil": [
+    829,
+    36,
+    -162
+   ],
+   "cible": [
+    529.0,
+    41,
+    -161.99999999999994
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "braise_000_relief_oui",
+   "oeil": [
+    -693,
+    6,
+    354
+   ],
+   "cible": [
+    -693.0,
+    11,
+    54.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "braise_090_relief_oui",
+   "oeil": [
+    -693,
+    6,
+    354
+   ],
+   "cible": [
+    -393.0,
+    11,
+    354.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "braise_180_relief_oui",
+   "oeil": [
+    -693,
+    6,
+    354
+   ],
+   "cible": [
+    -693.0,
+    11,
+    654.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "braise_270_relief_oui",
+   "oeil": [
+    -693,
+    6,
+    354
+   ],
+   "cible": [
+    -993.0,
+    11,
+    354.00000000000006
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "village_000_lissage4_ombres8192",
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    2.0,
+    13.5,
+    -292.0
+   ],
+   "attente": 2.5,
+   "lissage": 4,
+   "ombres": 8192
+  },
+  {
+   "nom": "montjoie_000_lissage4_ombres8192",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    11,
+    165.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "montjoie_180_lissage4_ombres8192",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    11,
+    765.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "village_000_lissage2_ombres8192",
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    2.0,
+    13.5,
+    -292.0
+   ],
+   "attente": 2.5,
+   "lissage": 2,
+   "ombres": 8192
+  },
+  {
+   "nom": "montjoie_000_lissage2_ombres8192",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    11,
+    165.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "montjoie_180_lissage2_ombres8192",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    11,
+    765.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "village_000_lissage2_ombres2048",
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    2.0,
+    13.5,
+    -292.0
+   ],
+   "attente": 2.5,
+   "lissage": 2,
+   "ombres": 2048
+  },
+  {
+   "nom": "montjoie_000_lissage2_ombres2048",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    11,
+    165.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "montjoie_180_lissage2_ombres2048",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    11,
+    765.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "village_000_lissage4_ombres2048",
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    2.0,
+    13.5,
+    -292.0
+   ],
+   "attente": 2.5,
+   "lissage": 4,
+   "ombres": 2048
+  },
+  {
+   "nom": "montjoie_000_lissage4_ombres2048",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    11,
+    165.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "montjoie_180_lissage4_ombres2048",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    11,
+    765.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "village_000_lissage4_ombres8192",
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    2.0,
+    13.5,
+    -292.0
+   ],
+   "attente": 2.5,
+   "lissage": 4,
+   "ombres": 8192
+  },
+  {
+   "nom": "montjoie_000_lissage4_ombres8192",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    11,
+    165.0
+   ],
+   "attente": 2.5
+  },
+  {
+   "nom": "montjoie_180_lissage4_ombres8192",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    11,
+    765.0
+   ],
+   "attente": 2.5
+  }
+ ]
+}

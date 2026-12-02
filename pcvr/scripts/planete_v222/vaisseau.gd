@@ -29,21 +29,21 @@ func _ready() -> void:
 
 static func _nacre() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.86, 0.88, 0.95)
+	m.albedo_color = Color(0.6, 0.62, 0.72)
 	m.metallic = 0.75
 	m.roughness = 0.22
 	m.rim_enabled = true
-	m.rim = 0.6
+	m.rim = 0.25
 	m.rim_tint = 0.7
 	m.clearcoat_enabled = true
-	m.clearcoat = 0.6
+	m.clearcoat = 0.35
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	# V226 : la coque reçoit sa matière (des plaques rivetées, leur relief, leurs petits voyants) : elle
 	# attendait dans le jeu depuis Astralys. Posée par les trois axes : pas besoin de dépliage.
 	var t: String = "res://assets/textures/astralys/coque_soucoupe"
 	if ResourceLoader.exists(t + ".png"):
 		m.albedo_texture = load(t + ".png")
-		m.albedo_color = Color(0.95, 0.96, 1.0)
+		m.albedo_color = Color(0.56, 0.59, 0.7)   # V235 : une coque gris perle, plus un blanc qui éblouit
 		m.uv1_triplanar = true
 		m.uv1_scale = Vector3(0.3, 0.3, 0.3)
 		if ResourceLoader.exists(t + "_n.png"):
@@ -54,7 +54,7 @@ static func _nacre() -> StandardMaterial3D:
 			m.emission_enabled = true
 			m.emission_texture = load(t + "_e.png")
 			m.emission = Color(1, 1, 1)
-			m.emission_energy_multiplier = 1.6
+			m.emission_energy_multiplier = 1.0
 	return m
 
 
@@ -235,7 +235,7 @@ func _piece(nom: String, st: SurfaceTool, mat: Material, parent: Node3D = null) 
 func _details() -> void:
 	# (la nacre du dedans : moins miroir que la coque, pour qu'on lise les formes sous le dôme)
 	var nacre := StandardMaterial3D.new()
-	nacre.albedo_color = Color(0.9, 0.91, 0.96)
+	nacre.albedo_color = Color(0.62, 0.64, 0.73)
 	nacre.metallic = 0.3
 	nacre.roughness = 0.42
 	var sombre := StandardMaterial3D.new()

@@ -100,6 +100,30 @@ func _serie() -> void:
 	var der230: Label3D = m.vr_rangees[n230 - 1]
 	_ok(n230 <= m.vr_rangees.size() and der230.visible and str(m.options[n230 - 1]) == "Retour", "Paramètres dans le casque : %d lignes, toutes affichées, « Retour » la dernière" % n230)
 	_ok(der230.position.y > -0.62, "« Retour » est dans le panneau, au-dessus de l'aide (à %.2f m)" % der230.position.y)
+	# V235 : les Paramètres sont rangés par rubrique ; le bouton menu referme le menu
+	_ok(n230 <= 5 and m.options.has("Son") and m.options.has("Jeu") and m.options.has("Image et fluidité") and m.options.has("Confort VR"), "les Paramètres : des rubriques (%d lignes) au lieu d'une longue liste" % n230)
+	m._activate(m.options.find("Image et fluidité"))
+	var lum235: bool = false
+	for o235 in m.options:
+		if str(o235).begins_with("Luminosité : "):
+			lum235 = true
+	_ok(str(m.view) == "set_image" and lum235 and str(m.options[m.options.size() - 1]) == "Retour", "la rubrique Image et fluidité : la luminosité, puis « Retour » (%d lignes)" % m.options.size())
+	m._activate(m.options.size() - 1)
+	_ok(str(m.view) == "settings" and int(m.selection) == 2, "« Retour » revient aux rubriques, sur la ligne d'où l'on vient")
+	m._show_view("set_jeu")
+	var sens235: bool = false
+	for o235b in m.options:
+		if str(o235b).begins_with("Sensations : "):
+			sens235 = true
+	_ok(sens235 and m.options.size() == 4, "la rubrique Jeu : langue, version, sensations")
+	m._show_view("set_vr")
+	_ok(m.options.size() >= 2 and str(m.options[m.options.size() - 1]) == "Retour" and not m.options.has("Son"), "la rubrique Confort VR : les réglages du casque, puis « Retour » (%d lignes)" % m.options.size())
+	m.playing = true
+	m.fermer_v235()
+	await _images(2)
+	_ok(not m.opened and not p.visible and not m.vr_rayon.visible, "le bouton menu une seconde fois : le menu se referme")
+	m.open_menu()
+	_ok(m.vr_titre != null and str(m.vr_titre.text).contains("MONDES DE TRAVERS") and str(m.vr_text.text).contains("mille histoires"), "le panneau : le nom du jeu en or, le titre de la page dessous")
 	var faux230: Array[String] = []
 	for i230 in range(15):
 		faux230.append("Choix %d" % i230)
@@ -112,6 +136,31 @@ func _serie() -> void:
 	m._close()
 	m.queue_free()
 	o2.queue_free()
+	# V235 : les panneaux du mode testeur : pas de « Continuer », et ils ne suivent plus le regard
+	var d235: Node3D = load("res://scripts/pnj/dialogue_v31.gd").new()
+	add_child(d235)
+	d235.setup(true)
+	var anc235 := Node3D.new()
+	add_child(anc235)
+	anc235.global_position = xr_camera.global_position + Vector3.DOWN * 1.4
+	var ch235: Array = [{"id": "a", "label": "Aller sur une île"}, {"id": "b", "label": "(Retour)"}]
+	d235.open(anc235)
+	d235.show_line("Mode testeur", "malin", "Où veux-tu aller ?  (page 1 / 6)", ch235, true)
+	_ok(not d235._gate and d235._shown_choices().size() == 2, "mode testeur : les choix tout de suite, sans « Continuer »")
+	d235.show_line("Mode testeur", "malin", "Où veux-tu aller ?  (page 1 / 6)", ch235)
+	_ok(d235._gate, "ailleurs, un vrai texte se lit toujours avant de répondre")
+	var pos235: Vector3 = d235._vr_panel.global_position
+	var cap235: float = xr_camera.rotation.y
+	xr_camera.rotation.y = cap235 + 0.6
+	d235.show_line("Mode testeur", "malin", "Où veux-tu aller ?  (page 2 / 6)", ch235, true)
+	_ok(d235._vr_panel.global_position.distance_to(pos235) < 0.01, "on regarde de côté et on change de page : le panneau reste où il est")
+	xr_camera.rotation.y = cap235 + 2.6
+	d235.show_line("Mode testeur", "malin", "Où veux-tu aller ?  (page 3 / 6)", ch235, true)
+	_ok(d235._vr_panel.global_position.distance_to(pos235) > 0.5, "on lui tourne le dos : il revient devant soi")
+	xr_camera.rotation.y = cap235
+	d235.close()
+	d235.queue_free()
+	anc235.queue_free()
 	# ------------------------------------------------------------------ la vue de dehors
 	var v: Node = load("res://scripts/vr_vue_v199.gd").new()
 	v.setup(self)

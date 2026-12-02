@@ -46,6 +46,7 @@ var VUES: Array = [
 	["desert", Vector3(150, 6, 880), Vector3(380, 30, 1250), 16.0, 0.0],
 	["desert_canyon", Vector3(-300, 3, 1100), Vector3(-200, 20, 1400), 9.0, 0.0],
 	["banquise", Vector3(60, 5, -760), Vector3(180, 150, -1350), 11.0, 0.0],
+	["banquise_pres", Vector3(46, 2.2, -792), Vector3(70, 5, -840), 11.0, 0.0],
 	["banquise_nuit", Vector3(60, 5, -760), Vector3(180, 150, -1350), 23.5, 0.0],
 	["recifs", Vector3(1000, 4, -80), Vector3(1500, -40, -150), 18.2, 0.0],
 	["bord", Vector3(-1900, 8, 300), Vector3(-2400, -200, 400), 14.0, 0.0],

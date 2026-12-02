@@ -55253,6 +55253,15 @@
   "Fluidité VR : détail maximum": "VR smoothness: maximum detail",
   "Fluidité VR : priorité fluidité (au prochain lancement)": "VR smoothness: smoothness first (from next launch)",
   "Fluidité VR : optimisée (au prochain lancement)": "VR smoothness: optimised (from next launch)",
-  "Fluidité VR : détail maximum (au prochain lancement)": "VR smoothness: maximum detail (from next launch)"
+  "Fluidité VR : détail maximum (au prochain lancement)": "VR smoothness: maximum detail (from next launch)",
+  "Son": "Sound",
+  "Image et fluidité": "Picture and smoothness",
+  "Confort VR": "VR comfort",
+  "Un horizon, mille histoires": "One horizon, a thousand stories",
+  "Êtes-vous sûr ?": "Are you sure?",
+  "Paramètres  ›  Son": "Settings  ›  Sound",
+  "Paramètres  ›  Jeu": "Settings  ›  Game",
+  "Paramètres  ›  Image et fluidité": "Settings  ›  Picture and smoothness",
+  "Paramètres  ›  Confort VR": "Settings  ›  VR comfort"
  }
 }

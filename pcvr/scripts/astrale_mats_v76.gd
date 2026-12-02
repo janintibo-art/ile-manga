@@ -15,6 +15,10 @@ const TEINTES := {
 	"": Color(1, 1, 1), "rose": Color(1.04, 0.94, 1.0), "bleu": Color(0.92, 0.98, 1.06), "or": Color(1.06, 1.0, 0.9),
 	"lavande": Color(0.96, 0.94, 1.06), "sombre": Color(0.7, 0.72, 0.8),
 }
+## V235 : les teintes de base des grandes surfaces claires (elles étaient blanches : l'image manquait de contraste).
+const NACRE_V235 := Color(0.7, 0.71, 0.79)
+const NACRE_SOL_V235 := Color(0.54, 0.56, 0.68)
+const COQUE_V235 := Color(0.56, 0.59, 0.7)
 static var _cache: Dictionary = {}
 
 
@@ -97,20 +101,22 @@ static func make(key: String) -> Material:
 	match kind:
 		"nacre76":
 			# les panneaux nacrés des murs : blanc perle, un reflet qui change avec l'angle
-			var na: StandardMaterial3D = _surface("nacre_mur", tint, 0.28, 0.6, 0.0, Color(0.9, 0.9, 0.94))
+			# V235 : la nacre n'est plus un blanc qui éblouit : un gris perle lilas, pour que les ombres, les
+			# joints et les couleurs des Lumens se lisent en plein jour
+			var na: StandardMaterial3D = _surface("nacre_mur", tint * NACRE_V235, 0.34, 0.8, 0.0, Color(0.9, 0.9, 0.94))
 			na.clearcoat_enabled = true
-			na.clearcoat = 0.7
-			na.clearcoat_roughness = 0.2
+			na.clearcoat = 0.35
+			na.clearcoat_roughness = 0.25
 			na.rim_enabled = true
-			na.rim = 0.35
+			na.rim = 0.12
 			na.rim_tint = 0.8
-			_emis(na, "nacre_mur", Color(0.8, 0.9, 1.0), 0.4)
+			_emis(na, "nacre_mur", Color(0.8, 0.9, 1.0), 0.08)
 			m = na
 		"nacresol76":
-			var ns: StandardMaterial3D = _surface("nacre", tint, 0.3, 0.7, 0.0, Color(0.86, 0.86, 0.9))
+			var ns: StandardMaterial3D = _surface("nacre", tint * NACRE_SOL_V235, 0.38, 0.9, 0.0, Color(0.86, 0.86, 0.9))
 			ns.clearcoat_enabled = true
-			ns.clearcoat = 0.5
-			_emis(ns, "nacre", Color(0.8, 0.9, 1.0), 0.3)
+			ns.clearcoat = 0.2
+			_emis(ns, "nacre", Color(0.8, 0.9, 1.0), 0.05)
 			m = ns
 		"cristal76":
 			# un cristal : translucide, coloré, il luit doucement (plus fort la nuit)
@@ -135,7 +141,7 @@ static func make(key: String) -> Material:
 			m = cs
 		"metal76":
 			# le métal blanc perle des Lumens (« or » : doré ; « bleu » : bleu nuit)
-			var mc: Color = {"or": Color(1.0, 0.85, 0.55), "bleu": Color(0.35, 0.45, 0.7), "sombre": Color(0.35, 0.36, 0.42)}.get(v, Color(0.92, 0.92, 0.95))
+			var mc: Color = {"or": Color(1.0, 0.85, 0.55), "bleu": Color(0.35, 0.45, 0.7), "sombre": Color(0.35, 0.36, 0.42)}.get(v, Color(0.64, 0.66, 0.74))
 			var me: StandardMaterial3D = _surface("metal_lumen", mc, 0.22, 0.5, 0.0, mc, 0.85)
 			_emis(me, "metal_lumen", Color(0.6, 0.85, 1.0), 0.8)
 			m = me
@@ -171,9 +177,9 @@ static func make(key: String) -> Material:
 		"fresque76":
 			m = _panel("fresque_lumen_" + v, 0.25, false)
 		"soucoupe76":
-			var so: StandardMaterial3D = _surface("coque_soucoupe", Color(1, 1, 1), 0.2, 0.6, 0.0, Color(0.85, 0.86, 0.9), 0.75)
+			var so: StandardMaterial3D = _surface("coque_soucoupe", COQUE_V235, 0.26, 0.8, 0.0, Color(0.85, 0.86, 0.9), 0.75)
 			so.clearcoat_enabled = true
-			so.clearcoat = 0.9
+			so.clearcoat = 0.45
 			_emis(so, "coque_soucoupe", Color(1.0, 0.9, 0.7), 1.2)
 			m = so
 		"roche76":
@@ -192,7 +198,7 @@ static func make(key: String) -> Material:
 			mo2.emission_energy_multiplier = 0.2
 			m = mo2
 		"sable76":
-			m = _surface("sable_stellaire", tint, 0.8, 0.8, 0.0, Color(0.8, 0.8, 0.86))
+			m = _surface("sable_stellaire", tint * Color(0.8, 0.73, 0.6), 0.8, 0.8, 0.0, Color(0.8, 0.8, 0.86))
 		"feuille76":
 			# les feuilles lumineuses des plantes géantes
 			var fe: StandardMaterial3D = _panel("feuille_lumineuse", 0.6, true)
@@ -261,8 +267,8 @@ static func make(key: String) -> Material:
 const NIGHT_GLOWS := [["cristal76_bleu", 1.4, 0.35], ["cristal76_violet", 1.4, 0.35], ["cristal76_rose", 1.4, 0.35], ["cristal76_blanc", 1.2, 0.3],
 	["cristal76_turquoise", 1.4, 0.35], ["vitre76_on", 1.6, 0.15], ["motif76_bleu", 1.8, 0.6], ["motif76_or", 1.8, 0.6], ["motif76_violet", 1.8, 0.6],
 	["feuille76_", 1.2, 0.5], ["petale76_rose", 2.0, 0.9], ["petale76_bleu", 2.0, 0.9], ["petale76_or", 2.0, 0.9], ["petale76_violet", 2.0, 0.9],
-	["cristalsol76", 0.3, 0.05], ["roche76", 0.6, 0.08], ["nacre76_", 0.9, 0.25], ["nacre76_bleu", 0.9, 0.25], ["nacre76_rose", 0.9, 0.25],
-	["nacre76_lavande", 0.9, 0.25], ["nacre76_or", 0.9, 0.25], ["nacresol76", 0.7, 0.15], ["metal76_", 1.4, 0.5], ["soucoupe76", 2.0, 1.0], ["mousse76", 0.8, 0.2]]
+	["cristalsol76", 0.3, 0.05], ["roche76", 0.6, 0.08], ["nacre76_", 0.9, 0.08], ["nacre76_bleu", 0.9, 0.08], ["nacre76_rose", 0.9, 0.08],
+	["nacre76_lavande", 0.9, 0.08], ["nacre76_or", 0.9, 0.08], ["nacresol76", 0.7, 0.05], ["metal76_", 1.4, 0.3], ["soucoupe76", 2.0, 0.6], ["mousse76", 0.8, 0.2]]
 
 
 static func night(k: float) -> void:

@@ -1,0 +1,335 @@
+{
+ "dossier": "effets_v235",
+ "mesure": 2.0,
+ "photos": [
+  {
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    2.0,
+    13.5,
+    -292.0
+   ],
+   "attente": 2.5,
+   "fov": 75,
+   "nom": "village_000_avec_tout",
+   "recoins": true,
+   "halo": true,
+   "relief": true
+  },
+  {
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    2.0,
+    13.5,
+    -292.0
+   ],
+   "attente": 2.5,
+   "fov": 75,
+   "nom": "village_000_sans_recoins",
+   "recoins": false,
+   "halo": true
+  },
+  {
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    2.0,
+    13.5,
+    -292.0
+   ],
+   "attente": 2.5,
+   "fov": 75,
+   "nom": "village_000_sans_halo",
+   "recoins": true,
+   "halo": false
+  },
+  {
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    2.0,
+    13.5,
+    -292.0
+   ],
+   "attente": 2.5,
+   "fov": 75,
+   "nom": "village_000_sans_les_deux",
+   "recoins": false,
+   "halo": false
+  },
+  {
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    11,
+    165.0
+   ],
+   "attente": 2.5,
+   "nom": "montjoie_000_avec_tout",
+   "recoins": true,
+   "halo": true
+  },
+  {
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    11,
+    165.0
+   ],
+   "attente": 2.5,
+   "nom": "montjoie_000_sans_recoins",
+   "recoins": false,
+   "halo": true
+  },
+  {
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    11,
+    165.0
+   ],
+   "attente": 2.5,
+   "nom": "montjoie_000_sans_halo",
+   "recoins": true,
+   "halo": false
+  },
+  {
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    11,
+    165.0
+   ],
+   "attente": 2.5,
+   "nom": "montjoie_000_sans_les_deux",
+   "recoins": false,
+   "halo": false
+  },
+  {
+   "oeil": [
+    -28,
+    7,
+    732
+   ],
+   "cible": [
+    -28.0,
+    12,
+    432.0
+   ],
+   "attente": 2.5,
+   "nom": "boucan_000_avec_tout",
+   "recoins": true,
+   "halo": true
+  },
+  {
+   "oeil": [
+    -28,
+    7,
+    732
+   ],
+   "cible": [
+    -28.0,
+    12,
+    432.0
+   ],
+   "attente": 2.5,
+   "nom": "boucan_000_sans_recoins",
+   "recoins": false,
+   "halo": true
+  },
+  {
+   "oeil": [
+    -28,
+    7,
+    732
+   ],
+   "cible": [
+    -28.0,
+    12,
+    432.0
+   ],
+   "attente": 2.5,
+   "nom": "boucan_000_sans_halo",
+   "recoins": true,
+   "halo": false
+  },
+  {
+   "oeil": [
+    -28,
+    7,
+    732
+   ],
+   "cible": [
+    -28.0,
+    12,
+    432.0
+   ],
+   "attente": 2.5,
+   "nom": "boucan_000_sans_les_deux",
+   "recoins": false,
+   "halo": false
+  },
+  {
+   "oeil": [
+    829,
+    36,
+    -162
+   ],
+   "cible": [
+    1129.0,
+    41,
+    -162.00000000000003
+   ],
+   "attente": 2.5,
+   "nom": "grande_ile_090_avec_tout",
+   "recoins": true,
+   "halo": true
+  },
+  {
+   "oeil": [
+    829,
+    36,
+    -162
+   ],
+   "cible": [
+    1129.0,
+    41,
+    -162.00000000000003
+   ],
+   "attente": 2.5,
+   "nom": "grande_ile_090_sans_recoins",
+   "recoins": false,
+   "halo": true
+  },
+  {
+   "oeil": [
+    829,
+    36,
+    -162
+   ],
+   "cible": [
+    1129.0,
+    41,
+    -162.00000000000003
+   ],
+   "attente": 2.5,
+   "nom": "grande_ile_090_sans_halo",
+   "recoins": true,
+   "halo": false
+  },
+  {
+   "oeil": [
+    829,
+    36,
+    -162
+   ],
+   "cible": [
+    1129.0,
+    41,
+    -162.00000000000003
+   ],
+   "attente": 2.5,
+   "nom": "grande_ile_090_sans_les_deux",
+   "recoins": false,
+   "halo": false
+  },
+  {
+   "nom": "rectangles_ouest",
+   "oeil": [
+    -1120,
+    400,
+    -760
+   ],
+   "cible": [
+    -1800,
+    0,
+    -600
+   ],
+   "attente": 4.0,
+   "fov": 70,
+   "recoins": true,
+   "halo": true
+  },
+  {
+   "nom": "rectangles_sud",
+   "oeil": [
+    -820,
+    400,
+    -460
+   ],
+   "cible": [
+    -600,
+    0,
+    400
+   ],
+   "attente": 4.0,
+   "fov": 70,
+   "recoins": true,
+   "halo": true
+  },
+  {
+   "nom": "rectangles_est",
+   "oeil": [
+    -520,
+    400,
+    -760
+   ],
+   "cible": [
+    300,
+    0,
+    -300
+   ],
+   "attente": 4.0,
+   "fov": 70,
+   "recoins": true,
+   "halo": true
+  },
+  {
+   "nom": "rectangles_nord",
+   "oeil": [
+    -820,
+    400,
+    -1060
+   ],
+   "cible": [
+    -900,
+    0,
+    -2000
+   ],
+   "attente": 4.0,
+   "fov": 70,
+   "recoins": true,
+   "halo": true
+  }
+ ]
+}

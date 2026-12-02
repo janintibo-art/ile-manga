@@ -88,7 +88,8 @@ void fragment() {
 	grass *= mix(vec3(0.94, 0.98, 1.04), vec3(1.04, 1.0, 1.06), macro);
 	// les dalles de nacre : de grands carreaux (une dalle de 2 m)
 	vec3 nacre = texture(nacre_tex, wp.xz * 0.125).rgb;
-	nacre *= mix(vec3(1.0, 0.98, 1.02), vec3(0.98, 1.0, 1.04), noise2(floor(wp.xz * 0.5) * 3.1));
+	// V235 : des dalles gris perle lilas, chacune sa nuance (elles étaient blanches : le sol éblouissait)
+	nacre *= mix(vec3(0.5, 0.51, 0.62), vec3(0.6, 0.63, 0.76), noise2(floor(wp.xz * 0.5) * 3.1));
 	vec3 plaza = texture(cristal_sol_tex, wp.xz * 0.14).rgb;
 	vec3 moss = untiled(mousse_astrale_tex, uv * 1.1, mixer).rgb;
 	vec3 sand = untiled(sable_stellaire_tex, uv * 1.2, mixer).rgb;
@@ -100,7 +101,7 @@ void fragment() {
 	float lum = dot(grass, vec3(0.333));
 	vec3 tint = mix(vec3(0.46, 0.86, 0.74), vec3(0.78, 0.6, 0.98), smoothstep(0.3, 0.75, macro));
 	grass = mix(grass, lum * tint * 1.25, 0.72);
-	sand *= vec3(1.06, 0.98, 0.86);
+	sand *= vec3(0.84, 0.74, 0.58);
 	vec3 tri = pow(abs(n), vec3(4.0));
 	tri /= (tri.x + tri.y + tri.z);
 	vec3 rock = triplanar(roche_astrale_tex, wp, tri, 0.09);
@@ -128,7 +129,7 @@ void fragment() {
 	ROUGHNESS = mix(0.9, 0.3, w_nacre * (1.0 - steep));
 	ROUGHNESS = mix(ROUGHNESS, 0.12, w_plaza * (1.0 - steep));
 	SPECULAR = mix(0.4, 0.7, max(w_nacre, w_plaza));
-	CLEARCOAT = w_nacre * 0.4;
+	CLEARCOAT = w_nacre * 0.15;
 	// la nuit : la mousse luit en taches, les dalles de cristal laissent passer une lueur bleue,
 	// les veines de la roche brillent
 	vec3 e = moss * vec3(0.4, 0.7, 1.0) * w_moss * smoothstep(0.35, 0.75, patch) * 0.7;
