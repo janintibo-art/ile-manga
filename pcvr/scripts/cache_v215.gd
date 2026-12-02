@@ -115,11 +115,21 @@ func recenser() -> void:
 
 func _ranger(n: int) -> void:
 	var k: int = 0
+	# V234 : la boîte d'une nappe d'objets fait attendre le second cœur du processeur quand c'est lui qui
+	# prépare l'image : deux nappes par image au plus dans ce cas (mesuré au casque : 5 000 attentes dans la
+	# première minute de jeu). Le recensement dure plus longtemps ; rien n'est caché tant qu'il n'est pas fini.
+	var a_part: bool = not RenderingServer.is_on_render_thread()
+	var nappes: int = 0
 	while k < n and not _file.is_empty():
 		k += 1
 		var g = _file.pop_back()
 		if not is_instance_valid(g):
 			continue
+		if a_part and g is MultiMeshInstance3D and not _boites_v230.has(g.get_instance_id()):
+			nappes += 1
+			if nappes > 2:
+				_file.append(g)
+				return
 		var b2: AABB = _boite(g)
 		if b2.size.length() < 0.01:
 			continue

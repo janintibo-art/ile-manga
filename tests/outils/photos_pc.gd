@@ -26,6 +26,8 @@
 ## fosse juste avant la photo).
 ## V205 : "fluidite" : "optimisee" ou "maximum" : le réglage « Fluidité VR » (vr_fluidite_v199.gd), essayé au PC
 ## pour cette photo et les suivantes ; "fov" : l'angle de la caméra (50 au départ).
+## V234 : "relief" : true ou false (« Relief qui cache », occlusion_v232.gd) ; "lissage" : 2 ou 4 ; "ombres" : la
+## taille de la carte des ombres du soleil — pour cette photo et les suivantes.
 ## V192 : la fluidité. Avant chaque photo, on mesure le jeu pendant "mesure" secondes (2 par défaut, en tête
 ## de liste ; 0 : pas de mesure), sans synchro verticale : le temps de chaque image (médiane et pire 5 %),
 ## le temps de la carte graphique et du processeur pour le rendu, les appels de dessin, les triangles, la
@@ -101,6 +103,25 @@ func _pp_une(p: Dictionary) -> int:
 			_pp_fluidite.setup(self)
 		_pp_fluidite.fluide = str(p["fluidite"]) == "optimisee"
 		_pp_fluidite.appliquer()
+		await _images(10)
+	if p.has("relief") and occlusion_v232 != null:
+		# V234 : « Relief qui cache » (occlusion_v232.gd) : oui ou non, pour cette photo et les suivantes ; on
+		# attend d'abord que le cache soit taillé (trois minutes au plus)
+		var garde234: int = 0
+		while not occlusion_v232.pret and garde234 < 360:
+			await _att(0.5)
+			garde234 += 1
+		occlusion_v232.actif = bool(p["relief"])
+		occlusion_v232.appliquer()
+		print("PHOTOS relief qui cache : ", "oui" if occlusion_v232.actif else "non", " (prêt : ", occlusion_v232.pret, ", ", occlusion_v232.triangles, " triangles)")
+		await _images(10)
+	if p.has("lissage"):
+		# V234 : le lissage des bords (2 ou 4), au PC, pour cette photo et les suivantes
+		get_viewport().msaa_3d = Viewport.MSAA_2X if int(p["lissage"]) == 2 else Viewport.MSAA_4X
+		await _images(10)
+	if p.has("ombres"):
+		# V234 : la taille de la carte des ombres du soleil (2048, 4096, 8192)
+		RenderingServer.directional_shadow_atlas_set_size(int(p["ombres"]), true)
 		await _images(10)
 	if p.has("tour"):
 		return await _pp_tour(p)

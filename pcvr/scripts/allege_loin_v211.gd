@@ -191,7 +191,12 @@ func _process(_delta: float) -> void:
 		_en_cours -= 1
 		_poser(r[0], conclure(r[0], r[1]), int(r[2]))
 	# 1. préparer les suivants (le fil en a toujours quelques-uns d'avance)
-	while not _maillages.is_empty() and _en_cours < 6 and Time.get_ticks_usec() - t0 < BUDGET_US:
+	# V234 : quand l'image est préparée sur un second cœur, relire un maillage le fait attendre (mesuré au
+	# casque : le jeu à 25 images par seconde pendant la première minute). Un seul maillage par image, alors.
+	var a_part: bool = not RenderingServer.is_on_render_thread()
+	var lus: int = 0
+	while not _maillages.is_empty() and _en_cours < 6 and Time.get_ticks_usec() - t0 < BUDGET_US and (lus < 1 or not a_part):
+		lus += 1
 		var m: ArrayMesh = _maillages.pop_back()
 		var avant: int = triangles(m)
 		var imp: ImporterMesh = preparer(m)
