@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 2 décembre 2026, pendant la V235.*
+*Mis à jour le 2 décembre 2026, V236 livrée (base : 43 + 47 séries ok).*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -14,6 +14,22 @@
 | V233 | la priorité fluidité choisie au lancement (plus d'écran noir) |
 | V234 | la première minute plus douce, l'outil de photos mesure relief, lissage, ombres |
 | V235 | Astralys et la soucoupe moins blanches, les massifs de glace d'Ysmara, le menu rangé et habillé, le mode testeur sans « Continuer » et à panneau fixe, le bouton menu qui referme, ce dossier |
+| V236 | Vertige, la ville des Éclats (le peuple des aventuriers), dans les récifs du vide : quinze habitants, la halle de la Guilde des Sondeurs, le Grand Treuil, la quête d'Opale |
+
+## Le grand chantier en cours : les aventuriers d'Ysmara
+Demande de l'auteur : un peuple d'aventuriers explorateurs, des donjons, une guilde où l'on monte une
+petite équipe. « C'est un gros morceau, on y va au rythme que vous voulez. » Ses choix : les récifs du
+vide ; un peuple nouveau, les Éclats (croquis A sur trois) ; des donjons faits main, un par version ;
+une équipe choisie parmi des recrues.
+1. **V236 — fait** : le peuple et la ville (`docs/V236_VERTIGE.md`).
+2. **V237 — à faire** : la Guilde. Inscription chez Opale, carte de Sondeur, rangs (les « Cordes »),
+   recrues : Onyx (bouclier), Druse (soigneuse), Fulgurite (mage), Jais (éclaireuse), Grenat (bretteur),
+   Tuf (porteur), Géode (barde). Repartir de `compagnons_v71.gd`, `allie_v71.gd`, `guilde_v71.gd`
+   (Montjoie) : là-bas trois compagnons fixes, ici une équipe de deux ou trois à choisir. Les répliques
+   de la V236 promettent déjà : « bientôt le tableau des descentes s'ouvrira aux étrangers ».
+3. **V238 et suivantes — à faire** : les donjons. On y descend par la nacelle du Grand Treuil (Basalte).
+   Outils existants : `donjon_kit_v69.gd` (salles, rampes, colonnes, torches), `donjon_v35.gd`,
+   `monstre_v71.gd`. Le Gouffre a des « paliers » dans les répliques : un donjon par palier.
 
 ## À vérifier dans le casque (pas encore vu par l'auteur)
 - V234 : la première minute est-elle moins lourde ?
@@ -24,6 +40,8 @@
 - V235 : les teintes d'Astralys, le menu (rubriques, cadre, seconde pression), le panneau du mode
   testeur qui reste en place.
 - Le relief qui cache fonctionne-t-il dans le casque ? (lire le journal et la sonde)
+- V236 : les Éclats et Vertige n'ont été vus qu'en atelier — les cristaux sur les têtes en mouvement, les
+  visages sombres la nuit, le coût de la ville (quinze habitants de plus sur Ysmara).
 
 ## Questions ouvertes
 - **Les rectangles autour des îles lointaines**, vus depuis Astralys en regardant en bas. Hypothèse :

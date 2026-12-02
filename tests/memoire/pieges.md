@@ -41,6 +41,32 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
 - Les teintes d'Astralys : une texture claire (moyenne vers 200 sur 255) avec une teinte blanche,
   un vernis et une lueur donne un blanc brûlé en plein soleil. Teinter à 0,55-0,7 (V235).
 
+## Un peuple nouveau (V236)
+- Emprunter un corps (clé « corps ») garde son apparence d'origine : pour un crâne nu il faut
+  `cheveux_style` vide **et** `crane` à 0 (sinon un duvet peint reste), `cheveux` à la couleur de la
+  peau ; les chapeaux sont des pièces de tenue `ch_…` à lister dans `sans`.
+- Recolorer une tenue avec `habits` peint toutes les pièces de la même couleur : donner plutôt une
+  `tenue` complète (liste de `{v, c, tissu}`) dans `look64`.
+- `_attach(os, …, raw = true)` : la position est en mètres dans les axes du modèle, à partir de l'os.
+  L'os « LeftShoulder » est près du cou ; pour la bosse de l'épaule, s'accrocher à « LeftArm ».
+- Des détails collés au visage par ses repères (traits sous les yeux) tombent à côté sur certaines
+  têtes : éviter, ou vérifier les quinze visages un par un.
+- `brins.villes()` et son shader ont un nombre fixe de zones sans herbes (cinq depuis la V236) : une
+  ville de plus demande de monter ce nombre aux deux endroits, et dans
+  `tests/series/95_ysmara_details.gd` (nombre de villes et nombre d'étapes de construction).
+- La lueur de nuit d'une ville (Fanal, cristaux) : une émission de jour multipliée par 1,6 la nuit
+  brûle au blanc pur. Partir d'une émission basse (0,45 à 0,7) et vérifier un rendu de nuit.
+- `_proche(p)` d'une ville renvoie le point lui-même s'il vient d'être créé : pour relier un nouveau
+  point, nommer son voisin.
+- Les intérieurs : le métier d'une boutique doit exister dans `boutiques_v170.gd` (« cafe », pas
+  « taverne »). `tests/series/95_ysmara_dedans.gd` compte les maisons et boutiques d'Ysmara : à mettre à
+  jour à chaque ville.
+- Les textes : chaque réplique nouvelle doit entrer dans `en.json` et `es.json`. Méthode : extraire les
+  chaînes françaises du script, écrire deux listes alignées, vérifier le même nombre et les mêmes
+  variables `{…}`, puis fusionner.
+- Un rendu d'atelier de la planète entière (toutes les villes) dépasse dix minutes pour sept vues : le
+  lancer en arrière-plan avec `DELAI=1500`.
+
 ## Les tests et l'atelier
 - Un rendu d'atelier passe par OpenGL sous écran virtuel : ce n'est pas l'image du jeu (Forward+).
   Le dire à chaque aperçu.

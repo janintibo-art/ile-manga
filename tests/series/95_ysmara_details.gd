@@ -31,7 +31,7 @@ func _serie() -> void:
 	_ok(jb226.distance_to(_pos()) < 3.0, "le shader sait où est le joueur (à %.1f m)" % jb226.distance_to(_pos()))
 	_ok(mb226.get_shader_parameter("hauteur") == ys226.sol.tex_hauteur and mb226.get_shader_parameter("regions") == ys226.sol.tex_regions, "elles lisent la même carte que le sol (posées sur le relief, par région)")
 	var vb226: Variant = mb226.get_shader_parameter("villes")
-	_ok(vb226 is PackedVector4Array and (vb226 as PackedVector4Array).size() == 4 and (vb226 as PackedVector4Array)[0].z > 50.0, "rien ne pousse sur les places des villes")
+	_ok(vb226 is PackedVector4Array and (vb226 as PackedVector4Array).size() == 5 and (vb226 as PackedVector4Array)[0].z > 50.0, "rien ne pousse sur les places des villes")
 	var cast226: bool = false
 	for mi226 in br226.find_children("*", "MultiMeshInstance3D", true, false):
 		if (mi226 as MultiMeshInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
@@ -107,7 +107,7 @@ func _serie() -> void:
 	_ok(mc226 != null and mc226.albedo_texture != null and mc226.normal_texture != null and mc226.uv1_triplanar, "la coque du vaisseau a sa matière (plaques, relief)")
 
 	# --- la fluidité : Ysmara se construit par étapes, les tuiles et les collisions aussi
-	_ok(ys226.ETAPES.size() == 13 and ys226.etapes_ms.size() == 13, "Ysmara s'est construite en %d étapes" % ys226.etapes_ms.size())
+	_ok(ys226.ETAPES.size() == 15 and ys226.etapes_ms.size() == 15, "Ysmara s'est construite en %d étapes" % ys226.etapes_ms.size())
 	var dc226: Node3D = ys226.decor
 	var ou226: Vector3 = ys226.CENTRE + Vector3(-1100, 0, -300)
 	dc226._centre_vu = Vector2i(99999, 99999)

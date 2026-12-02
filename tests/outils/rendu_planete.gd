@@ -36,6 +36,7 @@ var voyage: Node3D
 var ville: Node3D
 var pogo: Node3D
 var grouille: Node3D
+var vertige: Node3D
 var cam: Camera3D
 
 ## [nom, œil (par rapport au centre ; y : au-dessus du sol, ou absolu si > 900), cible, heure, espace]
@@ -81,6 +82,13 @@ var VUES: Array = [
 	["grouille_haut", Vector3(470, 60, 660), Vector3(550, 0, 750), 10.0, 0.0],
 	["grouille_bricole", Vector3(551, 2.6, 766), Vector3(548, 4.2, 786), 14.0, 0.0],
 	["grouille_nuit", Vector3(533, 3.0, 728), Vector3(552, 4.5, 753), 23.0, 0.0],
+	["vertige_haut", Vector3(955, 80, 130), Vector3(900, 22, 255), 10.0, 0.0],
+	["vertige_place", Vector3(881.7, 2.2, 221.4), Vector3(904, 27, 232), 11.0, 0.0],
+	["vertige_guilde", Vector3(902.8, 1.8, 217.5), Vector3(916, 26, 192), 14.0, 0.0],
+	["vertige_gouffre", Vector3(882, 2.0, 290.8), Vector3(887.5, 30, 314.4), 15.0, 0.0],
+	["vertige_entree", Vector3(787.6, 2.0, 212.8), Vector3(904, 27, 232), 10.0, 0.0],
+	["vertige_maisons", Vector3(937.3, 2.0, 218.3), Vector3(962.2, 25, 205.3), 16.0, 0.0],
+	["vertige_nuit", Vector3(881.7, 2.2, 221.4), Vector3(904, 27, 232), 23.0, 0.0],
 	["pogo_gens", Vector3(-120.5, 1.5, -809.5), Vector3(-121.5, 1.25, -816), 13.0, 0.0],
 	["anneaux", Vector3(0, 950, 300), Vector3(0, 0, 0), 12.0, 0.0],
 	["anneaux_pres", Vector3(150, 25, 880), Vector3(380, 30, 1250), 12.0, 0.0],
@@ -135,10 +143,16 @@ func _initialize() -> void:
 	grouille.construire(sol)
 	decor.zones_libres.append([Vector2(grouille.centre.x, grouille.centre.z), 96.0])
 	print("RENDU Grouillebourg : %d points, %d places, %d portes, relief %s" % [grouille.points.size(), grouille.spots.size(), grouille.doors.size(), str(grouille.rouages_perdus)])
+	vertige = load("res://scripts/planete_v222/vertige.gd").new()
+	monde.add_child(vertige)
+	var tv: int = Time.get_ticks_msec()
+	vertige.construire(sol)
+	decor.zones_libres.append([Vector2(vertige.centre.x, vertige.centre.z), 104.0])
+	print("RENDU Vertige : %d points, %d places, %d portes, bord à %.0f m, plaques %s, en %d ms" % [vertige.points.size(), vertige.spots.size(), vertige.doors.size(), vertige.bord_treuil, str(vertige.plaques_perdues), Time.get_ticks_msec() - tv])
 	brins = load("res://scripts/planete_v222/brins.gd").new()
 	monde.add_child(brins)
 	brins.construire(sol)
-	brins.villes([Vector4(ville.centre.x, ville.centre.z, 74.0, 0.0), Vector4(pogo.centre.x, pogo.centre.z, 103.0, 0.0), Vector4(CENTRE.x, CENTRE.z, 9.0, 0.0), Vector4(grouille.centre.x, grouille.centre.z, 96.0, 0.0)])
+	brins.villes([Vector4(ville.centre.x, ville.centre.z, 74.0, 0.0), Vector4(pogo.centre.x, pogo.centre.z, 103.0, 0.0), Vector4(CENTRE.x, CENTRE.z, 9.0, 0.0), Vector4(grouille.centre.x, grouille.centre.z, 96.0, 0.0), Vector4(vertige.centre.x, vertige.centre.z, 100.0, 0.0)])
 	print("RENDU Pogo-les-Glaces : %d points, %d places, %d portes" % [pogo.points.size(), pogo.spots.size(), pogo.doors.size()])
 	_givres(monde)
 	ciel = Ciel.new()
@@ -268,6 +282,7 @@ func _vues() -> void:
 		ville.regler_nuit(1.0 - ciel.jour)
 		pogo.regler_nuit(1.0 - ciel.jour)
 		grouille.regler_nuit(1.0 - ciel.jour)
+		vertige.regler_nuit(1.0 - ciel.jour)
 		print("RENDU décor : %d tuiles, %d choses, %d ms" % [decor.construites, decor.instances, Time.get_ticks_msec() - t1])
 		for k in 8:
 			ciel.avancer(1.0 / 30.0)

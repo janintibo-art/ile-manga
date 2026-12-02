@@ -25,7 +25,7 @@ uniform float lueur_centre = 0.0;
 uniform float vent = 0.0;                // les touffes ondulent
 uniform float rugueux = 0.9;
 uniform float metal = 0.0;
-uniform vec4 villes[4];                  // x, z, rayon : rien ne pousse sur les places
+uniform vec4 villes[5];                  // x, z, rayon : rien ne pousse sur les places
 
 varying vec3 teinte;
 varying float luit;
@@ -64,7 +64,7 @@ void vertex() {
 	k *= 1.0 - smoothstep(0.16, 0.26, 1.0 - n.y);                 // ni sur les pentes raides
 	float d = length(p - joueur.xz);
 	k *= 1.0 - smoothstep(cote * 0.36, cote * 0.47, d);           // le loin s'efface (avant le repli)
-	for (int i = 0; i < 4; i++) {
+	for (int i = 0; i < 5; i++) {
 		k *= step(villes[i].z, length(p - villes[i].xy));
 	}
 	// le vent (les touffes) : le haut penche

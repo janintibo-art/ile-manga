@@ -23,6 +23,7 @@ const Airs = preload("res://scripts/planete_v222/airs.gd")
 const Nyctals = preload("res://scripts/planete_v222/nyctals.gd")
 const Givres = preload("res://scripts/planete_v222/givres.gd")
 const Trognes = preload("res://scripts/planete_v222/trognes.gd")
+const Eclats = preload("res://scripts/planete_v222/eclats.gd")
 const Rover = preload("res://scripts/planete_v222/rover.gd")
 const CENTRE := Vector3(0.0, 0.0, 8000.0)
 const AIRE := Vector3(0.0, 8.0, 8000.0)          # l'aire d'atterrissage, au cœur du cratère
@@ -49,6 +50,8 @@ var givres: Node3D                  # V224 : Pogo-les-Glaces et ses habitants, l
 var _givres_data: Dictionary = {}
 var trognes: Node3D                 # V227 : Grouillebourg, la ville des monstres (gobelins, ogres, trolls…)
 var _trognes_data: Dictionary = {}
+var eclats: Node3D                  # V236 : Vertige, la ville des Éclats (le peuple des aventuriers)
+var _eclats_data: Dictionary = {}
 var airs: Node3D                    # V226 : les spores, le sable, les flocons, les lucioles
 var brins: Node3D                   # V226 : les petites choses du sol, autour du joueur
 var rover: Node3D                   # V225 : le Bourlingueur, le 4x4 lunaire
@@ -335,6 +338,8 @@ func _process(_delta: float) -> void:
 				givres.pas()
 			elif trognes != null and trognes.en_attente() > 0:
 				trognes.pas()
+			elif eclats != null and eclats.en_attente() > 0:
+				eclats.pas()
 			else:
 				_saut_etape = 5
 		_:
@@ -447,7 +452,7 @@ var etapes_faites: int = 0
 var etapes_ms: Array = []           # [nom, ms] de chaque étape (la dernière construction)
 var _etape_ms: float = 0.0          # le temps déjà passé sur une étape faite en plusieurs images
 var _etape_pire: float = 0.0        # sa plus longue image
-const ETAPES := ["sol_carte", "sol_grille", "decor", "brins", "airs", "mycelia_ville", "mycelia_gens", "pogo_ville", "pogo_gens", "grouille_ville", "grouille_gens", "rover", "ciel"]
+const ETAPES := ["sol_carte", "sol_grille", "decor", "brins", "airs", "mycelia_ville", "mycelia_gens", "pogo_ville", "pogo_gens", "grouille_ville", "grouille_gens", "vertige_ville", "vertige_gens", "rover", "ciel"]
 
 
 func construire() -> void:
@@ -533,10 +538,26 @@ func construire_une_etape() -> bool:
 				return true
 		"grouille_gens":
 			trognes.register_interactions(main.get("donjon_v35"))
+		"vertige_ville":
+			# V236 : la ville des Éclats, au bord du Grand Gouffre des récifs du vide
+			# (en plusieurs images : tant qu'elle n'est pas finie, on reste sur cette étape)
+			if eclats == null:
+				eclats = Eclats.new()
+				add_child(eclats)
+				eclats.visible = false
+				eclats.setup(main, self)
+				eclats.load_data(_eclats_data)
+			if not eclats.construire(sol, decor):
+				_etape_ms += float(Time.get_ticks_usec() - t0) / 1000.0
+				_etape_pire = maxf(_etape_pire, float(Time.get_ticks_usec() - t0) / 1000.0)
+				return true
+		"vertige_gens":
+			eclats.register_interactions(main.get("donjon_v35"))
 			# (rien ne pousse sur les places des villes, ni sous le vaisseau)
 			brins.villes([Vector4(nyctals.ville.centre.x, nyctals.ville.centre.z, 74.0, 0.0),
 				Vector4(givres.ville.centre.x, givres.ville.centre.z, 103.0, 0.0), Vector4(AIRE.x, AIRE.z, 9.0, 0.0),
-				Vector4(trognes.ville.centre.x, trognes.ville.centre.z, 96.0, 0.0)])
+				Vector4(trognes.ville.centre.x, trognes.ville.centre.z, 96.0, 0.0),
+				Vector4(eclats.ville.centre.x, eclats.ville.centre.z, 100.0, 0.0)])
 		"rover":
 			# V225 : le Bourlingueur attend près du vaisseau (ou là où on l'a laissé)
 			rover = Rover.new()
@@ -587,6 +608,8 @@ func montrer_ysmara(oui: bool) -> void:
 	givres.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
 	trognes.visible = oui
 	trognes.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
+	eclats.visible = oui
+	eclats.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
 	ciel.visible = oui
 	if _we != null:
 		if oui:
@@ -677,6 +700,7 @@ func _ciel_tick(delta: float) -> void:
 	nyctals.regler_nuit(1.0 - ciel.jour)
 	givres.regler_nuit(1.0 - ciel.jour)
 	trognes.regler_nuit(1.0 - ciel.jour)
+	eclats.regler_nuit(1.0 - ciel.jour)
 
 
 func _physics_process(delta: float) -> void:
@@ -694,6 +718,7 @@ func _physics_process(delta: float) -> void:
 		nyctals.tick(delta, _sur)
 		givres.tick(delta, _sur)
 		trognes.tick(delta, _sur)
+		eclats.tick(delta, _sur)
 		rover.tick(delta, 1.0 - ciel.jour)
 		return
 	sol.suivre(p)
@@ -704,6 +729,7 @@ func _physics_process(delta: float) -> void:
 	nyctals.tick(delta, p)
 	givres.tick(delta, p)
 	trognes.tick(delta, p)
+	eclats.tick(delta, p)
 	rover.tick(delta, 1.0 - ciel.jour)
 	_rover_inter["pos"] = rover.global_position + Vector3.UP * 0.9
 	ciel.espace = 0.0
@@ -734,8 +760,10 @@ func _naitre(delta: float) -> void:
 		nyctals.pas()
 	elif givres.en_attente() > 0:
 		givres.pas()
-	else:
+	elif trognes.en_attente() > 0:
 		trognes.pas()
+	else:
+		eclats.pas()
 
 
 ## Un retour à la vie, un chargement de partie… sur Ysmara : on y reste, au cratère.
@@ -758,6 +786,10 @@ func trouvailles() -> Dictionary:
 		t.merge(trognes.trouvailles())
 	elif bool(_trognes_data.get("recompense", false)):
 		t["rouages_grouillebourg"] = 1
+	if eclats != null:
+		t.merge(eclats.trouvailles())
+	elif bool(_eclats_data.get("recompense", false)):
+		t["plaques_vertige"] = 1
 	if (rover != null and float(rover.parcouru) > 200.0) or float(_rover_data.get("parcouru", 0.0)) > 200.0:
 		t["bourlingueur"] = 1
 	return t
@@ -783,6 +815,7 @@ func serialize() -> Dictionary:
 	return {"lieu": l, "voyages": voyages, "nyctals": nyctals.serialize() if nyctals != null else _nyctals_data,
 		"givres": givres.serialize() if givres != null else _givres_data,
 		"trognes": trognes.serialize() if trognes != null else _trognes_data,
+		"eclats": eclats.serialize() if eclats != null else _eclats_data,
 		"rover": rover.serialize() if rover != null and construite else _rover_data}
 
 
@@ -801,6 +834,10 @@ func load_data(d: Dictionary) -> void:
 	_trognes_data = td if td is Dictionary else {}
 	if trognes != null:
 		trognes.load_data(_trognes_data)
+	var ed: Variant = d.get("eclats", {})
+	_eclats_data = ed if ed is Dictionary else {}
+	if eclats != null:
+		eclats.load_data(_eclats_data)
 	var rd: Variant = d.get("rover", {})
 	_rover_data = rd if rd is Dictionary else {}
 	if rover != null:
@@ -832,6 +869,7 @@ func load_data(d: Dictionary) -> void:
 		nyctals.tous_nes()
 		givres.tous_nes()
 		trognes.tous_nes()
+		eclats.tous_nes()
 		_sur = p
 		if voyage.terre != null:
 			voyage.terre.visible = false

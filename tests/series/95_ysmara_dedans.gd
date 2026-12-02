@@ -59,8 +59,8 @@ func _serie() -> void:
 			chez227 += 1
 			if e227.get("owner_node", null) == null:
 				sans227.append(str(e227.get("owner", "")))
-	_ok(chez227 == 27, "les 27 maisons des trois villes ont leur porte (%d)" % chez227)
-	_ok(boutiques227 == 10, "dix boutiques, auberges et tavernes (%d)" % boutiques227)
+	_ok(chez227 == 42, "les 42 maisons des quatre villes ont leur porte (%d)" % chez227)
+	_ok(boutiques227 == 11, "onze boutiques, auberges et tavernes (%d)" % boutiques227)
 	_ok(remises227 == 10, "dix réserves et remises (%d)" % remises227)
 	_ok(sans227.is_empty(), "chaque maison, chaque boutique a son habitant (sans : %s)" % str(sans227))
 	_ok(not ys227.dedans(), "dehors : Ysmara vit")
@@ -68,7 +68,7 @@ func _serie() -> void:
 	# --- chez un habitant de chaque ville, de jour
 	temps_v56.set_hour(11.0)
 	await _att(0.5)
-	var villes227: Array = [[ys227.nyctals, "sorgho", "Mycélia"], [ys227.givres, "verglas", "Pogo-les-Glaces"], [ys227.trognes, "trogne", "Grouillebourg"]]
+	var villes227: Array = [[ys227.nyctals, "sorgho", "Mycélia"], [ys227.givres, "verglas", "Pogo-les-Glaces"], [ys227.trognes, "trogne", "Grouillebourg"], [ys227.eclats, "silex", "Vertige"]]
 	for v227 in villes227:
 		var chef227: Node3D = v227[0]
 		var seuil227: Vector3 = chef227.ville.points["porte_" + str(v227[1])]

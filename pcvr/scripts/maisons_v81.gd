@@ -555,7 +555,7 @@ func _person_ysmara(x: float, z: float, yaw: float, pose: String) -> Node:
 	for f0 in people:
 		if is_instance_valid(f0) and f0.get("npc") != null and is_instance_valid(f0.npc):
 			pris.append(str((f0.npc.get("profile") as Dictionary).get("id", "")))
-	for chef in [pl.get("nyctals"), pl.get("givres"), pl.get("trognes")]:
+	for chef in [pl.get("nyctals"), pl.get("givres"), pl.get("trognes"), pl.get("eclats")]:
 		if chef == null or not is_instance_valid(chef) or not chef.contains(cur["door"]):
 			continue
 		var libres: Array = []
