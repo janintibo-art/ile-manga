@@ -30,6 +30,7 @@ selected = [
     "textures/ui/les_mondes_de_travers_icon.ico",
     "textures/ui/chargement_affiche.jpg",
     "textures/ui/chargement_v131.png",
+    "textures/ui/saut_ysmara.jpg",
     "textures/terrain/grass.jpg",
     "textures/terrain/sand.jpg",
     "textures/terrain/stone.jpg",

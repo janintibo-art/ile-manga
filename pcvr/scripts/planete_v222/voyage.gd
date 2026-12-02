@@ -38,6 +38,14 @@ var _eclair_t: float = -1.0
 var _eclair_parti: bool = false
 var _eclair_plein: bool = false
 var tenir_eclair: bool = false      # V226 : l'éclair reste plein (le monde se construit derrière)
+## V239 : pendant que l'éclair tient (Ysmara se construit derrière), une vraie vue d'Ysmara la nuit, prise
+## dans le jeu (Mycélia, les aurores, la lune à anneau) : une toile à 1,5 m devant le regard, qui paraît et
+## s'efface avec l'éclair. Seulement à l'aller.
+const AFFICHE_SAUT := "res://assets/textures/ui/saut_ysmara.jpg"
+var affiche: MeshInstance3D
+var _affiche_mat: StandardMaterial3D
+var _affiche_txt: Label3D
+var _affiche_posee: bool = false
 
 
 func setup(m: Node) -> void:
@@ -63,6 +71,79 @@ func setup(m: Node) -> void:
 	_eclair.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_eclair.visible = false
 	add_child(_eclair)
+	_creer_affiche()
+
+
+## La texture de l'affiche : importée (le jeu exporté), ou lue directement (une copie d'essai pas encore
+## importée) ; null si elle manque (alors l'éclair reste blanc, comme avant).
+static func texture_saut() -> Texture2D:
+	if ResourceLoader.exists(AFFICHE_SAUT):
+		var t: Variant = load(AFFICHE_SAUT)
+		if t is Texture2D:
+			return t
+	var img := Image.load_from_file(ProjectSettings.globalize_path(AFFICHE_SAUT))
+	return ImageTexture.create_from_image(img) if img != null and not img.is_empty() else null
+
+
+func _creer_affiche() -> void:
+	var tex: Texture2D = texture_saut()
+	if tex == null:
+		return
+	affiche = MeshInstance3D.new()
+	affiche.name = "Affiche_du_saut_v239"
+	var q := QuadMesh.new()
+	var larg: float = 1.5
+	q.size = Vector2(larg, larg * float(tex.get_height()) / maxf(float(tex.get_width()), 1.0))
+	affiche.mesh = q
+	_affiche_mat = StandardMaterial3D.new()
+	_affiche_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_affiche_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_affiche_mat.no_depth_test = true
+	_affiche_mat.disable_fog = true
+	_affiche_mat.render_priority = 127
+	_affiche_mat.albedo_texture = tex
+	_affiche_mat.albedo_color = Color(1, 1, 1, 0)
+	_affiche_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	affiche.material_override = _affiche_mat
+	affiche.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	affiche.visible = false
+	_eclair.add_child(affiche)
+	_affiche_txt = Label3D.new()
+	_affiche_txt.text = "En route pour Ysmara…"
+	_affiche_txt.font_size = 40
+	_affiche_txt.pixel_size = 0.0018
+	_affiche_txt.outline_size = 10
+	_affiche_txt.modulate = Color(0.95, 0.85, 1.0, 0)
+	_affiche_txt.outline_modulate = Color(0.1, 0.05, 0.2, 0)
+	_affiche_txt.no_depth_test = true
+	_affiche_txt.render_priority = 127
+	_affiche_txt.outline_render_priority = 126
+	_affiche_txt.position = Vector3(0, -q.size.y * 0.5 - 0.09, 0)
+	affiche.add_child(_affiche_txt)
+
+
+## L'affiche suit l'éclair : posée devant le regard quand il devient plein, du même blanc que lui.
+func _regler_affiche(a: float) -> void:
+	if affiche == null:
+		return
+	var montre: bool = aller and a > 0.01 and _eclair_parti
+	affiche.visible = montre
+	if not montre:
+		_affiche_posee = false
+		return
+	if not _affiche_posee:
+		_affiche_posee = true
+		var cam: Camera3D = get_viewport().get_camera_3d() if get_viewport() != null else null
+		var avant: Vector3 = Vector3.FORWARD
+		if cam != null:
+			avant = -cam.global_transform.basis.z
+		avant.y = 0.0
+		avant = avant.normalized() if avant.length() > 0.1 else Vector3.FORWARD
+		affiche.global_transform = Transform3D(Basis.looking_at(avant, Vector3.UP), _eclair.global_position + avant * 1.5)
+	var k: float = smoothstep(0.55, 1.0, a)
+	_affiche_mat.albedo_color.a = k
+	_affiche_txt.modulate.a = k
+	_affiche_txt.outline_modulate.a = k
 
 
 # =================================================================== notre monde vu de l'espace
@@ -251,9 +332,11 @@ func avancer(delta: float) -> Vector3:
 		var a: float = sin(clampf(_eclair_t / 0.9, 0.0, 1.0) * PI)
 		_eclair.visible = a > 0.01
 		(_eclair.material_override as StandardMaterial3D).albedo_color.a = a
+		_regler_affiche(a)
 		if _eclair_t > 0.9:
 			_eclair_t = -1.0
 			_eclair.visible = false
+			_regler_affiche(0.0)
 	if t >= duree() and en_cours:
 		en_cours = false
 		vaisseau.puissance = 0.2

@@ -323,6 +323,58 @@ func _serie() -> void:
 			cfg231.set_value("vr", c231[0], c231[1])
 	cfg231.save(fl.REGLAGES)
 	fl.queue_free()
+	# V239 : l'ombrage des recoins (SSAO) coupé dans le casque en « optimisée » et « priorité fluidité », au lancement
+	var env239: Environment = null
+	for c239 in get_children():
+		if c239 is WorldEnvironment:
+			env239 = (c239 as WorldEnvironment).environment
+	var ssao239: bool = env239.ssao_enabled if env239 != null else true
+	var cfg239 := ConfigFile.new()
+	cfg239.load(fl.REGLAGES)
+	cfg239.set_value("vr", "fluide", true)
+	cfg239.set_value("vr", "priorite", false)
+	cfg239.save(fl.REGLAGES)
+	var xr239: bool = xr_active
+	xr_active = true
+	var fl239: Node = load("res://scripts/vr_fluidite_v199.gd").new()
+	fl239.setup(self)
+	_ok(env239 != null and not env239.ssao_enabled and not bool(fl239.recoins_lances) and env239.glow_enabled, "dans le casque, en fluidité optimisée : l'ombrage des recoins est coupé, le halo reste")
+	_ok(fl239.libelle() == "Fluidité VR : optimisée", "le menu ne l'annonce pas (rien à relancer) : « %s »" % fl239.libelle())
+	fl239.basculer()
+	fl239.basculer()
+	_ok(fl239.libelle() == "Fluidité VR : détail maximum (au prochain lancement)" and not env239.ssao_enabled, "détail maximum : les recoins reviendront au prochain lancement (« %s »)" % fl239.libelle())
+	xr_active = xr239
+	env239.ssao_enabled = ssao239
+	for c239b in [["fluide", avant231[0]], ["priorite", avant231[1]]]:
+		if c239b[1] == null:
+			if cfg239.has_section_key("vr", c239b[0]):
+				cfg239.erase_section_key("vr", c239b[0])
+		else:
+			cfg239.set_value("vr", c239b[0], c239b[1])
+	cfg239.save(fl.REGLAGES)
+	fl239.queue_free()
+	# ------------------------------------------------------------------ V239 : l'affiche dans le chargement en casque
+	var ch239: CanvasLayer = load("res://scripts/chargement_v131.gd").new()
+	ch239.setup(self)
+	add_child(ch239)
+	var xr239b: bool = xr_active
+	xr_active = true
+	ch239._panneau()
+	xr_active = xr239b
+	var toile239: MeshInstance3D = null
+	if ch239._panneau_vr != null:
+		for c239c in ch239._panneau_vr.get_children():
+			if c239c is MeshInstance3D and (c239c as MeshInstance3D).mesh is QuadMesh and ((c239c as MeshInstance3D).mesh as QuadMesh).material is StandardMaterial3D and (((c239c as MeshInstance3D).mesh as QuadMesh).material as StandardMaterial3D).albedo_texture != null:
+				toile239 = c239c
+	var cam239: Node3D = xr_camera
+	var d239: float = toile239.global_position.distance_to(cam239.global_position) if toile239 != null and cam239 != null else -1.0
+	_ok(toile239 != null and d239 > 2.0 and d239 < 3.2, "en casque, le chargement montre l'affiche, à %.1f m devant soi" % d239)
+	_ok(ch239._salle_vr != null and (ch239._salle_vr.mesh as SphereMesh).flip_faces and ch239._salle_vr.layers == ch239.CALQUE_VIDE, "dans une salle sombre qui cache le ciel")
+	_ok(ch239._vr_label != null and ch239._vr_label.global_position.y < toile239.global_position.y and ch239._vr_barre != null, "ce qui se construit et la barre, sous l'affiche")
+	ch239._panneau_vr.queue_free()
+	ch239._salle_vr.queue_free()
+	ch239.queue_free()
+	await _images(2)
 	# ------------------------------------------------------------------ V205 : debout ou assis
 	var po205: Node = load("res://scripts/vr_posture_v205.gd").new()
 	po205.setup(self)

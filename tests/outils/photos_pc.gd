@@ -22,6 +22,8 @@
 ## V193 : "public" : "averti" ou "tout" (la version du jeu, pour cette photo et les suivantes) ; "repere" :
 ## "halle" ou "conserverie" : "oeil" et "cible" dans le repère de ce lieu de Port-Boucan (boucan_nuit_v193) ;
 ## "ombrelac" : le nom d'un lieu du château d'Ombrelac : "oeil" et "cible" en décalage de ce lieu ;
+## V239 : "ysmara" : une ville d'Ysmara (cratere, mycelia, pogo, grouillebourg, vertige) : on y part (la planète
+## se construit), "oeil" et "cible" sont [x, hauteur au-dessus du sol, z] autour de la ville ;
 ## "action" : "trip" (on croque un Rieur : l'écran du trip reste sur la photo), "douche" (Rouille arrose la
 ## fosse juste avant la photo).
 ## V205 : "fluidite" : "optimisee" ou "maximum" : le réglage « Fluidité VR » (vr_fluidite_v199.gd), essayé au PC
@@ -155,6 +157,28 @@ func _pp_une(p: Dictionary) -> int:
 			var sc: Vector3 = neo_v94._ground(cible.x, cible.z)
 			oeil = Vector3(so.x, so.y + oeil.y, so.z)
 			cible = Vector3(sc.x, sc.y + cible.y, sc.z)
+		# V239 : "ysmara" : une ville d'Ysmara ("cratere", "mycelia", "pogo", "grouillebourg", "vertige") ; on
+		# part sur Ysmara si on n'y est pas (la planète se construit), puis "oeil" et "cible" sont [x, hauteur
+		# au-dessus du sol, z] autour de cette ville
+		if p.has("ysmara") and planete_v222 != null:
+			if str(planete_v222.lieu) != "ysmara":
+				print("PHOTOS en route pour Ysmara")
+				planete_v222.load_data({"lieu": "ysmara", "voyages": 1})
+				var garde239: int = 0
+				while not bool(planete_v222.construite) and garde239 < 240:
+					await _att(0.5)
+					garde239 += 1
+				print("PHOTOS Ysmara construite : ", planete_v222.construite)
+				await _att(3.0)
+			var bases239: Dictionary = {"cratere": Vector3.ZERO, "mycelia": Vector3(-950, 0, 80), "pogo": Vector3(-120, 0, -820),
+				"grouillebourg": Vector3(550, 0, 750), "vertige": Vector3(904, 0, 232)}
+			var b239: Vector3 = Vector3(0, 0, 8000) + (bases239.get(str(p["ysmara"]), Vector3.ZERO) as Vector3)
+			var o239: Vector3 = b239 + Vector3(oeil.x, 0, oeil.z)
+			var c239: Vector3 = b239 + Vector3(cible.x, 0, cible.z)
+			_pp_joueur(o239 + Vector3.UP * 2.0, c239 - o239)
+			await _att(1.0)
+			oeil = Vector3(o239.x, float(planete_v222.hauteur(o239.x, o239.z)) + oeil.y, o239.z)
+			cible = Vector3(c239.x, float(planete_v222.hauteur(c239.x, c239.z)) + cible.y, c239.z)
 		var nuit: Node = boucan_v75.get("nuit") if boucan_v75 != null else null
 		# V193 : "ombrelac" : un lieu du château d'Ombrelac (chateau.lieux) ; "oeil" et "cible" en décalage de ce lieu
 		if p.has("ombrelac") and ombrelac_ext != null and ombrelac_ext.chateau != null:

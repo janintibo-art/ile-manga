@@ -7,6 +7,12 @@ extends Node
 ##     l'attente du casque) : la moyenne et le pire de la seconde ; le casque laisse 13,9 ms par image ;
 ##   - combien d'objets la carte graphique dessine ;
 ##   - où en est la veille (V218) : les habitants au ralenti, les particules arrêtées ou ralenties.
+## V239 (demandé par l'auteur) : le temps de la CARTE GRAPHIQUE par image (les deux yeux), et celui du processeur
+## pour préparer ce rendu, comparés au temps qu'accorde le casque (13,9 ms à 72 Hz). Pour cela, la sonde allume
+## la mesure du temps de rendu (des horloges posées dans le travail de la carte) : une MESURE, pas un réglage de
+## l'image, rien d'autre ne change. Elle la lit une fois par seconde (lire le rendu fait attendre le jeu un
+## instant : une fois par seconde, pas à chaque image). Le verdict de la seconde : « la carte freine » quand
+## elle dépasse le temps du casque. tests/outils/lire_ecoute.py fait le bilan d'une séance.
 
 const DUREE_MS := 2400000
 
@@ -23,6 +29,8 @@ var _travail_pire := 0.0
 var _physique := 0.0
 var _physique_pire := 0.0
 var _pas := 0
+var _vp_rid: RID
+var _budget := 1000.0 / 72.0
 
 
 func _ready() -> void:
@@ -32,6 +40,8 @@ func _ready() -> void:
 	_t0 = Time.get_ticks_msec()
 	get_tree().physics_frame.connect(_un_pas)
 	get_tree().process_frame.connect(_debut_calculs)
+	_vp_rid = get_tree().root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(_vp_rid, true)
 	print("ECOUTE sonde prête (elle ne change rien) ; %d cœurs ; préparation de l'image sur un second cœur : %s" % [
 		OS.get_processor_count(), str(not RenderingServer.is_on_render_thread())])
 
@@ -98,6 +108,14 @@ func _process(delta: float) -> void:
 	veille += " ; mémoire : jeu %d Mo, carte graphique %d Mo, PC %d Go libres sur %d" % [
 		int(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0), int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0),
 		int(float(mi.get("available", 0)) / 1073741824.0), int(float(mi.get("physical", 0)) / 1073741824.0)]
+	# V239 : la carte graphique (lu une fois par seconde)
+	var xr: XRInterface = XRServer.primary_interface
+	if xr != null and xr is OpenXRInterface and float((xr as OpenXRInterface).display_refresh_rate) > 30.0:
+		_budget = 1000.0 / float((xr as OpenXRInterface).display_refresh_rate)
+	var g_ms: float = RenderingServer.viewport_get_measured_render_time_gpu(_vp_rid)
+	var c_ms: float = RenderingServer.viewport_get_measured_render_time_cpu(_vp_rid)
+	var verdict: String = "la carte freine" if g_ms > _budget * 0.92 else ("le processeur freine" if _travail / maxf(float(_images), 1.0) > _budget * 0.92 else "dans le temps")
+	veille += " ; carte graphique %.1f ms, rendu préparé %.1f ms, budget %.1f ms : %s" % [g_ms, c_ms, _budget, verdict]
 	var im: float = maxf(float(_images), 1.0)
 	print("ECOUTE %d s : %d i/s (pire image %.1f ms) ; travail du cœur principal %.1f ms par image (pire %.1f), dont physique %.1f (pire %.1f), %d pas ; %d appels, %d objets, %d k triangles%s ; pos (%d, %d, %d)" % [
 		(Time.get_ticks_msec() - _t0) / 1000, _n, _pire * 1000.0, _travail / im, _travail_pire, _physique / im, _physique_pire, _pas,

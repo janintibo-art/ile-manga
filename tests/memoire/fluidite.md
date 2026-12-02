@@ -40,8 +40,14 @@ Relevés bruts : `mesures_relief_v234.csv`.
 
 ## Les leviers, du plus sûr au plus incertain
 1. Lissage et taille des ombres, choisis au lancement (fait : « priorité fluidité »).
-2. L'ombrage des recoins (SSAO) et le halo (glow) sont allumés aussi dans le casque : jamais mesurés
-   avant la V235 (séance `outils/photos_effets.json`).
+2. L'ombrage des recoins (SSAO) et le halo (glow) sont allumés aussi dans le casque. **Mesurés le 2 décembre
+   (V238, mode écran 1280×720, RTX 4070, `mesures_effets_v238.csv`)** : temps de la carte graphique, les
+   recoins coûtent 0,6 à 0,7 ms au village et à Montjoie (0,35 ms sur la grande île), le halo 0,05 à 0,1 ms.
+   Le casque calcule environ huit fois plus de points (deux yeux, haute définition) : de l'ordre de 4 à 5 ms
+   pour les recoins sur 13,9 ms à 72 Hz, moins de 1 ms pour le halo. Les photos avec et sans se
+   ressemblent beaucoup (les recoins assombrissent un peu les pavés). Attention : « avec tout » passe en premier
+   après chaque voyage, ses temps médians (processeur, scripts) sont gonflés par l'arrivée ; lire la colonne
+   de la carte graphique. Décision (couper les recoins dans le casque ?) : à l'auteur.
 3. Les ombres des lumières lointaines (six lumières à ombre) : en attente de mesures.
 4. Résolution de rendu réduite ou FSR : possible, non essayé, l'auteur ne veut pas de nouveau
    chantier pour l'instant.

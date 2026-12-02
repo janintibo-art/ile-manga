@@ -50,6 +50,13 @@ var priorite: bool = false
 ## rendu s'arrête (écran noir) peu après. Ils sont choisis une fois, au lancement du jeu
 ## (main._configure_quality lit le réglage) ; le menu l'annonce : « (au prochain lancement) ».
 var priorite_lancee: bool = false
+## V239 : l'ombrage des recoins (SSAO) est coupé dans le casque en « optimisée » et en « priorité fluidité »
+## (choix de l'auteur, le 2 décembre). Mesuré sur son PC (V238, mode écran 1280×720) : 0,6 à 0,7 ms de carte
+## graphique au village et à Montjoie ; le casque calcule environ huit fois plus de points, soit de l'ordre de
+## 4 à 5 ms sur 13,9. À l'œil, il assombrissait un peu les pavés, guère plus. Le halo des lumières reste
+## (0,1 ms). Choisi au lancement, comme le lissage : par prudence, on ne touche pas au rendu en cours de partie
+## dans le casque. « Détail maximum » le garde.
+var recoins_lances: bool = true
 var lourds: Array = []           # les modèles lourds trouvés
 var basses: Array = []           # les nappes de petites plantes
 var _poids: Dictionary = {}      # maillage -> triangles
@@ -64,12 +71,16 @@ func setup(main_node: Node) -> void:
 		fluide = bool(cfg.get_value("vr", "fluide", true))
 		priorite = fluide and bool(cfg.get_value("vr", "priorite", false))
 	priorite_lancee = priorite and bool(main.get("xr_active"))
+	recoins_lances = not (fluide and bool(main.get("xr_active")))
+	for c in main.get_children():
+		if c is WorldEnvironment and (c as WorldEnvironment).environment != null:
+			(c as WorldEnvironment).environment.ssao_enabled = recoins_lances
 	main.add_child(self)
 	for n in main.find_children("*", "GeometryInstance3D", true, false):
 		_regler(n)
 	get_tree().node_added.connect(_ajoute)
 	appliquer()
-	print("ILE_MANGA_V199: fluidité VR ", nom_mode())
+	print("ILE_MANGA_V199: fluidité VR ", nom_mode(), " ; ombrage des recoins ", "allumé" if recoins_lances else "coupé")
 
 
 func nom_mode() -> String:
@@ -77,7 +88,8 @@ func nom_mode() -> String:
 
 
 func libelle() -> String:
-	var plus_tard: String = " (au prochain lancement)" if priorite != priorite_lancee and bool(main.get("xr_active")) else ""
+	var change: bool = priorite != priorite_lancee or recoins_lances == fluide
+	var plus_tard: String = " (au prochain lancement)" if change and bool(main.get("xr_active")) else ""
 	if priorite:
 		return "Fluidité VR : priorité fluidité" + plus_tard
 	return ("Fluidité VR : optimisée" if fluide else "Fluidité VR : détail maximum") + plus_tard

@@ -21,6 +21,9 @@ os.makedirs(dst + "/data/langues")
 for f in ("en.json", "es.json"):
     shutil.copy(src + "/data/langues/" + f, dst + "/data/langues/" + f)
 shutil.copy(S + "/sonde_vr_ecoute.gd", dst + "/scripts/sonde_vr_controle.gd")
+# V239 : l'image du saut vers Ysmara (lue directement par voyage.gd si elle n'est pas importée)
+os.makedirs(dst + "/assets/textures/ui", exist_ok=True)
+shutil.copy("/root/ile-manga/www/assets/textures/ui/saut_ysmara.jpg", dst + "/assets/textures/ui/saut_ysmara.jpg")
 pg = open(S + "/vr217/jeu/project.godot", encoding="utf-8").read()
 assert pg.count("VR V217 (controle)") == 1
 pg = pg.replace("VR V217 (controle)", f"VR V{N} (controle)")

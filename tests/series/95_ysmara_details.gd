@@ -144,6 +144,7 @@ func _serie() -> void:
 	ys226._embarquer(true)
 	var ec226: MeshInstance3D = ys226.voyage._eclair
 	var alpha_min226: float = 9.0
+	var affiche239: float = 0.0
 	var images226: int = 0
 	var t226v: int = Time.get_ticks_msec()
 	while str(ys226.lieu) != "ysmara" and Time.get_ticks_msec() - t226v < 150000:
@@ -151,9 +152,14 @@ func _serie() -> void:
 		if ys226.saut_en_cours():
 			images226 += 1
 			alpha_min226 = minf(alpha_min226, (ec226.material_override as StandardMaterial3D).albedo_color.a if ec226.visible else 0.0)
+			if ys226.voyage.affiche != null and ys226.voyage.affiche.visible:
+				affiche239 = maxf(affiche239, (ys226.voyage.affiche.material_override as StandardMaterial3D).albedo_color.a)
 	_ok(str(ys226.lieu) == "ysmara", "le voyage arrive (%d s)" % ((Time.get_ticks_msec() - t226v) / 1000))
 	_ok(images226 >= 3 and alpha_min226 > 0.98, "pendant le changement de monde (%d images), l'éclair couvre tout (au moins %.2f)" % [images226, alpha_min226])
 	_ok(not ys226.voyage.tenir_eclair and not ec226.visible and ys226.saut_ms.size() >= 3, "puis il retombe (%d images mesurées)" % ys226.saut_ms.size())
+	var tex239: Texture2D = ys226.voyage.texture_saut()
+	_ok(tex239 != null and tex239.get_width() >= 1280 and affiche239 > 0.95, "dans l'éclair, une vraie vue d'Ysmara la nuit (%dx%d), bien visible (%.2f)" % [tex239.get_width() if tex239 != null else 0, tex239.get_height() if tex239 != null else 0, affiche239])
+	_ok(not ys226.voyage.affiche.visible, "et elle s'efface avec lui")
 	_ok(ys226.nyctals.en_attente() == 0 and ys226.givres.en_attente() == 0 and ys226.trognes.en_attente() == 0 and ys226.sol.visible, "à l'arrivée : tout le monde est né, Ysmara est là")
 
 	# --- de retour chez nous : plus rien de tout ça

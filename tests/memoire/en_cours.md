@@ -17,6 +17,7 @@
 | V236 | Vertige, la ville des Éclats (le peuple des aventuriers), dans les récifs du vide : quinze habitants, la halle de la Guilde des Sondeurs, le Grand Treuil, la quête d'Opale |
 | V237 | la Guilde des Sondeurs : l'inscription (carte de Sondeur, les Cordes), la cordée de deux ou trois Sondeurs armés (sept rôles), l'épreuve du nid d'araignées, le réveil à Vertige |
 | V238 | le Premier Palier du Gouffre (le premier donjon : la Corniche, la Galerie des Lampes, la Porte des Échos, le Pont, la Sentinelle, la plaque), les monstres d'Ysmara enfin éveillés |
+| V239 | dans le casque : l'ombrage des recoins coupé en « optimisée » et « priorité fluidité » (choix de l'auteur, au lancement) ; l'affiche dans l'écran de chargement, dans une salle sombre ; une vraie vue d'Ysmara la nuit dans l'éclair du saut ; l'outil photo va sur Ysmara |
 
 ## Le grand chantier en cours : les aventuriers d'Ysmara
 Demande de l'auteur : un peuple d'aventuriers explorateurs, des donjons, une guilde où l'on monte une
@@ -37,8 +38,8 @@ une équipe choisie parmi des recrues.
 
 ## Le site
 Refait le 2 décembre (`docs/SITE_FILMS.md`) : les cinq films et 26 photos du vrai jeu, les textes jusqu'à la
-V238. Reste : des photos et un film d'Ysmara (apprendre à `films_pc.gd` à y aller), un film de la magie mieux
-cadré.
+V238 ; V239 : quatre vues d'Ysmara la nuit (l'outil photo sait y aller). Reste : un film d'Ysmara (apprendre
+à `films_pc.gd` à y aller), un film de la magie mieux cadré.
 
 ## À vérifier dans le casque (pas encore vu par l'auteur)
 - V234 : la première minute est-elle moins lourde ?
@@ -49,6 +50,7 @@ cadré.
 - V235 : les teintes d'Astralys, le menu (rubriques, cadre, seconde pression), le panneau du mode
   testeur qui reste en place.
 - Le relief qui cache fonctionne-t-il dans le casque ? (lire le journal et la sonde)
+- V239 : le chargement en casque (l'affiche à 2,6 m, la salle sombre, la barre) ; l'image sans les recoins.
 - V238 : le Premier Palier dans le casque : la clarté (volontairement sombre), le vide de la Corniche
   (vertige ?), la Sentinelle grandie, le coût des lumières ; les araignées du nid qui attaquent enfin.
 - V237 : la cordée dans le casque (les armes pendant la marche, trois Éclats près du joueur, les bulles),
@@ -57,10 +59,20 @@ cadré.
   visages sombres la nuit, le coût de la ville (quinze habitants de plus sur Ysmara).
 
 ## Questions ouvertes
-- **Les rectangles autour des îles lointaines**, vus depuis Astralys en regardant en bas. Hypothèse :
-  les socles carrés des îles vus à travers l'eau de très haut. Des vues en l'air au-delà du bord
-  sont prêtes (`outils/photos_effets.json`, les quatre `rectangles_*`). Arrive-t-il seulement en
-  revenant d'Ysmara ? L'auteur doit le dire.
+- **Les rectangles autour des îles lointaines** : vus sur le PC le 2 décembre (V238, photos
+  `effets_v235/rectangles_*`, à 400 m de haut) : de grandes plaques claires et carrées autour des îles
+  lointaines, au ras de l'eau, dans la brume ; et la mer elle-même s'arrête net au bord du monde (au-delà,
+  un fond plus sombre). Donc ce n'est pas lié au retour d'Ysmara. Reste à trouver quels nœuds dessinent ces
+  plaques (fonds marins carrés, modèles simplifiés de loin ?) avant de corriger.
+- **Plantage en arrivant sur Ysmara** (casque, 2 décembre, V239, journal `vr.txt` de 20 h 51) : juste après
+  « 9 Trognes à Grouillebourg », des dizaines de shaders échouent à la compilation (« Reflection of SPIR-V
+  shader stage failed parsing shader », « Failed to compile code to native for SPIR-V »), puis le runtime
+  du casque ne peut plus créer de fil (« std::thread construction FAILED: resource unavailable ») et le jeu
+  s'arrête (-1073740791). Mémoire normale (jeu 3,7 Go, carte 5,5 Go). Vingt minutes avant (`vr_2.txt`,
+  20 h 31), un autre plantage moteur au lancement, dans du code inchangé (signal 4 dans
+  `teuf_decor_v163._ajoute`). Le 1er décembre (V235), le même voyage passait. Piste : le PC à bout de
+  ressources (à revoir après un redémarrage du PC et de Link) ; sinon, étaler la compilation des matières
+  d'Ysmara pendant le voyage.
 - **Un peu d'écran noir sur les côtés** par moments dans le casque : pas encore expliqué.
 - **Impossible de descendre du rover** une fois : pas de cause trouvée.
 - **Le plantage en quittant** le jeu (code -1073741819) : sans gravité, non traité.

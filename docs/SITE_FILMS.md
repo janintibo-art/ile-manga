@@ -47,5 +47,11 @@ d'un lieu d'Ombrelac, ou du héros (pour la magie : il lance ses sorts sur des b
 - La liste qui a servi : `tests/outils/films_liste_site1.json`.
 - Les textes : jusqu'à la V238 (Ysmara et ses villes, le Gouffre, l'Île Foraine, le Parc du Volcan, Ombrelac,
   la VR debout ou assis, les sensations).
-- Il manque : des photos et un film d'Ysmara (l'outil ne sait pas encore y aller) ; un film de la magie mieux
-  cadré (un lampadaire passe devant).
+- Il manque : un film d'Ysmara ; un film de la magie mieux cadré (un lampadaire passe devant).
+
+## Ysmara (V239)
+
+`photos_pc.gd` sait aller sur Ysmara (clé `ysmara` : une ville ; `oeil` et `cible` en [x, hauteur au-dessus du
+sol, z] autour d'elle). Séance du 2 décembre (`tests/memoire/outils/photos_ysmara.json`) : 14 vues, surtout de
+nuit (aurores, lune à anneau). Quatre entrent dans la galerie ; Mycélia la nuit devient l'image du saut vers
+Ysmara (`www/assets/textures/ui/saut_ysmara.jpg`, montrée dans l'éclair par `voyage.gd`).

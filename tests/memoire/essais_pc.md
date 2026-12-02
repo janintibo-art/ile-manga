@@ -42,3 +42,14 @@ Voir l'en-tête de `tests/outils/photos_pc.gd`. Les plus utiles pour la fluidit�
   deux réglages qui comptent, pas les valeurs.
 - Une vue prise depuis une plate-forme ne montre pas ce qu'il y a dessous : pour regarder vers le
   bas, placer l'œil en l'air, au-delà du bord.
+
+## La sonde du casque et son bilan (V239)
+- La sonde (`outils/sonde_vr_ecoute.gd`, copiée en `sonde_vr_controle.gd`) écrit une ligne ECOUTE par seconde.
+  Depuis la V239, à la demande de l'auteur, elle donne aussi le temps de la carte graphique (les deux yeux), le
+  temps de préparation du rendu, le budget du casque et un verdict (« la carte freine », « le processeur
+  freine », « dans le temps »). Elle allume la mesure du temps de rendu (une mesure, pas un réglage de l'image)
+  et la lit une fois par seconde seulement (lire le rendu fait attendre le jeu).
+- Bilan d'une séance : `python3 tests/outils/lire_ecoute.py vr.txt [--csv sortie.csv]` (les chiffres, la part
+  du temps où la carte freine, les endroits les plus lourds, les moments de crise).
+- Le 2 décembre (avant la mesure de la carte) : 37 images par seconde en médiane pour 72, le processeur à
+  4,5 ms par image : la carte graphique est la piste.

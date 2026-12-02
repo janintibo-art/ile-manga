@@ -113,6 +113,7 @@ var _masques: Dictionary = {}     # caméra -> masque d'origine
 var _panneau_vr: Node3D
 var _vr_label: Label3D
 var _vr_barre: MeshInstance3D
+var _salle_vr: MeshInstance3D
 var _t0: int = 0
 var _affiche: float = 0.0
 
@@ -287,39 +288,99 @@ func _masquer() -> void:
 
 
 ## En VR : un panneau devant les yeux, avec ce qui se construit et la barre.
+## V239 : l'affiche aussi (avant, dans le casque, on ne voyait que le ciel et le texte en gros) : une grande
+## toile à 2,6 m, posée une fois devant le regard (elle ne suit pas la tête : on la regarde comme un écran de
+## cinéma), dans une salle sombre (une sphère autour de la tête cache le ciel). Le texte, plus petit, sous
+## l'affiche, avec la barre.
+const VR_DIST := 2.6
+const VR_LARGEUR := 2.3
+
+
+func _mat_vr(c: Color, tex: Texture2D = null) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = c
+	m.disable_fog = true
+	if tex != null:
+		m.albedo_texture = tex
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+
 func _panneau() -> void:
 	if _panneau_vr != null or main == null or not bool(main.get("xr_active")):
 		return
 	var xc: Node3D = main.get("xr_camera")
 	if xc == null:
 		return
+	# la salle sombre : elle suit la tête (une sphère unie, rien ne bouge quand on tourne la tête)
+	var salle := MeshInstance3D.new()
+	salle.name = "Salle_VR_v239"
+	var sp := SphereMesh.new()
+	sp.radius = 9.0
+	sp.height = 18.0
+	sp.flip_faces = true
+	sp.material = _mat_vr(Color(0.035, 0.055, 0.085))
+	salle.mesh = sp
+	salle.layers = CALQUE_VIDE
+	salle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	xc.add_child(salle)
+	_salle_vr = salle
+	# la toile : posée une fois devant le regard, à hauteur des yeux, droite
 	_panneau_vr = Node3D.new()
 	_panneau_vr.name = "Chargement_VR_v131"
-	_panneau_vr.position = Vector3(0, 0, -2.0)
-	xc.add_child(_panneau_vr)
+	var parent: Node = xc.get_parent() if xc.get_parent() != null else xc
+	parent.add_child(_panneau_vr)
+	var gx: Transform3D = xc.global_transform
+	var avant: Vector3 = -gx.basis.z
+	avant.y = 0.0
+	if avant.length() < 0.1:
+		avant = Vector3.FORWARD
+	avant = avant.normalized()
+	_panneau_vr.global_transform = Transform3D(Basis.looking_at(avant, Vector3.UP), gx.origin + avant * VR_DIST)
+	var tex: Texture2D = load(IMAGE) as Texture2D if ResourceLoader.exists(IMAGE) else null
+	var haut: float = VR_LARGEUR * 0.52
+	if tex != null:
+		haut = VR_LARGEUR * float(tex.get_height()) / maxf(float(tex.get_width()), 1.0)
+		var cadre := MeshInstance3D.new()
+		var qc := QuadMesh.new()
+		qc.size = Vector2(VR_LARGEUR + 0.06, haut + 0.06)
+		qc.material = _mat_vr(Color(0.75, 0.55, 0.22))
+		cadre.mesh = qc
+		cadre.layers = CALQUE_VIDE
+		cadre.position = Vector3(0, 0.22, -0.005)
+		_panneau_vr.add_child(cadre)
+		var toile := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(VR_LARGEUR, haut)
+		q.material = _mat_vr(Color(1, 1, 1), tex)
+		toile.mesh = q
+		toile.layers = CALQUE_VIDE
+		toile.position = Vector3(0, 0.22, 0)
+		_panneau_vr.add_child(toile)
+	var bas: float = 0.22 - haut * 0.5
 	var t := Label3D.new()
-	t.text = _tr("Les Mondes de Travers") + "\n" + _tr(_titre.text) + "…"
-	t.font_size = 64
-	t.pixel_size = 0.0025
-	t.outline_size = 12
+	t.text = _tr(_titre.text) + "…"
+	t.font_size = 48
+	t.pixel_size = 0.0022
+	t.outline_size = 10
 	t.modulate = Color(1.0, 0.86, 0.5)
 	t.layers = CALQUE_VIDE
-	t.position = Vector3(0, 0.18, 0)
+	t.position = Vector3(0, bas - 0.13, 0.01)
 	t.no_depth_test = true
 	_panneau_vr.add_child(t)
 	_vr_label = t
-	for e in [[Color(0.02, 0.04, 0.07), 0.84, 0.07, 0.0, false], [Color(1.0, 0.72, 0.22), 0.8, 0.045, 0.001, true]]:
+	for e in [[Color(0.02, 0.04, 0.07), 0.84, 0.05, 0.0, false], [Color(1.0, 0.72, 0.22), 0.8, 0.03, 0.001, true]]:
 		var mi := MeshInstance3D.new()
-		var q := QuadMesh.new()
-		q.size = Vector2(float(e[1]), float(e[2]))
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.albedo_color = e[0]
+		var qb := QuadMesh.new()
+		qb.size = Vector2(float(e[1]), float(e[2]))
+		var m := _mat_vr(e[0])
 		m.no_depth_test = true
-		q.material = m
-		mi.mesh = q
+		m.render_priority = 2 if bool(e[4]) else 1     # la barre dorée par-dessus son fond
+		qb.material = m
+		mi.mesh = qb
 		mi.layers = CALQUE_VIDE
-		mi.position = Vector3(0, -0.05, float(e[3]))
+		mi.position = Vector3(0, bas - 0.26, 0.01 + float(e[3]))
 		_panneau_vr.add_child(mi)
 		if bool(e[4]):
 			_vr_barre = mi
@@ -337,6 +398,8 @@ func finir() -> void:
 	_masques.clear()
 	if _panneau_vr != null and is_instance_valid(_panneau_vr):
 		_panneau_vr.queue_free()
+	if _salle_vr != null and is_instance_valid(_salle_vr):
+		_salle_vr.queue_free()
 	print("ILE_MANGA_V131: monde construit en %.1f s (%d étapes)" % [(Time.get_ticks_msec() - _t0) / 1000.0, etapes_faites.size()])
 	if main != null:
 		main.set("chargement_bilan_v131", {"secondes": (Time.get_ticks_msec() - _t0) / 1000.0, "etapes": etapes_faites.size(), "cameras": nb_cam})
