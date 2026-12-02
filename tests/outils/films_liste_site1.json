@@ -1,0 +1,5887 @@
+{
+ "dossier": "site1",
+ "finesse": 1.5,
+ "taille": "1920x1080",
+ "images_par_seconde": 60,
+ "qualite_film": 0.8,
+ "photos": [
+  {
+   "nom": "village_arrivee_jour",
+   "lieu": "village",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "village_haut_jour",
+   "lieu": "village",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "village_droite_jour",
+   "lieu": "village",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "village_gauche_jour",
+   "lieu": "village",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "village_loin_jour",
+   "lieu": "village",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "village_arrivee_nuit",
+   "lieu": "village",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "village_haut_nuit",
+   "lieu": "village",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "teuf_arrivee_jour",
+   "lieu": "teuf",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "teuf_haut_jour",
+   "lieu": "teuf",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "teuf_droite_jour",
+   "lieu": "teuf",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "teuf_gauche_jour",
+   "lieu": "teuf",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "teuf_loin_jour",
+   "lieu": "teuf",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "teuf_arrivee_nuit",
+   "lieu": "teuf",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "teuf_haut_nuit",
+   "lieu": "teuf",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "jungle_arrivee_jour",
+   "lieu": "jungle",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "jungle_haut_jour",
+   "lieu": "jungle",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "jungle_droite_jour",
+   "lieu": "jungle",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "jungle_gauche_jour",
+   "lieu": "jungle",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "jungle_loin_jour",
+   "lieu": "jungle",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "jungle_arrivee_nuit",
+   "lieu": "jungle",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "jungle_haut_nuit",
+   "lieu": "jungle",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "elfes_arrivee_jour",
+   "lieu": "elfes",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "elfes_haut_jour",
+   "lieu": "elfes",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "elfes_droite_jour",
+   "lieu": "elfes",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "elfes_gauche_jour",
+   "lieu": "elfes",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "elfes_loin_jour",
+   "lieu": "elfes",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "elfes_arrivee_nuit",
+   "lieu": "elfes",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "elfes_haut_nuit",
+   "lieu": "elfes",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "nains_arrivee_jour",
+   "lieu": "nains",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "nains_haut_jour",
+   "lieu": "nains",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "nains_droite_jour",
+   "lieu": "nains",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "nains_gauche_jour",
+   "lieu": "nains",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "nains_loin_jour",
+   "lieu": "nains",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "nains_arrivee_nuit",
+   "lieu": "nains",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "nains_haut_nuit",
+   "lieu": "nains",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ciel_arrivee_jour",
+   "lieu": "ciel",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ciel_haut_jour",
+   "lieu": "ciel",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ciel_droite_jour",
+   "lieu": "ciel",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ciel_gauche_jour",
+   "lieu": "ciel",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ciel_loin_jour",
+   "lieu": "ciel",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ciel_arrivee_nuit",
+   "lieu": "ciel",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "ciel_haut_nuit",
+   "lieu": "ciel",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "azur_arrivee_jour",
+   "lieu": "azur",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "azur_haut_jour",
+   "lieu": "azur",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "azur_droite_jour",
+   "lieu": "azur",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "azur_gauche_jour",
+   "lieu": "azur",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "azur_loin_jour",
+   "lieu": "azur",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "azur_arrivee_nuit",
+   "lieu": "azur",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "azur_haut_nuit",
+   "lieu": "azur",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "atlantide_arrivee_jour",
+   "lieu": "atlantide",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "atlantide_haut_jour",
+   "lieu": "atlantide",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "atlantide_droite_jour",
+   "lieu": "atlantide",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "atlantide_gauche_jour",
+   "lieu": "atlantide",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "atlantide_loin_jour",
+   "lieu": "atlantide",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "atlantide_arrivee_nuit",
+   "lieu": "atlantide",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "atlantide_haut_nuit",
+   "lieu": "atlantide",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "fees_arrivee_jour",
+   "lieu": "fees",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "fees_haut_jour",
+   "lieu": "fees",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "fees_droite_jour",
+   "lieu": "fees",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "fees_gauche_jour",
+   "lieu": "fees",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "fees_loin_jour",
+   "lieu": "fees",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "fees_arrivee_nuit",
+   "lieu": "fees",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "fees_haut_nuit",
+   "lieu": "fees",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "carene_arrivee_jour",
+   "lieu": "carene",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "carene_haut_jour",
+   "lieu": "carene",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "carene_droite_jour",
+   "lieu": "carene",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "carene_gauche_jour",
+   "lieu": "carene",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "carene_loin_jour",
+   "lieu": "carene",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "carene_arrivee_nuit",
+   "lieu": "carene",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "carene_haut_nuit",
+   "lieu": "carene",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "porte_sceaux_arrivee_jour",
+   "lieu": "porte_sceaux",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "porte_sceaux_haut_jour",
+   "lieu": "porte_sceaux",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "porte_sceaux_droite_jour",
+   "lieu": "porte_sceaux",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "porte_sceaux_gauche_jour",
+   "lieu": "porte_sceaux",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "porte_sceaux_loin_jour",
+   "lieu": "porte_sceaux",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "porte_sceaux_arrivee_nuit",
+   "lieu": "porte_sceaux",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "porte_sceaux_haut_nuit",
+   "lieu": "porte_sceaux",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "tazira_arrivee_jour",
+   "lieu": "tazira",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "tazira_haut_jour",
+   "lieu": "tazira",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "tazira_droite_jour",
+   "lieu": "tazira",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "tazira_gauche_jour",
+   "lieu": "tazira",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "tazira_loin_jour",
+   "lieu": "tazira",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "tazira_arrivee_nuit",
+   "lieu": "tazira",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "tazira_haut_nuit",
+   "lieu": "tazira",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "cliquetis_arrivee_jour",
+   "lieu": "cliquetis",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "cliquetis_haut_jour",
+   "lieu": "cliquetis",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "cliquetis_droite_jour",
+   "lieu": "cliquetis",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "cliquetis_gauche_jour",
+   "lieu": "cliquetis",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "cliquetis_loin_jour",
+   "lieu": "cliquetis",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "cliquetis_arrivee_nuit",
+   "lieu": "cliquetis",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "cliquetis_haut_nuit",
+   "lieu": "cliquetis",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ramure_arrivee_jour",
+   "lieu": "ramure",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ramure_haut_jour",
+   "lieu": "ramure",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ramure_droite_jour",
+   "lieu": "ramure",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ramure_gauche_jour",
+   "lieu": "ramure",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ramure_loin_jour",
+   "lieu": "ramure",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ramure_arrivee_nuit",
+   "lieu": "ramure",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "ramure_haut_nuit",
+   "lieu": "ramure",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "arcanelle_arrivee_jour",
+   "lieu": "arcanelle",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "arcanelle_haut_jour",
+   "lieu": "arcanelle",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "arcanelle_droite_jour",
+   "lieu": "arcanelle",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "arcanelle_gauche_jour",
+   "lieu": "arcanelle",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "arcanelle_loin_jour",
+   "lieu": "arcanelle",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "arcanelle_arrivee_nuit",
+   "lieu": "arcanelle",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "arcanelle_haut_nuit",
+   "lieu": "arcanelle",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "balafre_arrivee_jour",
+   "lieu": "balafre",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "balafre_haut_jour",
+   "lieu": "balafre",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "balafre_droite_jour",
+   "lieu": "balafre",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "balafre_gauche_jour",
+   "lieu": "balafre",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "balafre_loin_jour",
+   "lieu": "balafre",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "balafre_arrivee_nuit",
+   "lieu": "balafre",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "balafre_haut_nuit",
+   "lieu": "balafre",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "per_hapy_arrivee_jour",
+   "lieu": "per_hapy",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "per_hapy_haut_jour",
+   "lieu": "per_hapy",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "per_hapy_droite_jour",
+   "lieu": "per_hapy",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "per_hapy_gauche_jour",
+   "lieu": "per_hapy",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "per_hapy_loin_jour",
+   "lieu": "per_hapy",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "per_hapy_arrivee_nuit",
+   "lieu": "per_hapy",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "per_hapy_haut_nuit",
+   "lieu": "per_hapy",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "yaxche_arrivee_jour",
+   "lieu": "yaxche",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "yaxche_haut_jour",
+   "lieu": "yaxche",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "yaxche_droite_jour",
+   "lieu": "yaxche",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "yaxche_gauche_jour",
+   "lieu": "yaxche",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "yaxche_loin_jour",
+   "lieu": "yaxche",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "yaxche_arrivee_nuit",
+   "lieu": "yaxche",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "yaxche_haut_nuit",
+   "lieu": "yaxche",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "aztlan_arrivee_jour",
+   "lieu": "aztlan",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "aztlan_haut_jour",
+   "lieu": "aztlan",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "aztlan_droite_jour",
+   "lieu": "aztlan",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "aztlan_gauche_jour",
+   "lieu": "aztlan",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "aztlan_loin_jour",
+   "lieu": "aztlan",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "aztlan_arrivee_nuit",
+   "lieu": "aztlan",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "aztlan_haut_nuit",
+   "lieu": "aztlan",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pandemonia_arrivee_jour",
+   "lieu": "pandemonia",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pandemonia_haut_jour",
+   "lieu": "pandemonia",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pandemonia_droite_jour",
+   "lieu": "pandemonia",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pandemonia_gauche_jour",
+   "lieu": "pandemonia",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pandemonia_loin_jour",
+   "lieu": "pandemonia",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pandemonia_arrivee_nuit",
+   "lieu": "pandemonia",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "pandemonia_haut_nuit",
+   "lieu": "pandemonia",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pandemonia_port_arrivee_jour",
+   "lieu": "pandemonia_port",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pandemonia_port_haut_jour",
+   "lieu": "pandemonia_port",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pandemonia_port_droite_jour",
+   "lieu": "pandemonia_port",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pandemonia_port_gauche_jour",
+   "lieu": "pandemonia_port",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pandemonia_port_loin_jour",
+   "lieu": "pandemonia_port",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pandemonia_port_arrivee_nuit",
+   "lieu": "pandemonia_port",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "pandemonia_port_haut_nuit",
+   "lieu": "pandemonia_port",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "montjoie_arrivee_jour",
+   "lieu": "montjoie",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "montjoie_haut_jour",
+   "lieu": "montjoie",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "montjoie_droite_jour",
+   "lieu": "montjoie",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "montjoie_gauche_jour",
+   "lieu": "montjoie",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "montjoie_loin_jour",
+   "lieu": "montjoie",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "montjoie_arrivee_nuit",
+   "lieu": "montjoie",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "montjoie_haut_nuit",
+   "lieu": "montjoie",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "montjoie_port_arrivee_jour",
+   "lieu": "montjoie_port",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "montjoie_port_haut_jour",
+   "lieu": "montjoie_port",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "montjoie_port_droite_jour",
+   "lieu": "montjoie_port",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "montjoie_port_gauche_jour",
+   "lieu": "montjoie_port",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "montjoie_port_loin_jour",
+   "lieu": "montjoie_port",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "montjoie_port_arrivee_nuit",
+   "lieu": "montjoie_port",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "montjoie_port_haut_nuit",
+   "lieu": "montjoie_port",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "boucan_arrivee_jour",
+   "lieu": "boucan",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "boucan_haut_jour",
+   "lieu": "boucan",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "boucan_droite_jour",
+   "lieu": "boucan",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "boucan_gauche_jour",
+   "lieu": "boucan",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "boucan_loin_jour",
+   "lieu": "boucan",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "boucan_arrivee_nuit",
+   "lieu": "boucan",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "boucan_haut_nuit",
+   "lieu": "boucan",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "boucan_port_arrivee_jour",
+   "lieu": "boucan_port",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "boucan_port_haut_jour",
+   "lieu": "boucan_port",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "boucan_port_droite_jour",
+   "lieu": "boucan_port",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "boucan_port_gauche_jour",
+   "lieu": "boucan_port",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "boucan_port_loin_jour",
+   "lieu": "boucan_port",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "boucan_port_arrivee_nuit",
+   "lieu": "boucan_port",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "boucan_port_haut_nuit",
+   "lieu": "boucan_port",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "astralys_arrivee_jour",
+   "lieu": "astralys",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "astralys_haut_jour",
+   "lieu": "astralys",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "astralys_droite_jour",
+   "lieu": "astralys",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "astralys_gauche_jour",
+   "lieu": "astralys",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "astralys_loin_jour",
+   "lieu": "astralys",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "astralys_arrivee_nuit",
+   "lieu": "astralys",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "astralys_haut_nuit",
+   "lieu": "astralys",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "astralys_bouee_arrivee_jour",
+   "lieu": "astralys_bouee",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "astralys_bouee_haut_jour",
+   "lieu": "astralys_bouee",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "astralys_bouee_droite_jour",
+   "lieu": "astralys_bouee",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "astralys_bouee_gauche_jour",
+   "lieu": "astralys_bouee",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "astralys_bouee_loin_jour",
+   "lieu": "astralys_bouee",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "astralys_bouee_arrivee_nuit",
+   "lieu": "astralys_bouee",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "astralys_bouee_haut_nuit",
+   "lieu": "astralys_bouee",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "moai_arrivee_jour",
+   "lieu": "moai",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "moai_haut_jour",
+   "lieu": "moai",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "moai_droite_jour",
+   "lieu": "moai",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "moai_gauche_jour",
+   "lieu": "moai",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "moai_loin_jour",
+   "lieu": "moai",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "moai_arrivee_nuit",
+   "lieu": "moai",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "moai_haut_nuit",
+   "lieu": "moai",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pixel_arrivee_jour",
+   "lieu": "pixel",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pixel_haut_jour",
+   "lieu": "pixel",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pixel_droite_jour",
+   "lieu": "pixel",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pixel_gauche_jour",
+   "lieu": "pixel",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pixel_loin_jour",
+   "lieu": "pixel",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pixel_arrivee_nuit",
+   "lieu": "pixel",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "pixel_haut_nuit",
+   "lieu": "pixel",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "larsen_arrivee_jour",
+   "lieu": "larsen",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "larsen_haut_jour",
+   "lieu": "larsen",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "larsen_droite_jour",
+   "lieu": "larsen",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "larsen_gauche_jour",
+   "lieu": "larsen",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "larsen_loin_jour",
+   "lieu": "larsen",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "larsen_arrivee_nuit",
+   "lieu": "larsen",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "larsen_haut_nuit",
+   "lieu": "larsen",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "neo_arrivee_jour",
+   "lieu": "neo",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "neo_haut_jour",
+   "lieu": "neo",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "neo_droite_jour",
+   "lieu": "neo",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "neo_gauche_jour",
+   "lieu": "neo",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "neo_loin_jour",
+   "lieu": "neo",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "neo_arrivee_nuit",
+   "lieu": "neo",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "neo_haut_nuit",
+   "lieu": "neo",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pasta_arrivee_jour",
+   "lieu": "pasta",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pasta_haut_jour",
+   "lieu": "pasta",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pasta_droite_jour",
+   "lieu": "pasta",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pasta_gauche_jour",
+   "lieu": "pasta",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pasta_loin_jour",
+   "lieu": "pasta",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "pasta_arrivee_nuit",
+   "lieu": "pasta",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "pasta_haut_nuit",
+   "lieu": "pasta",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "crayon_arrivee_jour",
+   "lieu": "crayon",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "crayon_haut_jour",
+   "lieu": "crayon",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "crayon_droite_jour",
+   "lieu": "crayon",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "crayon_gauche_jour",
+   "lieu": "crayon",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "crayon_loin_jour",
+   "lieu": "crayon",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "crayon_arrivee_nuit",
+   "lieu": "crayon",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "crayon_haut_nuit",
+   "lieu": "crayon",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "sombreval_arrivee_jour",
+   "lieu": "sombreval",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "sombreval_haut_jour",
+   "lieu": "sombreval",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "sombreval_droite_jour",
+   "lieu": "sombreval",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "sombreval_gauche_jour",
+   "lieu": "sombreval",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "sombreval_loin_jour",
+   "lieu": "sombreval",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "sombreval_arrivee_nuit",
+   "lieu": "sombreval",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "sombreval_haut_nuit",
+   "lieu": "sombreval",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "geants_arrivee_jour",
+   "lieu": "geants",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "geants_haut_jour",
+   "lieu": "geants",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "geants_droite_jour",
+   "lieu": "geants",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "geants_gauche_jour",
+   "lieu": "geants",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "geants_loin_jour",
+   "lieu": "geants",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "geants_arrivee_nuit",
+   "lieu": "geants",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "geants_haut_nuit",
+   "lieu": "geants",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_arrivee_jour",
+   "lieu": "foraine",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_haut_jour",
+   "lieu": "foraine",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_droite_jour",
+   "lieu": "foraine",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_gauche_jour",
+   "lieu": "foraine",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_loin_jour",
+   "lieu": "foraine",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_arrivee_nuit",
+   "lieu": "foraine",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "foraine_haut_nuit",
+   "lieu": "foraine",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_quai_arrivee_jour",
+   "lieu": "foraine_quai",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_quai_haut_jour",
+   "lieu": "foraine_quai",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_quai_droite_jour",
+   "lieu": "foraine_quai",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_quai_gauche_jour",
+   "lieu": "foraine_quai",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_quai_loin_jour",
+   "lieu": "foraine_quai",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_quai_arrivee_nuit",
+   "lieu": "foraine_quai",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "foraine_quai_haut_nuit",
+   "lieu": "foraine_quai",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_marteau_arrivee_jour",
+   "lieu": "foraine_marteau",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_marteau_haut_jour",
+   "lieu": "foraine_marteau",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_marteau_droite_jour",
+   "lieu": "foraine_marteau",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_marteau_gauche_jour",
+   "lieu": "foraine_marteau",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_marteau_loin_jour",
+   "lieu": "foraine_marteau",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_marteau_arrivee_nuit",
+   "lieu": "foraine_marteau",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "foraine_marteau_haut_nuit",
+   "lieu": "foraine_marteau",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_chute_arrivee_jour",
+   "lieu": "foraine_chute",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_chute_haut_jour",
+   "lieu": "foraine_chute",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_chute_droite_jour",
+   "lieu": "foraine_chute",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_chute_gauche_jour",
+   "lieu": "foraine_chute",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_chute_loin_jour",
+   "lieu": "foraine_chute",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_chute_arrivee_nuit",
+   "lieu": "foraine_chute",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "foraine_chute_haut_nuit",
+   "lieu": "foraine_chute",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_balancoire_arrivee_jour",
+   "lieu": "foraine_balancoire",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_balancoire_haut_jour",
+   "lieu": "foraine_balancoire",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_balancoire_droite_jour",
+   "lieu": "foraine_balancoire",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_balancoire_gauche_jour",
+   "lieu": "foraine_balancoire",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_balancoire_loin_jour",
+   "lieu": "foraine_balancoire",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "foraine_balancoire_arrivee_nuit",
+   "lieu": "foraine_balancoire",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "foraine_balancoire_haut_nuit",
+   "lieu": "foraine_balancoire",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ombrelac_arrivee_jour",
+   "lieu": "ombrelac",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ombrelac_haut_jour",
+   "lieu": "ombrelac",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ombrelac_droite_jour",
+   "lieu": "ombrelac",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ombrelac_gauche_jour",
+   "lieu": "ombrelac",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ombrelac_loin_jour",
+   "lieu": "ombrelac",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ombrelac_arrivee_nuit",
+   "lieu": "ombrelac",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "ombrelac_haut_nuit",
+   "lieu": "ombrelac",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ombrelac_cour_arrivee_jour",
+   "lieu": "ombrelac_cour",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ombrelac_cour_haut_jour",
+   "lieu": "ombrelac_cour",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ombrelac_cour_droite_jour",
+   "lieu": "ombrelac_cour",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ombrelac_cour_gauche_jour",
+   "lieu": "ombrelac_cour",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ombrelac_cour_loin_jour",
+   "lieu": "ombrelac_cour",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "ombrelac_cour_arrivee_nuit",
+   "lieu": "ombrelac_cour",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "ombrelac_cour_haut_nuit",
+   "lieu": "ombrelac_cour",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "perchee_arrivee_jour",
+   "lieu": "perchee",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "perchee_haut_jour",
+   "lieu": "perchee",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "perchee_droite_jour",
+   "lieu": "perchee",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "perchee_gauche_jour",
+   "lieu": "perchee",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "perchee_loin_jour",
+   "lieu": "perchee",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "perchee_arrivee_nuit",
+   "lieu": "perchee",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "perchee_haut_nuit",
+   "lieu": "perchee",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "perchee_ponton_arrivee_jour",
+   "lieu": "perchee_ponton",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "perchee_ponton_haut_jour",
+   "lieu": "perchee_ponton",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "perchee_ponton_droite_jour",
+   "lieu": "perchee_ponton",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "perchee_ponton_gauche_jour",
+   "lieu": "perchee_ponton",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "perchee_ponton_loin_jour",
+   "lieu": "perchee_ponton",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "perchee_ponton_arrivee_nuit",
+   "lieu": "perchee_ponton",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "perchee_ponton_haut_nuit",
+   "lieu": "perchee_ponton",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "hautefond_arrivee_jour",
+   "lieu": "hautefond",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "hautefond_haut_jour",
+   "lieu": "hautefond",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "hautefond_droite_jour",
+   "lieu": "hautefond",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "hautefond_gauche_jour",
+   "lieu": "hautefond",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "hautefond_loin_jour",
+   "lieu": "hautefond",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "hautefond_arrivee_nuit",
+   "lieu": "hautefond",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "hautefond_haut_nuit",
+   "lieu": "hautefond",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "hautefond_port_arrivee_jour",
+   "lieu": "hautefond_port",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "hautefond_port_haut_jour",
+   "lieu": "hautefond_port",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "hautefond_port_droite_jour",
+   "lieu": "hautefond_port",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "hautefond_port_gauche_jour",
+   "lieu": "hautefond_port",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "hautefond_port_loin_jour",
+   "lieu": "hautefond_port",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "hautefond_port_arrivee_nuit",
+   "lieu": "hautefond_port",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "hautefond_port_haut_nuit",
+   "lieu": "hautefond_port",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "nuees_arrivee_jour",
+   "lieu": "nuees",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "nuees_haut_jour",
+   "lieu": "nuees",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "nuees_droite_jour",
+   "lieu": "nuees",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "nuees_gauche_jour",
+   "lieu": "nuees",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "nuees_loin_jour",
+   "lieu": "nuees",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "nuees_arrivee_nuit",
+   "lieu": "nuees",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "nuees_haut_nuit",
+   "lieu": "nuees",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "strates_arrivee_jour",
+   "lieu": "strates",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "strates_haut_jour",
+   "lieu": "strates",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "strates_droite_jour",
+   "lieu": "strates",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "strates_gauche_jour",
+   "lieu": "strates",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "strates_loin_jour",
+   "lieu": "strates",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "strates_arrivee_nuit",
+   "lieu": "strates",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "strates_haut_nuit",
+   "lieu": "strates",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "fronde_arrivee_jour",
+   "lieu": "fronde",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "fronde_haut_jour",
+   "lieu": "fronde",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "fronde_droite_jour",
+   "lieu": "fronde",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "fronde_gauche_jour",
+   "lieu": "fronde",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "fronde_loin_jour",
+   "lieu": "fronde",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "fronde_arrivee_nuit",
+   "lieu": "fronde",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "fronde_haut_nuit",
+   "lieu": "fronde",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "dome_arrivee_jour",
+   "lieu": "dome",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "dome_haut_jour",
+   "lieu": "dome",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "dome_droite_jour",
+   "lieu": "dome",
+   "oeil": [
+    45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "dome_gauche_jour",
+   "lieu": "dome",
+   "oeil": [
+    -45,
+    28,
+    15
+   ],
+   "cible": [
+    0,
+    3,
+    15
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "dome_loin_jour",
+   "lieu": "dome",
+   "oeil": [
+    0,
+    60,
+    -110
+   ],
+   "cible": [
+    0,
+    5,
+    20
+   ],
+   "heure": 10.0,
+   "attente": 5.0
+  },
+  {
+   "nom": "dome_arrivee_nuit",
+   "lieu": "dome",
+   "oeil": [
+    0,
+    1.7,
+    0
+   ],
+   "cible": [
+    0,
+    3,
+    30
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "attente_vue": 2.0
+  },
+  {
+   "nom": "dome_haut_nuit",
+   "lieu": "dome",
+   "oeil": [
+    0,
+    22,
+    -28
+   ],
+   "cible": [
+    0,
+    2,
+    25
+   ],
+   "heure": 22.0,
+   "attente": 5.0
+  }
+ ],
+ "films": [
+  {
+   "nom": "archipel",
+   "duree": 12.0,
+   "heure": 10.0,
+   "fov": 42,
+   "attente": 7.0,
+   "allure": "reguliere",
+   "trajet": [
+    [
+     138.0,
+     8.0,
+     -239.0,
+     -251.74802591409411,
+     34.0,
+     -328.98042173754595
+    ],
+    [
+     138.0,
+     8.0,
+     -239.0,
+     -154.54148064766815,
+     34.0,
+     -511.7993440249994
+    ],
+    [
+     138.0,
+     8.0,
+     -239.0,
+     21.051318110905143,
+     34.0,
+     -621.5219023852142
+    ],
+    [
+     138.0,
+     8.0,
+     -239.0,
+     227.980421737546,
+     34.0,
+     -628.7480259140941
+    ],
+    [
+     138.0,
+     8.0,
+     -239.0,
+     410.7993440249994,
+     34.0,
+     -531.5414806476682
+    ]
+   ],
+   "photos": [
+    1.0,
+    6.0,
+    11.0
+   ]
+  },
+  {
+   "nom": "ombrelac",
+   "duree": 11.0,
+   "heure": 10.0,
+   "fov": 48,
+   "attente": 8.0,
+   "trajet": [
+    [
+     50,
+     52,
+     -1200,
+     50,
+     78,
+     -1440
+    ],
+    [
+     50,
+     62,
+     -1290,
+     50,
+     80,
+     -1440
+    ]
+   ],
+   "photos": [
+    0.5,
+    10.5
+   ]
+  },
+  {
+   "nom": "neopolis_avenue",
+   "duree": 11.0,
+   "heure": 22.3,
+   "fov": 55,
+   "attente": 8.0,
+   "neo": true,
+   "joueur": [
+    0,
+    34,
+    -200
+   ],
+   "trajet": [
+    [
+     0,
+     30,
+     -226,
+     0,
+     2,
+     -160
+    ],
+    [
+     0,
+     16,
+     -178,
+     0,
+     6,
+     -100
+    ]
+   ],
+   "photos": [
+    0.5,
+    5.5,
+    10.5
+   ]
+  },
+  {
+   "nom": "neopolis_tours",
+   "duree": 11.0,
+   "heure": 22.3,
+   "fov": 55,
+   "attente": 8.0,
+   "neo": true,
+   "joueur": [
+    -5,
+    40,
+    -226
+   ],
+   "trajet": [
+    [
+     -5,
+     6,
+     -230,
+     -38,
+     30,
+     -163
+    ],
+    [
+     -2,
+     32,
+     -222,
+     -36,
+     44,
+     -163
+    ]
+   ],
+   "photos": [
+    0.5,
+    5.5,
+    10.5
+   ]
+  },
+  {
+   "nom": "magie",
+   "duree": 12.5,
+   "heure": 20.6,
+   "fov": 55,
+   "attente": 6.0,
+   "lieu": "elfes",
+   "heros": true,
+   "plat": true,
+   "repere": "heros",
+   "orbite": {
+    "centre": [
+     0,
+     1.3,
+     3.0
+    ],
+    "rayon": [
+     8.0,
+     7.0
+    ],
+    "haut": [
+     2.0,
+     3.0
+    ],
+    "angle": [
+     -38,
+     38
+    ]
+   },
+   "betes": [
+    [
+     "sanglier",
+     13.0,
+     -2.5
+    ],
+    [
+     "sanglier",
+     15.0,
+     0.5
+    ],
+    [
+     "sanglier",
+     14.0,
+     3.0
+    ]
+   ],
+   "actions": [
+    [
+     1.2,
+     "feu"
+    ],
+    [
+     4.2,
+     "gel"
+    ],
+    [
+     7.0,
+     "foudre"
+    ],
+    [
+     9.6,
+     "feu"
+    ]
+   ],
+   "photos": [
+    2.4,
+    5.0,
+    7.4
+   ]
+  }
+ ]
+}

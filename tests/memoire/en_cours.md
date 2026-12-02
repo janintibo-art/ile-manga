@@ -35,15 +35,10 @@ une équipe choisie parmi des recrues.
    l'annonce dans « Et maintenant ? »). Même recette : un fichier `palierN.gd`, ouvert par Silex quand le
    précédent est gravé, points par palier (250 et 450 pour les Cordes suivantes).
 
-## Le site : à finir (rappelé par l'auteur le 2 décembre)
-Le site en ligne (`site/index.html`) s'est arrêté à la V152. Le 30 novembre, le PC a pris 364 photos du vrai
-jeu (`films\site1.zip` dans le dossier de contrôle, 60 lieux × jour, nuit, vues) et tourné cinq films de
-11 à 12 s (`films\archipel.avi`, `ombrelac.avi`, `neopolis_avenue.avi`, `neopolis_tours.avi`,
-`magie.avi` ; Godot plante en sortant, signal 11, après `FILM_FIN` : les films sont écrits). Les films ne sont
-pas encore rapatriés. Outils : `films_pc.py`/`films_pc.gd` (le paquet `site.zip` et `9_site.bat`),
-`monter_site.py` (le mp4 du site). À faire : rapatrier les films, les monter, refaire la page (la
-galerie, les films, les textes de la V153 à aujourd'hui : Ysmara, l'Île Foraine, Ombrelac, la magie, la VR),
-et des photos d'Ysmara (l'outil photo ne sait pas encore y aller).
+## Le site
+Refait le 2 décembre (`docs/SITE_FILMS.md`) : les cinq films et 26 photos du vrai jeu, les textes jusqu'à la
+V238. Reste : des photos et un film d'Ysmara (apprendre à `films_pc.gd` à y aller), un film de la magie mieux
+cadré.
 
 ## À vérifier dans le casque (pas encore vu par l'auteur)
 - V234 : la première minute est-elle moins lourde ?

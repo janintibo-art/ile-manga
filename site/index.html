@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Les Mondes de Travers</title>
-<meta name="description" content="Les Mondes de Travers : jeu d'aventure fantastique gratuit en monde ouvert, sur PC Windows et en réalité virtuelle (Quest 3). Plus de vingt îles, des villes, des donjons, plus de cinq cents habitants, en français, en anglais et en espagnol.">
+<meta name="description" content="Les Mondes de Travers : jeu d'aventure fantastique gratuit en monde ouvert, sur PC Windows et en réalité virtuelle (Quest 3). Plus de vingt-cinq îles, des villes, des donjons, plus de cinq cents habitants, en français, en anglais et en espagnol.">
 <meta property="og:title" content="Les Mondes de Travers">
 <meta property="og:description" content="Un horizon, mille histoires. Jeu d'aventure gratuit pour PC Windows et casque VR.">
 <meta property="og:image" content="img/affiche.jpg">
@@ -59,9 +59,35 @@ h2{font-family:Cinzel,serif;font-weight:800;font-size:clamp(26px,4vw,38px);margi
 .galerie figure:hover img{transform:scale(1.04)}
 .galerie figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.8));font-weight:700;font-size:15px}
 .note{color:var(--doux);font-size:14px;margin-top:14px}
-.zoom{position:fixed;inset:0;background:rgba(5,10,18,.94);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+.galerie a{display:block;color:inherit;text-decoration:none}
+.galerie img{height:auto}
+.galerie .plus{display:none}
+.galerie.tout .plus{display:block}
+.voir{margin:22px auto 0;display:block}
+.zoom{position:fixed;inset:0;background:rgba(5,10,18,.95);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
 .zoom.on{display:flex}
-.zoom img{max-height:88vh;border-radius:10px}
+.zoom figure{margin:0;max-width:min(1600px,100%);text-align:center}
+.zoom img{max-height:84vh;border-radius:10px;margin:0 auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.zoom figcaption{margin-top:12px;font-weight:700;color:var(--texte)}
+.zoom button{position:absolute;border:1px solid var(--bord);background:rgba(13,23,36,.8);color:var(--texte);cursor:pointer;font:inherit;line-height:1;border-radius:999px}
+.zoom .nav{top:50%;transform:translateY(-50%);width:52px;height:52px;font-size:30px}
+.zoom .prec{left:14px}.zoom .suiv{right:14px}
+.zoom .fermer{top:14px;right:14px;width:44px;height:44px;font-size:24px}
+
+/* ---------- le jeu en mouvement ---------- */
+.cinema{display:grid;gap:14px}
+.ecran{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--bord);background:#000;aspect-ratio:16/9;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.ecran video{width:100%;height:100%;object-fit:cover;display:block}
+.ecran .legende{position:absolute;left:0;right:0;bottom:0;margin:0;padding:44px 20px 16px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.8));font-weight:800;font-size:clamp(15px,2vw,20px);pointer-events:none;text-shadow:0 2px 8px #000}
+.ecran .jouer{position:absolute;inset:0;margin:auto;width:92px;height:92px;border-radius:50%;border:2px solid var(--or2);background:rgba(13,23,36,.7);color:var(--or2);font-size:36px;cursor:pointer;padding-left:8px}
+.ecran .jouer:hover{background:rgba(13,23,36,.9)}
+.ecran .son{position:absolute;right:14px;top:14px;border:1px solid var(--bord);background:rgba(13,23,36,.75);color:var(--texte);border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.plans{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.plan{position:relative;padding:0;border:2px solid var(--bord);border-radius:12px;overflow:hidden;background:#000;cursor:pointer;color:var(--texte);font:inherit}
+.plan img{aspect-ratio:16/9;object-fit:cover;width:100%;height:auto;opacity:.7;transition:opacity .2s}
+.plan:hover img,.plan.on img{opacity:1}
+.plan.on{border-color:var(--or)}
+.plan span{position:absolute;left:0;right:0;bottom:0;padding:20px 10px 7px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.85));font-weight:800;font-size:14px;text-align:left}
 
 /* ---------- mondes ---------- */
 .mondes{columns:2 300px;column-gap:28px}
@@ -84,7 +110,7 @@ footer img{width:56px;margin:0 auto 10px}
   .hero::after{display:none}
   .hero .contenu{padding:22px 16px 40px}
 }
-@media (max-width:600px){section{padding:52px 0}.btn{width:100%;justify-content:center}}
+@media (max-width:600px){section{padding:52px 0}.btn{width:100%;justify-content:center}.zoom .nav{top:auto;bottom:14px;transform:none}}
 </style>
 </head>
 <body>
@@ -94,7 +120,7 @@ footer img{width:56px;margin:0 auto 10px}
   <div class="contenu">
     <h1>Les Mondes de Travers</h1>
     <p class="devise">Un horizon, mille histoires</p>
-    <p class="accroche">Une aventure fantastique en monde ouvert, gratuite, à jouer sur PC ou en réalité virtuelle. Prends la mer, monte sur le dos d'un aigle géant, plonge jusqu'à l'Atlantide, descends dans des donjons oubliés… et ose frapper à la porte du comte Dracula.</p>
+    <p class="accroche">Une aventure fantastique en monde ouvert, gratuite, à jouer sur PC ou en réalité virtuelle. Prends la mer, monte sur le dos d'un aigle géant, plonge jusqu'à l'Atlantide, descends dans des donjons oubliés, ose frapper à la porte du comte Dracula… puis pars en soucoupe pour une autre planète.</p>
     <div class="boutons">
       <a class="btn or" id="dl-pc" href="https://github.com/janintibo-art/ile-manga/releases/latest">⬇ Version PC<small>Windows, clavier, souris ou manette</small></a>
       <a class="btn ciel" id="dl-vr" href="https://github.com/janintibo-art/ile-manga/releases/latest">⬇ Version VR<small>Quest 3 par Link, SteamVR</small></a>
@@ -104,59 +130,83 @@ footer img{width:56px;margin:0 auto 10px}
 </header>
 
 <main>
-<section id="jeu">
+<section id="film">
+  <div class="wrap">
+    <h2>Le jeu en mouvement</h2>
+    <p class="sous">Des plans filmés dans le jeu, tels quels, sur un PC de joueur.</p>
+    <div class="cinema">
+      <div class="ecran">
+        <video id="film-video" playsinline muted loop preload="none" poster="video/archipel.jpg"></video>
+        <button class="jouer" id="film-jouer" type="button" aria-label="Lire la vidéo">▶</button>
+        <button class="son" id="film-son" type="button" hidden>🔇 Son coupé</button>
+        <p class="legende" id="film-legende">L&#x27;archipel vu de la mer, au large de l&#x27;île du village</p>
+      </div>
+      <div class="plans" id="film-plans">
+        <button class="plan on" type="button" data-film="archipel" data-legende="L&#x27;archipel vu de la mer, au large de l&#x27;île du village"><img loading="lazy" src="video/archipel_p.jpg" width="480" height="270" alt=""><span>L&#x27;archipel</span></button>
+        <button class="plan" type="button" data-film="ombrelac" data-legende="L&#x27;arrivée au château d&#x27;Ombrelac, au bord de son lac"><img loading="lazy" src="video/ombrelac_p.jpg" width="480" height="270" alt=""><span>Ombrelac</span></button>
+        <button class="plan" type="button" data-film="neopolis_avenue" data-legende="Néopolis la nuit, au-dessus de la grande avenue"><img loading="lazy" src="video/neopolis_avenue_p.jpg" width="480" height="270" alt=""><span>Néopolis</span></button>
+        <button class="plan" type="button" data-film="neopolis_tours" data-legende="Les tours de Néopolis, la nuit"><img loading="lazy" src="video/neopolis_tours_p.jpg" width="480" height="270" alt=""><span>Les tours</span></button>
+        <button class="plan" type="button" data-film="magie" data-legende="Boule de feu, souffle de givre et foudre, dans les bois de Ramure"><img loading="lazy" src="video/magie_p.jpg" width="480" height="270" alt=""><span>La magie</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="jeu" style="background:var(--nuit2)">
   <div class="wrap">
     <h2>L'aventure</h2>
     <p class="sous">Tout commence sur une petite île de pêcheurs. Puis l'horizon s'ouvre : chaque île est un monde à part, avec ses habitants, ses quêtes, ses secrets et ses monstres.</p>
     <div class="grille">
-      <div class="carte"><div class="ic">🗺️</div><h3>Un archipel à explorer</h3><p>Plus de vingt îles très différentes, rejointes en barque (que l'on fait évoluer au chantier naval jusqu'à la goélette à moteur de cristal), en ferry, à dos d'aigle ou dans son propre aéronef, du deltaplane au Glisseur stellaire.</p></div>
+      <div class="carte"><div class="ic">🗺️</div><h3>Un archipel à explorer</h3><p>Plus de vingt-cinq îles très différentes, rejointes en barque (que l'on fait évoluer au chantier naval jusqu'à la goélette à moteur de cristal), en ferry, à dos d'aigle, en parachute ou dans son propre aéronef, du deltaplane au Glisseur stellaire. Et presque toutes les portes s'ouvrent : maisons, boutiques, temples, tours, jusqu'à la ferme des Géants.</p></div>
+      <div class="carte"><div class="ic">🪐</div><h3>Une autre planète</h3><p>Depuis Astralys, la soucoupe des Lumens traverse l'espace jusqu'à Ysmara, une planète plate et immense : la jungle qui luit la nuit, la banquise et ses aurores, le désert de cristal, les récifs suspendus au-dessus du vide. On y roule à fond dans le Bourlingueur, un 4x4 lunaire qui saute sur chaque bosse.</p></div>
       <div class="carte"><div class="ic">💬</div><h3>Plus de cinq cents habitants</h3><p>Ils ont un métier, une maison, des humeurs et une mémoire : ils se souviennent de toi, de tes cadeaux et de tes bêtises. Un petit signe au-dessus de leur tête montre ceux qui ont une quête, un secret ou un commerce à te proposer.</p></div>
-      <div class="carte"><div class="ic">⚔️</div><h3>Donjons et combats</h3><p>Énigmes, pièges, gardiens et boss : temples, pyramides, cercles infernaux, un donjon de cinq étages et le château d'un vampire. Chaque arme a son âme : l'Épée des Nuées crépite d'éclairs, la Lame du Cœur bat comme un cœur, et chaque coup qui porte se voit et se sent.</p></div>
-      <div class="carte"><div class="ic">🪄</div><h3>La magie</h3><p>Des sorts appris auprès des maîtres d'Arcanelle et les pouvoirs des quatre sceaux : boule de feu, pics de glace, lumière, soin, lévitation, télékinésie… Chaque sort ouvre son cercle de runes.</p></div>
-      <div class="carte"><div class="ic">📜</div><h3>Quêtes et progression</h3><p>Un carnet de voyage, des dizaines de quêtes, des niveaux, des talents, une forge, une guilde d'aventuriers, des compagnons, et quatre animaux à adopter : Sardine le chien, Brioche la chatte, Biscotte le rat et Truffe le cochon.</p></div>
-      <div class="carte"><div class="ic">🌊</div><h3>Mer, ciel et profondeurs</h3><p>Nage, plonge avec un masque, vole librement, pêche, creuse, coupe du bois. Le jour et la nuit changent la vie des villes.</p></div>
-      <div class="carte"><div class="ic">🥽</div><h3>Aussi en réalité virtuelle</h3><p>La même aventure en casque (Quest 3 par Link ou SteamVR), avec des coups d'épée à la main et la manette qui vibre à chaque coup. Les sauvegardes sont communes.</p></div>
+      <div class="carte"><div class="ic">⚔️</div><h3>Donjons et combats</h3><p>Énigmes, pièges, gardiens et boss : temples, pyramides, cercles infernaux, un donjon de cinq étages, le château d'un vampire, et les paliers du Grand Gouffre d'Ysmara, où l'on descend avec sa cordée. Chaque arme a son âme : l'Épée des Nuées crépite d'éclairs, la Lame du Cœur bat comme un cœur, et chaque coup qui porte se voit et se sent.</p></div>
+      <div class="carte"><div class="ic">🪄</div><h3>La magie</h3><p>Des sorts appris auprès des maîtres d'Arcanelle et les pouvoirs des quatre sceaux : boule de feu, souffle de givre, foudre, lumière, soin, lévitation, télékinésie… Des flammes qui roulent, des bouquets de cristaux, des éclairs qui se ramifient ; un ennemi en feu, gelé ou trempé réagit au sort suivant.</p></div>
+      <div class="carte"><div class="ic">📜</div><h3>Quêtes et progression</h3><p>Un carnet de voyage, des dizaines de quêtes, des niveaux, des talents, une forge, deux guildes d'aventuriers, des compagnons (et, sur Ysmara, une cordée de Sondeurs, chacun son rôle), et quatre animaux à adopter : Sardine le chien, Brioche la chatte, Biscotte le rat et Truffe le cochon.</p></div>
+      <div class="carte"><div class="ic">🌊</div><h3>Mer, ciel et profondeurs</h3><p>Nage, plonge avec un masque, saute en parachute, vole librement, pêche, creuse, coupe du bois. Le jour et la nuit changent la vie des villes.</p></div>
+      <div class="carte"><div class="ic">🥽</div><h3>Aussi en réalité virtuelle</h3><p>La même aventure en casque (Quest 3 par Link ou SteamVR), debout ou assis : de vraies mains, des coups d'épée à la main, des sorts lancés d'un geste, et une roue autour de chaque main pour changer de sort ou d'arme. On choisit au départ ses sensations (douces, normales, fortes ou extrêmes) et la fluidité qui convient à son PC. Les sauvegardes sont communes.</p></div>
       <div class="carte"><div class="ic">🌍</div><h3>Trois langues, deux versions</h3><p>Tout le jeu en français, en anglais et en espagnol, habitants compris. Au début, on choisit « Tout public » ou « Public averti » (pirates plus salés, bagarres plus rudes).</p></div>
     </div>
   </div>
 </section>
 
-<section id="images" style="background:var(--nuit2)">
+<section id="images">
   <div class="wrap">
     <h2>Images du jeu</h2>
-    <p class="sous">Quelques vues prises directement dans le jeu.</p>
+    <p class="sous">Des vues prises directement dans le jeu, sans retouche. Clique pour agrandir.</p>
     <div class="galerie" id="galerie">
-      <figure><img loading="lazy" src="img/dracula.jpg" alt="Le comte Dracula dans sa chambre aux tentures rouges, devant son cercueil et son portrait"><figcaption>La chambre du comte Dracula</figcaption></figure>
-      <figure><img loading="lazy" src="img/chateau_bal.jpg" alt="Une grande salle de bal au sol en damier, éclairée de lustres et de vitraux"><figcaption>La salle de bal du château</figcaption></figure>
-      <figure><img loading="lazy" src="img/sombreval.jpg" alt="Un château sombre aux tours pointues sous un ciel de brume"><figcaption>Sombreval, la ville morte</figcaption></figure>
-      <figure><img loading="lazy" src="img/armes.jpg" alt="Neuf armes alignées : épées, hache, trident d'or, sabre, lame de cristal rouge et bâton au cristal violet"><figcaption>Les armes, de l'épée en bois au Bâton d'Arcanelle</figcaption></figure>
-      <figure><img loading="lazy" src="img/magie.jpg" alt="Des cercles de runes verts et des feux-follets qui montent en spirale"><figcaption>Cercles de runes et feux-follets du soin</figcaption></figure>
-      <figure><img loading="lazy" src="img/dome_azur.jpg" alt="Une place sous un grand dôme de verre au fond de la mer, avec une colonne lumineuse"><figcaption>Le Dôme d'Azur, au fond de la mer</figcaption></figure>
-      <figure><img loading="lazy" src="img/cite_nuees.jpg" alt="Une grande machine aux anneaux lumineux au centre d'une salle ronde"><figcaption>La Cité des Nuées</figcaption></figure>
-      <figure><img loading="lazy" src="img/hautefond.jpg" alt="Une place avec une tour d'horloge et une haute colonne de verre"><figcaption>Hautefond, la cité-colonne</figcaption></figure>
-      <figure><img loading="lazy" src="img/neopolis.jpg" alt="Une rue de ville futuriste, de hauts immeubles et une enseigne au néon Arcade"><figcaption>Néopolis, la ville cyberpunk</figcaption></figure>
-      <figure><img loading="lazy" src="img/larsen.jpg" alt="Une grande scène de concert la nuit, avec la banderole Festival du Larsen"><figcaption>Le Festival du Larsen</figcaption></figure>
-      <figure><img loading="lazy" src="img/crayonnee.jpg" alt="Un arbre-maison en couleurs au milieu d'une île dessinée en noir et blanc"><figcaption>L'Île Crayonnée, à remettre en couleurs</figcaption></figure>
-      <figure><img loading="lazy" src="img/moais.jpg" alt="Un grand Moaï de pierre avec une porte à sa base, entouré d'autres Moaïs"><figcaption>L'Île aux Moaïs</figcaption></figure>
-      <figure><img loading="lazy" src="img/salle_chant.jpg" alt="Une salle souterraine étoilée autour d'un bassin d'eau lumineuse"><figcaption>La Salle du Chant, sous le Grand Moaï</figcaption></figure>
-      <figure><img loading="lazy" src="img/boucan_spores.jpg" alt="Des champignons géants lumineux dans la carcasse d'un gazomètre, la nuit"><figcaption>La Cathédrale des Spores, la nuit</figcaption></figure>
-      <figure><img loading="lazy" src="img/boucan.jpg" alt="Une forêt de champignons géants sous une charpente d'acier"><figcaption>L'Île du Boucan</figcaption></figure>
-      <figure><img loading="lazy" src="img/astralys.jpg" alt="Une île flottante dans le ciel, avec une haute flèche de cristal et des maisons-bulles"><figcaption>Astralys, l'île flottante des Lumens</figcaption></figure>
-      <figure><img loading="lazy" src="img/astralys_nuit.jpg" alt="Une cité extraterrestre illuminée la nuit sous les étoiles"><figcaption>Astralys, la nuit</figcaption></figure>
-      <figure><img loading="lazy" src="img/montjoie.jpg" alt="La Grand-Place de Montjoie, sa fontaine et ses étals"><figcaption>Montjoie, la ville des aventuriers</figcaption></figure>
-      <figure><img loading="lazy" src="img/ile_flottante.jpg" alt="Une île flottante surmontée d'un château, d'où tombent des cascades"><figcaption>L'île flottante et sa citadelle</figcaption></figure>
-      <figure><img loading="lazy" src="img/ramure.jpg" alt="Un village de cabanes perchées dans des arbres géants"><figcaption>Ramure, le village dans les arbres</figcaption></figure>
-      <figure><img loading="lazy" src="img/pyramide.jpg" alt="Une grande pyramide et un sphinx dans les dunes"><figcaption>L'Île des Trois Soleils</figcaption></figure>
-      <figure><img loading="lazy" src="img/yggdrasil.jpg" alt="Un arbre immense au milieu d'une prairie de champignons"><figcaption>Le royaume des fées et Yggdrasil</figcaption></figure>
-      <figure><img loading="lazy" src="img/corail.jpg" alt="Un fond marin couvert de coraux"><figcaption>Le jardin de corail, sous la mer</figcaption></figure>
-      <figure><img loading="lazy" src="img/aztlan.jpg" alt="Une cité aztèque sur l'eau, au pied d'un volcan"><figcaption>Aztlán et ses chinampas</figcaption></figure>
-      <figure><img loading="lazy" src="img/montjoie_nuit.jpg" alt="Une ville fortifiée illuminée la nuit"><figcaption>Montjoie, la nuit</figcaption></figure>
-      <figure><img loading="lazy" src="img/balafre.jpg" alt="Une taverne de pirates éclairée aux lanternes"><figcaption>La Balafre, l'île des pirates</figcaption></figure>
+      <figure><a href="img/v2/village_loin_jour.jpg"><img loading="lazy" src="img/v2/village_loin_jour_p.jpg" width="640" height="360" alt="L&#x27;île du village vue d&#x27;en haut, l&#x27;archipel autour"><figcaption>L&#x27;île du village, où tout commence</figcaption></a></figure>
+      <figure><a href="img/v2/montjoie_loin_jour.jpg"><img loading="lazy" src="img/v2/montjoie_loin_jour_p.jpg" width="640" height="360" alt="Montjoie et ses remparts vus d&#x27;en haut"><figcaption>Montjoie, la ville des aventuriers</figcaption></a></figure>
+      <figure><a href="img/v2/ombrelac_cour_loin_jour.jpg"><img loading="lazy" src="img/v2/ombrelac_cour_loin_jour_p.jpg" width="640" height="360" alt="Le château d&#x27;Ombrelac sur sa falaise"><figcaption>Le château d&#x27;Ombrelac</figcaption></a></figure>
+      <figure><a href="img/v2/neo_haut_nuit.jpg"><img loading="lazy" src="img/v2/neo_haut_nuit_p.jpg" width="640" height="360" alt="Une rue de Néopolis la nuit, sous la pluie"><figcaption>Néopolis, la nuit</figcaption></a></figure>
+      <figure><a href="img/v2/foraine_arrivee_jour.jpg"><img loading="lazy" src="img/v2/foraine_arrivee_jour_p.jpg" width="640" height="360" alt="La porte de l&#x27;Île Foraine, ses fanions et ses manèges"><figcaption>L&#x27;entrée de l&#x27;Île Foraine</figcaption></a></figure>
+      <figure><a href="img/v2/foraine_marteau_loin_jour.jpg"><img loading="lazy" src="img/v2/foraine_marteau_loin_jour_p.jpg" width="640" height="360" alt="Le grand huit de l&#x27;Île Foraine et le Marteau"><figcaption>Le grand huit et le Marteau</figcaption></a></figure>
+      <figure><a href="img/v2/pandemonia_haut_nuit.jpg"><img loading="lazy" src="img/v2/pandemonia_haut_nuit_p.jpg" width="640" height="360" alt="Pandémonia la nuit, autour de sa fosse"><figcaption>Pandémonia, la nuit</figcaption></a></figure>
+      <figure><a href="img/v2/tazira_haut_nuit.jpg"><img loading="lazy" src="img/v2/tazira_haut_nuit_p.jpg" width="640" height="360" alt="La place de Tazira la nuit, ses lanternes"><figcaption>Tazira, la nuit</figcaption></a></figure>
+      <figure><a href="img/v2/hautefond_loin_jour.jpg"><img loading="lazy" src="img/v2/hautefond_loin_jour_p.jpg" width="640" height="360" alt="Hautefond et sa grande tour de verre"><figcaption>Hautefond, la cité-colonne</figcaption></a></figure>
+      <figure><a href="img/v2/ciel_loin_jour.jpg"><img loading="lazy" src="img/v2/ciel_loin_jour_p.jpg" width="640" height="360" alt="L&#x27;île flottante et sa citadelle au-dessus de la mer"><figcaption>L&#x27;île flottante et sa citadelle</figcaption></a></figure>
+      <figure><a href="img/v2/fees_loin_jour.jpg"><img loading="lazy" src="img/v2/fees_loin_jour_p.jpg" width="640" height="360" alt="Le royaume des fées, une île flottante et son grand arbre"><figcaption>Le royaume des fées</figcaption></a></figure>
+      <figure><a href="img/v2/astralys_loin_jour.jpg"><img loading="lazy" src="img/v2/astralys_loin_jour_p.jpg" width="640" height="360" alt="Astralys vue d&#x27;en haut"><figcaption>Astralys, l&#x27;île des Lumens</figcaption></a></figure>
+      <figure class="plus"><a href="img/v2/montjoie_haut_nuit.jpg"><img loading="lazy" src="img/v2/montjoie_haut_nuit_p.jpg" width="640" height="360" alt="La place de Montjoie la nuit"><figcaption>Montjoie, la nuit</figcaption></a></figure>
+      <figure class="plus"><a href="img/v2/hautefond_haut_nuit.jpg"><img loading="lazy" src="img/v2/hautefond_haut_nuit_p.jpg" width="640" height="360" alt="La place de Hautefond la nuit"><figcaption>Hautefond, la nuit</figcaption></a></figure>
+      <figure class="plus"><a href="img/v2/aztlan_loin_jour.jpg"><img loading="lazy" src="img/v2/aztlan_loin_jour_p.jpg" width="640" height="360" alt="Aztlán et sa grande pyramide au milieu du lac"><figcaption>Aztlán, la ville sur le lac</figcaption></a></figure>
+      <figure class="plus"><a href="img/v2/per_hapy_loin_jour.jpg"><img loading="lazy" src="img/v2/per_hapy_loin_jour_p.jpg" width="640" height="360" alt="La grande pyramide et son village"><figcaption>La pyramide</figcaption></a></figure>
+      <figure class="plus"><a href="img/v2/dome_loin_jour.jpg"><img loading="lazy" src="img/v2/dome_loin_jour_p.jpg" width="640" height="360" alt="Le Dôme d&#x27;Azur sous la mer"><figcaption>Le Dôme d&#x27;Azur, au fond de la mer</figcaption></a></figure>
+      <figure class="plus"><a href="img/v2/boucan_loin_jour.jpg"><img loading="lazy" src="img/v2/boucan_loin_jour_p.jpg" width="640" height="360" alt="Les toits de l&#x27;Île du Boucan"><figcaption>L&#x27;Île du Boucan</figcaption></a></figure>
+      <figure class="plus"><a href="img/v2/balafre_loin_jour.jpg"><img loading="lazy" src="img/v2/balafre_loin_jour_p.jpg" width="640" height="360" alt="Le port des pirates de la Balafre"><figcaption>La Balafre, l&#x27;île des pirates</figcaption></a></figure>
+      <figure class="plus"><a href="img/v2/ramure_loin_jour.jpg"><img loading="lazy" src="img/v2/ramure_loin_jour_p.jpg" width="640" height="360" alt="Les maisons dans les arbres de Ramure"><figcaption>Ramure, le village dans les arbres</figcaption></a></figure>
+      <figure class="plus"><a href="img/v2/strates_loin_jour.jpg"><img loading="lazy" src="img/v2/strates_loin_jour_p.jpg" width="640" height="360" alt="Les Strates, une ville sous terre"><figcaption>Les Strates, sous la ville</figcaption></a></figure>
+      <figure class="plus"><a href="img/v2/nains_loin_jour.jpg"><img loading="lazy" src="img/v2/nains_loin_jour_p.jpg" width="640" height="360" alt="Le cratère de la Montagne de Feu"><figcaption>La Montagne de Feu</figcaption></a></figure>
+      <figure class="plus"><a href="img/v2/nuees_loin_jour.jpg"><img loading="lazy" src="img/v2/nuees_loin_jour_p.jpg" width="640" height="360" alt="La Cité des Nuées et ses tours blanches"><figcaption>La Cité des Nuées</figcaption></a></figure>
+      <figure class="plus"><a href="img/v2/elfes_loin_jour.jpg"><img loading="lazy" src="img/v2/elfes_loin_jour_p.jpg" width="640" height="360" alt="La forêt du Bois-Doré"><figcaption>Le Bois-Doré</figcaption></a></figure>
+      <figure class="plus"><a href="img/v2/tazira_loin_jour.jpg"><img loading="lazy" src="img/v2/tazira_loin_jour_p.jpg" width="640" height="360" alt="Tazira vue de la mer"><figcaption>Tazira, la ville blanche</figcaption></a></figure>
+      <figure class="plus"><a href="img/v2/geants_loin_jour.jpg"><img loading="lazy" src="img/v2/geants_loin_jour_p.jpg" width="640" height="360" alt="La ferme des Géants"><figcaption>L&#x27;Île des Géants</figcaption></a></figure>
     </div>
+    <button class="btn lien voir" id="voir-tout" type="button">Voir les 26 images</button>
   </div>
 </section>
 
-<section id="mondes">
+<section id="mondes" style="background:var(--nuit2)">
   <div class="wrap">
     <h2>Les mondes</h2>
     <p class="sous">Un aperçu de ce qui t'attend, sans trop en dévoiler.</p>
@@ -184,11 +234,21 @@ footer img{width:56px;margin:0 auto 10px}
       <p class="monde"><b>L'Île Crayonnée</b><span>Une île en noir et blanc comme une page de coloriage, un village d'arbres-maisons, et un pinceau pour lui rendre ses couleurs.</span></p>
       <p class="monde"><b>Hautefond</b><span>Une cité-colonne qui monte jusqu'à la Cité des Nuées, en plein ciel, et descend par les Strates et le quartier libre de la Fronde jusqu'au Dôme d'Azur, au fond de la mer.</span></p>
       <p class="monde"><b>Sombreval</b><span>Une ville morte envahie par la végétation, où rôdent les zombies, et au centre le château du comte Dracula, ses vampires et ses souterrains. Mieux vaut y aller en VR… avec une lampe.</span></p>
+      <p class="monde"><b>L'Île des Géants</b><span>Une campagne de conte à l'échelle des géants : la ferme des Grandpré, son moulin, son verger, et un ponton à la taille des visiteurs.</span></p>
+      <p class="monde"><b>L'Île Perchée</b><span>Une île flottante du Far West, très haut au-dessus de la mer : le bourg de Pile-ou-Face, ses saloons, ses tables de dés, de blackjack et de poker, et la Grande Chaîne qui descend jusqu'aux vagues.</span></p>
+      <p class="monde"><b>L'Île Foraine</b><span>L'île des sensations fortes : le Grand Frisson, un grand huit qui fait le tour de l'île, le Marteau, la Chute et la Grande Balançoire.</span></p>
+      <p class="monde"><b>Le Parc du Volcan</b><span>L'Île Foraine au temps des dinosaures : des fougères géantes, et des dinosaures grandeur nature au bord des allées.</span></p>
+      <p class="monde"><b>Ombrelac</b><span>Une académie de magie dans un château immense, au bord d'un lac : la bibliothèque, l'observatoire et son grand astrolabe, l'horloge, les dortoirs… et ce qui s'y passe à minuit.</span></p>
+      <p class="monde"><b>Ysmara, la planète des Lumens</b><span>Une planète plate, à l'autre bout de l'espace : on y arrive en soucoupe, on la parcourt en Bourlingueur.</span></p>
+      <p class="monde"><b>Mycélia</b><span>La cité-champignon des Nyctals, dans la jungle qui luit la nuit.</span></p>
+      <p class="monde"><b>Pogo-les-Glaces</b><span>La ville des Givrés, sur la banquise : le peuple du héros. Il était temps de savoir d'où il venait.</span></p>
+      <p class="monde"><b>Grouillebourg</b><span>La ville des Trognes : gobelins, ogres, trolls et compagnie. Rien n'y est droit, tout y est rafistolé, et ça sent la soupe.</span></p>
+      <p class="monde"><b>Vertige</b><span>La ville des Éclats, un peuple de basalte et de cristal, au bord du Grand Gouffre : la Guilde des Sondeurs, sa cordée, et les paliers à descendre un par un.</span></p>
     </div>
   </div>
 </section>
 
-<section id="jouer" style="background:var(--nuit2)">
+<section id="jouer">
   <div class="wrap">
     <h2>Jouer</h2>
     <p class="sous">Télécharge l'installateur de ton choix (bouton en haut de la page, ou sur la page <a href="https://github.com/janintibo-art/ile-manga/releases/latest">Releases</a>) et lance-le : il met le jeu dans tes programmes, avec son icône sur le Bureau. Les fichiers sans « Installation » dans le nom sont les jeux seuls, qui se lancent directement. Windows peut afficher un avertissement la première fois (« Informations complémentaires », puis « Exécuter quand même »).</p>
@@ -230,13 +290,15 @@ footer img{width:56px;margin:0 auto 10px}
       <div class="carte">
         <h3>🥽 Version VR</h3>
         <dl>
-          <dt>Stick gauche</dt><dd>marcher</dd>
+          <dt>Stick gauche</dt><dd>marcher (clic : courir)</dd>
           <dt>Stick droit</dt><dd>tourner</dd>
-          <dt><kbd>A</kbd></dt><dd>sauter, se hisser</dd>
-          <dt><kbd>Y</kbd></dt><dd>inventaire</dd>
-          <dt><kbd>X</kbd></dt><dd>appeler l'aigle (maintenu : l'aéronef)</dd>
-          <dt>Gâchette</dt><dd>interagir</dd>
-          <dt>Geste</dt><dd>frapper à l'épée</dd>
+          <dt>Geste</dt><dd>frapper à l'épée, lancer un sort</dd>
+          <dt>Gâchette droite</dt><dd>interagir</dd>
+          <dt>Gâchette gauche</dt><dd>lancer le sort (tenue : la roue des sorts)</dd>
+          <dt>Poignée droite</dt><dd>reprendre l'arme d'avant (tenue : la roue des armes)</dd>
+          <dt>Poignée gauche</dt><dd>parer</dd>
+          <dt><kbd>A</kbd> / <kbd>B</kbd></dt><dd>sauter, se hisser / pouvoir du sceau (tenu : la roue des pouvoirs)</dd>
+          <dt><kbd>X</kbd> / <kbd>Y</kbd></dt><dd>appeler l'aigle (maintenu : l'aéronef) / inventaire</dd>
           <dt><kbd>≡</kbd></dt><dd>menu</dd>
         </dl>
         <p class="note">Casque relié au PC par Quest Link, Air Link ou SteamVR.</p>
@@ -263,7 +325,12 @@ footer img{width:56px;margin:0 auto 10px}
   </div>
 </footer>
 
-<div class="zoom" id="zoom" role="dialog" aria-label="Image agrandie"><img alt=""></div>
+<div class="zoom" id="zoom" role="dialog" aria-label="Image agrandie">
+  <button class="nav prec" type="button" aria-label="Image précédente">‹</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="nav suiv" type="button" aria-label="Image suivante">›</button>
+  <button class="fermer" type="button" aria-label="Fermer">×</button>
+</div>
 
 <script>
 // Les liens de téléchargement pointent directement sur les installateurs de la dernière Release.
@@ -289,14 +356,72 @@ footer img{width:56px;margin:0 auto 10px}
       document.getElementById("version").textContent = (rel.name || rel.tag_name) + (d ? " — publiée le " + d : "") + (pc ? " — PC " + size(pc) : "") + (vr ? ", VR " + size(vr) : "");
     })
     .catch(function(){});
-  var z = document.getElementById("zoom");
-  document.getElementById("galerie").addEventListener("click", function(e){
-    var img = e.target.closest("figure") && e.target.closest("figure").querySelector("img");
-    if (!img) return;
-    z.querySelector("img").src = img.src; z.querySelector("img").alt = img.alt; z.classList.add("on");
+  // La galerie : on agrandit, on passe d'une image à l'autre (flèches, clavier, glissement du doigt).
+  var z = document.getElementById("zoom"), zi = z.querySelector("img"), zl = z.querySelector("figcaption");
+  var gal = document.getElementById("galerie"), liens = [], ici = 0;
+  function visibles(){ return Array.prototype.filter.call(gal.querySelectorAll("figure a"), function(a){ return a.offsetParent !== null; }); }
+  function montrer(i){
+    liens = visibles();
+    if (!liens.length) return;
+    ici = (i + liens.length) % liens.length;
+    var a = liens[ici], im = a.querySelector("img");
+    zi.src = a.getAttribute("href"); zi.alt = im.alt; zl.textContent = a.querySelector("figcaption").textContent;
+    z.classList.add("on");
+  }
+  function fermer(){ z.classList.remove("on"); zi.removeAttribute("src"); }
+  gal.addEventListener("click", function(e){
+    var a = e.target.closest("a");
+    if (!a) return;
+    e.preventDefault();
+    montrer(visibles().indexOf(a));
   });
-  z.addEventListener("click", function(){ z.classList.remove("on"); });
-  document.addEventListener("keydown", function(e){ if (e.key === "Escape") z.classList.remove("on"); });
+  z.addEventListener("click", function(e){
+    if (e.target.closest(".prec")) montrer(ici - 1);
+    else if (e.target.closest(".suiv")) montrer(ici + 1);
+    else if (e.target !== zi) fermer();
+  });
+  document.addEventListener("keydown", function(e){
+    if (!z.classList.contains("on")) return;
+    if (e.key === "Escape") fermer();
+    else if (e.key === "ArrowLeft") montrer(ici - 1);
+    else if (e.key === "ArrowRight") montrer(ici + 1);
+  });
+  var x0 = null;
+  z.addEventListener("touchstart", function(e){ x0 = e.touches[0].clientX; }, {passive: true});
+  z.addEventListener("touchend", function(e){
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) montrer(ici + (dx < 0 ? 1 : -1));
+  });
+  var tout = document.getElementById("voir-tout");
+  if (tout) tout.addEventListener("click", function(){ gal.classList.add("tout"); tout.hidden = true; });
+
+  // Le jeu en mouvement : un plan à la fois ; il ne tourne que quand on le regarde.
+  var v = document.getElementById("film-video"), jouer = document.getElementById("film-jouer"), son = document.getElementById("film-son");
+  var leg = document.getElementById("film-legende"), plans = document.getElementById("film-plans");
+  var petit = window.matchMedia("(max-width: 900px)").matches, lance = false, vu = false;
+  var calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function charger(nom, lire){
+    v.poster = "video/" + nom + ".jpg";
+    v.src = "video/" + nom + (petit ? "_720" : "") + ".mp4";
+    if (lire) { lance = true; jouer.hidden = true; son.hidden = false; var p = v.play(); if (p && p.catch) p.catch(function(){ jouer.hidden = false; }); }
+  }
+  jouer.addEventListener("click", function(){ charger(plans.querySelector(".on").dataset.film, true); });
+  plans.addEventListener("click", function(e){
+    var b = e.target.closest(".plan");
+    if (!b) return;
+    Array.prototype.forEach.call(plans.children, function(c){ c.classList.toggle("on", c === b); });
+    leg.textContent = b.dataset.legende;
+    charger(b.dataset.film, true);
+  });
+  son.addEventListener("click", function(){ v.muted = !v.muted; son.textContent = v.muted ? "🔇 Son coupé" : "🔊 Son"; });
+  if ("IntersectionObserver" in window) new IntersectionObserver(function(es){
+    vu = es[0].isIntersecting;
+    // (la première fois qu'on arrive dessus : le premier plan démarre, sans le son)
+    if (vu && !lance && !calme) { charger(plans.querySelector(".on").dataset.film, true); return; }
+    if (!lance) return;
+    if (vu) { var p = v.play(); if (p && p.catch) p.catch(function(){}); } else v.pause();
+  }, {threshold: 0.3}).observe(v);
 })();
 </script>
 </body>
