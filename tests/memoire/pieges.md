@@ -80,6 +80,22 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
   phrase recollée morceau par morceau ne se traduit pas, sauf si les morceaux sont séparés par deux espaces
   (`langue_v104._decoupe`). Outils : `tests/outils/textes_neufs.py` puis `textes_fusion.py`.
 
+## Le premier donjon d'Ysmara (V238)
+- **Un nœud de notre monde endormi endort ses enfants** : `planete.endormir_terre` cachait et figeait
+  `Monstres_v36`, donc tous les monstres de `spawn_extra`, même ceux d'Ysmara (le nid de la V237 était
+  invisible et immobile ; la cordée frappait des monstres cachés, et la série passait quand même). Le
+  gestionnaire est maintenant dans `EVEILLES`, ses monstres de chez nous s'endorment un par un. Une série
+  doit vérifier qu'un monstre **bouge** et que `monstres_v36.active` est vrai, pas seulement qu'on le touche.
+- Hors de `donjon_v35.inside`, un monstre ne bouge que si un gestionnaire dit l'endroit dangereux
+  (`hostile_zone`, une branche par île dans `monstres_v36._process`).
+- Un donjon sur Ysmara : `planete` doit le traiter comme une maison (pas de chute dans le vide sous y = −60,
+  pas de ciel, ses deux soleils éteints), la sauvegarde doit le savoir (`main.gd`, save_pos), et
+  `monstres_v36.respawn_player` aussi.
+- Des cristaux trop lumineux (une lueur au-dessus de 0,5) ne montrent plus leurs facettes : une silhouette
+  plate. Lueur 0,2, et laisser les lampes les éclairer.
+- Les chauves-souris d'une salle peuvent mourir avant qu'on les compte (Fulgurite) : compter celles qui
+  sont nées (`_room_monsters`), pas celles qui vivent.
+
 ## Les tests et l'atelier
 - Un rendu d'atelier passe par OpenGL sous écran virtuel : ce n'est pas l'image du jeu (Forward+).
   Le dire à chaque aperçu.

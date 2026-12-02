@@ -243,6 +243,10 @@ func respawn_player() -> void:
 	var p: Vector3 = main._player_pos_v27()
 	# V237 : sur Ysmara (l'épreuve du nid de Vertige) : on se réveille à Vertige, ou au cratère des Arrivées
 	if main.get("planete_v222") != null and main.planete_v222 != null and str(main.planete_v222.lieu) == "ysmara":
+		# V238 : dans le Premier Palier du Gouffre : au point de reprise de la salle
+		if main.planete_v222.en_gouffre(p):
+			main.planete_v222.palier().respawn()
+			return
 		var ry: Array = main.planete_v222.point_de_reveil()
 		main.place_player_v35(ry[0], ry[1])
 		_heal_player()
@@ -419,7 +423,9 @@ func _process(delta: float) -> void:
 	var inside: bool = bool(donjon.inside)
 	# Nouvelle descente : les monstres sont de retour.
 	if inside and not _was_inside:
-		spawn_all()
+		# V238 : sur Ysmara (une maison, le Premier Palier), pas les monstres du Temple englouti de chez nous
+		if main.get("planete_v222") == null or main.planete_v222 == null or str(main.planete_v222.lieu) != "ysmara":
+			spawn_all()
 	_was_inside = inside
 	# V47 : dehors aussi, sur les hauteurs de la Montagne de Feu (golems, élémentaires).
 	var outdoor: bool = not inside and main.get("nains_v46") != null and main.nains_v46 != null and main.nains_v46.hostile_zone(main._player_pos_v27())
@@ -449,6 +455,9 @@ func _process(delta: float) -> void:
 		outdoor = true
 	# V121 : Sombreval, la ville morte (les morts-vivants rôdent partout)
 	if not inside and main.get("sombreval_v121") != null and main.sombreval_v121 != null and main.sombreval_v121.ile != null and main.sombreval_v121.hostile_zone(main._player_pos_v27()):
+		outdoor = true
+	# V238 : Ysmara (le nid d'araignées de cristal de Vertige, quand elles sont sorties)
+	if not inside and main.get("planete_v222") != null and main.planete_v222 != null and main.planete_v222.hostile_zone(main._player_pos_v27()):
 		outdoor = true
 	# V132 : la faune sauvage menaçante (les cœurs en VR)
 	if not inside and main.get("faune_v132") != null and main.faune_v132 != null and main.faune_v132.hostile_zone(main._player_pos_v27()):

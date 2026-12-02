@@ -27,7 +27,7 @@
 Séries qui échouent parfois en groupe et passent seules (acceptable) : 41, 43, 44, 46, 48_ombrelac,
 50 à 57, 58_corps, 90, 61_coups_spectacle, 01_demarrage, 31_relief_cache.
 Depuis la V236, `95_ysmara_eclats` fait partie de la seconde moitié ; depuis la V237, `95_ysmara_guilde`
-aussi (juste après).
+aussi (juste après) ; depuis la V238, `95_ysmara_palier` (juste après la Guilde).
 
 ## Ce que reçoit l'auteur
 - Le zip `ile_manga_pcvr_vN.zip` et l'aperçu (dire honnêtement que c'est un rendu d'atelier ; si rien

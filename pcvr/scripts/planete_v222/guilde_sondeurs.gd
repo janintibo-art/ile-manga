@@ -10,9 +10,13 @@ extends Node3D
 ##    (vertige.nid) ; un fanion le signale ; on approche, elles sortent (cinq araignées et un golem) ; le nid
 ##    nettoyé, Silex paie (40 pièces) et donne 50 points : la Deuxième Corde.
 ##  - Le tableau des descentes, dans la halle (E) : le rang, la cordée, les descentes ouvertes.
+##  - V238 : le Premier Palier du Gouffre (palier1.gd). Silex l'ouvre une fois l'épreuve du nid rendue ;
+##    Basalte y descend la cordée dans la nacelle du Grand Treuil (ou E au pied du Treuil). La plaque du
+##    palier donne 70 points : la Troisième Corde.
 ## Ce nœud vit sous les Éclats (il dort avec Ysmara).
 
 const Langue = preload("res://scripts/langue_v104.gd")
+const Palier1 = preload("res://scripts/planete_v222/palier1.gd")
 const CORDES := ["Première Corde", "Deuxième Corde", "Troisième Corde", "Quatrième Corde", "Cinquième Corde"]
 const SEUILS := [0, 40, 120, 250, 450]
 const NID_SORTES := ["araignee", "araignee", "araignee", "araignee", "araignee", "golem"]
@@ -29,6 +33,7 @@ var _fanion: Node3D
 var _tick_t: float = 0.0
 var _ally_ia: Dictionary = {}
 var _services_faits: bool = false
+var palier: Node3D                   # V238 : le Premier Palier du Gouffre (construit à la première descente)
 
 
 func setup(m: Node, c: Node, co: Node) -> void:
@@ -37,15 +42,20 @@ func setup(m: Node, c: Node, co: Node) -> void:
 	cordee = co
 	name = "Guilde_sondeurs_v237"
 	state = _fresh()
+	palier = Palier1.new()
+	palier.name = "Premier_palier_v238"
+	add_child(palier)
+	palier.setup(m, self)
 
 
 func _fresh() -> Dictionary:
-	return {"inscrit": false, "points": 0, "corde": 0, "contrat": "", "nid_vu": false, "cordee_vue": false}
+	return {"inscrit": false, "points": 0, "corde": 0, "contrat": "", "nid_vu": false, "cordee_vue": false, "palier1": "", "palier1_rendu": false}
 
 
 func serialize() -> Dictionary:
 	var d: Dictionary = state.duplicate(true)
 	d["cordee"] = cordee.serialize() if cordee != null else {}
+	d["palier"] = palier.serialize() if palier != null else {}
 	return d
 
 
@@ -57,13 +67,43 @@ func load_data(d: Dictionary) -> void:
 	if cordee != null:
 		var cd: Variant = d.get("cordee", {})
 		cordee.load_data(cd if cd is Dictionary else {})
+	if palier != null:
+		var pd: Variant = d.get("palier", {})
+		palier.load_data(pd if pd is Dictionary else {})
 	_nettoyer_nid()
 	_peindre_fanion()
 
 
 func trouvailles() -> Dictionary:
-	return {"sondeur_inscrit": 1 if inscrit() else 0, "cordee_vertige": 1 if bool(state["cordee_vue"]) else 0,
-		"nid_vertige": 1 if str(state["contrat"]) in ["fait", "rendu"] else 0, "corde_sondeur": int(state["corde"]) + (1 if inscrit() else 0)}
+	var t: Dictionary = {"sondeur_inscrit": 1 if inscrit() else 0, "cordee_vertige": 1 if bool(state["cordee_vue"]) else 0,
+		"nid_vertige": 1 if str(state["contrat"]) in ["fait", "rendu"] else 0, "corde_sondeur": int(state["corde"]) + (1 if inscrit() else 0),
+		"palier1_ouvert": 1 if palier_ouvert() else 0}
+	if palier != null:
+		t.merge(palier.trouvailles())
+	return t
+
+
+## V238 : Silex a ouvert le Premier Palier (Basalte y descend la cordée).
+func palier_ouvert() -> bool:
+	return str(state["palier1"]) == "ouvert"
+
+
+func palier_fini() -> bool:
+	return palier != null and palier.fini()
+
+
+## Descendre au Premier Palier, dans la nacelle du Grand Treuil.
+func descendre() -> void:
+	if not palier_ouvert() or palier == null:
+		return
+	var d: Node = main.get("donjon_v35")
+	if d != null and d.get("_busy") == true:
+		return
+	if chef.planete.en_rover():
+		return
+	chef.planete.dire("Tu montes dans la nacelle. Basalte crache dans ses mains, et la manivelle se met à tourner. Trois cents tours.", 4.0)
+	await get_tree().create_timer(1.0).timeout
+	await palier.enter()
 
 
 # =================================================================== le rang
@@ -195,6 +235,12 @@ func _silex_topics(_npc: Node) -> Array:
 			return [{"id": "q56:service:sv237_nid", "label": "✎ Le nid d'araignées de cristal"}]
 		"fait":
 			return [{"id": "q56:service:sv237_rendre", "label": "★ Le nid est nettoyé"}]
+	if str(state["palier1"]) == "":
+		return [{"id": "q56:service:sv237_p1_ouvrir", "label": "★ Et le premier palier du Gouffre ?"}]
+	if palier_fini() and not bool(state["palier1_rendu"]):
+		return [{"id": "q56:service:sv237_p1_fait", "label": "★ Mon nom est sur la plaque du premier palier"}]
+	if not palier_fini():
+		return [{"id": "q56:service:sv237_p1_info", "label": "✎ Le premier palier"}]
 	return [{"id": "q56:service:sv237_suite", "label": "✎ Et maintenant ?"}]
 
 
@@ -220,18 +266,37 @@ func _silex_choose(_npc: Node, choice: String) -> Dictionary:
 			get_tree().create_timer(0.6).timeout.connect(func(): add_points(NID_POINTS))
 			return {"texte": "Jais est passée voir : plus une patte. Bien. Une cordée qui revient entière d'un nid, c'est une cordée. Voici %d pièces, et %d points de Sondeur : Opale grave déjà ton encoche." % [NID_PIECES, NID_POINTS],
 				"geste": "salut"}
+		"p1_ouvrir":
+			state["palier1"] = "ouvert"
+			if main.has_method("_show_message_v28"):
+				main._show_message_v28("Le Premier Palier du Gouffre est ouvert : Basalte descend la cordée")
+			return {"texte": "Basalte a fini ses cordes. Trois cents, une par une : je l'ai entendu compter toute la nuit. Le premier palier est ouvert pour ta cordée. Va voir Basalte au Grand Treuil. En bas : la Galerie des Lampes, la Salle des Échos, le Pont, et la Sentinelle qui garde la plaque. Grave ton nom dessus, et reviens.",
+				"geste": "parle"}
+		"p1_info":
+			return {"texte": "Au premier palier, les portes ne s'ouvrent pas avec les mains. Une veut de la lumière, une autre… Fulgurite te dira. Ou plutôt, elle ne te dira rien : c'est toute l'histoire. Et méfie-toi de la Sentinelle : elle a l'air d'un tas de cailloux. Ce n'en est pas un.",
+				"geste": "parle"}
+		"p1_fait":
+			state["palier1_rendu"] = true
+			return {"texte": "Je sais. Opale l'a déjà recopié dans le registre : ton nom, sous celui de Géode. Le premier palier, c'est là que la plupart des Sondeurs s'arrêtent. Pas toi. Le deuxième palier ? Basalte doit d'abord changer six cents cordes. Laisse-lui le temps.",
+				"geste": "salut"}
 		"suite":
-			return {"texte": "Maintenant, le premier palier du Gouffre. Basalte change les cordes du Treuil, une par une. Quand la nacelle sera prête, ta cordée sera la première d'en haut à descendre. D'ici là, entraîne-la : une cordée, ça se règle comme un instrument.", "geste": "parle"}
+			return {"texte": "Le deuxième palier. Six cents tours de manivelle, et des cordes neuves. Basalte s'y est mis ; moi, j'ai mis Quartz sur la carte. D'ici là, retourne au premier quand tu veux : les araignées reviennent toujours. Une cordée, ça s'entretient.", "geste": "parle"}
 	return {}
 
 
 func _basalte_topics(_npc: Node) -> Array:
 	if not inscrit():
 		return []
+	if palier_ouvert():
+		return [{"id": "q56:service:sv237_descendre", "label": "★ Descends-nous au premier palier"}]
 	return [{"id": "q56:service:sv237_nacelle", "label": "✎ La nacelle, pour ma cordée ?"}]
 
 
-func _basalte_choose(_npc: Node, _choice: String) -> Dictionary:
+func _basalte_choose(_npc: Node, choice: String) -> Dictionary:
+	if choice.ends_with("_descendre") and palier_ouvert():
+		get_tree().create_timer(0.6).timeout.connect(func(): descendre())
+		var seul: String = "  … Seul ? Bon. La nacelle ne juge pas." if cordee.active_ids().is_empty() else ""
+		return {"texte": "… Monte. Tiens-toi au bord. Trois cents tours. Je compte. En bas, la corde d'appel : tu tires, la cloche sonne ici, je te remonte." + seul, "geste": "parle", "fin": true}
 	return {"texte": "… Pas encore. Je change les cordes du Treuil. Trois cents. Une par une. … Quand Silex ouvrira le premier palier, je te descendrai. Toi et ta cordée. Doucement.", "geste": "parle"}
 
 
@@ -272,6 +337,12 @@ func register_interactions(d: Node) -> void:
 		d._interactions.append({"id": "tableau_descentes_v237", "pos": (sp["pos"] as Vector3) - (sp["face"] as Vector3) * 0.8 + Vector3.UP * 1.0, "radius": 2.2,
 			"text": "E : lire le tableau des descentes", "vr": "Gâchette : lire le tableau des descentes",
 			"call": func(): me.lire_tableau(), "when": func(): return me.chef.planete.lieu == "ysmara"})
+	# V238 : au pied du Grand Treuil, la nacelle (une fois le premier palier ouvert)
+	var tr: Variant = (chef.ville.objets as Dictionary).get("treuil", null)
+	if tr is Vector3:
+		d._interactions.append({"id": "treuil_descendre_v238", "pos": (tr as Vector3) + Vector3.UP * 1.0, "radius": 4.0,
+			"text": "E : descendre au premier palier (la nacelle de Basalte)", "vr": "Gâchette : descendre au premier palier (la nacelle de Basalte)",
+			"call": func(): me.descendre(), "when": func(): return me.chef.planete.lieu == "ysmara" and me.palier_ouvert() and not me.chef.planete.en_rover()})
 	_ally_ia = {"id": "cordee_renvoyer_v237", "pos": Vector3(0, -9999, 0), "radius": 1.3, "text": "E : renvoyer ce Sondeur à la Guilde",
 		"vr": "Gâchette : renvoyer ce Sondeur à la Guilde", "call": func(): me._renvoyer_proche(), "when": func(): return me._proche() != ""}
 	d._interactions.append(_ally_ia)
@@ -293,7 +364,14 @@ func lire_tableau() -> void:
 				l.append("« Le nid : nettoyé. Voir Maître Silex. »")
 			_:
 				l.append("« Le nid : nettoyé par ta cordée. »")
-		l.append("Plus bas : « Premier palier du Gouffre — fermé : la nacelle est à l'entretien. »")
+		if palier_fini():
+			l.append("Plus bas : « Premier palier du Gouffre — ton nom est sur la plaque. »")
+		elif palier_ouvert():
+			l.append("Plus bas : « Premier palier du Gouffre — ouvert : voir Basalte, au Grand Treuil. »")
+		elif str(state["contrat"]) == "rendu":
+			l.append("Plus bas : « Premier palier du Gouffre — voir Maître Silex. »")
+		else:
+			l.append("Plus bas : « Premier palier du Gouffre — fermé : la nacelle est à l'entretien. »")
 	chef.planete.dire("  ".join(l), 10.0)
 
 
@@ -392,6 +470,14 @@ func _nettoyer_nid() -> void:
 		if is_instance_valid(m):
 			(m as Node).queue_free()
 	_nid_monstres.clear()
+
+
+## V238 : près du nid, quand ses monstres sont sortis : monstres_v36 les réveille (avant, sur Ysmara, ils
+## restaient figés : rien ne disait au gestionnaire des monstres que l'endroit était dangereux).
+func zone_hostile(p: Vector3) -> bool:
+	if _nid_monstres.is_empty() or nid_vivants() == 0:
+		return false
+	return Vector2(p.x - nid().x, p.z - nid().z).length() < 80.0
 
 
 func nid_vivants() -> int:

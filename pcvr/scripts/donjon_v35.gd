@@ -1968,6 +1968,17 @@ func update_inside(force: bool = false) -> void:
 			env.volumetric_fog_density = 0.0025
 			env.volumetric_fog_albedo = Color(0.7, 0.85, 0.95)
 			env.tonemap_exposure = 1.05
+		# V238 : le Premier Palier du Gouffre (Ysmara) : le basalte, les cristaux ; une pénombre bleue et violette,
+		# une brume légère où les lampes des Sondeurs font des halos, le noir du vide au-delà
+		var pl238: Node = main.get("planete_v222")
+		if pl238 != null and pl238.has_method("en_gouffre") and bool(pl238.en_gouffre(main._player_pos_v27())):
+			env.ambient_light_color = Color(0.46, 0.5, 0.66)
+			env.ambient_light_energy = 0.85
+			env.fog_light_color = Color(0.015, 0.02, 0.04)
+			env.fog_density = 0.006
+			env.volumetric_fog_density = 0.01
+			env.volumetric_fog_albedo = Color(0.6, 0.7, 0.9)
+			env.tonemap_exposure = 1.3
 		if sun != null:
 			sun.visible = false
 	elif not _env_saved.is_empty():

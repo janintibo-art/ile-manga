@@ -6,7 +6,7 @@ extends "res://scripts/compagnons_v71.gd"
 ##  - les compagnons sont des Éclats (allie_eclat_v237.gd), pris dans eclats.gd (« island » : by_id) ;
 ##  - ce nœud vit sous les Éclats : quand on rentre chez nous, la cordée attend à Vertige (endormie avec
 ##    Ysmara), et elle nous retrouve au retour ;
-##  - les lieux qui font parler : Vertige, le bord du Gouffre, les récifs, la nuit, le nid (un donjon).
+##  - les lieux qui font parler : Vertige, le bord du Gouffre, les récifs, la nuit, le Premier Palier (V238).
 
 const AllieEclat = preload("res://scripts/allie_eclat_v237.gd")
 const HABITANTS := "res://scripts/pnj/eclats_habitants_v236.gd"
@@ -64,8 +64,10 @@ func _spawn(id: String, from_npc: bool, greet: bool) -> void:
 func _place_key() -> String:
 	var p: Vector3 = _player_feet()
 	var keys: Array = []
-	if p.y < -40.0:
+	if planete != null and planete.has_method("en_gouffre") and bool(planete.en_gouffre(p)):
 		keys.append("donjon")
+	elif planete != null and planete.has_method("dedans") and bool(planete.dedans()):
+		keys.append("vertige")
 	elif island != null and island.has_method("contains") and bool(island.call("contains", p)):
 		var v: Node = island.get("ville")
 		if v != null and v.has_method("zone_at") and str(v.zone_at(p)) == "ve_gouffre":

@@ -34,7 +34,7 @@ const EVEILLES := ["Portee_v192", "Socle_VR_v205", "Joueur_ecran", "Heros_PC", "
 	"Heros_v28", "Dialogue_v31", "Trainee_v34", "Bruitages_v50", "Musique_v51", "Temps_v56", "Journal_v56",
 	"Teleportation_v58", "Progression_v63", "Pouvoirs_v63", "Bavardages_v65", "Sorts_v67", "Elements_v143",
 	"Cibles_v144", "Roue_v145", "Roue_armes_v220", "Testeur_v78", "Deblocage_v176", "Manette_v74", "Popularite_v120",
-	"Jeux_v147", "Chargement_v131", "Planete_v222", "Maisons_v81"]
+	"Jeux_v147", "Chargement_v131", "Planete_v222", "Maisons_v81", "Monstres_v36"]
 ## Éveillés, mais leurs décors s'endorment (ils tiennent des choses dont tout le jeu se sert).
 const EVEILLES_VIDES := {"Temple_englouti_v35": ["_vr_hint"]}
 ## Ces systèmes-là travaillent sur les décors de notre monde : ils s'endorment avec lui.
@@ -155,6 +155,43 @@ func en_rover() -> bool:
 func dedans() -> bool:
 	var mz: Variant = main.get("maisons_v81") if main != null else null
 	return mz != null and is_instance_valid(mz) and bool(mz.get("inside"))
+
+
+## V238 : le Premier Palier du Gouffre (palier1.gd, sous Vertige), s'il est construit.
+func palier() -> Node3D:
+	if eclats == null or eclats.get("guilde") == null or eclats.guilde == null:
+		return null
+	var pa: Variant = eclats.guilde.get("palier")
+	return pa if pa is Node3D and bool((pa as Node3D).get("built")) else null
+
+
+## V238 : vrai quand ce point (le joueur, par défaut) est dans le Premier Palier du Gouffre.
+func en_gouffre(p: Vector3 = Vector3.INF) -> bool:
+	if lieu != "ysmara":
+		return false
+	var pa: Node3D = palier()
+	if pa == null:
+		return false
+	var q: Vector3 = p
+	if q == Vector3.INF:
+		q = main._player_pos_v27() if main != null and main.has_method("_player_pos_v27") else Vector3.ZERO
+	return bool(pa.contains(q))
+
+
+## V238 : là où l'on se retrouve si l'on sauve la partie dans le Gouffre : au pied du Grand Treuil.
+func sortie_gouffre() -> Vector3:
+	var pa: Node3D = palier()
+	if pa != null:
+		return (pa.exit_point()[0] as Vector3)
+	return point_de_retour()[0]
+
+
+## V238 : un endroit d'Ysmara où les monstres sont réveillés (le nid d'araignées de cristal, quand elles
+## sont sorties). Sous terre (le Gouffre), donjon_v35 s'en charge.
+func hostile_zone(p: Vector3) -> bool:
+	if lieu != "ysmara" or eclats == null or eclats.get("guilde") == null or eclats.guilde == null:
+		return false
+	return bool(eclats.guilde.zone_hostile(p))
 
 
 ## Les portes d'une ville d'Ysmara, notées pour maisons_v81 : chaque maison (on entre chez son habitant),
@@ -409,6 +446,14 @@ func endormir_terre() -> void:
 			continue
 		if c is Node3D or nom in ENDORMIS_AUSSI:
 			_endormir(c)
+	# V238 : le gestionnaire des monstres reste éveillé (le nid de Vertige, le Premier Palier : avant, endormi
+	# avec notre monde, il cachait et figeait aussi les monstres d'Ysmara) ; ce sont les monstres de chez nous
+	# qui s'endorment, un par un
+	var mo: Node = main.get("monstres_v36")
+	if mo != null:
+		for m in mo.get_children():
+			if m is CharacterBody3D:
+				_endormir(m)
 	if _soleil_terre != null:
 		_soleil_terre.visible = false
 	print("ILE_MANGA_V222: notre monde s'endort (%d morceaux, %d ms)" % [_endormis.size(), Time.get_ticks_msec() - t0])
@@ -424,6 +469,12 @@ func _endormir(n: Node) -> void:
 
 
 func reveiller_terre() -> void:
+	# V238 : les monstres d'Ysmara (le nid, le Premier Palier) ne nous suivent pas chez nous
+	if eclats != null and eclats.get("guilde") != null and eclats.guilde != null:
+		eclats.guilde._nettoyer_nid()
+		var pa: Node3D = palier()
+		if pa != null:
+			pa._reset_fight()
 	for e in _endormis:
 		# (un morceau détruit pendant qu'on était sur Ysmara : on le saute, sinon tout le réveil s'arrête)
 		var v: Variant = e[0]
@@ -714,7 +765,12 @@ func _physics_process(delta: float) -> void:
 	# V227 : dans une maison (la pièce est bâtie ailleurs, loin sous le sol) : Ysmara attend dehors, telle
 	# quelle — ni le sol ni le décor ne suivent, le ciel ne touche pas à la lumière de la pièce, et l'on
 	# n'est pas « tombé dans le vide »
-	if dedans():
+	# V238 : dans le Premier Palier du Gouffre (loin sous Vertige) : pareil ; et les deux soleils d'Ysmara ne
+	# l'éclairent pas
+	if en_gouffre(p):
+		ciel.vespa.visible = false
+		ciel.ilo.visible = false
+	if dedans() or en_gouffre(p):
 		nyctals.tick(delta, _sur)
 		givres.tick(delta, _sur)
 		trognes.tick(delta, _sur)
@@ -870,7 +926,7 @@ func load_data(d: Dictionary) -> void:
 		voyage.vaisseau.global_transform = Transform3D(Basis(Vector3.UP, 0.6), AIRE)
 		var p: Vector3 = main._player_pos_v27() if main.has_method("_player_pos_v27") else AIRE
 		# (la partie a peut-être été sauvée ailleurs qu'ici : le joueur reste où il était, s'il est bien sur Ysmara)
-		if Vector2(p.x - CENTRE.x, p.z - CENTRE.z).length() > 2100.0:
+		if Vector2(p.x - CENTRE.x, p.z - CENTRE.z).length() > 2100.0 or p.y < CENTRE.y - 60.0:
 			var r: Array = point_de_retour()
 			main.place_player_v35(r[0], r[1])
 			p = r[0]

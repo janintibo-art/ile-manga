@@ -1731,6 +1731,9 @@ func _save_slot(slot: int, a_part: bool = false) -> bool:
 	# V81 : dans une maison, on se réveillera devant sa porte
 	if maisons_v81 != null and maisons_v81.inside:
 		save_pos = maisons_v81.outside_pos()
+	# V238 : dans le Premier Palier du Gouffre (Ysmara), on se réveillera au pied du Grand Treuil
+	if planete_v222 != null and planete_v222.en_gouffre():
+		save_pos = planete_v222.sortie_gouffre()
 	# V89 : sous le Grand Moaï, on se réveillera devant sa grande porte
 	if moai_v87 != null and moai_v87.get("souterrain") != null and moai_v87.souterrain.inside:
 		save_pos = moai_v87.door_outside()[0]
