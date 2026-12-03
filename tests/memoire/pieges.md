@@ -105,3 +105,14 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
 - Une série qui lit le jeu une image trop tôt échoue au hasard : attendre `_images(3)` après un saut.
 - Un calcul trop fin par point (25 sondages par sommet pour le relief) : sonder une grille une fois
   par dalle, ligne par ligne.
+
+- (V240) Ce qui ne tourne que dans `hero_v28.physics()` ne tourne pas dans le casque : le casque passe par
+  `hero_v28.vr_tick()` (appelé par `progression_v63.vr_tick`). La recharge du souffle n'y était pas : une fois
+  à bout, on ne courait plus jamais. Chercher l'équivalent casque de chaque chose du héros.
+- (V240) Le joueur de 35_vr est posé au-dessus de la mer : `is_on_floor()` y est faux. Pour un essai « au sol »,
+  glisser une dalle (StaticBody3D) sous ses pieds le temps de l'essai.
+- (V240) La copie de test (`/root/t38`) n'a que `pcvr` et `www` : un essai qui lit `tests/…` (la sonde) la
+  cherche dans le dépôt.
+- (V240) `_note` prend (condition, texte) : un mauvais appel fait une erreur d'analyse de main.gd et Godot
+  reste bloqué jusqu'à la garde : l'arrêter par son numéro.
+- (V240) 50_faune_iles « loin de tout » attendait 0,3 s : sous charge, une image dure plus et la faune n'était pas repassée. Attendre la condition (au plus 3 s), pas un temps fixe.

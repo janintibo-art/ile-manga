@@ -426,6 +426,12 @@ func _on_arrive() -> void:
 # =================================================================== le sommeil de notre monde
 
 func endormir_terre() -> void:
+	var t240: int = preload("res://scripts/lourd_v240.gd").t0()
+	_endormir_terre_corps_v240()
+	preload("res://scripts/lourd_v240.gd").signaler("notre monde s'endort : %.0f ms, %d morceaux" % [float(Time.get_ticks_usec() - t240) / 1000.0, _endormis.size()])
+
+
+func _endormir_terre_corps_v240() -> void:
 	if not _endormis.is_empty():
 		return
 	var t0: int = Time.get_ticks_msec()
@@ -469,6 +475,16 @@ func _endormir(n: Node) -> void:
 
 
 func reveiller_terre() -> void:
+	var t240: int = preload("res://scripts/lourd_v240.gd").t0()
+	_reveiller_terre_corps_v240()
+	# V240 : la durée du réveil, pour la sonde du casque (le retour d'Ysmara fait sauter les images)
+	preload("res://scripts/lourd_v240.gd").signaler("notre monde se réveille : %.0f ms, %d morceaux" % [float(Time.get_ticks_usec() - t240) / 1000.0, _nb_reveilles_v240])
+
+
+var _nb_reveilles_v240: int = 0
+
+
+func _reveiller_terre_corps_v240() -> void:
 	# V238 : les monstres d'Ysmara (le nid, le Premier Palier) ne nous suivent pas chez nous
 	if eclats != null and eclats.get("guilde") != null and eclats.guilde != null:
 		eclats.guilde._nettoyer_nid()
@@ -484,6 +500,7 @@ func reveiller_terre() -> void:
 		n.process_mode = int(e[1])
 		if int(e[2]) >= 0:
 			(n as Node3D).visible = int(e[2]) == 1
+	_nb_reveilles_v240 = _endormis.size()
 	_endormis.clear()
 	if _soleil_terre != null:
 		_soleil_terre.visible = true
@@ -777,9 +794,11 @@ func _physics_process(delta: float) -> void:
 		eclats.tick(delta, _sur)
 		rover.tick(delta, 1.0 - ciel.jour)
 		return
+	var t240: int = preload("res://scripts/lourd_v240.gd").t0()
 	sol.suivre(p)
 	decor.suivre(p, 1.5)
 	brins.suivre(p)
+	preload("res://scripts/lourd_v240.gd").note("sol_ysmara", t240)
 	airs.suivre(p, delta)
 	_naitre(delta)
 	nyctals.tick(delta, p)

@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 2 décembre 2026 : V237 livrée (commit 3a64c78). Paquet casque V237 prêt, non déposé.*
+*Mis à jour le 3 décembre 2026 : V239 poussée (d55bed0). V240 en cours : la course en casque réparée, la chasse aux à-coups (mesure seulement).*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -18,6 +18,7 @@
 | V237 | la Guilde des Sondeurs : l'inscription (carte de Sondeur, les Cordes), la cordée de deux ou trois Sondeurs armés (sept rôles), l'épreuve du nid d'araignées, le réveil à Vertige |
 | V238 | le Premier Palier du Gouffre (le premier donjon : la Corniche, la Galerie des Lampes, la Porte des Échos, le Pont, la Sentinelle, la plaque), les monstres d'Ysmara enfin éveillés |
 | V239 | dans le casque : l'ombrage des recoins coupé en « optimisée » et « priorité fluidité » (choix de l'auteur, au lancement) ; l'affiche dans l'écran de chargement, dans une salle sombre ; une vraie vue d'Ysmara la nuit dans l'éclair du saut ; l'outil photo va sur Ysmara |
+| V240 | dans le casque, le souffle revient (avant : une fois à bout, plus jamais de course) ; la chasse aux à-coups : chaque image en retard notée par la sonde avec sa cause et les tâches lourdes qui tournaient (`pcvr/scripts/lourd_v240.gd`), la durée de l'endormissement et du réveil de notre monde |
 
 ## Le grand chantier en cours : les aventuriers d'Ysmara
 Demande de l'auteur : un peuple d'aventuriers explorateurs, des donjons, une guilde où l'on monte une
@@ -87,3 +88,13 @@ V238 ; V239 : quatre vues d'Ysmara la nuit (l'outil photo sait y aller). Reste :
 - Les 13 300 brins d'Ysmara (quatre nappes à boîte géante) et les tuiles en voiture rapide.
 - Mycélia plus dense ; des intérieurs décorés selon chaque peuple.
 - FSR ou résolution réduite : l'auteur ne veut pas de nouveau problème pour l'instant.
+
+## Les deux prochains grands chantiers (demandés le 3 décembre, après la V240)
+« On prendra le temps qu'il faudra, c'est le rendu qui compte, pas la rapidité. »
+1. **Les sons et bruitages, d'abord.** Refaits par calcul, mieux (pas de téléchargement) ; jugés au casque.
+   Aujourd'hui : 1 063 bruitages (`www/assets/sons/sfx`, `sfx_v50.gd`), 70 ambiances, 70 musiques (`musique_v51.gd`),
+   faits en V49–V51.
+2. **Plus d'interactions avec les objets**, ensuite. Tout ce que l'auteur a coché : prendre avec la main du
+   casque (saisir, tourner, poser, lancer) ; ouvrir et fouiller (tiroirs, armoires, livres, lettres) ; des
+   objets qui réagissent (chaise poussée, seau renversé, cloche, lampe, instrument) ; utiliser (s'asseoir, se
+   coucher, cuisiner, boire, miroir) ; des objets qui se cassent ou prennent feu avec les sorts.

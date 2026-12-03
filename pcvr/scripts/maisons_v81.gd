@@ -1,4 +1,5 @@
 extends Node3D
+
 ## V81 : on peut entrer dans TOUTES les maisons décoratives des villes. Devant une porte :
 ## « E : entrer » ; un fondu, et l'on est dedans. Chaque maison a son histoire (une famille à
 ## table qui rit, un bonhomme en pyjama furieux qu'on soit chez lui, une maison abandonnée
@@ -10,6 +11,7 @@ extends Node3D
 ## éteint le soleil et le ciel (donjon_v35.update_inside), la pièce a ses propres lumières.
 ## Les portes sont notées par les boîtes à outils des villes (azur_kit_v56.PORTES_V81).
 
+const LOURD_V240 := preload("res://scripts/lourd_v240.gd")
 const Kit = preload("res://scripts/azur_kit_v56.gd")
 const Pieces = preload("res://scripts/maisons_pieces_v81.gd")
 const Scenes = preload("res://scripts/maisons_scenes_v81.gd")
@@ -141,6 +143,13 @@ func nearest(p: Vector3, radius: float = 1.8) -> int:
 
 
 func _process(delta: float) -> void:
+	# V240 : le chrono de la tâche (lu par la sonde du casque ; il ne change rien)
+	var t240: int = LOURD_V240.t0()
+	_process_corps_v240(delta)
+	LOURD_V240.note("maisons", t240)
+
+
+func _process_corps_v240(delta: float) -> void:
 	if main == null or not main.game_started:
 		return
 	_t += delta

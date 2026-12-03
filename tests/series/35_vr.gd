@@ -270,6 +270,43 @@ func _serie() -> void:
 	hero_v28.stamina_lock = true
 	var vl: float = _vitesse_xr_v199(0.016)
 	_ok(is_equal_approx(vl, WALK_SPEED) and not course_v199, "à bout de souffle : on remarche")
+	# V240 : dans le casque, l'endurance remonte (avant, à bout de souffle une fois, on ne pouvait plus jamais courir)
+	hero_v28.stamina = 0.0
+	hero_v28.stamina_lock = true
+	var sol240: bool = false
+	# au-dessus de la mer : on glisse une dalle sous les pieds, le temps du test
+	var dalle240 := StaticBody3D.new()
+	var forme240 := CollisionShape3D.new()
+	var boite240 := BoxShape3D.new()
+	boite240.size = Vector3(20.0, 1.0, 20.0)
+	forme240.shape = boite240
+	dalle240.add_child(forme240)
+	add_child(dalle240)
+	dalle240.global_position = vr_body.global_position + Vector3(0, -1.0, 0)
+	await _images(2)
+	for i240 in range(40):
+		vr_body.velocity = Vector3(0, -2.0, 0)
+		vr_body.move_and_slide()
+		if vr_body.is_on_floor():
+			sol240 = true
+			break
+		await _images(1)
+	var t240: float = 0.0
+	while hero_v28.stamina_lock and t240 < 8.0:
+		vr_body.velocity = Vector3(0, -2.0, 0)
+		vr_body.move_and_slide()
+		hero_v28.vr_tick(0.1)
+		t240 += 0.1
+	_ok(sol240 and not hero_v28.stamina_lock and t240 < 6.0, "dans le casque, le souffle revient en marchant (%.1f s ; au sol %s/%s ; souffle %.1f ; course %s ; y %.1f)" % [t240, str(sol240), str(vr_body.is_on_floor()), hero_v28.stamina, str(course_v199), vr_body.global_position.y])
+	dalle240.queue_free()
+	course_v199 = false
+	_clic_course_v199 = false
+	var v240: float = 0.0
+	course_v199 = true
+	v240 = _vitesse_xr_v199(0.016)
+	_ok(v240 > WALK_SPEED * 1.4 and course_v199, "et on peut de nouveau courir (%.1f m/s)" % v240)
+	course_v199 = false
+	hero_v28.stamina = hero_v28.STAMINA_MAX
 	hero_v28.stamina_lock = false
 	hero_v28.stamina = hero_v28.STAMINA_MAX
 	# ------------------------------------------------------------------ la fluidité
@@ -394,3 +431,40 @@ func _serie() -> void:
 	po205.appliquer()
 	_ok(is_equal_approx(xr_camera.global_position.y, tete205) and po205.libelle() == "Posture VR : debout", "debout : tout revient comme avant")
 	po205.queue_free()
+	# V240 : la chasse aux à-coups. Les chronos des tâches lourdes et la sonde qui les lit (elle ne change rien).
+	var lourd240: GDScript = load("res://scripts/lourd_v240.gd")
+	lourd240.call("vider")
+	var t0_240: int = Time.get_ticks_usec() - 3000
+	lourd240.call("note", "essai_v240", t0_240)
+	lourd240.call("note", "trop_court_v240", Time.get_ticks_usec())
+	var txt240: String = str(lourd240.call("de_l_image", Engine.get_process_frames()))
+	_ok(txt240.begins_with("essai_v240 3.") and not txt240.contains("trop_court"), "un chrono de tâche lourde est noté, pas les tâches rapides (%s)" % txt240)
+	lourd240.call("signaler", "moment_v240")
+	var ev240: PackedStringArray = lourd240.call("prendre_evenements")
+	_ok(ev240.size() == 1 and ev240[0] == "moment_v240" and (lourd240.call("prendre_evenements") as PackedStringArray).is_empty(), "un grand moment est rendu une fois à la sonde")
+	# (la sonde vit dans tests/memoire/outils : la copie de test n'a que pcvr, on la cherche à côté ou dans le dépôt)
+	var sonde240: Node = null
+	var chemin240: String = ""
+	for c240 in [ProjectSettings.globalize_path("res://").path_join("../tests/memoire/outils/sonde_vr_ecoute.gd"), "/root/ile-manga/tests/memoire/outils/sonde_vr_ecoute.gd"]:
+		if chemin240 == "" and FileAccess.file_exists(str(c240)):
+			chemin240 = str(c240)
+	if chemin240 != "":
+		var scr240 := GDScript.new()
+		scr240.source_code = FileAccess.get_file_as_string(chemin240)
+		var err240: int = scr240.reload()
+		_ok(err240 == OK, "la sonde du casque se lit sans erreur (%s)" % chemin240)
+		if err240 == OK:
+			sonde240 = Node.new()
+			sonde240.set_script(scr240)
+	else:
+		print("(sonde du casque introuvable ici : essai sauté)")
+	if sonde240 != null:
+		add_child(sonde240)
+		await _images(3)
+		lourd240.call("note", "essai_v240", Time.get_ticks_usec() - 2000)
+		sonde240.call("_accoup", 40.0)
+		_ok(int(sonde240.get("_accoups")) >= 1 and sonde240.get("_lourd") != null, "la sonde note une image en retard et lit les chronos")
+		await _images(2)
+		sonde240.queue_free()
+	var monstres240: Node = get("monstres_v36")
+	_ok(monstres240 == null or monstres240.has_method("_process_corps_v240"), "les monstres ont leur chrono")

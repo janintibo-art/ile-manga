@@ -1788,7 +1788,9 @@ func _physics_process(delta: float) -> void:
 		return
 	autosave_clock += delta
 	if autosave_clock >= 90.0:
+		var t240: int = preload("res://scripts/lourd_v240.gd").t0()
 		_save_slot(0, true)
+		preload("res://scripts/lourd_v240.gd").note("sauvegarde_auto", t240)
 		autosave_clock = 0.0
 	# V218 : l'écriture à part de la sauvegarde automatique est finie : si elle a échoué, on le dit (V83)
 	if _sauve_a_part_v218 and SaveStore.tache_finie_v218():

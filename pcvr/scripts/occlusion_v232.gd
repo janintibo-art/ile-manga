@@ -1,4 +1,5 @@
 extends Node
+
 ## V232 : ce que le relief cache n'est pas dessiné — et c'est le processeur qui en décide.
 ##
 ## Mesuré au casque : à 36 images par seconde, le cœur principal du processeur ne travaille que 4 ms par image
@@ -19,6 +20,7 @@ extends Node
 ## Il se construit après le début de la partie, par petits morceaux (2 ms par image) ; il est posé d'un seul
 ## coup à la fin. Paramètres > « Relief qui cache » : oui / non, pour comparer.
 
+const LOURD_V240 := preload("res://scripts/lourd_v240.gd")
 const REGLAGES := "user://reglages_son.cfg"
 const BORD := 3200.0                    # m : le monde est fouillé de -BORD à +BORD
 const DALLE := 80.0                     # m : par dalles de cette taille
@@ -89,6 +91,13 @@ func _plein(espace: PhysicsDirectSpaceState3D, x: float, z: float, plancher: flo
 
 
 func _physics_process(delta: float) -> void:
+	# V240 : le chrono de la tâche (lu par la sonde du casque ; il ne change rien)
+	var t240: int = LOURD_V240.t0()
+	_physics_process_corps_v240(delta)
+	LOURD_V240.note("relief_qui_cache", t240)
+
+
+func _physics_process_corps_v240(delta: float) -> void:
 	if pret or main == null or _etape < 0:
 		return
 	if _etape == 0:

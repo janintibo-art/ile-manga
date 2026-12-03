@@ -53,3 +53,13 @@ Voir l'en-tête de `tests/outils/photos_pc.gd`. Les plus utiles pour la fluidit�
   du temps où la carte freine, les endroits les plus lourds, les moments de crise).
 - Le 2 décembre (avant la mesure de la carte) : 37 images par seconde en médiane pour 72, le processeur à
   4,5 ms par image : la carte graphique est la piste.
+
+## La chasse aux à-coups (V240)
+- Chaque image de plus d'une fois et demie le temps du casque (20,8 ms à 72 Hz) a sa ligne ACCOUP : sa durée,
+  le travail du processeur de cette image (calculs, physique), la cause (le processeur, la physique, ou ni l'un
+  ni l'autre : carte, casque, chargement), les tâches lourdes qui tournaient, l'endroit. Quatre lignes au plus
+  par seconde, puis un compte.
+- Les tâches lourdes notent leur temps au-delà d'une milliseconde (`pcvr/scripts/lourd_v240.gd`) : sauvegarde
+  automatique, veille, cache, allègement du lointain, relief qui cache, sol d'Ysmara, monstres, maisons.
+- Lignes MOMENT : notre monde qui s'endort (départ pour Ysmara) et se réveille (retour), avec la durée.
+- `lire_ecoute.py` en fait le bilan (causes, tâches, endroits, les pires, les grands moments).

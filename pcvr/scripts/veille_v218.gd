@@ -1,4 +1,5 @@
 extends Node
+
 ## V218 : le processeur. Ce qui est loin du joueur ne travaille plus à chaque image.
 ##
 ## Le casque demande 72 images par seconde : le cœur principal du processeur a 13,9 ms pour faire tous les
@@ -29,6 +30,7 @@ extends Node
 ## l'heure, les compagnons, l'arène…) : un habitant au ralenti a seulement son mode de calcul sur « arrêté »,
 ## et la veille le lui rend.
 
+const LOURD_V240 := preload("res://scripts/lourd_v240.gd")
 const PERIODE := 0.5                    # s : un habitant au ralenti est visité tous les 0,5 s
 const PERIODE_LOIN := 2.0               # s : et tous les 2 s s'il est très loin
 const TRES_LOIN := 300.0                # m au-delà de sa distance de veille
@@ -294,6 +296,13 @@ func _chez_lui(npc: Node) -> bool:
 
 
 func _process(delta: float) -> void:
+	# V240 : le chrono de la tâche (lu par la sonde du casque ; il ne change rien)
+	var t240: int = LOURD_V240.t0()
+	_process_corps_v240(delta)
+	LOURD_V240.note("veille", t240)
+
+
+func _process_corps_v240(delta: float) -> void:
 	if main == null or not actif:
 		return
 	var npcs: Array = main.npcs_v31

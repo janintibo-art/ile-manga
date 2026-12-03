@@ -1,4 +1,5 @@
 extends Node
+
 ## V215 : ne pas dessiner ce qu'on ne peut pas voir.
 ##
 ## Le moteur ne dessine déjà pas ce qui est hors du champ de vision ; mais ce qui est dans le champ et caché
@@ -15,6 +16,7 @@ extends Node
 ## On ne touche pas à « visible » (le jeu s'en sert : les lampes la nuit, la foule selon l'heure…) : l'objet
 ## passe sur un calque de rendu vide, et retrouve le sien ensuite.
 
+const LOURD_V240 := preload("res://scripts/lourd_v240.gd")
 const RACINES_SOUS := -12.0             # m : en dessous, on est (ou on tombe) sous terre
 const RACINES_PRES := 700.0             # m : autour de la clairière de l'Arbre-Mère
 const DISQUE_SOUS := 4.0                # m : le disque est pris à cette profondeur sous le niveau de l'île
@@ -278,6 +280,13 @@ func controler(e: Vector3, n: int) -> void:
 
 
 func _process(delta: float) -> void:
+	# V240 : le chrono de la tâche (lu par la sonde du casque ; il ne change rien)
+	var t240: int = LOURD_V240.t0()
+	_process_corps_v240(delta)
+	LOURD_V240.note("cache", t240)
+
+
+func _process_corps_v240(delta: float) -> void:
 	if main == null:
 		return
 	if not pret:

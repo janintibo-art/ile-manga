@@ -1,4 +1,5 @@
 extends Node
+
 ## V211 : le détail qui s'allège avec la distance, progressivement.
 ## Les grands maillages fabriqués par le jeu (le sol des îles, les villes, les falaises…) n'avaient
 ## qu'une seule version : une île à 2 km était dessinée triangle pour triangle comme si l'on
@@ -9,6 +10,7 @@ extends Node
 ## voir. Le calcul se fait à part (un fil de travail), après le chargement, sans bloquer le jeu :
 ## les maillages reçoivent leurs paliers au fur et à mesure, dans la minute qui suit.
 
+const LOURD_V240 := preload("res://scripts/lourd_v240.gd")
 const MINI_TRIANGLES: int = 1500          # en dessous, ça ne vaut pas la peine
 const ANGLE_FUSION: float = 25.0
 const ANGLE_COUPE: float = 60.0
@@ -178,6 +180,13 @@ func _travail() -> void:
 
 
 func _process(_delta: float) -> void:
+	# V240 : le chrono de la tâche (lu par la sonde du casque ; il ne change rien)
+	var t240: int = LOURD_V240.t0()
+	_process_corps_v240(_delta)
+	LOURD_V240.note("allege_loin", t240)
+
+
+func _process_corps_v240(_delta: float) -> void:
 	if fini or _fil == null:
 		return
 	var t0: int = Time.get_ticks_usec()

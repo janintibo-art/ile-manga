@@ -8,7 +8,9 @@ sonde (tests/memoire/outils/sonde_vr_ecoute.gd) et dit qui freine : la carte gra
   processeur, triangles, appels de dessin ;
 - la part des secondes où la carte dépasse le temps du casque (« la carte freine ») ;
 - les endroits les plus lourds (par carré de 250 m, Ysmara à part) : où la carte met le plus de temps ;
-- les moments de crise : les secondes à moins de la moitié des images voulues.
+- les moments de crise : les secondes à moins de la moitié des images voulues ;
+- V240 : les à-coups (lignes ACCOUP) : combien, leur cause (processeur, physique, ni l'un ni l'autre), les
+  tâches lourdes qui tournaient, les endroits ; et les grands moments (lignes MOMENT).
 """
 import re
 import statistics
@@ -18,6 +20,62 @@ L = re.compile(r"^ECOUTE (\d+) s : (\d+) i/s \(pire image ([\d.]+) ms\) ; travai
 G = re.compile(r"carte graphique ([\d.]+) ms, rendu préparé ([\d.]+) ms, budget ([\d.]+) ms : ([a-zé ]+)")
 P = re.compile(r"pos \((-?\d+), (-?\d+), (-?\d+)\)")
 F = re.compile(r"fluidité ([a-zéè ]+?)( ;|$)")
+A = re.compile(r"^ACCOUP (\d+) s : image de ([\d.]+) ms ; calculs ([\d.]+) ms, physique ([\d.]+) ms ; cause : (.*?) ; tâches lourdes : (.*?) ; pos")
+AT = re.compile(r"^ACCOUP encore (\d+) autres")
+TA = re.compile(r"([a-z_]+) ([\d.]+) ms")
+
+
+def accoups(chemin, lieu_de):
+    acc = []
+    tus = 0
+    moments = []
+    for t in open(chemin, encoding="utf-8", errors="replace"):
+        t = t.strip()
+        m = A.search(t)
+        if m:
+            p = P.search(t)
+            acc.append({"s": int(m.group(1)), "ms": float(m.group(2)), "calc": float(m.group(3)), "phys": float(m.group(4)),
+                        "cause": m.group(5), "taches": m.group(6), "pos": tuple(int(v) for v in p.groups()) if p else (0, 0, 0)})
+            continue
+        m = AT.search(t)
+        if m:
+            tus += int(m.group(1))
+            continue
+        if t.startswith("MOMENT "):
+            moments.append(t[7:])
+    if not acc:
+        print("\n(pas de ligne ACCOUP : sonde d'avant la V240)")
+        return
+    print("\nÀ-coups (images de plus d'une fois et demie le temps du casque) : %d détaillés, %d de plus non détaillés" % (len(acc), tus))
+    causes = {}
+    for a in acc:
+        causes[a["cause"]] = causes.get(a["cause"], 0) + 1
+    for c, nb in sorted(causes.items(), key=lambda x: -x[1]):
+        print("  %4d  %s" % (nb, c))
+    taches = {}
+    for a in acc:
+        for nom, ms in TA.findall(a["taches"]):
+            v = taches.setdefault(nom, [0, 0.0])
+            v[0] += 1
+            v[1] = max(v[1], float(ms))
+    if taches:
+        print("Tâches lourdes présentes pendant un à-coup :")
+        for nom, (nb, pire) in sorted(taches.items(), key=lambda x: -x[1][0]):
+            print("  %-18s %4d fois (pire %.1f ms)" % (nom, nb, pire))
+    zones = {}
+    for a in acc:
+        zones[lieu_de(*a["pos"])] = zones.get(lieu_de(*a["pos"]), 0) + 1
+    print("Où :")
+    for z, nb in sorted(zones.items(), key=lambda x: -x[1])[:8]:
+        print("  %4d  %s" % (nb, z))
+    pires = sorted(acc, key=lambda a: -a["ms"])[:8]
+    print("Les pires :")
+    for a in pires:
+        print("  %4d s : %.0f ms (calculs %.1f, physique %.1f) %s ; %s" % (a["s"], a["ms"], a["calc"], a["phys"], a["taches"], lieu_de(*a["pos"])))
+    if moments:
+        print("Grands moments :")
+        for m in moments:
+            print("  " + m)
 
 
 def lieu(x, y, z):
@@ -79,6 +137,7 @@ def main():
     print("\nMoments de crise (moins de la moitié des images) : %d s" % len(crises))
     for l in crises[:10]:
         print("  %4d s : %d i/s, pire image %.0f ms, processeur %.1f ms, carte %s, %s" % (l["s"], l["ips"], l["pire"], l["cpu"], ("%.1f ms" % l["gpu"]) if l["gpu"] is not None else "?", lieu(*l["pos"])))
+    accoups(sys.argv[1], lieu)
     if "--csv" in sys.argv:
         out = sys.argv[sys.argv.index("--csv") + 1]
         with open(out, "w", encoding="utf-8") as f:

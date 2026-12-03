@@ -117,7 +117,11 @@ func _serie() -> void:
 	# --- loin de tout : les bêtes s'en vont
 	pc_body.global_position = Vector3(0, 60, -900)
 	F._tick = 0.0
-	await _att(0.3)
+	# (V240 : on attend que la faune repasse, au plus 3 s ; sous charge, une seule image pouvait durer 0,3 s)
+	for k240 in range(30):
+		await _att(0.1)
+		if F.betes.is_empty():
+			break
 	_ok(F.betes.is_empty(), "loin de tout : %d bête(s)" % F.betes.size())
 	# --- l'île du village : paisible (crabes et mouettes seulement)
 	testeur_v78._faune_v132("village")

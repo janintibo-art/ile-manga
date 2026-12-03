@@ -1610,10 +1610,26 @@ func vr_spin() -> void:
 
 
 ## V63 (VR) : à chaque image : la riposte et le second souffle s'écoulent.
+## V240 : et l'endurance remonte. Avant, elle ne remontait que dans le pas du héros sur PC (_regen, jamais appelé
+## dans le casque) : une fois à bout de souffle en courant (ou après des coups chargés), on ne pouvait plus
+## jamais courir dans le casque. Elle remonte quand on ne court pas et qu'on a les pieds au sol, au même rythme
+## que sur PC.
 func vr_tick(delta: float) -> void:
 	_counter_t = maxf(_counter_t - delta, 0.0)
 	_souffle_cd = maxf(_souffle_cd - delta, 0.0)
 	_vr_charge_cd = maxf(_vr_charge_cd - delta, 0.0)
+	vr_regen(delta)
+
+
+func vr_regen(delta: float) -> void:
+	if main == null:
+		return
+	var vb: Variant = main.get("vr_body")
+	var au_sol: bool = vb is CharacterBody3D and (vb as CharacterBody3D).is_on_floor()
+	if au_sol and not bool(main.get("course_v199")):
+		stamina = minf(stamina + 0.26 * maxf(STAMINA_MAX, 10.0) * (1.0 + 0.08 * agilite) * delta, STAMINA_MAX)
+	if stamina_lock and stamina >= STAMINA_MAX * 0.35:
+		stamina_lock = false
 
 
 ## V63 (VR) : coup très rapide avec le talent Coup chargé : dégâts multipliés (une fois par

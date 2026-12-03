@@ -13,6 +13,10 @@ extends Node
 ## l'image, rien d'autre ne change. Elle la lit une fois par seconde (lire le rendu fait attendre le jeu un
 ## instant : une fois par seconde, pas à chaque image). Le verdict de la seconde : « la carte freine » quand
 ## elle dépasse le temps du casque. tests/outils/lire_ecoute.py fait le bilan d'une séance.
+## V240 (la chasse aux à-coups) : chaque image en retard (plus d'une fois et demie le temps du casque) a sa
+## ligne « ACCOUP » : sa durée, le travail du processeur pour cette image (calculs, physique), les tâches
+## lourdes qui tournaient (les chronos de pcvr/scripts/lourd_v240.gd), l'endroit. Et les grands moments
+## (« MOMENT » : notre monde qui s'endort ou se réveille, avec leur durée). Toujours rien de changé.
 
 const DUREE_MS := 2400000
 
@@ -31,6 +35,12 @@ var _physique_pire := 0.0
 var _pas := 0
 var _vp_rid: RID
 var _budget := 1000.0 / 72.0
+var _der_calculs := 0.0
+var _der_physique := 0.0
+var _der_image := 0
+var _accoups := 0
+var _accoups_tus := 0
+var _lourd: Script = null
 
 
 func _ready() -> void:
@@ -41,6 +51,8 @@ func _ready() -> void:
 	get_tree().physics_frame.connect(_un_pas)
 	get_tree().process_frame.connect(_debut_calculs)
 	_vp_rid = get_tree().root.get_viewport_rid()
+	if ResourceLoader.exists("res://scripts/lourd_v240.gd"):
+		_lourd = load("res://scripts/lourd_v240.gd")
 	RenderingServer.viewport_set_measure_render_time(_vp_rid, true)
 	print("ECOUTE sonde prête (elle ne change rien) ; %d cœurs ; préparation de l'image sur un second cœur : %s" % [
 		OS.get_processor_count(), str(not RenderingServer.is_on_render_thread())])
@@ -76,6 +88,27 @@ func _clore() -> void:
 	_travail_pire = maxf(_travail_pire, calculs + physique)
 	_physique += physique
 	_physique_pire = maxf(_physique_pire, physique)
+	_der_calculs = calculs
+	_der_physique = physique
+	_der_image = Engine.get_process_frames() - 1
+
+
+## V240 : une image en retard. Le travail du processeur qu'on connaît est celui de l'image qui vient de finir.
+func _accoup(ms: float) -> void:
+	_accoups += 1
+	if _accoups > 4:
+		_accoups_tus += 1
+		return
+	var travail: float = _der_calculs + _der_physique
+	var cause: String = "le processeur" if travail > _budget else ("la physique" if _der_physique > _budget * 0.5 else "ni les calculs ni la physique (carte, casque ou chargement)")
+	var taches: String = ""
+	if _lourd != null:
+		taches = str(_lourd.call("de_l_image", _der_image))
+	var cam: Camera3D = get_tree().root.get_camera_3d()
+	var pos: Vector3 = cam.global_position if cam != null else Vector3.ZERO
+	print("ACCOUP %d s : image de %.1f ms ; calculs %.1f ms, physique %.1f ms ; cause : %s ; tâches lourdes : %s ; pos (%d, %d, %d)" % [
+		(Time.get_ticks_msec() - _t0) / 1000, ms, _der_calculs, _der_physique, cause, taches if taches != "" else "aucune",
+		int(pos.x), int(pos.y), int(pos.z)])
 
 
 func _process(delta: float) -> void:
@@ -83,6 +116,8 @@ func _process(delta: float) -> void:
 	_t += delta
 	_n += 1
 	_pire = maxf(_pire, delta)
+	if delta * 1000.0 > _budget * 1.5:
+		_accoup(delta * 1000.0)
 	if _t < 1.0:
 		return
 	var cam: Camera3D = get_tree().root.get_camera_3d()
@@ -121,6 +156,13 @@ func _process(delta: float) -> void:
 		(Time.get_ticks_msec() - _t0) / 1000, _n, _pire * 1000.0, _travail / im, _travail_pire, _physique / im, _physique_pire, _pas,
 		int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)),
 		int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000), veille, int(pos.x), int(pos.y), int(pos.z)])
+	if _accoups_tus > 0:
+		print("ACCOUP encore %d autres images en retard cette seconde" % _accoups_tus)
+	_accoups = 0
+	_accoups_tus = 0
+	if _lourd != null:
+		for m in (_lourd.call("prendre_evenements") as PackedStringArray):
+			print("MOMENT %d s : %s" % [(Time.get_ticks_msec() - _t0) / 1000, m])
 	_t = 0.0
 	_n = 0
 	_pire = 0.0

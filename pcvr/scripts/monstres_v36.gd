@@ -1,4 +1,5 @@
 extends Node3D
+
 ## V36 : les monstres du Temple englouti (galerie sous la mer).
 ## Ils apparaissent quand on descend dans le temple et reviennent à chaque nouvelle descente.
 ## Les deux gardiens de corail de la salle aux colonnes tiennent la grille : quand ils
@@ -6,6 +7,7 @@ extends Node3D
 ## Au PC, les coups font perdre des cœurs (F pour parer, Ctrl pour rouler). En VR aussi :
 ## des cœurs s'affichent au poignet gauche sous terre, et l'écran rougit quand on est touché.
 
+const LOURD_V240 := preload("res://scripts/lourd_v240.gd")
 const MonsterScript = preload("res://scripts/monstre_v36.gd")
 const Monster63 = preload("res://scripts/monstre_v63.gd")
 const Monster68 = preload("res://scripts/monstre_v68.gd")
@@ -413,6 +415,13 @@ var _prune_t: float = 0.0
 
 
 func _process(delta: float) -> void:
+	# V240 : le chrono de la tâche (lu par la sonde du casque ; il ne change rien)
+	var t240: int = LOURD_V240.t0()
+	_process_corps_v240(delta)
+	LOURD_V240.note("monstres", t240)
+
+
+func _process_corps_v240(delta: float) -> void:
 	if main == null or donjon == null:
 		return
 	# V72 : on oublie les monstres disparus (sinon la liste grossit pendant des heures de jeu)
