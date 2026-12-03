@@ -40,6 +40,12 @@ a{color:var(--ciel)}
 .btn.ciel{background:linear-gradient(180deg,#8fe2ff,var(--ciel));color:#06324a;box-shadow:0 6px 0 #1f7fa8,0 10px 24px rgba(0,0,0,.4)}
 .btn.lien{border-color:var(--bord);color:var(--texte);background:rgba(13,23,36,.6)}
 .btn small{display:block;font-weight:600;font-size:12px;opacity:.8}
+.btn.coeur{background:linear-gradient(180deg,#ff9bb8,#e0557f);color:#3d0717;box-shadow:0 6px 0 #9c2c4f,0 10px 24px rgba(0,0,0,.4)}
+#soutenir{text-align:center}
+#soutenir .wrap{max-width:760px}
+#soutenir p{color:var(--doux);font-size:18px;line-height:1.6;margin:0 auto 22px}
+.lien-soutien{display:inline-block;margin-top:12px;color:var(--or2);font-weight:700;text-decoration:none}
+.lien-soutien:hover{text-decoration:underline}
 .version{margin-top:16px;color:var(--doux);font-size:14px;min-height:1.4em}
 
 /* ---------- sections ---------- */
@@ -126,6 +132,7 @@ footer img{width:56px;margin:0 auto 10px}
       <a class="btn ciel" id="dl-vr" href="https://github.com/janintibo-art/ile-manga/releases/latest">⬇ Version VR<small>Quest 3 par Link, SteamVR</small></a>
     </div>
     <p class="version" id="version">Dernière version sur la page Releases du dépôt.</p>
+    <a class="lien-soutien" href="#soutenir">❤ Soutenir le jeu</a>
   </div>
 </header>
 
@@ -319,13 +326,25 @@ footer img{width:56px;margin:0 auto 10px}
     </div>
   </div>
 </section>
+
+<section id="soutenir" style="background:var(--nuit2)">
+  <div class="wrap">
+    <h2>Soutenir le jeu</h2>
+    <p>Les Mondes de Travers est gratuit, sans publicité et le restera. Si le jeu vous plaît et que vous voulez
+    aider à le faire grandir (de nouveaux mondes, de meilleurs sons, plus de choses à faire), vous pouvez faire
+    un don, une fois ou chaque mois, par GitHub Sponsors. Merci !</p>
+    <div class="boutons">
+      <a class="btn coeur" href="https://github.com/sponsors/janintibo-art">❤ Faire un don<small>par GitHub Sponsors</small></a>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer>
   <div class="wrap">
     <img src="img/icone_192.png" alt="">
     <p>Les Mondes de Travers — jeu gratuit, fait avec Godot.</p>
-    <p><a href="https://github.com/janintibo-art/ile-manga">Code source sur GitHub</a> · <a href="https://github.com/janintibo-art/ile-manga/releases">Toutes les versions</a></p>
+    <p><a href="https://github.com/janintibo-art/ile-manga">Code source sur GitHub</a> · <a href="https://github.com/janintibo-art/ile-manga/releases">Toutes les versions</a> · <a href="https://github.com/sponsors/janintibo-art">Faire un don</a></p>
   </div>
 </footer>
 
