@@ -19,6 +19,7 @@
 | V238 | le Premier Palier du Gouffre (le premier donjon : la Corniche, la Galerie des Lampes, la Porte des Échos, le Pont, la Sentinelle, la plaque), les monstres d'Ysmara enfin éveillés |
 | V239 | dans le casque : l'ombrage des recoins coupé en « optimisée » et « priorité fluidité » (choix de l'auteur, au lancement) ; l'affiche dans l'écran de chargement, dans une salle sombre ; une vraie vue d'Ysmara la nuit dans l'éclair du saut ; l'outil photo va sur Ysmara |
 | V240 | dans le casque, le souffle revient (avant : une fois à bout, plus jamais de course) ; la chasse aux à-coups : chaque image en retard notée par la sonde avec sa cause et les tâches lourdes qui tournaient (`pcvr/scripts/lourd_v240.gd`), la durée de l'endormissement et du réveil de notre monde |
+| V241 | les sons, premier lot : les cris des bêtes (calculés avant, des notes trop pures) refaits avec une vraie voix ; l'atelier des sons (`tests/outils/sons/`) ; les enregistrements (pas, coups, objets) gardés |
 
 ## Le grand chantier en cours : les aventuriers d'Ysmara
 Demande de l'auteur : un peuple d'aventuriers explorateurs, des donjons, une guilde où l'on monte une
@@ -98,3 +99,14 @@ V238 ; V239 : quatre vues d'Ysmara la nuit (l'outil photo sait y aller). Reste :
    casque (saisir, tourner, poser, lancer) ; ouvrir et fouiller (tiroirs, armoires, livres, lettres) ; des
    objets qui réagissent (chaise poussée, seau renversé, cloche, lampe, instrument) ; utiliser (s'asseoir, se
    coucher, cuisiner, boire, miroir) ; des objets qui se cassent ou prennent feu avec les sorts.
+
+### Le chantier des sons : où on en est (3 décembre)
+- Audit (`tests/outils/sons/audit.py`) : 483 familles de bruitages (1 063 fichiers), 117 familles n'ont qu'une
+  variante. Les planches de spectres (`tests/outils/sons/planche.py`) montrent des sons trop « purs » : pas sur
+  pierre = un bourdon grave, bêtes = des harmoniques parfaites et régulières (pigeon, chat, mouette).
+- L'atelier (`tests/outils/sons/synth.py`) : bruits, filtres, synthèse modale (bois, pierre, métal, verre),
+  grains, bulles, voix à formants avec gigue, pièce, écriture .ogg.
+- Premier essai : les pas (`tests/outils/sons/pas.py`, talon puis pointe, huit variantes, au même niveau que les
+  anciens). ERREUR corrigée : pas, coups, objets étaient de vrais enregistrements (CREDITS.txt) ; rendus. Seules les
+  bêtes calculées sont refaites en V241. L'auteur a donné carte blanche et testera dans
+  le jeu ce week-end (notes de retouches). Page de comparaison : « Banc d'écoute des pas » (artefact).

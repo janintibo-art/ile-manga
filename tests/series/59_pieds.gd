@@ -143,3 +143,21 @@ func _serie() -> void:
 		["v28/slash3", [0.16, 0.22, 0.27]], ["v28/plonge_frappe", [0.0, 0.22]], ["v28/block", [0.0]], ["v28/pickup", [0.32, 0.45]],
 		["v28/creuser", [0.25, 0.55, 0.85]], ["v28/land", [0.0]], ["Talk_with_Right_Hand_Open", [1.2, 2.6]]])
 	lieu.queue_free()
+	# V241 : les cris des bêtes refaits (une vraie voix : source glottique, formants qui bougent) : le gestionnaire
+	# des bruitages trouve toutes les variantes, et elles se jouent.
+	var sfx241: Node = get("sfx_v50")
+	_ok(sfx241 != null, "le gestionnaire des bruitages existe")
+	if sfx241 != null:
+		var attendus241: Dictionary = {"mouette_cri": 5, "pigeon": 5, "corbeau_croasse": 4, "poule_caquette": 4, "canard_cancan": 4,
+			"chat": 4, "aboiement_petit": 4, "mouton_bele": 4, "groin": 4, "loup_hurle": 3, "cheval_hennit": 3, "rat_couine": 3}
+		var manque241: PackedStringArray = []
+		for nom241 in attendus241:
+			sfx241.variants.erase(nom241)
+			var l241: Array = sfx241.call("_variants", str(nom241))
+			if l241.size() < int(attendus241[nom241]):
+				manque241.append("%s (%d)" % [str(nom241), l241.size()])
+		_ok(manque241.is_empty(), "toutes les variantes des cris refaits sont là %s" % str(manque241))
+		var st241: AudioStream = (sfx241.call("_variants", "pigeon") as Array)[0]
+		_ok(st241 is AudioStreamOggVorbis and st241.get_length() > 0.5 and st241.get_length() < 3.0, "un roucoulement de pigeon dure une à deux secondes (%.2f s)" % (st241.get_length() if st241 != null else -1.0))
+		sfx241.call("play", "pigeon", Vector3(0, 10, 0))
+		_ok(str(sfx241.get("last_played")) == "pigeon", "un pigeon roucoule")

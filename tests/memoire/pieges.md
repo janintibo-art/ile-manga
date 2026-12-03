@@ -116,3 +116,8 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
 - (V240) `_note` prend (condition, texte) : un mauvais appel fait une erreur d'analyse de main.gd et Godot
   reste bloqué jusqu'à la garde : l'arrêter par son numéro.
 - (V240) 50_faune_iles « loin de tout » attendait 0,3 s : sous charge, une image dure plus et la faune n'était pas repassée. Attendre la condition (au plus 3 s), pas un temps fixe.
+- (V241) De nouveaux fichiers (sons, images) ne sont pas connus de la copie de test tant qu'ils ne sont pas importés : `cd /root/t38 && flock /tmp/godot77.lock ~/gd/godot --headless --path pcvr --import` (30 s). Dans le jeu livré, la construction sur GitHub les importe.
+- (V241, coûteux) Avant de refaire un son : lire `www/assets/sons/CREDITS.txt` et le script d'origine
+  (`pcvr/tools/generate_*.py`). Beaucoup de bruitages (pas, coups, portes, coffres, objets ramassés, des chats et des
+  chiens) sont de vrais enregistrements CC0 ; un spectre « qui sonne » (une pierre, une plaque) n'est pas forcément
+  synthétique. J'avais remplacé 33 familles enregistrées par du calcul : rendues.

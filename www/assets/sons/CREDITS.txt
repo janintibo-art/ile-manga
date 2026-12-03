@@ -334,3 +334,11 @@ L'Île Crayonnée (V99) —
 Musique : composition originale (CC0), partition dans pcvr/tools/compose_musique_v99.py (célesta calculé,
 harpe, pizzicati, flûte et glockenspiel de VSCO-2 CE, CC0) :
   musique/crayonnee.ogg (« La Page Blanche », une petite valse de boîte à musique).
+
+Les cris des bêtes refaits (V241) — synthétisés (domaine public, CC0), dans tests/outils/sons/betes.py (atelier
+tests/outils/sons/synth.py : une voix vivante, source glottique avec gigue, chatoiement, rugosité et vibrato, dans
+des formants qui bougent). Ils remplacent des cris déjà synthétisés (V75, V76, V132 à V140) :
+  sfx/mouette_cri, pigeon, corbeau_croasse, hibou_hulule, effraie_cri, poule_caquette, coq_chante, canard_cancan,
+      caneton_piaille, perroquet, macareux_grogne, heron_croasse, chat, ronron, chat_crache, aboiement_petit,
+      molosse_jappe, mouton_bele, bouc_belement, aurochs_meugle, cheval_hennit, groin, grouik, sanglier_grogne,
+      ours_rugit, loup_hurle, renard_glapit, cerf_brame, rat_couine, couinement_rat ; ponctuels/mouette_1..3
