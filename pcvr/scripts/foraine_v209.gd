@@ -47,6 +47,7 @@ var lampions := {"portiques": 0, "lampions": 0}   # V214
 var _registered: bool = false
 var _built: bool = false
 var _bras_t: float = 0.0
+var forains: Node3D                     # V243 : les forains du parc (forains_v243.gd)
 
 
 func setup(main_node: Node) -> void:
@@ -121,6 +122,17 @@ func build_town() -> void:
 	_guirlandes()
 	_embarquements()
 	_actions()
+	# V243 : les forains (leurs chemins, leurs lieux ; ils naissent avec les autres habitants)
+	forains = load("res://scripts/forains_v243.gd").new()
+	forains.name = "Forains_v243"
+	add_child(forains)
+	forains.setup(self)
+
+
+## V243 : les forains naissent (après la construction, avec les habitants des autres îles)
+func spawn_npcs() -> void:
+	if forains != null:
+		forains.spawn_npcs()
 
 
 func _etiquette(texte: String, at: Vector3, face: Vector3, taille: float, couleur: Color) -> Label3D:

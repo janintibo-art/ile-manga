@@ -4432,6 +4432,9 @@ func _spawn_azur_v56() -> void:
 	# V146 : les habitants de Pile-ou-Face
 	if perchee_v146 != null and perchee_v146.ile != null:
 		perchee_v146.spawn_npcs()
+	# V243 : les forains du Parc du Volcan (l'Île Foraine)
+	if foraine_v209 != null and foraine_v209.ile != null:
+		foraine_v209.spawn_npcs()
 
 
 ## V56 : après une nuit à l'hôtel : tous les cœurs, et on sauvegarde.

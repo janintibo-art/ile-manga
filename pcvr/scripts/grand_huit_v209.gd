@@ -5,6 +5,11 @@ extends Node3D
 ## tourne tout seul ; quand il est à quai, on monte au premier rang.
 ## En réalité virtuelle, on est assis dans le wagon : le monde penche et se retourne avec lui
 ## (« toutes les sensations »), ou bien l'horizon reste droit (« en douceur »).
+## V243 : trois trains sur la voie (avant : un seul ; on attendait jusqu'à deux minutes et demie). Chacun
+## part du quai quand celui de devant est assez loin ; aux freins et au quai, un train s'arrête derrière
+## celui qui attend devant lui, puis avance au pas sur les pneus. Le train « principal » (celui où l'on est
+## assis, sinon celui qui est à quai, sinon le prochain à arriver) garde les anciens noms : pos, vitesse,
+## etat, attente, wagons, vmax_tour.
 
 const Trace = preload("res://scripts/grand_huit_trace_v209.gd")
 const Kit = preload("res://scripts/foraine_kit_v209.gd")
@@ -17,21 +22,51 @@ const OEIL := Vector3(-0.34, 1.3, -0.3)  # les yeux du passager du premier rang 
 const ATTENTE: float = 22.0               # le train reste à quai (s)
 const DEPART: float = 4.0                 # après qu'on est monté
 const PRES: float = 520.0                 # le train ne tourne que si on est sur l'île ou tout près
+const RAMES: int = 3                      # V243 : les trains sur la voie
+const ESPACE: float = 150.0               # V243 : un train ne part que si celui de devant est à plus de 150 m
+const SECURITE: float = 10.0              # V243 : aux freins et au quai, l'écart gardé derrière le train de devant
+
+
+## V243 : un train (ses wagons et sa marche)
+class Rame:
+	var pos: float = 0.0
+	var vitesse: float = 0.0
+	var etat: String = "quai"
+	var attente: float = 8.0
+	var vmax_tour: float = 0.0
+	var g: float = 1.0
+	var wagons: Array = []
+
 
 var main: Node
 var ile: Node3D
 var d: Dictionary
 var n: int = 0
-var pos: float = 0.0                      # le nez du train, en mètres le long de la voie
-var vitesse: float = 0.0
-var etat: String = "quai"                 # quai, marche
-var attente: float = 8.0
+var rames: Array = []                     # V243 : les trains (Rame)
+var _bord: int = -1                       # V243 : le train où l'on est assis
+var pos: float:                           # le nez du train principal, en mètres le long de la voie
+	get: return _p().pos
+	set(v): _p().pos = v
+var vitesse: float:
+	get: return _p().vitesse
+	set(v): _p().vitesse = v
+var etat: String:                         # quai, marche
+	get: return _p().etat
+	set(v): _p().etat = v
+var attente: float:
+	get: return _p().attente
+	set(v): _p().attente = v
+var vmax_tour: float:
+	get: return _p().vmax_tour
+	set(v): _p().vmax_tour = v
+var g_ressenti: float:
+	get: return _p().g
+	set(v): _p().g = v
+var wagons: Array:
+	get: return _p().wagons
 var a_bord: bool = false
 var doux: bool = false
 var tours: int = 0                        # les tours faits par le joueur
-var vmax_tour: float = 0.0
-var g_ressenti: float = 1.0
-var wagons: Array = []
 var quai_pos := Vector3.ZERO              # où l'on se tient pour monter
 var quai_face := Vector3.FORWARD
 var supports: int = 0
@@ -52,7 +87,7 @@ func setup(main_node: Node, ile_node: Node3D) -> void:
 	ile = ile_node
 	d = Trace.tracer()
 	n = int(d["n"])
-	pos = float(int(d["arret"])) * float(d["pas"])
+	_rames_v243()
 	_cols = GK.Cols.new(self, "Grand_huit_cols_v209")
 	_voie()
 	_soutiens()
@@ -265,9 +300,14 @@ func _passerelle() -> void:
 # =================================================================== le train
 
 func _train() -> void:
+	for r in range(rames.size()):
+		_un_train(rames[r], r)
+
+
+func _un_train(rame: Rame, r: int) -> void:
 	for k in range(WAGONS):
 		var w := Node3D.new()
-		w.name = "Wagon_%d_v209" % k
+		w.name = "Wagon_%d_v209" % k if r == 0 else "Wagon_%d_%d_v243" % [r, k]
 		add_child(w)
 		var b := Kit.Lot.new()
 		# le châssis, les flancs
@@ -301,12 +341,70 @@ func _train() -> void:
 			for sg3 in [-0.66, 0.0, 0.66]:
 				b.tube("jaune", Vector3(sg3, 0.84, z - 0.18), Vector3(sg3, 0.42, z - 0.5), 0.03, 6)
 		b.commit(w, "Wagon_corps", true, 700.0)
-		wagons.append(w)
+		rame.wagons.append(w)
 
 
 func _placer_wagons() -> void:
-	for k in range(wagons.size()):
-		(wagons[k] as Node3D).global_transform = repere(pos - 1.6 - k * (WAGON_L + 0.35))
+	for r in rames:
+		var rame: Rame = r
+		for k in range(rame.wagons.size()):
+			(rame.wagons[k] as Node3D).global_transform = repere(rame.pos - 1.6 - k * (WAGON_L + 0.35))
+
+
+## V243 : les trains au départ : le premier à quai, les autres répartis sur la voie, à la vitesse du tracé.
+func _rames_v243() -> void:
+	var arret: float = float(int(d["arret"])) * float(d["pas"])
+	var long: float = float(d["longueur"])
+	var vref: PackedFloat32Array = d["v"]
+	for r in range(RAMES):
+		var rame := Rame.new()
+		rame.pos = fposmod(arret + long * float(r) / float(RAMES), long)
+		if r > 0:
+			rame.etat = "marche"
+			rame.vitesse = float(vref[int(_idx(rame.pos))])
+		rames.append(rame)
+
+
+## V243 : le train principal : celui où l'on est assis, sinon celui qui est à quai, sinon le prochain à arriver.
+func _p() -> Rame:
+	if rames.is_empty():
+		return Rame.new()
+	if _bord >= 0 and _bord < rames.size():
+		return rames[_bord]
+	for r in rames:
+		if (r as Rame).etat == "quai":
+			return r
+	return rames[_prochain()]
+
+
+## Le prochain train à arriver au quai
+func _prochain() -> int:
+	var arret: float = float(int(d["arret"])) * float(d["pas"])
+	var long: float = float(d["longueur"])
+	var best: int = 0
+	var bd: float = INF
+	for k in range(rames.size()):
+		var reste: float = fposmod(arret - (rames[k] as Rame).pos, long)
+		if reste < bd:
+			bd = reste
+			best = k
+	return best
+
+
+## La longueur d'un train (du nez à l'arrière du dernier wagon)
+func longueur_train() -> float:
+	return 1.6 + WAGONS * (WAGON_L + 0.35)
+
+
+## V243 : la distance libre devant un train (de son nez à l'arrière du train qui le précède)
+func ecart_devant(rame: Rame) -> float:
+	var long: float = float(d["longueur"])
+	var best: float = INF
+	for r in rames:
+		if r == rame:
+			continue
+		best = minf(best, fposmod((r as Rame).pos - rame.pos, long) - longueur_train())
+	return best
 
 
 ## Le siège du joueur (le premier rang, à gauche) : ses yeux, dans le monde
@@ -374,15 +472,17 @@ func _sons() -> void:
 
 
 func _sons_tick(delta: float) -> void:
-	var roule: bool = etat == "marche"
+	# V243 : le roulement suit le train en marche le plus proche (celui où l'on est, s'il roule)
+	var rr: Rame = _rame_entendue()
+	var roule: bool = rr != null
 	if roule and not _roule.playing:
 		_roule.play()
 	elif not roule and _roule.playing:
 		_roule.stop()
 	if roule:
-		_roule.global_position = (wagons[0] as Node3D).global_position
-		_roule.volume_db = lerpf(-14.0, 4.0, clampf(vitesse / 30.0, 0.0, 1.0))
-		_roule.pitch_scale = lerpf(0.6, 1.5, clampf(vitesse / 32.0, 0.0, 1.0))
+		_roule.global_position = (rr.wagons[0] as Node3D).global_position
+		_roule.volume_db = lerpf(-14.0, 4.0, clampf(rr.vitesse / 30.0, 0.0, 1.0))
+		_roule.pitch_scale = lerpf(0.6, 1.5, clampf(rr.vitesse / 32.0, 0.0, 1.0))
 	var vent: bool = a_bord and etat == "marche"
 	if vent and not _vent.playing:
 		_vent.play()
@@ -393,12 +493,32 @@ func _sons_tick(delta: float) -> void:
 		_vent.volume_db = lerpf(-34.0, -3.0, sqrt(q))
 		_vent.pitch_scale = lerpf(0.7, 1.35, q)
 	# le cliquetis de la chaîne
-	if roule and Trace.zone(d, int(_idx(pos))) == "chaine":
+	if roule and Trace.zone(d, int(_idx(rr.pos))) == "chaine":
 		_clic_t -= delta
 		if _clic_t <= 0.0:
 			_clic_t = 0.42
 			if main != null and main.has_method("sfx"):
-				main.sfx("cliquet_roue", (wagons[0] as Node3D).global_position, -6.0)
+				main.sfx("cliquet_roue", (rr.wagons[0] as Node3D).global_position, -6.0)
+
+
+## V243 : le train en marche qu'on entend (celui où l'on est assis, sinon le plus proche)
+func _rame_entendue() -> Rame:
+	if a_bord and _bord >= 0:
+		return rames[_bord] if (rames[_bord] as Rame).etat == "marche" else null
+	if main == null or not main.has_method("_player_pos_v27"):
+		return null
+	var p: Vector3 = main._player_pos_v27()
+	var best: Rame = null
+	var bd: float = INF
+	for r in rames:
+		var rame: Rame = r
+		if rame.etat != "marche" or rame.vitesse < 0.5:
+			continue
+		var dd: float = (rame.wagons[0] as Node3D).global_position.distance_squared_to(p)
+		if dd < bd:
+			bd = dd
+			best = rame
+	return best
 
 
 # =================================================================== la marche
@@ -429,44 +549,61 @@ func _process(delta: float) -> void:
 
 ## Un pas de temps (les tests l'appellent aussi, pour faire un tour entier sans attendre)
 func avancer(dt: float) -> void:
-	if etat == "quai":
-		vitesse = 0.0
-		attente -= dt
-		if attente <= 0.0:
-			etat = "marche"
-			vitesse = 0.3
-			vmax_tour = 0.0
-			if a_bord and main.has_method("sfx"):
-				main.sfx("course_depart", null, -4.0)
-	else:
-		var i: int = int(_idx(pos))
-		var acc: float = Trace.acceleration(d, i, vitesse)
-		vitesse = maxf(vitesse + acc * dt, 0.0)
-		vitesse = Trace.regler(d, i, vitesse, dt)
-		var avant: float = pos
-		pos += vitesse * dt
-		vmax_tour = maxf(vmax_tour, vitesse)
-		g_ressenti = Trace.forces(d, int(_idx(pos))).x
-		# le tour est fini : le nez revient à l'arrêt du quai
-		var arret: float = float(int(d["arret"])) * float(d["pas"])
-		var long: float = float(d["longueur"])
-		if fposmod(avant - arret, long) > long * 0.5 and fposmod(pos - arret, long) < long * 0.5:
-			pos = arret
-			vitesse = 0.0
-			etat = "quai"
-			attente = ATTENTE
-			if a_bord:
-				_descendre(true)
-		_eau(dt)
+	for r in rames:
+		_avancer_rame(r, dt)
 	_placer_wagons()
 
 
-## Au ras de la mer, à pleine vitesse : une gerbe d'eau
-func _eau(dt: float) -> void:
-	_eau_t -= dt
-	if _eau_t > 0.0 or vitesse < 18.0:
+func _avancer_rame(rame: Rame, dt: float) -> void:
+	var arret: float = float(int(d["arret"])) * float(d["pas"])
+	var long: float = float(d["longueur"])
+	var la_notre: bool = a_bord and _bord >= 0 and rames[_bord] == rame
+	if rame.etat == "quai":
+		rame.vitesse = 0.0
+		rame.attente -= dt
+		# V243 : il ne part que si le train de devant est assez loin
+		if rame.attente <= 0.0 and ecart_devant(rame) > ESPACE:
+			rame.etat = "marche"
+			rame.vitesse = 0.3
+			rame.vmax_tour = 0.0
+			if la_notre and main.has_method("sfx"):
+				main.sfx("course_depart", null, -4.0)
 		return
-	var w: Vector3 = (wagons[0] as Node3D).global_position
+	var i: int = int(_idx(rame.pos))
+	var zone: String = Trace.zone(d, i)
+	# V243 : aux freins et au quai, on s'arrête derrière le train qui attend devant
+	if (zone == "freins" or zone == "quai") and ecart_devant(rame) < SECURITE:
+		rame.vitesse = 0.0
+		return
+	var acc: float = Trace.acceleration(d, i, rame.vitesse)
+	rame.vitesse = maxf(rame.vitesse + acc * dt, 0.0)
+	rame.vitesse = Trace.regler(d, i, rame.vitesse, dt)
+	# (au pas, jamais plus loin que l'écart gardé)
+	if zone == "freins" or zone == "quai":
+		rame.vitesse = minf(rame.vitesse, maxf(ecart_devant(rame) - SECURITE, 0.0) / maxf(dt, 0.001))
+	var avant: float = rame.pos
+	rame.pos += rame.vitesse * dt
+	rame.vmax_tour = maxf(rame.vmax_tour, rame.vitesse)
+	rame.g = Trace.forces(d, int(_idx(rame.pos))).x
+	# le tour est fini : le nez revient à l'arrêt du quai
+	if fposmod(avant - arret, long) > long * 0.5 and fposmod(rame.pos - arret, long) < long * 0.5:
+		rame.pos = arret
+		rame.vitesse = 0.0
+		rame.etat = "quai"
+		rame.attente = ATTENTE
+		if la_notre:
+			_descendre(true)
+	else:
+		rame.pos = fposmod(rame.pos, long)
+	_eau(rame, dt)
+
+
+## Au ras de la mer, à pleine vitesse : une gerbe d'eau
+func _eau(rame: Rame, dt: float) -> void:
+	_eau_t -= dt / float(maxi(rames.size(), 1))
+	if _eau_t > 0.0 or rame.vitesse < 18.0:
+		return
+	var w: Vector3 = (rame.wagons[0] as Node3D).global_position
 	if w.y > 3.4 or float(ile.height(w.x, w.z)) > -0.3:
 		return
 	_eau_t = 0.12
@@ -484,6 +621,7 @@ func pres_du_quai(p: Vector3) -> bool:
 func monter(en_douceur: bool) -> bool:
 	if a_bord or not a_quai():
 		return false
+	_bord = rames.find(_p())
 	a_bord = true
 	doux = en_douceur
 	attente = DEPART
@@ -510,7 +648,9 @@ static func _cap(b: Basis) -> float:
 
 ## On descend : à quai (le tour est fini) ou avant le départ
 func _descendre(fin_du_tour: bool) -> void:
+	var vmax_v243: float = vmax_tour
 	a_bord = false
+	_bord = -1
 	if _vent != null and _vent.playing:
 		_vent.stop()
 	if bool(main.get("xr_active")):
@@ -528,7 +668,7 @@ func _descendre(fin_du_tour: bool) -> void:
 		tours += 1
 		if main.has_method("sfx"):
 			main.sfx("foule_acclame", null, -8.0)
-		main._show_message_v28("Le Grand Frisson : %d km/h en bas de la grande chute, 56 m de haut, une boucle, une vrille. Tour n° %d !" % [int(round(vmax_tour * 3.6)), tours])
+		main._show_message_v28("Le Grand Frisson : %d km/h en bas de la grande chute, 56 m de haut, une boucle, une vrille. Tour n° %d !" % [int(round(vmax_v243 * 3.6)), tours])
 
 
 ## Une autre partie est chargée pendant qu'on roulait : on n'est plus à bord (sans nous déplacer).
@@ -536,6 +676,7 @@ func lacher() -> void:
 	if not a_bord:
 		return
 	a_bord = false
+	_bord = -1
 	if _vent != null and _vent.playing:
 		_vent.stop()
 	if bool(main.get("xr_active")):
@@ -561,6 +702,8 @@ func texte() -> String:
 	if not a_bord:
 		return ""
 	if a_quai():
+		if attente <= 0.0:
+			return "Départ dès que le train de devant a pris de l'avance — E : descendre"
 		return "Départ dans %d s — E : descendre" % int(ceil(maxf(attente, 0.0)))
 	return "%d km/h" % int(round(vitesse * 3.6))
 

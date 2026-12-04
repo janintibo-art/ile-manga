@@ -229,3 +229,124 @@ func _serie() -> void:
 		if str((q209 as Dictionary).get("id", "")) == "foraine":
 			quete209 = true
 	_ok(quete209, "le carnet a la quête « La fête foraine »")
+	# ------------------------------------------------------------------ V243 : trois trains, moins d'attente
+	_ok(hu209.rames.size() == 3, "trois trains sur la voie du Grand Frisson (%d)" % hu209.rames.size())
+	var long243: float = float(d209["longueur"])
+	var lt243: float = hu209.longueur_train()
+	var pire243: float = INF
+	var vide243: float = 0.0
+	var vide_max243: float = 0.0
+	var arrivees243: Dictionary = {}
+	var etats0_243: Array = []
+	for r243 in hu209.rames:
+		etats0_243.append(r243.etat)
+	var t243: float = 0.0
+	while t243 < 900.0:
+		hu209.avancer(0.05)
+		t243 += 0.05
+		var aquai243: bool = false
+		for k243 in range(hu209.rames.size()):
+			var ra243 = hu209.rames[k243]
+			if ra243.etat == "quai":
+				aquai243 = true
+				arrivees243[k243] = true
+			for rb243 in hu209.rames:
+				if rb243 != ra243:
+					pire243 = minf(pire243, fposmod(rb243.pos - ra243.pos, long243) - lt243)
+		vide243 = 0.0 if aquai243 else vide243 + 0.05
+		vide_max243 = maxf(vide_max243, vide243)
+	_ok(pire243 > 0.0, "en quinze minutes, jamais deux trains l'un dans l'autre (au plus près : %.1f m)" % pire243)
+	_ok(arrivees243.size() == 3, "les trois trains passent au quai")
+	_ok(vide_max243 < 75.0, "au plus %.0f s sans train à quai (un seul train : plus de deux minutes)" % vide_max243)
+	var vus243: int = 0
+	for r2_243 in hu209.rames:
+		for w243 in r2_243.wagons:
+			if (w243 as Node3D).is_inside_tree():
+				vus243 += 1
+	_ok(vus243 == 9, "neuf wagons en tout (%d)" % vus243)
+	await _images(2)
+	# ------------------------------------------------------------------ V243 : les forains
+	var F243: Node3D = fo209.forains
+	_ok(F243 != null and F243.habitants.size() == 9, "neuf forains au Parc du Volcan (%d)" % (F243.habitants.size() if F243 != null else -1))
+	if F243 != null and not F243.habitants.is_empty():
+		# le réseau d'allées : tout se tient, du ponton jusqu'au sommet du volcan
+		var vus243b: Dictionary = {"ponton": true}
+		var file243: Array = ["ponton"]
+		while not file243.is_empty():
+			var n243: String = str(file243.pop_back())
+			for v243 in F243.graph.get(n243, []):
+				if not vus243b.has(v243):
+					vus243b[v243] = true
+					file243.append(v243)
+		_ok(vus243b.size() == F243.points.size(), "les allées des forains se tiennent toutes : %d nœuds sur %d" % [vus243b.size(), F243.points.size()])
+		# chaque lieu de chaque agenda existe, et il est sur le sol, près d'une allée
+		var manque243: PackedStringArray = PackedStringArray()
+		for h243 in F243.habitants:
+			for a243 in h243.profile.get("agenda", []):
+				var lieux243: Array = a243[2] if a243[2] is Array else [a243[2]]
+				for l243 in lieux243:
+					if str(l243) != "maison" and not F243.spots.has(str(l243)):
+						manque243.append(str(l243))
+		_ok(manque243.is_empty(), "chaque lieu des agendas existe (%s)" % ", ".join(manque243))
+		var loin243: PackedStringArray = PackedStringArray()
+		for s243 in F243.spots:
+			var sp243: Dictionary = F243.spots[s243]
+			var pos243: Vector3 = sp243["pos"]
+			var nd243: Vector3 = F243.points[str((F243.graph[str(sp243["node"])] as Array)[0])]
+			if Vector2(pos243.x - nd243.x, pos243.z - nd243.z).length() > 16.0 or absf(pos243.y - _height_at(pos243.x, pos243.z)) > 0.3:
+				loin243.append(str(s243))
+		_ok(loin243.is_empty(), "chaque lieu est sur le sol, à moins de 16 m d'une allée (%s)" % ", ".join(loin243))
+		# des adultes, chacun son corps retouché (la peau, la tenue de gens des cavernes)
+		var MH243 = load("res://scripts/pnj/maisons_habitants_v81.gd")
+		var C64_243 = load("res://scripts/pnj/corps_v64.gd")
+		var adultes243: int = 0
+		var corps243: int = 0
+		var repl243: int = 0
+		for h2_243 in F243.habitants:
+			var cid243: String = str(h2_243.profile.get("corps", ""))
+			var role243: String = MH243.role_de(int(cid243.get_slice("_", 2)))
+			if not role243 in ["garcon", "fille"]:
+				adultes243 += 1
+			if C64_243.has_body(cid243) and h2_243.profile.has("look64") and ((h2_243.profile["look64"] as Dictionary).get("tenue", []) as Array).size() >= 3:
+				corps243 += 1
+			var rp243: Dictionary = h2_243.profile.get("repliques", {})
+			var ok243: bool = true
+			for cle243 in ["accueil", "humeur", "lui", "ile", "rumeur", "interpelle"]:
+				ok243 = ok243 and (rp243.get(cle243, []) as Array).size() >= 2
+			if ok243:
+				repl243 += 1
+		_ok(adultes243 == 9, "tous les forains sont des adultes (%d)" % adultes243)
+		_ok(corps243 == 9, "chacun a un corps et un costume (%d)" % corps243)
+		_ok(repl243 == 9, "chacun a de quoi parler (accueil, humeur, lui, l'île, les potins, interpeller) (%d)" % repl243)
+		# à 10 h, chacun à son poste ; à minuit, tout le monde est reparti
+		temps_v56.set_hour(10.5)
+		for h3_243 in F243.habitants:
+			h3_243._start_slot(h3_243._slot_now(), true)
+		await _att(1.5)
+		var ida243: Node3D = F243.by_id.get("ida_fo")
+		var bru243: Node3D = F243.by_id.get("brutus_fo")
+		_ok(ida243 != null and not bool(ida243.hidden_home) and ida243.global_position.distance_to(F243.spots["guichet"]["pos"]) < 2.5, "à 10 h 30, Ida est au guichet")
+		_ok(bru243 != null and bru243.global_position.distance_to(F243.spots["rampe_frisson"]["pos"]) < 3.0, "Brutus est au pied de la rampe du Grand Frisson")
+		var postes243: int = 0
+		for h4_243 in F243.habitants:
+			if not bool(h4_243.hidden_home):
+				postes243 += 1
+		_ok(postes243 == 9, "les neuf forains sont dans le parc (%d)" % postes243)
+		place_player_v35(fo209.guichet_pos + Vector3(0, 0.3, 0), Vector3(0, 0, -1))
+		await _att(1.0)
+		_ok(_nearest_npc_v31() == ida243, "on peut parler à Ida, au guichet")
+		_talk_v31(ida243)
+		await _att(1.0)
+		_ok(dialogue_v31.opened, "le dialogue avec Ida s'ouvre")
+		_close_dialogue_v31()
+		await _att(0.3)
+		temps_v56.set_hour(23.6)
+		for h5_243 in F243.habitants:
+			h5_243._start_slot(h5_243._slot_now(), true)
+		await _att(1.5)
+		var partis243: int = 0
+		for h6_243 in F243.habitants:
+			if bool(h6_243.hidden_home):
+				partis243 += 1
+		_ok(partis243 == 9, "à minuit, les forains sont repartis par le ponton (%d)" % partis243)
+		temps_v56.set_hour(11.0)

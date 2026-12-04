@@ -128,3 +128,7 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
   par `name.begins_with(...)` en voit un. Donner des noms distincts (`"Nom_%d" % get_child_count()`).
 - (V242) Une plainte « je n'ai pas pu faire X » au casque : suivre les positions de la sonde (`pos (…)` des
   lignes ECOUTE) pour voir où le joueur était et ce qu'il avait ; à Pile-ou-Face, il n'avait pas de parachute.
+- (V243) Un habitant « debout » se tient sur le point du graphe de son lieu, pas sur `spot.pos` (qui ne sert
+  qu'aux poses assises et à l'orientation). Chaque lieu doit avoir son propre point, relié à l'allée.
+- (V243) Une fiche d'habitant sans clé « azur » reçoit les accessoires de Barnabé (son perroquet sur l'épaule) :
+  mettre au moins `"azur": {}`.
