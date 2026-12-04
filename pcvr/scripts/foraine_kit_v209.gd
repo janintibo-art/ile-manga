@@ -113,6 +113,40 @@ static func mat(key: String) -> Material:
 			lp.emission = teinte
 			lp.emission_energy_multiplier = 0.55
 			m = lp
+		# V246 : les stands de l'allée (les jeux, la grillade, les douceurs, les lots) : des matières mates
+		"os", "oeuf", "oeuf_vert", "oeuf_bleu", "tache", "mammouth", "noir", "blanc", "rouge", "vert", "craie", "viande", "mais", "galette", "chocolat", "sorbet", "sorbet_vert", "peluche", "ammonite", "ammonite_strie", "sucre_rose":
+			var teintes: Dictionary = {"os": [0.93, 0.89, 0.78, 0.62], "oeuf": [0.9, 0.84, 0.66, 0.55], "oeuf_vert": [0.55, 0.72, 0.42, 0.5],
+				"oeuf_bleu": [0.48, 0.66, 0.82, 0.5], "tache": [0.36, 0.24, 0.14, 0.6], "mammouth": [0.44, 0.27, 0.15, 0.75],
+				"noir": [0.05, 0.05, 0.05, 0.4], "blanc": [0.97, 0.96, 0.93, 0.45], "rouge": [0.82, 0.1, 0.08, 0.4],
+				"vert": [0.25, 0.62, 0.22, 0.45], "craie": [0.13, 0.16, 0.14, 0.92], "viande": [0.52, 0.2, 0.12, 0.5],
+				"mais": [0.98, 0.78, 0.2, 0.5], "galette": [0.82, 0.6, 0.32, 0.72], "chocolat": [0.3, 0.17, 0.09, 0.32],
+				"sorbet": [0.96, 0.7, 0.42, 0.8], "sorbet_vert": [0.66, 0.86, 0.5, 0.8], "peluche": [0.55, 0.36, 0.22, 0.98],
+				"ammonite": [0.86, 0.74, 0.56, 0.42], "ammonite_strie": [0.62, 0.48, 0.32, 0.5], "sucre_rose": [1.0, 0.5, 0.72, 0.98]}
+			var tv: Array = teintes[key]
+			m = GK._flat(Color(float(tv[0]), float(tv[1]), float(tv[2])), float(tv[3]))
+		"pomme_amour":
+			m = GK._flat(Color(0.72, 0.03, 0.05), 0.08)
+		"or":
+			var o := StandardMaterial3D.new()
+			o.albedo_color = Color(1.0, 0.78, 0.25)
+			o.metallic = 0.95
+			o.roughness = 0.25
+			o.emission_enabled = true
+			o.emission = Color(0.35, 0.22, 0.02)
+			m = o
+		"braises":
+			var br := StandardMaterial3D.new()
+			br.albedo_color = Color(0.3, 0.06, 0.02)
+			br.emission_enabled = true
+			br.emission = Color(1.0, 0.32, 0.06)
+			br.emission_energy_multiplier = 2.4
+			m = br
+		"eau":
+			var eau := StandardMaterial3D.new()
+			eau.albedo_color = Color(0.12, 0.36, 0.48)
+			eau.roughness = 0.06
+			eau.metallic_specular = 0.9
+			m = eau
 		"vitre":
 			var g := StandardMaterial3D.new()
 			g.albedo_color = Color(0.6, 0.75, 0.8, 0.35)

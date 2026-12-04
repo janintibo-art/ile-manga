@@ -137,3 +137,7 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
   `_process_modification_with_delta(0.0)` à la main juste après avoir posé les os.
 - (V244) Les maillages de corps_v64 sont liés aux os mi-bras (LeftArmDemi64, RightArmDemi64) : un maillage
   posé sur un autre squelette (cache de monstre_v121) demande `Corps.ajouter_demi(skel)` d'abord.
+
+- V246 : une partie à un stand passe par `foraine_v209.riding()` / `ride_prompt()` / `ride_interact()` (E et la gâchette avant les habitants, sans toucher main) ; tout ce qui teste « riding » (compagnons, déblocage) croit qu'on est sur un manège pendant la partie : voulu.
+- V246 : en essai, `_images(1)` peut durer bien moins d'1/60 s (on tourne vite) : pour attendre un vol de 0,34 s, `_att(0.05)` en boucle, pas un nombre d'images.
+- V246 : un motif de `match` ne peut pas s'étendre sur deux lignes (« Expected expression for match pattern »).

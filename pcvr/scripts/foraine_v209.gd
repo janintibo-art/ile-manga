@@ -24,7 +24,7 @@ const PRIX: int = 25                      # le billet d'entrée (en pièces), po
 const QUAI_Y: float = 5.32                # le plancher du quai du grand huit
 const PLACES := {"fo_ponton": "le ponton", "fo_entree": "le Grand Portail", "fo_quai": "le quai du Grand Frisson",
 	"fo_butte": "la Butte aux Frissons", "fo_place": "la Place du Mât", "fo_plage": "la plage", "fo_esplanade": "l'esplanade",
-	"fo_marteau": "le Marteau", "fo_chute": "la Chute", "fo_balancoire": "la Grande Balançoire"}
+	"fo_marteau": "le Marteau", "fo_chute": "la Chute", "fo_balancoire": "la Grande Balançoire", "fo_stands": "l'allée des stands"}
 
 var main: Node
 var ile: Node3D
@@ -48,6 +48,7 @@ var _registered: bool = false
 var _built: bool = false
 var _bras_t: float = 0.0
 var forains: Node3D                     # V243 : les forains du parc (forains_v243.gd)
+var stands: Node3D                      # V246 : les six stands de l'allée (stands_v246.gd)
 
 
 func setup(main_node: Node) -> void:
@@ -57,7 +58,7 @@ func setup(main_node: Node) -> void:
 
 
 func _fresh_state() -> Dictionary:
-	return {"visite": false, "billet_jour": -1, "billets": 0, "tours": 0, "doux": false, "marteau": 0, "chute": 0, "balancoire": 0}
+	return {"visite": false, "billet_jour": -1, "billets": 0, "tours": 0, "doux": false, "marteau": 0, "chute": 0, "balancoire": 0, "stands": {}}
 
 
 # =================================================================== construction
@@ -94,7 +95,11 @@ func build_town() -> void:
 	_clotures()
 	_gare()
 	_place()
-	_baraques()
+	# V246 : les stands de l'allée (avant : six huttes fermées, _baraques)
+	stands = load("res://scripts/stands_v246.gd").new()
+	stands.name = "Stands_v246"
+	add_child(stands)
+	stands.setup(self)
 	huit = Huit.new()
 	huit.name = "Grand_huit_v209"
 	add_child(huit)
@@ -385,47 +390,6 @@ func _fanions(b: Kit.Lot, a: Vector3, c: Vector3, nb: int, couleurs: Array, flec
 		prec = p
 
 
-## Les baraques de l'allée (fermées pour l'instant : les stands ouvriront plus tard). V217 : le Parc du
-## Volcan est au temps des dinosaures : des huttes, des peaux tendues, des poteaux de bois, un toit de chaume
-## (avant : des toiles rayées de cirque, rouge, bleu, jaune et blanc).
-func _baraques() -> void:
-	var b := Kit.Lot.new()
-	var toiles: Array = [["peau_claire", "peau_sombre"], ["peau_sombre", "peau_claire"]]
-	var k: int = 0
-	for spot in [[-128.0, 9.0], [-112.0, 9.0], [-128.0, 31.0], [-112.0, 31.0], [-56.0, 9.0], [-40.0, 9.0]]:
-		var x: float = spot[0]
-		var z: float = spot[1]
-		var y0: float = ile.height_l(x, z)
-		var vers: float = 1.0 if z < 20.0 else -1.0          # la façade regarde l'allée
-		var t: Array = toiles[k % toiles.size()]
-		# le comptoir, les montants
-		b.box("planches", Transform3D(Basis(), _a(x, y0 + 0.5, z + vers * 2.0)), Vector3(5.6, 1.0, 0.3))
-		for cx in [-2.8, 2.8]:
-			for cz in [-2.0, 2.0]:
-				b.cyl("planches", Transform3D(Basis(), _a(x + cx, y0 - 0.1, z + cz)), 0.12, 0.1, 3.05, 7)
-		# le fond et les côtés de toile, le rideau baissé sur la façade
-		b.box(str(t[1]), Transform3D(Basis(), _a(x, y0 + 1.4, z - vers * 2.0)), Vector3(5.6, 2.8, 0.04))
-		for cx2 in [-2.8, 2.8]:
-			b.box(str(t[1]), Transform3D(Basis(), _a(x + cx2, y0 + 1.4, z)), Vector3(0.04, 2.8, 4.0))
-		for bande in range(8):
-			b.box(str(t[bande % 2]), Transform3D(Basis(), _a(x - 2.45 + bande * 0.7, y0 + 1.9, z + vers * 1.96)), Vector3(0.7, 1.8, 0.03))
-		# le toit pointu, rayé
-		for bande2 in range(8):
-			var a0: float = TAU * bande2 / 8.0 + PI / 8.0
-			var a1: float = TAU * (bande2 + 1) / 8.0 + PI / 8.0
-			var p0: Vector3 = _a(x + cos(a0) * 4.2, y0 + 2.75, z + sin(a0) * 3.3)
-			var p1: Vector3 = _a(x + cos(a1) * 4.2, y0 + 2.75, z + sin(a1) * 3.3)
-			var top: Vector3 = _a(x, y0 + 4.9, z)
-			var nrm: Vector3 = (p1 - p0).cross(top - p0).normalized()
-			if nrm.y < 0.0:
-				nrm = -nrm
-			b.tri("chaume", [p0, p1, top], [nrm, nrm, nrm], [Vector2(0, 0), Vector2(1, 0), Vector2(0.5, 1)])
-		b.blob("ampoule", _a(x, y0 + 5.0, z), Vector3(0.14, 0.14, 0.14), 6)
-		_cols.box_at(_a(x, y0, z), Vector3(5.6, 2.8, 4.0))
-		k += 1
-	b.commit(self, "Baraques_v209", true, 380.0)
-
-
 # =================================================================== le billet, le quai
 
 func jour() -> int:
@@ -700,24 +664,37 @@ func _actions() -> void:
 
 # =================================================================== les manèges qui nous portent
 
+## V246 : une partie à un stand passe aussi par ici (E ou la gâchette lancent, avant tout le reste)
 func riding() -> bool:
-	return _a_bord() != null
+	return _a_bord() != null or (stands != null and stands.riding())
 
 
 func ride_interact() -> void:
 	var m: Node3D = _a_bord()
 	if m != null:
 		m.descendre_avant_depart()
+	elif stands != null and stands.riding():
+		stands.action()
 
 
 func ride_prompt() -> String:
 	var m: Node3D = _a_bord()
+	if m == null and stands != null and stands.riding():
+		return stands.prompt()
 	return str(m.texte()) if m != null else ""
 
 
 func ride_safe_pos() -> Vector3:
 	var m: Node3D = _a_bord()
+	if m == null and stands != null and stands.riding():
+		return stands.safe_pos()
 	return m.lieu_sur() if m != null else respawn_point()[0]
+
+
+## V246 : après un échange avec un forain (une partie qui commence)
+func after_reply(r: Dictionary, npc: Node) -> void:
+	if stands != null:
+		stands.after_reply(r, npc)
 
 
 # =================================================================== les repères des autres
@@ -762,6 +739,8 @@ func zone_at(p: Vector3) -> String:
 		return "fo_butte"
 	if l.distance_to(IleScript.PLACE) < IleScript.PLACE_R + 6.0:
 		return "fo_place"
+	if (l.x > -134.0 and l.x < -106.0 and l.y > 4.0 and l.y < 36.0) or (l.x > -62.0 and l.x < -34.0 and l.y > 4.0 and l.y < 24.0):
+		return "fo_stands"
 	if ile.coast_q(l.x, l.y) > 0.9:
 		return "fo_plage"
 	return "fo_esplanade"
@@ -798,6 +777,8 @@ func on_faint(_p: Vector3) -> void:
 
 func register_services(journal: Node) -> void:
 	journal.lieux["foraine"] = respawn_point()[0]
+	if stands != null:
+		stands.register_services(journal)
 	if _registered:
 		return
 	var dj: Node = main.get("donjon_v35")
@@ -847,7 +828,9 @@ func trouvailles() -> Dictionary:
 		"fo_tour": 1 if int(state.get("tours", 0)) > 0 else 0,
 		"fo_marteau": 1 if int(state.get("marteau", 0)) > 0 else 0,
 		"fo_chute": 1 if int(state.get("chute", 0)) > 0 else 0,
-		"fo_balancoire": 1 if int(state.get("balancoire", 0)) > 0 else 0}
+		"fo_balancoire": 1 if int(state.get("balancoire", 0)) > 0 else 0,
+		"fo_stands": int((stands.trouvailles() if stands != null else {}).get("fo_stands", 0)),
+		"fo_lot": int((stands.trouvailles() if stands != null else {}).get("fo_lot", 0))}
 
 
 func serialize() -> Dictionary:
@@ -865,3 +848,5 @@ func load_data(dd: Dictionary) -> void:
 	for m in maneges:
 		m.lacher()
 		m.tours = int(state.get(str(m.cle), 0))
+	if stands != null:
+		stands.jeu = {}

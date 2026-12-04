@@ -134,6 +134,62 @@ func _initialize() -> void:
 		await _vue("67_allee_est", _sol(10, 20) + Vector3(0, 1.7, 0), C + Vector3(70, 6, 20))
 		await _vue("68_haut", C + Vector3(-110, 60, 90), C + Vector3(-30, 0, 10))
 		print("ILE_MANGA_V217 rendu : plantes ", g.prehistoire.plantes, " triangles ", g.prehistoire.triangles, " refusées (voie) ", g.prehistoire.refusees_voie, " (vue) ", g.prehistoire.refusees_vue)
+	if quoi == "stands" and g.stands != null:
+		# V246 : les six stands ouverts (sans leurs forains ici), puis une partie en cours à chaque jeu
+		var S = g.stands
+		S.set_process(false)
+		for s0 in S.stands:
+			s0["ouvert"] = true
+			(s0["rideau"] as Node3D).visible = false
+			(s0["lampe"] as Node3D).visible = true
+		S._t = 3.0
+		S._placer_ammonites(S.stand("peche"))
+		var num2: int = 70
+		for s1 in S.stands:
+			var xf: Transform3D = s1["xf"]
+			await _vue("%d_%s_face" % [num2, str(s1["cle"])], xf * Vector3(0.0, 1.65, 6.5), xf * Vector3(0.0, 1.3, 0.0))
+			await _vue("%d_%s_comptoir" % [num2, str(s1["cle"])], xf * Vector3(-0.4, 1.65, 3.0), xf * Vector3(0.2, 1.2, -1.0))
+			num2 += 1
+		# une partie à chaque jeu : deux sagaies plantées, trois œufs tombés, une ammonite d'or pêchée
+		S.commencer("sagaies")
+		var sa: Dictionary = S.stand("sagaies")
+		(sa["cible"] as Node3D).position.x = -0.66
+		for k5 in range(2):
+			var l5: Node3D = S._sagaie()
+			(sa["cible"] as Node3D).add_child(l5)
+			l5.position = Vector3(0.66 + k5 * 0.3, 0.2 - k5 * 0.15, 0.4)
+			l5.rotation = Vector3(0.1, 0.05, 0)
+		S.jeu["score"] = 3
+		S.jeu["coups"] = 2
+		S._afficher_score(sa)
+		await _vue("80_sagaies_partie", (sa["xf"] as Transform3D) * Vector3(0.3, 1.6, 3.1), (sa["xf"] as Transform3D) * Vector3(-0.3, 1.5, -1.4))
+		S.jeu = {}
+		S.commencer("oeufs")
+		var oe: Dictionary = S.stand("oeufs")
+		S.jeu["m"] = 0.62
+		S._impact_galet(oe, S._forme(S._ovale(0.07, 0.06), "basalte"))
+		for k6 in range(20):
+			await process_frame
+		(oe["marque"] as Node3D).position.y = 1.1 + 1.3 * 0.47
+		await _vue("81_oeufs_partie", (oe["xf"] as Transform3D) * Vector3(0.5, 1.6, 3.1), (oe["xf"] as Transform3D) * Vector3(0.3, 1.4, -1.4))
+		S.jeu = {}
+		S.commencer("peche")
+		var pe: Dictionary = S.stand("peche")
+		var am: Node3D = pe["ammonites"][0]
+		am.set_meta("rang", 2)
+		am.get_node("Pastille").material_override = load("res://scripts/foraine_kit_v209.gd").mat("or")
+		am.set_meta("prise", true)
+		pe["descente"] = 0.3
+		S._ligne(pe)
+		am.position = (pe["hamecon"] as Node3D).position + Vector3.DOWN * 0.05
+		am.rotation = Vector3(PI, 0, 0)
+		S.jeu["score"] = 3
+		S.jeu["coups"] = 1
+		S._afficher_score(pe)
+		await _vue("82_peche_partie", (pe["xf"] as Transform3D) * Vector3(0.5, 1.7, 3.0), (pe["xf"] as Transform3D) * Vector3(0.0, 1.0, -0.2))
+		S.jeu = {}
+		await _vue("83_allee_stands", _sol(-150, 21) + Vector3(0, 1.7, 0), C + Vector3(-110, 2.5, 20))
+		await _vue("84_allee_est", _sol(-70, 19) + Vector3(0, 1.7, 0), C + Vector3(-45, 2.0, 9))
 	if quoi in ["tout", "tour"]:
 		g.offrir_billet()
 		g.huit.attente = 0.5

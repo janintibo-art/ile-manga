@@ -267,7 +267,7 @@ func _serie() -> void:
 	await _images(2)
 	# ------------------------------------------------------------------ V243 : les forains
 	var F243: Node3D = fo209.forains
-	_ok(F243 != null and F243.habitants.size() == 9, "neuf forains au Parc du Volcan (%d)" % (F243.habitants.size() if F243 != null else -1))
+	_ok(F243 != null and F243.habitants.size() == 15, "quinze forains au Parc du Volcan, dont les six des stands (%d)" % (F243.habitants.size() if F243 != null else -1))
 	if F243 != null and not F243.habitants.is_empty():
 		# le réseau d'allées : tout se tient, du ponton jusqu'au sommet du volcan
 		var vus243b: Dictionary = {"ponton": true}
@@ -315,9 +315,9 @@ func _serie() -> void:
 				ok243 = ok243 and (rp243.get(cle243, []) as Array).size() >= 2
 			if ok243:
 				repl243 += 1
-		_ok(adultes243 == 9, "tous les forains sont des adultes (%d)" % adultes243)
-		_ok(corps243 == 9, "chacun a un corps et un costume (%d)" % corps243)
-		_ok(repl243 == 9, "chacun a de quoi parler (accueil, humeur, lui, l'île, les potins, interpeller) (%d)" % repl243)
+		_ok(adultes243 == 15, "tous les forains sont des adultes (%d)" % adultes243)
+		_ok(corps243 == 15, "chacun a un corps et un costume (%d)" % corps243)
+		_ok(repl243 == 15, "chacun a de quoi parler (accueil, humeur, lui, l'île, les potins, interpeller) (%d)" % repl243)
 		# à 10 h, chacun à son poste ; à minuit, tout le monde est reparti
 		temps_v56.set_hour(10.5)
 		for h3_243 in F243.habitants:
@@ -331,7 +331,7 @@ func _serie() -> void:
 		for h4_243 in F243.habitants:
 			if not bool(h4_243.hidden_home):
 				postes243 += 1
-		_ok(postes243 == 9, "les neuf forains sont dans le parc (%d)" % postes243)
+		_ok(postes243 == 15, "les quinze forains sont dans le parc (%d)" % postes243)
 		place_player_v35(fo209.guichet_pos + Vector3(0, 0.3, 0), Vector3(0, 0, -1))
 		await _att(1.0)
 		_ok(_nearest_npc_v31() == ida243, "on peut parler à Ida, au guichet")
@@ -340,6 +340,7 @@ func _serie() -> void:
 		_ok(dialogue_v31.opened, "le dialogue avec Ida s'ouvre")
 		_close_dialogue_v31()
 		await _att(0.3)
+		await _stands246(fo209, F243)
 		temps_v56.set_hour(23.6)
 		for h5_243 in F243.habitants:
 			h5_243._start_slot(h5_243._slot_now(), true)
@@ -348,5 +349,158 @@ func _serie() -> void:
 		for h6_243 in F243.habitants:
 			if bool(h6_243.hidden_home):
 				partis243 += 1
-		_ok(partis243 == 9, "à minuit, les forains sont repartis par le ponton (%d)" % partis243)
+		_ok(partis243 == 15, "à minuit, les forains sont repartis par le ponton (%d)" % partis243)
+		await _att(1.2)
+		var fermes246: int = 0
+		for sf246 in fo209.stands.stands:
+			if (sf246["rideau"] as Node3D).visible and not bool(sf246["ouvert"]):
+				fermes246 += 1
+		_ok(fermes246 == 6, "la nuit, les six stands baissent leur rideau (%d)" % fermes246)
 		temps_v56.set_hour(11.0)
+
+
+## V246 : les six stands de l'allée. À 10 h 30, chacun ouvert, son forain derrière le comptoir ; on parle au forain
+## pour jouer (3 pièces) ; pendant la partie, E (ride_interact) lance et passe avant le reste ; les tickets
+## tombent dans le sac ; on s'éloigne : la partie s'arrête ; Gaston échange les tickets contre un lot ; Bruno vend
+## une brochette ; tout est gardé dans la sauvegarde.
+func _stands246(fo: Node3D, F: Node3D) -> void:
+	var S: Node3D = fo.stands
+	if not _note(S != null and S.stands.size() == 6, "les six stands de l'allée sont construits"):
+		return
+	await _att(1.5)
+	var ouverts246: int = 0
+	for s246 in S.stands:
+		if bool(s246["ouvert"]) and not (s246["rideau"] as Node3D).visible and S.gardien(s246) != null:
+			ouverts246 += 1
+	_ok(ouverts246 == 6, "à 10 h 30, les six stands sont ouverts, chacun avec son forain derrière le comptoir (%d)" % ouverts246)
+	var ugo246: Node3D = F.by_id.get("ugo_fo")
+	var sid246: String = "q56:service:ugo_fo:"
+	var sujets246: Array = journal_v56.topics_for(ugo246)
+	var a_jouer246: bool = false
+	for t246 in sujets246:
+		if str(t246.get("id", "")) == sid246 + "jouer":
+			a_jouer246 = true
+	_ok(a_jouer246, "Ugo propose de jouer au Lancer de Sagaies")
+	# sans pièces : non
+	var bourse246: int = int(inventory_v28.count("piece"))
+	if bourse246 > 0:
+		inventory_v28.remove("piece", bourse246)
+	inventory_v28.add("piece", 2)
+	_talk_v31(ugo246)
+	await _att(0.4)
+	_on_dialogue_choice_v31(sid246 + "jouer")
+	await _att(0.4)
+	_ok(not fo.riding() and int(inventory_v28.count("piece")) == 2, "avec deux pièces, pas de partie")
+	_close_dialogue_v31()
+	await _att(0.3)
+	inventory_v28.add("piece", 38)
+	var tickets0_246: int = int(inventory_v28.count("ticket_volcan"))
+	# on se tient devant le comptoir des sagaies
+	var sa246: Dictionary = S.stand("sagaies")
+	place_player_v35(sa246["devant"] + Vector3(0, 0.3, 0), -((sa246["xf"] as Transform3D).basis * Vector3(0, 0, 1)))
+	await _att(0.6)
+	_talk_v31(ugo246)
+	await _att(0.4)
+	_on_dialogue_choice_v31(sid246 + "jouer")
+	await _att(0.6)
+	_ok(fo.riding() and str(S.jeu.get("cle", "")) == "sagaies", "on paie, la partie commence (le dialogue se ferme)")
+	_ok(int(inventory_v28.count("piece")) == 37, "la partie coûte 3 pièces (reste %d)" % int(inventory_v28.count("piece")))
+	_ok(not dialogue_v31.opened, "le dialogue s'est fermé")
+	_ok(str(fo.ride_prompt()).begins_with("E : lancer la sagaie"), "l'invite : %s" % str(fo.ride_prompt()))
+	# cinq sagaies, chacune lancée pour arriver quand l'œil passe au milieu
+	for k246 in range(5):
+		var w246: float = 1.5 + 0.3 * k246
+		var t_oeil246: float = (TAU + asin(-0.66 / 1.95)) / w246
+		S.jeu["t"] = t_oeil246 - 0.34
+		fo.ride_interact()
+		for f246 in range(60):
+			await _att(0.05)
+			if (S.jeu.get("vol", {}) as Dictionary).is_empty():
+				break
+	var score246: int = int(S.jeu.get("score", -1))
+	_ok(score246 >= 7, "cinq sagaies lancées au bon moment : %d points" % score246)
+	await _att(2.0)
+	_ok(not fo.riding(), "la partie est finie")
+	var gagnes246: int = int(inventory_v28.count("ticket_volcan")) - tickets0_246
+	_ok(gagnes246 == S.tickets("sagaies", score246), "les tickets tombent dans le sac (%d pour %d points)" % [gagnes246, score246])
+	_ok(S.tickets("sagaies", 10) == 3 and S.tickets("sagaies", 8) == 2 and S.tickets("sagaies", 5) == 0, "le barème des sagaies")
+	_ok(S.tickets("oeufs", 6, true) == 3 and S.tickets("oeufs", 6) == 2 and S.tickets("oeufs", 3) == 0, "le barème des œufs")
+	# le Chamboule-Œufs : on s'éloigne, la partie s'arrête
+	_ok(S.commencer("oeufs"), "une partie de Chamboule-Œufs")
+	var oe246: Dictionary = S.stand("oeufs")
+	place_player_v35(oe246["devant"] + Vector3(0, 0.3, 0), Vector3(0, 0, 1))
+	await _att(0.3)
+	S.jeu["t"] = 0.48
+	fo.ride_interact()
+	await _att(1.0)
+	var tombes246: int = 0
+	for o246 in oe246["oeufs"]:
+		if bool((o246 as Node3D).get_meta("tombe", false)):
+			tombes246 += 1
+	_ok(tombes246 >= 2 and tombes246 <= 4 and fo.riding(), "un galet lancé l'os dans le jaune fait tomber une partie des œufs (%d), la partie continue" % tombes246)
+	var restants246: int = 0
+	for o2_246 in oe246["oeufs"]:
+		if not bool((o2_246 as Node3D).get_meta("tombe", false)) and (o2_246 as Node3D).position.y > 1.5:
+			restants246 += 1
+	_ok(restants246 == 0, "ceux qui restent debout sont en bas de la pyramide (aucun ne flotte en l'air)")
+	place_player_v35(oe246["devant"] + Vector3(6, 0.3, 0), Vector3(0, 0, 1))
+	await _att(0.6)
+	_ok(not fo.riding(), "on s'éloigne du stand : la partie s'arrête")
+	# la Pêche aux Ammonites : l'ammonite d'or sous l'hameçon
+	var pe246: Dictionary = S.stand("peche")
+	place_player_v35(pe246["devant"] + Vector3(0, 0.3, 0), Vector3(0, 0, 1))
+	await _att(0.3)
+	_ok(S.commencer("peche"), "une partie de Pêche aux Ammonites")
+	var t1_246: int = int(inventory_v28.count("ticket_volcan"))
+	var or246: Node3D = null
+	var i_or246: int = 0
+	for i246 in range(8):
+		if int((pe246["ammonites"][i246] as Node3D).get_meta("rang", 0)) == 2:
+			or246 = pe246["ammonites"][i246]
+			i_or246 = i246
+	_ok(or246 != null, "une ammonite d'or dans le bassin")
+	pe246["angle"] = S.A_HAMECON - TAU * i_or246 / 8.0
+	fo.ride_interact()
+	await _att(0.4)
+	pe246["angle"] = S.A_HAMECON - TAU * i_or246 / 8.0
+	await _att(1.4)
+	_ok(int(S.jeu.get("score", 0)) == 3, "l'ammonite d'or pêchée : trois tickets (%d)" % int(S.jeu.get("score", 0)))
+	S.jeu["coups"] = 3
+	await _att(1.8)
+	_ok(not fo.riding() and int(inventory_v28.count("ticket_volcan")) - t1_246 == 3, "la partie finie, les trois tickets dans le sac")
+	# Gaston : la peluche contre cinq tickets
+	var n_t246: int = int(inventory_v28.count("ticket_volcan"))
+	if n_t246 < 5:
+		inventory_v28.add("ticket_volcan", 5 - n_t246)
+	n_t246 = int(inventory_v28.count("ticket_volcan"))
+	var gaston246: Node3D = F.by_id.get("gaston_fo")
+	_talk_v31(gaston246)
+	await _att(0.4)
+	_on_dialogue_choice_v31("q56:service:gaston_fo:lots")
+	await _att(0.3)
+	_on_dialogue_choice_v31("q56:service:gaston_fo:lot:peluche_mammouth")
+	await _att(0.4)
+	_ok(int(inventory_v28.count("peluche_mammouth")) == 1 and int(inventory_v28.count("ticket_volcan")) == n_t246 - 5, "Gaston donne la peluche de mammouth contre cinq tickets")
+	_close_dialogue_v31()
+	await _att(0.3)
+	# Bruno : une brochette
+	var bruno246: Node3D = F.by_id.get("bruno_fo")
+	var p0_246: int = int(inventory_v28.count("piece"))
+	_talk_v31(bruno246)
+	await _att(0.4)
+	_on_dialogue_choice_v31("q56:service:bruno_fo:carte")
+	await _att(0.3)
+	_on_dialogue_choice_v31("q56:service:bruno_fo:achat:brochette_mammouth")
+	await _att(0.4)
+	_ok(int(inventory_v28.count("brochette_mammouth")) >= 1 and int(inventory_v28.count("piece")) == p0_246 - 5, "Bruno vend une brochette du Mammouth (5 pièces)")
+	_close_dialogue_v31()
+	await _att(0.3)
+	# le carnet, la sauvegarde
+	var tr246: Dictionary = fo.trouvailles()
+	_ok(int(tr246.get("fo_stands", 0)) == 1 and int(tr246.get("fo_lot", 0)) == 1, "le carnet : un stand joué, un lot gagné")
+	var sv246: Dictionary = fo.serialize()
+	fo.load_data({})
+	_ok((fo.state["stands"] as Dictionary).is_empty(), "une nouvelle partie : rien de joué")
+	fo.load_data(sv246)
+	_ok(int(((fo.state["stands"] as Dictionary).get("parties", {}) as Dictionary).get("sagaies", 0)) >= 1 and int((fo.state["stands"] as Dictionary).get("lots", 0)) == 1, "la sauvegarde garde les parties et les lots")
+	_ok(not fo.riding(), "après un chargement, aucune partie en cours")

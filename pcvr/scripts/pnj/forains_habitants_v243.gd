@@ -16,6 +16,9 @@ extends RefCounted
 ##    elle fouille encore autour des Os du Géant ;
 ##  - Grégoire Ritournelle, le musicien de la Place du Mât (un luth, des chansons sur les dinosaures) ;
 ##  - Jojo Balai, le balayeur, qui sait tout ce qui se passe dans le parc.
+## V246 : les six forains des stands de l'allée (stands_v246) : Ugo Sagaie (le Lancer de Sagaies), Tonio Caillou
+## (le Chamboule-Œufs), Perle Lagune (la Pêche aux Ammonites), Gaston Trouvaille (le Comptoir des Trouvailles),
+## Bruno Braise (la Grillade du Mammouth), Lola Caramel (les Douceurs du Volcan).
 ## Tous des adultes. Leur corps : celui d'un habitant d'une autre île (clé « corps », des corps de
 ## figurants), retouché (« look64 ») : la peau, les cheveux, la tenue. Identifiants suffixés « _fo ».
 
@@ -177,7 +180,7 @@ static func _all() -> Array:
 				],
 				"ile": [
 					L("Le parc ouvre à neuf heures et ferme à onze heures du soir. La nuit, on rentre tous à Montjoie par le ponton. Le volcan garde le parc. Il est très bon gardien : personne n'ose le réveiller.", {}),
-					L("Bientôt, les baraques de l'allée vont ouvrir : des jeux, de quoi manger, des souvenirs. Les forains de Montjoie se disputent déjà les places.", {"sujet_min": ["ile", 1]}),
+					L("Les baraques de l'allée ont enfin ouvert : des jeux, de quoi manger, des souvenirs. Les tickets des jeux s'échangent chez Gaston, au Comptoir des Trouvailles. Et moi, je ne vends que des billets. Je suis un peu jalouse.", {"sujet_min": ["ile", 1]}, "rire"),
 				],
 				"rumeur": [
 					L("Papy Obsidienne, là-haut, à la Chute, parle au volcan. Et je te jure qu'une fois, le volcan a répondu. Bon, c'était peut-être un rot de la Faille.", {}, "rire"),
@@ -407,12 +410,210 @@ static func _all() -> Array:
 				],
 				"ile": [
 					L("Tu sais pourquoi la statue de Grosse-Dent regarde vers la Place du Mât ? Parce que Grégoire y chante. La Professeure dit que c'est un hasard. Moi, je dis qu'il aime la musique.", {}, "rire"),
-					L("Bientôt, les baraques de l'allée vont ouvrir. Des jeux, des grillades, de la barbe à papa. Plus de papiers par terre. Plus de travail pour Jojo. Je suis ravi.", {"sujet_min": ["ile", 1]}, "rire"),
+					L("Les baraques de l'allée ont ouvert. Des jeux, des grillades, de la barbe à papa. Plus de papiers par terre, plus de bâtons qui collent. Plus de travail pour Jojo. Je suis ravi.", {"sujet_min": ["ile", 1]}, "rire"),
 				],
 				"rumeur": [
 					L("Brutus n'est jamais monté dans le Grand Frisson. Mais la nuit, quand tout le monde est parti, il s'assoit dans le premier wagon, à quai. Juste assis. Il ferme les yeux. Je l'ai vu.", {}),
 					L("La Professeure dort avec une dent de dinosaure sous son oreiller. Elle dit que c'est pour la garder au chaud. Moi, je ne pose pas de questions.", {}, "rire"),
 				],
 				"interpelle": [L("Pardon, pardon, je balaie ! Oh, bonjour !", {"visites_max": 0}, "salut"), L("{surnom} ! Tu veux un potin tout frais ?", {"visites_min": 1}, "rire")],
+			}},
+		# ================================================================ V246 : les stands de l'allée
+		{"id": "ugo_fo", "nom": "Ugo Sagaie", "titre": "forain du Lancer de Sagaies", "corps": "f81_tazira_8",
+			"agenda": [[9, 22, "stand_sagaies"], [22, 23, ["allee_1", "allee_2"]], [23, 9, "maison"]],
+			"teinte": PEAU[3], "mj": {},
+			"costume": {"cheveux": [0.12, 0.08, 0.05], "coiffure": "queue", "barbe": "barbe_courte", "yeux": [0.3, 0.2, 0.1],
+				"tenue": [_peau("tunique_haut", TIGRE, true, 0.07), _cuir("pantalon", [0.3, 0.2, 0.11]), _cuir("bottes"), _cuir("ceinture", [0.2, 0.12, 0.06]),
+					{"v": "ch_bandana", "c": [0.2, 0.45, 0.25], "tissu": "coton"}]},
+			"humeur_base": 0.7, "traits": {"bavard": 0.8, "humour": 0.8, "curiosite": 0.5, "susceptible": 0.4, "rancunier": 0.1},
+			"aime": {"brochette_mammouth": 2.0, "miel": 1.5, "pomme": 1.0}, "deteste": {"gelee_slime": -1.5},
+			"tics": ["En plein dans l'œil !", "Vise, souffle, lance.", "Hop !", "Il bouge, hein ?"],
+			"surnoms": [[0, "visiteur"], [25, "lanceur"], [50, "bon œil"], [75, "chasseur de mammouth"], [95, "champion du rail"]],
+			"repliques": {
+				"accueil": [
+					L("Approche, approche ! Ugo Sagaie, champion de lancer de l'archipel trois années de suite. Bon, il n'y avait pas de concours les autres années. Cinq sagaies, trois pièces : tu vises l'œil du mammouth !", {"visites_max": 1}, "salut"),
+					L("{surnom} ! Le mammouth t'attendait. Il n'a pas l'air, mais il a peur de toi.", {"visites_min": 2}, "rire"),
+				],
+				"humeur": [
+					L("Très bonne ! Ce matin, un petit monsieur a mis les cinq sagaies dans l'œil. Cinq ! J'ai dû vérifier que le mammouth n'était pas aimanté.", {}, "rire"),
+					L("Le soir, le mammouth glisse plus doucement sur son rail. Je crois qu'il est fatigué. Moi aussi.", {"soir": true}),
+				],
+				"lui": [
+					L("J'étais lanceur de javelot, avant. Puis Rocco m'a dit : « Ugo, et si tu lançais des sagaies sur un mammouth en bois ? » J'ai dit oui avant qu'il finisse sa phrase.", {}),
+					L("Le mammouth, je l'ai peint moi-même. Il s'appelle Gustave. Il a un œil rouge parce que je n'avais plus de noir.", {"sujet_min": ["lui", 1]}, "rire"),
+				],
+				"ile": [
+					L("Les stands de l'allée ont ouvert ! Les jeux, la grillade de Bruno, les douceurs de Lola, et Gaston qui échange les tickets contre des lots. Enfin un peu de vie entre deux manèges.", {}),
+					L("Tu sais pourquoi les gens des cavernes chassaient le mammouth à la sagaie ? Parce que le grand huit n'existait pas encore. Il fallait bien des frissons.", {"sujet_min": ["ile", 1]}, "rire"),
+				],
+				"rumeur": [
+					L("Tonio, au stand d'à côté, s'entraîne la nuit à lancer des galets sur ses propres œufs. Il dit que c'est pour les régler. Moi, je dis qu'il est mauvais perdant.", {}, "rire"),
+					L("Bruno, à la grillade, jure que ses brochettes sont du vrai mammouth. Je l'ai vu décharger des caisses de bœuf, ce matin. Chut.", {}, "rire"),
+				],
+				"interpelle": [L("Cinq sagaies, trois pièces ! Qui veut viser l'œil du mammouth ?", {"visites_max": 0}, "salut"), L("{surnom} ! Gustave le mammouth te défie !", {"visites_min": 1}, "rire")],
+			}},
+		{"id": "tonio_fo", "nom": "Tonio Caillou", "titre": "forain du Chamboule-Œufs", "corps": "f81_braise_12",
+			"agenda": [[9, 22, "stand_oeufs"], [22, 23, ["allee_3", "allee_4"]], [23, 9, "maison"]],
+			"teinte": PEAU[1], "mj": {},
+			"costume": {"cheveux": [0.4, 0.22, 0.1], "coiffure": "boucles", "barbe": "barbe_moustache", "yeux": [0.25, 0.4, 0.55],
+				"tenue": [_peau("tunique_haut", LEOPARD, false, 0.06), {"v": "pantacourt", "c": [0.4, 0.3, 0.18], "tissu": "toile"}, _cuir("chaussures"),
+					{"v": "foulard", "c": [0.85, 0.55, 0.15], "tissu": "coton"}]},
+			"humeur_base": 0.6, "traits": {"bavard": 1.0, "humour": 0.9, "curiosite": 0.4, "susceptible": 0.5, "rancunier": 0.2},
+			"aime": {"galette_grotte": 2.0, "the_menthe": 1.5, "pomme_amour": 1.5}, "deteste": {"gelee_slime": -1.0},
+			"tics": ["Patatras !", "Dans le vert !", "Œuf corse !", "Boum !"],
+			"surnoms": [[0, "visiteur"], [25, "lanceur de galets"], [50, "chamboule-tout"], [75, "casseur d'œufs"], [95, "roi du patatras"]],
+			"repliques": {
+				"accueil": [
+					L("Bonjour, bonjour ! Tonio Caillou, jongleur à la retraite, chamboulateur en activité. Trois galets, six œufs de dinosaure, une jauge. Quand l'os est dans le vert : boum !", {"visites_max": 1}, "salut"),
+					L("Ah, {surnom} ! J'ai recollé les œufs de ta dernière partie. Enfin, ils sont en bois. Mais j'aime dire « recollé ».", {"visites_min": 2}, "rire"),
+				],
+				"humeur": [
+					L("Excellente ! J'ai trouvé un nouveau jeu de mots sur les œufs ce matin. Je te le dirai quand il sera cuit.", {}, "rire"),
+					L("Le soir, j'empile les œufs une dernière fois, bien droits. C'est mon moment de calme. Puis Ugo arrive et me parle de son mammouth.", {"soir": true}),
+				],
+				"lui": [
+					L("J'ai jonglé dans tous les cirques de l'archipel. Sept balles, des quilles, une fois une poule. Elle n'était pas d'accord. Maintenant, je fais tomber des choses au lieu de les rattraper. C'est reposant.", {}),
+					L("Les œufs, c'est la Professeure Ambre qui les a dessinés : un œuf de chaque espèce du parc. Le bleu, c'est un œuf de Grosse-Dent. Il est plus petit qu'on ne croit.", {"sujet_min": ["lui", 1]}),
+				],
+				"ile": [
+					L("Les gens croient que c'est facile, le chamboule. Mais l'œuf du haut, il ne tombe que si ceux du bas tombent. C'est de la physique. Et un peu de chance. Surtout de la chance.", {}),
+					L("Depuis que les stands sont ouverts, Jojo le balayeur ramasse des bâtons de barbe à papa partout. Il dit qu'il est ravi. Il n'a pas l'air ravi.", {"sujet_min": ["ile", 1]}, "rire"),
+				],
+				"rumeur": [
+					L("Ugo, au stand d'à côté, parle à son mammouth en bois. Il l'appelle Gustave. Il lui souhaite bonne nuit. Je ne juge pas. Mais je l'ai entendu.", {}, "rire"),
+					L("Lola, aux douceurs, a goûté chaque bonbon du stand. Chaque. Elle dit que c'est le contrôle qualité. Elle contrôle beaucoup.", {}, "rire"),
+				],
+				"interpelle": [L("Trois galets, six œufs, un seul patatras !", {"visites_max": 0}, "salut"), L("{surnom} ! Les œufs sont empilés, ils n'attendent que toi !", {"visites_min": 1}, "salut")],
+			}},
+		{"id": "perle_fo", "nom": "Perle Lagune", "titre": "foraine de la Pêche aux Ammonites", "corps": "f81_azur_9",
+			"agenda": [[9, 22, "stand_peche"], [22, 23, ["allee_5", "allee_6"]], [23, 9, "maison"]],
+			"teinte": PEAU[2], "mj": {},
+			"costume": {"cheveux": [0.15, 0.1, 0.07], "coiffure": "long", "yeux": [0.25, 0.4, 0.45], "levres": [0.62, 0.32, 0.32],
+				"tenue": [_peau("tunique_haut", ZEBRE, true, 0.05), _peau("tunique_bas", ZEBRE, true, 0.05), _cuir("chaussures"),
+					{"v": "ch_paille", "c": [0.85, 0.74, 0.45], "tissu": "paille"}]},
+			"humeur_base": 0.6, "traits": {"bavard": 0.6, "humour": 0.6, "curiosite": 0.8, "susceptible": 0.3, "rancunier": 0.1},
+			"aime": {"coquillage": 2.0, "perle": 2.0, "sorbet_glacier": 1.5}, "deteste": {"vieille_botte": -1.5},
+			"tics": ["Ça mord !", "Doucement…", "Plouf.", "Regarde l'eau."],
+			"surnoms": [[0, "visiteur"], [25, "petit pêcheur"], [50, "main sûre"], [75, "pêcheur d'ammonites"], [95, "mon capitaine"]],
+			"repliques": {
+				"accueil": [
+					L("Bonjour ! Perle Lagune. Les ammonites tournent dans le bassin : tu baisses l'hameçon quand l'une d'elles passe dessous, et tu regardes la couleur qu'elle cache. Il n'y en a qu'une d'or. Une seule.", {"visites_max": 1}, "salut"),
+					L("Re-bonjour, {surnom}. L'ammonite d'or a changé de place. Elle change toujours de place. C'est une maligne.", {"visites_min": 2}, "rire"),
+				],
+				"humeur": [
+					L("Bonne. L'eau du bassin est claire, les ammonites tournent rond. Une pêcheuse n'en demande pas plus.", {}),
+					L("Le soir, les lampions se reflètent dans le bassin. On dirait que les ammonites nagent dans un ciel étoilé. Je reste souvent un peu après la fermeture, juste pour regarder.", {"soir": true}),
+				],
+				"lui": [
+					L("Je pêchais la crevette avec Coralie, au bord de la mer, avant le parc. Quand Rocco a cherché quelqu'un pour la pêche aux ammonites, Coralie a dit : « Perle, elle attrape tout ce qui flotte. » C'est vrai.", {}),
+					L("Les vraies ammonites vivaient dans la mer, il y a très, très longtemps. La Professeure Ambre en a trouvé des fossiles sur la plage. Les miennes sont en bois. Elles flottent mieux.", {"sujet_min": ["lui", 1]}, "rire"),
+				],
+				"ile": [
+					L("La mer autour de l'île est pleine de fossiles. À marée basse, on en voit dans les rochers, sous la Grande Balançoire. Des coquillages enroulés, comme mes ammonites.", {}),
+					L("Les stands ont ouvert d'un coup, après des mois de rideaux baissés. Maintenant, l'allée sent la grillade et le sucre. Les mouettes sont ravies. Bruno, moins.", {"sujet_min": ["ile", 1]}, "rire"),
+				],
+				"rumeur": [
+					L("Gaston, au Comptoir, connaît l'histoire de chaque lot. Même des peluches. Surtout des peluches. Ne lui demande jamais d'où vient Pompon, tu y passeras l'après-midi.", {}, "rire"),
+					L("Coralie m'a dit que Brutus était venu pêcher une fois, la nuit, en cachette. Il a attrapé l'ammonite d'or du premier coup. Il n'a rien voulu en échange.", {}),
+				],
+				"interpelle": [L("La pêche aux ammonites ! Il y a une ammonite d'or dans le bassin !", {"visites_max": 0}, "salut"), L("{surnom} ! Viens tenter l'ammonite d'or.", {"visites_min": 1}, "salut")],
+			}},
+		{"id": "gaston_fo", "nom": "Gaston Trouvaille", "titre": "marchand du Comptoir des Trouvailles", "corps": "f81_montjoie_16",
+			"agenda": [[9, 22, "stand_comptoir"], [22, 23, "banc_2"], [23, 9, "maison"]],
+			"teinte": PEAU[1], "mj": {"objet": "canne"},
+			"costume": {"cheveux": [0.82, 0.8, 0.76], "coiffure": "chauve_couronne", "barbe": "barbe_moustache", "yeux": [0.35, 0.3, 0.2], "age": 0.85,
+				"tenue": [_peau("tunique_haut", OURS, false, 0.1), _cuir("pantalon", [0.32, 0.24, 0.16]), _peau("chale", LEOPARD, false, 0.08), _cuir("chaussures")]},
+			"humeur_base": 0.7, "traits": {"bavard": 1.0, "humour": 0.7, "curiosite": 0.9, "susceptible": 0.4, "rancunier": 0.2},
+			"aime": {"the_menthe": 2.0, "tarte_figue": 2.0, "carte_volcan": 1.0}, "deteste": {"gelee_slime": -1.0},
+			"tics": ["Chaque objet a son histoire.", "Tiens, tiens.", "Une trouvaille !", "Voyons voir…"],
+			"surnoms": [[0, "jeune visiteur"], [25, "collectionneur"], [50, "amateur éclairé"], [75, "connaisseur"], [95, "mon successeur"]],
+			"repliques": {
+				"accueil": [
+					L("Bienvenue au Comptoir des Trouvailles ! Gaston Trouvaille, brocanteur depuis cinquante ans. Ici, tes tickets deviennent des lots : un sifflet, un collier, Pompon le mammouth… et le grand lot, tout en haut.", {"visites_max": 1}, "salut"),
+					L("{surnom} ! Tu m'apportes des tickets ? Ou juste ta bonne mine ? Les deux me vont.", {"visites_min": 2}, "rire"),
+				],
+				"humeur": [
+					L("Fort bonne ! J'ai rangé mes étagères trois fois ce matin. Une fois par ordre de taille, une fois par couleur, une fois par ordre d'arrivée. La troisième était la bonne.", {}, "rire"),
+					L("Le soir, je compte mes lots avant de fermer. Il en manque toujours un ou deux. C'est bon signe : ça veut dire que des gens sont repartis contents.", {"soir": true}),
+				],
+				"lui": [
+					L("J'ai tenu une brocante à Montjoie pendant cinquante ans. Puis mes genoux m'ont dit : « Gaston, assieds-toi derrière un comptoir. » Rocco m'en a construit un. Avec un toit de chaume. Très chic.", {}),
+					L("La peluche de mammouth, Pompon ? Je l'ai dessinée d'après un vrai mammouth. Enfin, d'après le dessin de la Professeure, qui l'a dessiné d'après les os. Disons que c'est un portrait de famille éloignée.", {"sujet_min": ["lui", 1]}, "rire"),
+				],
+				"ile": [
+					L("Le grand lot, le haut-de-forme du Parc, c'est une idée de Rocco. Il voulait que les visiteurs lui ressemblent. Il a dit « par fierté ». Moi, je crois que c'est pour qu'on ne le repère plus.", {}, "rire"),
+					L("Les cartes postales du volcan, c'est Grégoire qui les a peintes. Il peint entre deux chansons. Ou il chante entre deux peintures. On ne sait jamais avec lui.", {"sujet_min": ["ile", 1]}),
+				],
+				"rumeur": [
+					L("Entre nous : la dent de Grosse-Dent, la Professeure l'a moulée sur la vraie. Mais elle n'a jamais voulu dire où est la vraie. Je crois qu'elle dort avec.", {}, "rire"),
+					L("Lola m'apporte un œuf en chocolat chaque matin. Je ne sais pas si c'est de l'amitié ou si elle veut un lot gratuit. J'accepte les deux.", {}, "rire"),
+				],
+				"interpelle": [L("Des lots, des souvenirs ! Chaque objet a son histoire !", {"visites_max": 0}, "salut"), L("{surnom} ! Tu as des tickets ? J'ai des trouvailles !", {"visites_min": 1}, "salut")],
+			}},
+		{"id": "bruno_fo", "nom": "Bruno Braise", "titre": "grilladin de la Grillade du Mammouth", "corps": "f81_carene_14",
+			"agenda": [[9, 22, "stand_grillade"], [22, 23, "banc_1"], [23, 9, "maison"]],
+			"teinte": PEAU[4], "mj": {},
+			"costume": {"cheveux": [0.08, 0.06, 0.05], "coiffure": "court", "barbe": "barbe_longue", "yeux": [0.25, 0.15, 0.08],
+				"tenue": [_peau("tunique_haut", OURS, false, 0.12), _cuir("bermuda", [0.3, 0.2, 0.1]), _cuir("ceinture", [0.2, 0.12, 0.06]), _cuir("chaussures"),
+					{"v": "ch_bandana", "c": [0.95, 0.92, 0.85], "tissu": "coton"}]},
+			"humeur_base": 0.7, "traits": {"bavard": 0.8, "humour": 0.8, "curiosite": 0.4, "susceptible": 0.6, "rancunier": 0.2},
+			"aime": {"miel": 2.0, "pain_miel": 1.5, "sorbet_glacier": 1.5}, "deteste": {"gelee_slime": -2.0},
+			"tics": ["Ça grésille !", "Pierre de lave !", "Du vrai mammouth.", "Attention, c'est chaud."],
+			"surnoms": [[0, "visiteur"], [25, "gourmand"], [50, "fine gueule"], [75, "goûteur officiel"], [95, "mon commis"]],
+			"repliques": {
+				"accueil": [
+					L("Bienvenue à la Grillade du Mammouth ! Bruno Braise. Tout est grillé sur la pierre de lave du volcan, comme il y a cent mille ans. La brochette, c'est du vrai mammouth. Ne demande pas d'où il vient.", {"visites_max": 1}, "salut"),
+					L("{surnom} ! Une petite faim ? Les braises sont chaudes, le mammouth aussi.", {"visites_min": 2}, "rire"),
+				],
+				"humeur": [
+					L("Bonne, bonne ! Le vent souffle vers l'allée : tout le parc sent la grillade. C'est ma meilleure publicité. Ugo dit que ça le déconcentre. Tant mieux.", {}, "rire"),
+					L("Le soir, je laisse les braises rougir encore un peu après la fermeture. Les forains viennent s'asseoir autour. On raconte la journée. C'est mon moment préféré.", {"soir": true}),
+				],
+				"lui": [
+					L("J'étais cuisinier sur un bateau de pêche, à Carène. Je grillais les sardines sur le pont. Un jour, la mer s'est fâchée, et j'ai décidé de griller sur la terre ferme. Sur un volcan, même. Bien ferme.", {}),
+					L("Mammouth, mammouth… Bon. C'est du bœuf. Mais un bœuf très poilu. Ne le dis pas aux enfants des clients, ils adorent l'idée du mammouth.", {"sujet_min": ["lui", 1]}, "rire"),
+				],
+				"ile": [
+					L("La pierre de mon foyer vient des orgues de basalte, au pied du volcan. Elle garde la chaleur toute la journée. Papy Obsidienne dit qu'elle se souvient du feu de la terre.", {}),
+					L("Les galettes de la Grotte, c'est une recette des gens des cavernes. Enfin, c'est ce que je raconte. C'est la recette de ma grand-mère. Elle avait un peu l'air d'une femme des cavernes, remarque.", {"sujet_min": ["ile", 1]}, "rire"),
+				],
+				"rumeur": [
+					L("Lola, aux douceurs, et moi, on se dispute les clients. Elle dit qu'on commence par le sucré. Je dis qu'on commence par le salé. Les clients font les deux. Tout le monde gagne.", {}, "rire"),
+					L("Rocco mange une brochette tous les midis. Il dit que c'est pour vérifier la qualité. Il vérifie avec beaucoup de sérieux. Deux fois, parfois.", {}, "rire"),
+				],
+				"interpelle": [L("Brochettes du mammouth, épis grillés, galettes chaudes !", {"visites_max": 0}, "salut"), L("{surnom} ! Une brochette bien chaude ?", {"visites_min": 1}, "salut")],
+			}},
+		{"id": "lola_fo", "nom": "Lola Caramel", "titre": "confiseuse des Douceurs du Volcan", "corps": "f81_astralys_13",
+			"agenda": [[9, 22, "stand_douceurs"], [22, 23, "banc_3"], [23, 9, "maison"]],
+			"teinte": PEAU[1], "mj": {},
+			"costume": {"cheveux": [0.75, 0.32, 0.12], "coiffure": "chignon", "yeux": [0.35, 0.25, 0.15], "levres": [0.75, 0.32, 0.38],
+				"tenue": [_peau("tunique_haut", LEOPARD, false, 0.05), _peau("tunique_bas", LEOPARD, false, 0.05), _cuir("chaussures"),
+					{"v": "foulard", "c": [0.95, 0.55, 0.7], "tissu": "coton"}]},
+			"humeur_base": 0.9, "traits": {"bavard": 0.9, "humour": 0.8, "curiosite": 0.6, "susceptible": 0.3, "rancunier": 0.1},
+			"aime": {"miel": 2.0, "chocolat_chaud": 2.0, "pomme_amour": 1.5}, "deteste": {"gelee_slime": -1.5},
+			"tics": ["Un peu de sucre ?", "Mmmh !", "Ça colle, c'est normal.", "Douceur !"],
+			"surnoms": [[0, "mon chou"], [25, "mon sucre"], [50, "mon caramel"], [75, "ma praline"], [95, "ma barbe à papa"]],
+			"repliques": {
+				"accueil": [
+					L("Bonjour, mon chou ! Lola Caramel, des Douceurs du Volcan. Barbe à papa « nuage de lave », pommes d'amour, œufs de dino en chocolat, sorbets du Glacier : tout est fait ici, avec amour et beaucoup de sucre.", {"visites_max": 1}, "salut"),
+					L("{surnom} ! Je t'ai vu passer, j'ai déjà commencé à tourner un nuage rose. Pour toi. Enfin, si tu veux.", {"visites_min": 2}, "rire"),
+				],
+				"humeur": [
+					L("Délicieuse ! J'ai inventé un nouveau parfum de sorbet ce matin. Je l'ai goûté pour vérifier. Puis encore. Il est très bon, je crois. Il en reste un peu.", {}, "rire"),
+					L("Le soir, la machine à barbe à papa ronronne doucement. Je fais les derniers nuages pour les forains. Brutus en prend toujours deux. Il dit que c'est pour Ida.", {"soir": true}),
+				],
+				"lui": [
+					L("Ma grand-mère tenait une confiserie à Astralys. Elle disait : « Le sucre, c'est de la joie qu'on peut tenir dans la main. » J'ai gardé sa machine à caramel. Elle a cent ans, et elle chante encore.", {}),
+					L("Les œufs de dino en chocolat, c'est mon idée. On dit que si on en garde un très longtemps, un petit dinosaure en sort. Personne n'a jamais attendu assez longtemps pour vérifier.", {"sujet_min": ["lui", 1]}, "rire"),
+				],
+				"ile": [
+					L("La barbe à papa est rose comme la lave au coucher du soleil. Je la regarde chaque soir, la vraie lave… enfin, le volcan dort. Je regarde le coucher du soleil, alors. C'est pareil.", {}),
+					L("Les sorbets du Glacier, je les garde au frais dans de la glace qu'on monte de la mer. Brutus la porte. Il dit que c'est son entraînement.", {"sujet_min": ["ile", 1]}),
+				],
+				"rumeur": [
+					L("Bruno, à la grillade, fait semblant de ne pas aimer le sucre. Mais chaque soir, il vient me prendre une pomme d'amour. « Pour un ami », qu'il dit. Il n'a pas d'ami qui aime les pommes d'amour.", {}, "rire"),
+					L("Gaston, au Comptoir, me garde la meilleure place sur le banc à midi. En échange, je lui apporte un œuf en chocolat. C'est un très bon arrangement. Pour lui surtout.", {}, "rire"),
+				],
+				"interpelle": [L("Nuages de lave, pommes d'amour, œufs en chocolat !", {"visites_max": 0}, "salut"), L("{surnom} ! Un petit nuage rose ?", {"visites_min": 1}, "salut")],
 			}},
 	]

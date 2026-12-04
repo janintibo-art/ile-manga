@@ -773,6 +773,44 @@ const ITEMS := {
 	"de_or": {"name": "Dé d'or de Grand-Dé", "art": "un dé d'or", "kind": "curiosite", "sorte": "Curiosité de Pile-ou-Face", "max": 1,
 		"desc": "Le plus beau lot de la Caisse de la Fosse aux Dés : un dé d'or massif (enfin, presque massif), aux points d'ébène. Grand-Dé jure qu'il ne tombe que sur six. Il ment.",
 		"effet": "Tu lances le dé d'or. Il roule, hésite… et tombe sur six. Quelque part, Grand-Dé éclate de rire."},
+	# V246 : les stands de l'Île Foraine (les tickets des jeux, les lots, les souvenirs, la grillade, les douceurs)
+	"ticket_volcan": {"name": "Ticket du Parc du Volcan", "art": "un ticket du Parc du Volcan", "kind": "tresor", "max": 999,
+		"desc": "Un ticket de carton orange, imprimé d'un volcan qui sourit. On le gagne aux jeux de l'allée de l'Île Foraine (les sagaies, les œufs, la pêche aux ammonites), et on l'échange contre des lots au Comptoir des Trouvailles. Il ne s'achète pas et ne se vend pas."},
+	"sifflet_os": {"name": "Sifflet en os", "art": "un sifflet en os", "kind": "curiosite", "sorte": "Lot du Parc du Volcan", "max": 1,
+		"desc": "Un petit sifflet taillé dans un os (de bœuf, assure Gaston). Il fait le cri d'un bébé dinosaure qui appelle sa maman.",
+		"effet": "Tu souffles dans le sifflet : « Couiii-ouiii ! » Quelque part, un chien dresse l'oreille. Un chat, non."},
+	"collier_griffes": {"name": "Collier de griffes", "art": "un collier de griffes", "kind": "curiosite", "sorte": "Lot du Parc du Volcan", "max": 1,
+		"desc": "Des griffes de bois sculptées à la main par Papy Obsidienne, enfilées sur une lanière de cuir. Le bijou préféré des gens des cavernes.",
+		"effet": "Tu mets le collier. Tu te sens soudain capable de chasser le mammouth. Ou au moins d'en commander un en brochette."},
+	"peluche_mammouth": {"name": "Peluche de mammouth", "art": "une peluche de mammouth", "kind": "curiosite", "sorte": "Lot du Parc du Volcan", "max": 1,
+		"desc": "Un mammouth en peluche, brun et tout doux, avec deux défenses de feutre blanc. Gaston l'appelle Pompon.",
+		"effet": "Tu serres la peluche contre toi. Elle sent la barbe à papa et la fête foraine. Tout va bien."},
+	"dent_platre": {"name": "Dent de Grosse-Dent en plâtre", "art": "une dent de Grosse-Dent en plâtre", "kind": "curiosite", "sorte": "Lot du Parc du Volcan", "max": 1,
+		"desc": "La copie en plâtre d'une dent du grand dinosaure du parc, moulée par la Professeure Ambre Fossile. Elle est aussi longue qu'une main.",
+		"effet": "Tu brandis la dent de Grosse-Dent. Grrr. Tu fais un peu peur. Surtout à toi-même."},
+	"chapeau_parc": {"name": "Haut-de-forme du Parc", "art": "un haut-de-forme du Parc", "kind": "curiosite", "sorte": "Lot du Parc du Volcan", "max": 1,
+		"desc": "Le grand lot du Comptoir des Trouvailles : un haut-de-forme noir comme celui de Rocco Mammouth, avec un ruban de peau de léopard.",
+		"effet": "Tu poses le haut-de-forme sur ta tête. « Mesdames et messieurs, approchez ! » Ça sort tout seul."},
+	"carte_volcan": {"name": "Carte postale du volcan", "art": "une carte postale du volcan", "kind": "curiosite", "sorte": "Souvenir du Parc du Volcan", "max": 5,
+		"desc": "Le volcan de l'Île Foraine sous un ciel rose, le Grand Frisson dans sa boucle. Au dos : « Bons baisers du Parc du Volcan ! »",
+		"effet": "Tu regardes la carte. Le volcan fume, le grand huit plonge. Tu entends presque les cris de joie."},
+	"boule_cendres": {"name": "Boule à cendres", "art": "une boule à cendres", "kind": "curiosite", "sorte": "Souvenir du Parc du Volcan", "max": 1,
+		"desc": "Une boule à neige, mais avec un petit volcan dedans. Quand on la secoue, ce sont des cendres qui tombent. Des paillettes grises, en fait.",
+		"effet": "Tu secoues la boule. Les cendres tourbillonnent autour du petit volcan, puis retombent doucement. C'est apaisant, pour une éruption."},
+	"brochette_mammouth": {"name": "Brochette du Mammouth", "art": "une brochette du Mammouth", "kind": "nourriture", "max": 10, "heal": 6,
+		"desc": "De gros morceaux grillés sur la pierre de lave par Bruno Braise. Il jure que c'est du mammouth. C'est du bœuf. Rend trois cœurs."},
+	"epi_grille": {"name": "Épi de maïs grillé", "art": "un épi de maïs grillé", "kind": "nourriture", "max": 10, "heal": 3,
+		"desc": "Un épi doré, un peu noirci par la braise, avec une noisette de beurre salé. Rend un cœur et demi."},
+	"galette_grotte": {"name": "Galette de la Grotte", "art": "une galette de la Grotte", "kind": "nourriture", "max": 10, "heal": 4,
+		"desc": "Une galette de céréales cuite sur une pierre chaude, comme au temps des cavernes, avec du miel. Rend deux cœurs."},
+	"barbe_lave": {"name": "Nuage de lave", "art": "un nuage de lave", "kind": "nourriture", "max": 10, "heal": 1,
+		"desc": "La barbe à papa de Lola Caramel, rose comme la lave au coucher du soleil, sur son bâton. Ça colle aux doigts. Rend un demi-cœur."},
+	"pomme_amour": {"name": "Pomme d'amour", "art": "une pomme d'amour", "kind": "nourriture", "max": 10, "heal": 3,
+		"desc": "Une pomme croquante dans sa coque de caramel rouge et brillant. Rend un cœur et demi."},
+	"oeuf_chocolat": {"name": "Œuf de dino en chocolat", "art": "un œuf de dino en chocolat", "kind": "nourriture", "max": 10, "heal": 2,
+		"desc": "Un gros œuf de chocolat moucheté, garni de praliné. Lola dit qu'il en sortira un dinosaure si on attend assez longtemps. Personne n'attend. Rend un cœur."},
+	"sorbet_glacier": {"name": "Sorbet du Glacier", "art": "un sorbet du Glacier", "kind": "nourriture", "max": 10, "heal": 2,
+		"desc": "Une boule de sorbet aux fruits, abricot ou pomme verte, « tout droit venue de l'ère glaciaire ». Rend un cœur."},
 }
 const KIND_LABEL := {"nourriture": "Nourriture", "materiau": "Matériau", "tresor": "Trésor", "arme": "Arme", "outil": "Outil", "canne": "Outil de pêche", "quete": "Objet de quête", "curiosite": "Curiosité de Cliquetis"}
 
@@ -1366,6 +1404,64 @@ func make_model(id: String) -> Node3D:
 				var mid: Vector3 = (c0 + c1) * 0.5
 				var seg: MeshInstance3D = _part(m, _cyl(0.075, 0.075, c0.distance_to(c1) * 1.08, 10), or_g, mid + Vector3(0, 0.09 + mid.x * 0.12, 0))
 				seg.basis = Basis.looking_at((c1 - c0).normalized(), Vector3.UP) * Basis(Vector3.RIGHT, -PI * 0.5)
+		# V246 : les stands de l'Île Foraine
+		"ticket_volcan":
+			_part(m, _box_mesh(Vector3(0.12, 0.004, 0.06)), _mat("ticket_volcan", Color(0.98, 0.55, 0.12), 0.8), Vector3(0, 0.003, 0))
+			_part(m, _cyl(0.018, 0.026, 0.02, 8), _mat("volcan_ticket", Color(0.45, 0.22, 0.12), 0.8), Vector3(0, 0.012, 0))
+		"sifflet_os":
+			_part(m, _cyl(0.012, 0.016, 0.11, 8), _mat("os_lot", Color(0.93, 0.89, 0.78), 0.6), Vector3(0, 0.016, 0), Vector3(0, 0, 90))
+			_part(m, _sphere(0.02), _mat("os_lot", Color(0.93, 0.89, 0.78), 0.6), Vector3(0.06, 0.016, 0))
+		"collier_griffes":
+			for k in range(7):
+				var a7: float = PI * 0.15 + PI * 0.7 * k / 6.0
+				_part(m, _cyl(0.002, 0.009, 0.035, 5), _mat("griffe_bois", Color(0.62, 0.42, 0.22), 0.7), Vector3(cos(a7) * 0.06, 0.01, sin(a7) * 0.06), Vector3(90, 0, -rad_to_deg(a7) - 90))
+			_part(m, _cyl(0.065, 0.065, 0.004, 20), _mat("lanière", Color(0.3, 0.18, 0.1), 0.8), Vector3(0, 0.003, 0))
+		"peluche_mammouth":
+			var pel := _mat("peluche_lot", Color(0.55, 0.36, 0.22), 0.98)
+			_part(m, _sphere(0.09), pel, Vector3(0, 0.09, 0), Vector3.ZERO, Vector3(1.3, 1.0, 1.0))
+			_part(m, _sphere(0.06), pel, Vector3(0.11, 0.12, 0))
+			_part(m, _cyl(0.025, 0.015, 0.09, 8), pel, Vector3(0.16, 0.07, 0), Vector3(0, 0, 20))
+			for lx in [-0.05, 0.05]:
+				for lz in [-0.04, 0.04]:
+					_part(m, _cyl(0.025, 0.025, 0.05, 8), pel, Vector3(lx, 0.025, lz))
+			for tz in [-0.03, 0.03]:
+				_part(m, _cyl(0.006, 0.01, 0.06, 6), _mat("feutre_blanc", Color(0.96, 0.95, 0.9), 0.9), Vector3(0.15, 0.1, tz), Vector3(0, 0, 70))
+		"dent_platre":
+			_part(m, _cyl(0.004, 0.03, 0.16, 10), _mat("platre", Color(0.95, 0.92, 0.84), 0.8), Vector3(0, 0.03, 0), Vector3(0, 0, 80))
+		"chapeau_parc":
+			var noir := _mat("feutre_noir", Color(0.07, 0.06, 0.06), 0.7)
+			_part(m, _cyl(0.11, 0.11, 0.01, 20), noir, Vector3(0, 0.005, 0))
+			_part(m, _cyl(0.07, 0.07, 0.13, 20), noir, Vector3(0, 0.075, 0))
+			_part(m, _cyl(0.072, 0.072, 0.025, 20), _mat("ruban_leopard", Color(0.8, 0.6, 0.3), 0.7), Vector3(0, 0.025, 0))
+		"carte_volcan":
+			_part(m, _box_mesh(Vector3(0.14, 0.003, 0.09)), _mat("carte_ciel", Color(0.95, 0.62, 0.62), 0.8), Vector3(0, 0.002, 0))
+			_part(m, _cyl(0.015, 0.04, 0.003, 8), _mat("carte_volcan", Color(0.35, 0.25, 0.22), 0.8), Vector3(0, 0.004, 0.01))
+		"boule_cendres":
+			var vb := _mat("verre_boule", Color(0.85, 0.9, 0.95), 0.05)
+			vb.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			vb.albedo_color = Color(0.85, 0.9, 0.95, 0.35)
+			_part(m, _cyl(0.05, 0.055, 0.03, 14), _mat("socle_boule", Color(0.3, 0.18, 0.1), 0.6), Vector3(0, 0.015, 0))
+			_part(m, _cyl(0.008, 0.03, 0.04, 8), _mat("volcan_boule", Color(0.4, 0.26, 0.2), 0.8), Vector3(0, 0.05, 0))
+			_part(m, _sphere(0.055), vb, Vector3(0, 0.08, 0))
+		"brochette_mammouth":
+			_part(m, _cyl(0.004, 0.004, 0.28, 5), _mat("pique", Color(0.75, 0.6, 0.4), 0.8), Vector3(0, 0.03, 0), Vector3(0, 0, 90))
+			for k2 in range(4):
+				_part(m, _box_mesh(Vector3(0.04, 0.035, 0.04)), _mat("viande_grillee", Color(0.5, 0.22, 0.12), 0.55), Vector3(-0.07 + k2 * 0.045, 0.03, 0), Vector3(k2 * 17, k2 * 31, 0))
+		"epi_grille":
+			_part(m, _sphere(0.03), _mat("mais_grille", Color(0.95, 0.72, 0.2), 0.5), Vector3(0, 0.03, 0), Vector3(0, 0, 90), Vector3(1, 3.2, 1))
+		"galette_grotte":
+			_part(m, _cyl(0.07, 0.07, 0.015, 14), _mat("galette_grotte", Color(0.82, 0.6, 0.32), 0.75), Vector3(0, 0.008, 0))
+		"barbe_lave":
+			_part(m, _cyl(0.004, 0.004, 0.18, 5), _mat("baton_blanc", Color(0.96, 0.95, 0.92), 0.7), Vector3(0, 0.09, 0))
+			_part(m, _sphere(0.06), _mat("sucre_rose", Color(1.0, 0.64, 0.8), 0.98), Vector3(0, 0.2, 0), Vector3.ZERO, Vector3(1, 1.2, 1))
+		"pomme_amour":
+			_part(m, _sphere(0.04), _mat("pomme_amour", Color(0.72, 0.03, 0.05), 0.08), Vector3(0, 0.04, 0))
+			_part(m, _cyl(0.004, 0.004, 0.09, 5), _mat("pique", Color(0.75, 0.6, 0.4), 0.8), Vector3(0, 0.11, 0))
+		"oeuf_chocolat":
+			_part(m, _sphere(0.04), _mat("chocolat", Color(0.3, 0.17, 0.09), 0.32), Vector3(0, 0.05, 0), Vector3.ZERO, Vector3(1, 1.3, 1))
+		"sorbet_glacier":
+			_part(m, _cyl(0.03, 0.005, 0.08, 10), _mat("cornet", Color(0.85, 0.65, 0.35), 0.8), Vector3(0, 0.04, 0))
+			_part(m, _sphere(0.032), _mat("sorbet", Color(0.96, 0.7, 0.42), 0.8), Vector3(0, 0.09, 0))
 		"miette_geante":
 			_part(m, _sphere(0.28), _mat("croute_geante", Color(0.78, 0.5, 0.22), 0.8), Vector3(0, 0.2, 0), Vector3.ZERO, Vector3(1.3, 0.8, 1))
 			_part(m, _sphere(0.2), _mat("mie_geante", Color(0.96, 0.9, 0.74), 0.9), Vector3(0.2, 0.22, 0.05), Vector3.ZERO, Vector3(0.7, 0.8, 0.9))

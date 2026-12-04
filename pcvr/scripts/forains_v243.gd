@@ -161,6 +161,31 @@ func _lieux() -> void:
 	var tour: Array = [[-140.0, 22.5], [-100.0, 17.5], [-60.0, 22.5], [10.0, 17.5], [50.0, 22.5], [-16.0, 60.0], [-21.0, 0.0]]
 	for k3 in range(tour.size()):
 		_spot("allee_%d" % k3, float(tour[k3][0]), float(tour[k3][1]), Vector3(1, 0, 0), "debout")
+	# V246 : derrière le comptoir de chaque stand de l'allée. On y entre par le rabat du fond : un chemin
+	# qui fait le tour de la hutte (le côté, l'arrière), relié à l'allée la plus proche.
+	var st: Node = foraine.get("stands")
+	if st != null:
+		for e246 in st.stands:
+			var xf: Transform3D = e246["xf"]
+			var cle: String = str(e246["cle"])
+			var dedans: Vector3 = xf * Vector3(1.5, 0.1, 1.1)
+			var fond: Vector3 = xf * Vector3(1.5, 0.0, -2.9)
+			var coin: Vector3 = xf * Vector3(3.7, 0.0, -2.9)
+			var cote: Vector3 = xf * Vector3(3.7, 0.0, 3.4)
+			var pts: Array = []
+			for q in [fond, coin, cote]:
+				var lq: Vector2 = IleScript.L(q.x, q.z)
+				pts.append(_sol(lq.x, lq.y))
+			var allee: String = proche(IleScript.L(cote.x, cote.z).x, IleScript.L(cote.x, cote.z).y, _hors_allees())
+			var n_in: String = _pt("lieu_stand_" + cle, dedans)
+			var n_fond: String = _pt("stand_%s_fond" % cle, pts[0])
+			var n_coin: String = _pt("stand_%s_coin" % cle, pts[1])
+			var n_cote: String = _pt("stand_%s_cote" % cle, pts[2])
+			_link(n_in, n_fond)
+			_link(n_fond, n_coin)
+			_link(n_coin, n_cote)
+			_link(n_cote, allee)
+			spots["stand_" + cle] = {"pos": dedans, "face": (xf.basis * Vector3(0, 0, 1)).normalized(), "pose": "comptoir", "node": n_in}
 
 
 ## Le point de l'allée le plus proche (repère de l'île)

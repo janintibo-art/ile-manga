@@ -4216,6 +4216,9 @@ func _brain_reply_v48(npc: Node3D, call: Callable) -> void:
 	# V96 : Néopolis (le programme pas cher de Monsieur Fil, Glitch qui chasse le virus)
 	if neo_v94 != null and neo_v94.ile != null:
 		neo_v94.after_reply(r, npc)
+	# V246 : l'Île Foraine (une partie qui commence à un stand de l'allée)
+	if foraine_v209 != null and foraine_v209.ile != null:
+		foraine_v209.after_reply(r, npc)
 
 
 func _apply_reply_v31(npc: Node3D, r: Dictionary) -> void:

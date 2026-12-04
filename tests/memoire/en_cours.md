@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 4 décembre 2026 : V244 livrée (les épaules) ; V245 = château d'Ombrelac v19+v20+v21 (patchs de l'autre conversation) + l'épaule qui se hausse ; ensuite V246 les stands de l'Île Foraine.*
+*Mis à jour le 4 décembre 2026 : V245 livrée (château v19-v21, l'épaule qui se hausse) ; V246 = les six stands de l'Île Foraine.*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -24,6 +24,7 @@
 | V243 | l'Île Foraine : trois trains dans le Grand Frisson (au plus 44 s d'attente), neuf forains costumés en gens des cavernes (Rocco, Ida, Brutus, Nina, Obsidienne, Coralie, Ambre, Grégoire, Jojo) |
 | V244 | les épaules ne se coupent plus quand on lève le bras : os « mi-bras » (corps_v64 : ajouter_demi, demi_poids, Epaules), pour tous les vrais corps |
 | V245 | château d'Ombrelac v19 (passages secrets), v20 (quête des Fondateurs), v21 (prendre, éteindre, ouvrir) ; l'épaule se hausse avec le bras (plus de creux à côté du cou) |
+| V246 | les six stands de l'allée de l'Île Foraine (stands_v246) : trois jeux à tickets, le Comptoir des lots, la grillade, les douceurs ; six forains de plus ; textes de l'île traduits |
 
 ## Le grand chantier en cours : les aventuriers d'Ysmara
 Demande de l'auteur : un peuple d'aventuriers explorateurs, des donjons, une guilde où l'on monte une
@@ -117,4 +118,22 @@ V238 ; V239 : quatre vues d'Ysmara la nuit (l'outil photo sait y aller). Reste :
 - V243 (fait) : l'Île Foraine, trois trains et les forains (`docs/V243_FORAINE_FORAINS.md`).
 - V244 (fait) : les épaules, l'os mi-bras (`docs/V244_EPAULES.md`) ; V245 : la hausse de l'épaule (même doc).
 - Château : les textes d'Ombrelac (~1 100 + ~450 neufs) ne sont pas traduits en/es (à faire, chantier à part). Reste : l'emmanchure en dents de scie des vêtements superposés (Hugues).
-- V245 : les six stands de l'allée (jeux avec lots, nourriture, souvenirs), tenus par de nouveaux forains.
+- V246 (fait) : les six stands de l'allée (`docs/V246_STANDS.md`).
+
+## Le chantier suivant, PRIORITÉ (demandé le 4 décembre au soir) : les interactions avec les objets
+« Après, j'aimerais reprendre ce qu'on n'avait pas fini : l'interaction avec les objets sera la priorité. Pouvoir
+prendre, casser ou brûler des choses, ouvrir les placards, s'asseoir sur une chaise, déplacer une échelle, un peu
+tout ce qu'on peut faire dans la vraie vie. » (C'est le chantier n° 2 du 3 décembre, voir plus haut ce que l'auteur
+avait coché.) Plan annoncé à l'auteur, dans tout le jeu (pas seulement au château), mêmes gestes qu'à Ombrelac v21
+(PC : E prend, E tapé pose, E tenu lance ; casque : la poignée prend, on relâche pour lâcher ou lancer) :
+1. V247 : prendre, porter, poser, lancer les petits objets ; ce qui est fragile se casse. D'abord l'île de départ
+   et les maisons (les pièces de maisons_pieces_v81 servent partout).
+2. V248 : ouvrir et fouiller (placards, armoires, tiroirs, buffets) ; s'asseoir (chaises, bancs, tabourets,
+   fauteuils), se coucher.
+3. V249 : le feu et la casse (les sorts de feu, la torche : le bois, la paille, le tissu brûlent ; l'eau éteint ;
+   l'épée casse caisses, tonneaux, pots).
+4. V250 : déplacer les gros objets (l'échelle qu'on porte, qu'on pose contre un mur et qu'on grimpe ; les caisses
+   et les chaises qu'on pousse).
+Règles : l'île de départ reste paisible ; rien de gratuit : les habitants réagissent si l'on casse chez eux, et
+tout revient en place à l'aube (comme Mère Fournil au château). Existant : objets_v66, elements_v143 (feu, gel,
+eau sur les ennemis), vr_mains_v199, pnj/assises_v181 (habitants assis), ext_chateau/mains, lumieres, coffres.

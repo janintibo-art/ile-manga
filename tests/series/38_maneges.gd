@@ -205,5 +205,5 @@ func _serie() -> void:
 	for q210 in journal_v56.AVENTURES:
 		if str((q210 as Dictionary).get("id", "")) == "foraine":
 			etapes210 = ((q210 as Dictionary)["etapes"] as Array).size()
-	_ok(etapes210 == 6, "la quête « La fête foraine » a six étapes (%d)" % etapes210)
+	_ok(etapes210 == 8, "la quête « La fête foraine » a huit étapes (V246 : un stand, un lot) (%d)" % etapes210)
 	_ranger()
