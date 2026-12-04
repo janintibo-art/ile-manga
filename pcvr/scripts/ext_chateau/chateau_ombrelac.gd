@@ -85,10 +85,13 @@ const GROSSE_H := 48.0
 const GROSSE_E1 := 12.0
 const GROSSE_E2 := 24.0
 const GROSSE_PLAFOND := 35.5
-const GROSSE_PORTES := [[10, 0.0, 2, 3.6]]
+## (v19) la porte : les pans 12 et 13, sur la cour du nord-est (avant v19 : 10 et 11, contre la tour d'angle de la Bibliothèque)
+const GROSSE_PORTES := [[12, 0.0, 2, 3.6]]
 ## Les baies : [angle (degrés), bas] ; celles sous le plafond ont leur verre vu du dedans
 const GROSSE_BAIES := [[40.0, 3.6], [230.0, 3.6], [20.0, 15.0], [110.0, 15.0], [30.0, 27.0], [120.0, 27.0], [220.0, 27.0], [80.0, 39.0], [190.0, 39.0], [340.0, 39.0]]
 const Ile = preload("res://scripts/ext_chateau/ile_ombrelac.gd")
+## (v19) les passages secrets des Fondateurs (les pièces cachées, leurs portes)
+const Secrets = preload("res://scripts/ext_chateau/secrets_ombrelac.gd")
 
 var ile: Node3D
 var origin: Vector3
@@ -149,10 +152,68 @@ func _baies(k: RefCounted, a: Vector3, b: Vector3, out: Vector3, n: int, w: floa
 
 ## Une tour ronde complète : le fût (un peu de fruit à la base), le cordon, les baies, la couronne
 ## crénelée ou le toit en poivrière posé sur le mur.
-func _tour_ronde(k: RefCounted, x: float, z: float, r: float, h: float, toit: float, baies: int = 3, crenelee: bool = false, base: float = -8.0) -> void:
+## (v19) « creux » = [y0, y1, T, dir, lim] : de y0 à y1, la tour est creuse (une pièce cachée) ; la collision
+## n'est plus qu'un anneau de mur d'épaisseur T, sauf du côté « dir » (là où dir · d > lim : la tour y mord
+## dans le bâtiment voisin, dont les murs ferment la pièce). [.., hs, lim_vis] (facultatifs) : de ce côté-là
+## (dir · d > lim_vis), le fût ne se dessine qu'au-dessus de hs. Le dedans : secrets_ombrelac.gd
+func _tour_ronde(k: RefCounted, x: float, z: float, r: float, h: float, toit: float, baies: int = 3, crenelee: bool = false, base: float = -8.0, creux: Array = []) -> void:
 	var y0: float = minf(base, sol(x, z) - 1.0)
-	k.cyl("socle", at(x, y0, z), r * 1.12, r * 1.04, -y0 + 1.2, 28, false)
-	k.cyl("pierre", at(x, 1.2, z), r * 1.04, r, h - 1.2, 28, false, true)
+	if creux.size() <= 6:
+		k.cyl("socle", at(x, y0, z), r * 1.12, r * 1.04, -y0 + 1.2, 28, false)
+	else:
+		# (v19) le socle aussi : du côté du bâtiment voisin, il s'arrête sous son sol
+		for i in range(28):
+			var b0: float = TAU * i / 28.0
+			var b1: float = TAU * (i + 1) / 28.0
+			var e0 := Vector3(cos(b0), 0, sin(b0))
+			var e1 := Vector3(cos(b1), 0, sin(b1))
+			var yh: float = 1.2
+			if ((e0 + e1) * 0.5).normalized().dot(creux[3]) > float(creux[6]):
+				yh = minf(1.2, float(creux[0]))
+			var rh: float = lerpf(r * 1.12, r * 1.04, (yh - y0) / (1.2 - y0))
+			var ps: float = (r * 1.12 - r * 1.04) / (1.2 - y0)
+			var m0: Vector3 = (e0 + Vector3(0, ps, 0)).normalized()
+			var m1: Vector3 = (e1 + Vector3(0, ps, 0)).normalized()
+			k.quad_smooth("socle", at(x, 0.0, z), e0 * r * 1.12 + Vector3(0, y0, 0), e1 * r * 1.12 + Vector3(0, y0, 0), e1 * rh + Vector3(0, yh, 0), e0 * rh + Vector3(0, yh, 0), m0, m1, m1, m0)
+	if creux.is_empty():
+		k.cyl("pierre", at(x, 1.2, z), r * 1.04, r, h - 1.2, 28, false, true)
+	else:
+		# le fût, pan par pan : du côté qui mord dans le bâtiment voisin, il ne commence qu'à creux[5]
+		# (sinon on le verrait du dedans, et il cacherait le passage) ; creux[6] : où ce côté commence
+		var hs: float = float(creux[5]) if creux.size() > 6 else 1.2
+		var pente: float = (r * 1.04 - r) / (h - 1.2)
+		for i in range(28):
+			var a0: float = TAU * i / 28.0
+			var a1: float = TAU * (i + 1) / 28.0
+			var d0 := Vector3(cos(a0), 0, sin(a0))
+			var d1 := Vector3(cos(a1), 0, sin(a1))
+			var ya: float = 1.2
+			if creux.size() > 6 and ((d0 + d1) * 0.5).normalized().dot(creux[3]) > float(creux[6]):
+				ya = clampf(hs, 1.2, h)
+			if ya >= h - 0.01:
+				continue
+			var ra: float = lerpf(r * 1.04, r, (ya - 1.2) / (h - 1.2))
+			var n0: Vector3 = (d0 + Vector3(0, pente, 0)).normalized()
+			var n1: Vector3 = (d1 + Vector3(0, pente, 0)).normalized()
+			k.quad_smooth("pierre", at(x, 0.0, z), d0 * ra + Vector3(0, ya, 0), d1 * ra + Vector3(0, ya, 0), d1 * r + Vector3(0, h, 0), d0 * r + Vector3(0, h, 0), n0, n1, n1, n0)
+		var c0: float = float(creux[0])
+		var c1: float = float(creux[1])
+		var ep: float = float(creux[2])
+		for tr in [[1.2, c0], [c1, h]]:
+			if float(tr[1]) - float(tr[0]) > 0.01:
+				var cs := CylinderShape3D.new()
+				cs.radius = r
+				cs.height = float(tr[1]) - float(tr[0])
+				k.shapes.append([cs, at(x, (float(tr[0]) + float(tr[1])) * 0.5, z)])
+		for i in range(28):
+			var a: float = TAU * (i + 0.5) / 28.0
+			var dm := Vector3(cos(a), 0, sin(a))
+			# (le côté qui mord dans l'aile : ses murs à elle ferment la pièce)
+			if creux.size() >= 5 and dm.dot(creux[3]) > float(creux[4]):
+				continue
+			var bs := BoxShape3D.new()
+			bs.size = Vector3(r * TAU / 28.0 * 1.1, c1 - c0, ep + 0.1)
+			k.shapes.append([bs, Transform3D(Basis(Vector3.UP, atan2(dm.x, dm.z)), Vector3(x, (c0 + c1) * 0.5, z) + dm * (r - ep * 0.5))])
 	# la collision du socle
 	k.cyl("socle", at(x, y0, z), r * 1.12, r * 1.12, 0.01, 4, false, true)
 	# les baies : en spirale autour du fût (l'escalier à vis)
@@ -849,7 +910,9 @@ func _aile_nord() -> void:
 		# le cordon qui marque le plancher de l'étage
 		k.cordon(Transform3D.IDENTITY, c + Vector3(-L * 0.5, rz, s * W * 0.5), c + Vector3(L * 0.5, rz, s * W * 0.5), Vector3(0, 0, s), 0.25)
 	# le pignon ouest (au pied de la tour ronde) ; à l'est, la tour de l'escalier
-	k.mur(xf * Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-L * 0.5, 0, 0)), W - 2.0 * T, E, T, [])
+	# (v19) à l'étage, le couloir de Gaucelin traverse le pignon vers la tour d'angle (la Salle d'Armes)
+	k.mur(xf * Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-L * 0.5, 0, 0)), W - 2.0 * T, E, T,
+		[Kit.trou_ogive(Secrets.ARMES_COULOIR.z - c.z, Secrets.ARMES_SOL, Secrets.ARMES_COULOIR_L, Secrets.ARMES_COULOIR_H)])
 	_bout_est(k, xf, L, W, T, rz, E)
 	# les murs de refend entre les salles (et, à l'étage, entre les dortoirs et la salle commune)
 	var dp: Vector2 = Dortoirs.PORTE_REFEND
@@ -860,7 +923,7 @@ func _aile_nord() -> void:
 		k.box("pierre_int", xf * at(xr, rz, (-hw + dp.x) * 0.5), Vector3(0.6, E - rz, dp.x + hw), true)
 		k.box("pierre_int", xf * at(xr, rz, (dp.y + hw) * 0.5), Vector3(0.6, E - rz, hw - dp.y), true)
 		k.box("pierre_int", xf * at(xr, F + 2.6, (dp.x + dp.y) * 0.5), Vector3(0.6, E - F - 2.6, dp.y - dp.x), true)
-	_tour_ronde(k, -17.5, -46.0, 5.6, 38.0, 16.0, 5)
+	_tour_ronde(k, Secrets.ARMES_TOUR.x, Secrets.ARMES_TOUR.z, Secrets.ARMES_TOUR_R, 38.0, 16.0, 5, false, -8.0, [Secrets.ARMES_SOL - 0.3, Secrets.ARMES_SOL + Secrets.ARMES_H + 0.3, Secrets.ARMES_TOUR_T, Vector3(1, 0, 0), 0.35, Secrets.ARMES_SOL + Secrets.ARMES_H + 0.3, 0.3])
 	_tour_escalier(k, TOUR_ESC.x, TOUR_ESC.z, TOUR_ESC_R, 44.0, 17.0, 5)
 	# (la Grosse Tour du nord-est : _grosse_tour)
 	_emit(k, "Ombrelac_aile_nord")
@@ -1076,7 +1139,9 @@ func _aile_est() -> void:
 			k.gable_roof(lx * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0, 3.4, -0.2)), 2.8, 2.2, 1.8, false, true)
 	# les pignons
 	for e in [-1.0, 1.0]:
-		k.mur(xf * Transform3D(Basis(Vector3.UP, e * PI * 0.5), Vector3(e * L * 0.5, 0, 0)), W - 2.0 * T, H, T, [])
+		# (v19) au nord, derrière le rayonnage qui pivote : le passage du Scriptorium d'Ermengarde
+		var tr_n: Array = [Kit.trou_ogive(c.x - Secrets.BIB_PORTE.x, 0.0, Secrets.BIB_PORTE_L, Secrets.BIB_PORTE_H)] if e > 0 else []
+		k.mur(xf * Transform3D(Basis(Vector3.UP, e * PI * 0.5), Vector3(e * L * 0.5, 0, 0)), W - 2.0 * T, H, T, tr_n)
 	k.gable_roof(xf * at(0, H, 0), L, W, W * 0.7)
 	# la porte : l'encadrement en ogive, sur la cour
 	var px: Transform3D = xf * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, -W * 0.5))
@@ -1104,7 +1169,7 @@ func _aile_est() -> void:
 		var cp: Vector3 = xf * Vector3(x3, H + W * 0.35, 0)
 		k.box("pierre", Transform3D(b, cp), Vector3(1.6, W * 0.4 + 2.0, 3.0))
 		k.box("pierre_claire", Transform3D(b, cp + Vector3(0, W * 0.4 + 2.0, 0)), Vector3(2.0, 0.4, 3.4))
-	_tour_ronde(k, 52.0, -32.5, 4.4, 24.0, 11.0, 3)
+	_tour_ronde(k, Secrets.BIB_TOUR.x, Secrets.BIB_TOUR.z, Secrets.BIB_TOUR_R, 24.0, 11.0, 3, false, -8.0, [0.0, Secrets.SCRIPT_H + 0.5, Secrets.BIB_TOUR_T, Vector3(0, 0, 1), 0.75, H, 0.55])
 	_emit(k, "Ombrelac_aile_est")
 	lieux["etudes"] = xf * Vector3(0, 0, -W * 0.5 - 2.5)
 	lieux["bibliotheque_porte"] = lieux["etudes"]
@@ -1235,7 +1300,7 @@ func _cloitre() -> void:
 
 func _tour_sortileges() -> void:
 	var k := Kit.new()
-	_tour_creuse(k, SORT.x, SORT.z, SORT_R, SORT_H, SORT_T, SORT_PORTES, SORT_PLAFOND, -14.0)
+	_tour_creuse(k, SORT.x, SORT.z, SORT_R, SORT_H, SORT_T, SORT_PORTES, SORT_PLAFOND, -14.0, Callable(Secrets, "trou_etoile"))
 	for i in range(7):
 		var a: float = 0.7 + i * 2.1
 		var d := Vector3(cos(a), 0, sin(a))
@@ -1266,7 +1331,8 @@ func _tour_sortileges() -> void:
 ## Une tour ronde creuse, pan par pan (comme la Tour des Dortoirs) : le socle, le fût (un peu de
 ## fruit), le parement du dedans jusqu'à « ihaut », les portes (des pans ouverts, qui peuvent
 ## passer d'un bout à l'autre du cercle), la collision par pan et par tranche
-func _tour_creuse(k: RefCounted, x: float, z: float, r: float, h: float, T: float, portes: Array, ihaut: float, base: float) -> void:
+## (v19) « trou » (facultatif) : (dx, dz) -> vrai là où le dessus du creux est ouvert (un escalier secret y monte)
+func _tour_creuse(k: RefCounted, x: float, z: float, r: float, h: float, T: float, portes: Array, ihaut: float, base: float, trou: Callable = Callable()) -> void:
 	var sides: int = 28
 	var ri: float = r - T
 	var y0: float = minf(base, sol(x, z) - 1.0)
@@ -1332,7 +1398,11 @@ func _tour_creuse(k: RefCounted, x: float, z: float, r: float, h: float, T: floa
 				var yaw: float = atan2(dm.x, dm.z)
 				k.shapes.append([bs, Transform3D(Basis(Vector3.UP, yaw), c + dm * rm + Vector3(0, (cy0 + yb2) * 0.5, 0))])
 	# le dessus du creux : un disque plein au plafond (on ne voit pas le ciel par les côtés)
-	k.cyl("pierre", at(x, ihaut + 0.3, z), ri, ri, 0.02, 28, true)
+	if trou.is_valid():
+		Secrets.disque_troue(k, "pierre", Vector3(x, ihaut + 0.32, z), ri, trou, Vector3.UP)
+	else:
+		k.cyl("pierre", at(x, ihaut + 0.3, z), ri, ri, 0.02, 28, true)
+
 
 
 ## Les portes d'une tour creuse : l'encadrement (piédroits, linteau, clé), un perron devant celle
@@ -1407,7 +1477,7 @@ func _grosse_tour() -> void:
 	var x: float = GROSSE.x
 	var z: float = GROSSE.z
 	var r: float = GROSSE_R
-	_tour_creuse(k, x, z, r, GROSSE_H, GROSSE_T, GROSSE_PORTES, GROSSE_PLAFOND, -12.0)
+	_tour_creuse(k, x, z, r, GROSSE_H, GROSSE_T, GROSSE_PORTES, GROSSE_PLAFOND, -12.0, Callable(Secrets, "trou_aubin"))
 	for b in GROSSE_BAIES:
 		var d := Vector3(cos(deg_to_rad(float(b[0]))), 0, sin(deg_to_rad(float(b[0]))))
 		var y: float = float(b[1])

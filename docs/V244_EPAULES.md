@@ -37,3 +37,13 @@ Images d'atelier : `tests/outils/rendu_epaules.gd` (argument « sans » : sans E
 Les vêtements superposés (une tunique sans manches sur une chemise, chez Hugues de Montjoie) ont une
 emmanchure en dents de scie : la chemise dépasse un peu. C'était déjà là au repos ; ça se voit un peu plus
 maintenant que l'épaule a retrouvé son volume.
+
+## V245 — le creux à côté de l'épaule
+Retour de l'auteur sur la V244 : « c'est mieux, mais il y a toujours un petit creux en haut à côté de
+l'épaule ». Bras levés, la clavicule restait en place : entre le cou et le bras dressé, le haut de l'épaule
+formait une vallée. Dans la réalité, l'omoplate monte avec le bras (on hausse un peu les épaules).
+- `Epaules` : la clavicule tourne davantage (K 0,6 au lieu de 0,5, jusqu'à 75° au lieu de 55°) et l'épaule
+  se hausse (HAUSSE : jusqu'à 4 cm, bras tout en haut ; rien au repos).
+- 98_bras : l'épaule se hausse de 2 à 4,5 cm bras levés, pas du tout au repos ; le volume moyen reste entre
+  0,9 et 1,25 (la moyenne seule ne départage plus avant et après : la hausse étire aussi les anciens poids) ;
+  toujours aucun sommet écrasé de moitié.

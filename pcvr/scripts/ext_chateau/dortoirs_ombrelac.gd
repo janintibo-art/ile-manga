@@ -26,6 +26,7 @@ func _t0(x: float, y: float, z: float, yaw: float = 0.0) -> Transform3D:
 
 
 func construire_dortoirs(the_xf: Transform3D, L: float, W: float, rz: float, E: float, T: float, refends: Array, bout: float, tc: Vector3, ri: float, portes_tour: Array) -> void:
+	_sur_tables = ["livre_vert", "gobelet", "pomme_rouge", "livre_pourpre"]
 	xf_sol = the_xf
 	var F: float = rz + PLANCHER
 	xf = the_xf * Transform3D(Basis.IDENTITY, Vector3(0, F, 0))
@@ -46,8 +47,16 @@ func construire_dortoirs(the_xf: Transform3D, L: float, W: float, rz: float, E: 
 		_plafond(k, r[0], r[1], hw, H)
 	for xr in refends:
 		k.box("parquet", _tr(float(xr), -PLANCHER, (PORTE_REFEND.x + PORTE_REFEND.y) * 0.5), Vector3(0.62, PLANCHER, PORTE_REFEND.y - PORTE_REFEND.x), true)
-	# le bout ouest, plein (la tour d'angle mord dans l'aile)
-	k.box("pierre_int", _tr(-(L * 0.5 - T - bout * 0.5), -PLANCHER, 0.0), Vector3(bout, H + PLANCHER, hw * 2.0), true)
+	# le bout ouest, plein (la tour d'angle mord dans l'aile) ; (v19) percé du couloir secret de Gaucelin,
+	# qui file vers la Salle d'Armes cachée dans la tour d'angle (sa porte : secrets_ombrelac.gd)
+	var xbo: float = -(L * 0.5 - T - bout * 0.5)
+	var zc: float = Secrets.ARMES_COULOIR.z - the_xf.origin.z
+	var cl: float = Secrets.ARMES_COULOIR_L * 0.5
+	var ch: float = Secrets.ARMES_COULOIR_H
+	k.box("pierre_int", _tr(xbo, -PLANCHER, (-hw + zc - cl) * 0.5), Vector3(bout, H + PLANCHER, zc - cl + hw), true)
+	k.box("pierre_int", _tr(xbo, -PLANCHER, (hw + zc + cl) * 0.5), Vector3(bout, H + PLANCHER, hw - zc - cl), true)
+	k.box("pierre_int", _tr(xbo, ch, zc), Vector3(bout, H - ch, cl * 2.0), true)
+	k.box("dalles_int", _tr(xbo, -PLANCHER, zc), Vector3(bout, PLANCHER, cl * 2.0), true)
 	# le passage vers la tour : son dallage
 	var xe: float = tc.x - ri + 0.3
 	k.box("dalles_int", _tr((hl + xe) * 0.5, -0.1, 0.0), Vector3(xe - hl, 0.1, PASSAGE_Z * 2.0), true)
@@ -99,6 +108,9 @@ func _dortoir(k: RefCounted, x0: float, x1: float, hw: float, H: float, velours:
 			k.box("chene", _tr(cx, 0.62, s * (hw - 0.35)), Vector3(0.56, 0.04, 0.5))
 			k.cyl("or", _tr(cx, 0.66, s * (hw - 0.35)), 0.07, 0.06, 0.02, 8)
 			_bougie(k, _p(cx, 0.68, s * (hw - 0.35)), 0.16)
+			# (v21) un livre ou une pomme posés dessus ; le tiroir, qui s'ouvre
+			_portable(["livre_bleu", "pomme_verte", "livre_pourpre", "parchemin"][int(cx - xm + 2.0) % 4 if s > 0.0 else (int(cx - xm + 2.0) + 1) % 4], _p(cx + 0.15, 0.66, s * (hw - 0.37)), 0.3 * s)
+			_tiroir_chevet(k, cx, s, hw)
 	# le poêle de fonte, au milieu, sur sa plaque de pierre ; le tapis de l'allée
 	_poele(k, xm, 0.0, H)
 	k.quad("tapis", xf, Vector3(x0 + 0.8, 0.012, -0.9), Vector3(x1 - 0.8, 0.012, -0.9), Vector3(x1 - 0.8, 0.012, 0.9), Vector3(x0 + 0.8, 0.012, 0.9), Vector3.UP,
@@ -115,6 +127,24 @@ func _dortoir(k: RefCounted, x0: float, x1: float, hw: float, H: float, velours:
 		_poutre(k, "fer", lc + Vector3(0, 0.74, 0), _p(lx, H - 0.6, 0.0), 0.03)
 		_bougie(k, lc - Vector3(0, 0.35, 0), 0.18)
 	_lumiere(_p(xm, H - 1.7, 0.0), 12.0, 0.7, 1.5)
+
+
+## (v21) Le tiroir d'une table de chevet (il glisse vers l'allée) : la façade, son bouton, le casier ;
+## dedans, les petits secrets de l'élève
+func _tiroir_chevet(k: RefCounted, cx: float, s: float, hw: float) -> void:
+	var zf: float = s * (hw - 0.575)                  # la face de la table de chevet
+	var kc := Kit.new()
+	kc.box("chene", _tr(cx, 0.43, zf - s * 0.012), Vector3(0.42, 0.15, 0.024))
+	kc.cyl("or", Transform3D(xf.basis * Basis(Vector3.RIGHT, -PI * 0.5 * s), _p(cx, 0.505, zf - s * 0.024)), 0.018, 0.014, 0.025, 8)
+	kc.box("bois", _tr(cx, 0.44, zf + s * 0.18), Vector3(0.4, 0.012, 0.36))
+	for e in [-1.0, 1.0]:
+		kc.box("bois", _tr(cx + e * 0.195, 0.44, zf + s * 0.18), Vector3(0.012, 0.11, 0.36))
+	kc.box("bois", _tr(cx, 0.44, zf + s * 0.355), Vector3(0.4, 0.11, 0.012))
+	kc.box("drap", _tr(cx - 0.06, 0.452, zf + s * 0.17, 0.2), Vector3(0.12, 0.004, 0.17))
+	kc.cyl("or", _tr(cx + 0.1, 0.452, zf + s * 0.12), 0.016, 0.016, 0.004, 10)
+	k.box("suie", _tr(cx, 0.425, zf - s * 0.001), Vector3(0.43, 0.16, 0.002))
+	_ouvrable("tiroir", kc, _p(cx, 0.43, zf), xf.basis * Vector3(0, 0, -s), _p(cx, 0.43, zf), _p(cx, 0.0, zf - s * 0.65),
+		xf.basis * Vector3(0, 0, -s), {"glisse": 0.27, "contenu": "chevet"})
 
 
 ## Un lit à baldaquin, la tête contre le mur (z = s * hw), les pieds vers l'allée
@@ -179,11 +209,21 @@ func _lit(k: RefCounted, x: float, s: float, hw: float, velours: String) -> void
 		for ez8 in [-0.2, 0.2]:
 			k.box("bois", _tr(x + ex8, 0.0, zm + ez8), Vector3(0.07, 0.04, 0.07))
 	k.box("bois", _tr(x, 0.04, zm), Vector3(0.9, 0.4, 0.5), true)
-	k.box("chene", _tr(x, 0.44, zm), Vector3(0.94, 0.06, 0.54))
-	k.cyl("chene", Transform3D(xf.basis * Basis(Vector3.BACK, -PI * 0.5), _p(x - 0.47, 0.5, zm)), 0.2, 0.2, 0.94, 12, true)
+	# (v21) le couvercle bombé est à part : il s'ouvre (coffres_ombrelac.gd) ; dedans, les affaires de l'élève
+	var kc := Kit.new()
+	kc.box("chene", _tr(x, 0.44, zm), Vector3(0.94, 0.06, 0.54))
+	_demi_cyl(kc, "chene", _p(x, 0.5, zm), xf.basis.x, xf.basis.y, 0.2, 0.94, 10)
 	for ex3 in [-0.3, 0.0, 0.3]:
-		k.box("fer", _tr(x + ex3, 0.035, zm), Vector3(0.045, 0.47, 0.525))
-		k.cyl("fer", Transform3D(xf.basis * Basis(Vector3.BACK, -PI * 0.5), _p(x + ex3 - 0.0225, 0.5, zm)), 0.205, 0.205, 0.045, 12, false)
+		k.box("fer", _tr(x + ex3, 0.035, zm), Vector3(0.045, 0.41, 0.525))
+		kc.box("fer", _tr(x + ex3, 0.445, zm), Vector3(0.045, 0.06, 0.55))
+		_demi_cyl(kc, "fer", _p(x + ex3, 0.5, zm), xf.basis.x, xf.basis.y, 0.205, 0.045, 10)
+	# le dedans : le fond sombre, du linge plié, un livre
+	k.box("suie", _tr(x, 0.4, zm), Vector3(0.84, 0.042, 0.44))
+	k.box("drap", _tr(x - 0.18, 0.44, zm + s * 0.04), Vector3(0.36, 0.05, 0.3))
+	k.box(velours, _tr(x + 0.2, 0.44, zm - s * 0.02), Vector3(0.3, 0.04, 0.32))
+	# (on l'ouvre de côté : au pied du lit, E reste « dormir »)
+	_ouvrable("malle", kc, _p(x, 0.47, zm + s * 0.27), xf.basis.x, _p(x, 0.47, zm - s * 0.27),
+		_p(x + 0.85, 0.0, zm), xf.basis.x, {"angle": 1.75, "contenu": "malle", "velours": velours})
 	for ex9 in [-1.0, 1.0]:
 		for ez9 in [-1.0, 1.0]:
 			k.box("fer", _tr(x + ex9 * 0.43, 0.035, zm + ez9 * 0.235), Vector3(0.06, 0.47, 0.06))
@@ -289,6 +329,8 @@ func _commune(k: RefCounted, x0: float, x1: float, hw: float, H: float) -> void:
 	k.box("velours_bleu", _tr(-0.3, 0.44, zc + 0.1, 0.3), Vector3(0.26, 0.05, 0.34))
 	k.box("velours_vert", _tr(-0.28, 0.49, zc + 0.08, 0.1), Vector3(0.24, 0.04, 0.32))
 	_bougie(k, _p(0.35, 0.44, zc - 0.1), 0.2)
+	# (v21) un bougeoir à main, allumé, qu'on peut emporter
+	_portable("bougeoir", _p(0.0, 0.44, zc - 0.17), 0.5)
 	# la grande table d'étude, ses chaises, ses lampes (au sud-ouest)
 	_table_l(k, -7.0, 3.4, 3.8, 1.1)
 	for cxs in [-8.3, -7.0, -5.7]:

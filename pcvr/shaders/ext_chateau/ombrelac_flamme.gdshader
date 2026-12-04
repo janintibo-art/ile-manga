@@ -1,13 +1,18 @@
 // Extension « Le Château d'Ombrelac » : les flammes (bougies, cheminée). Des quads croisés,
-// UV de 0 à 1 (v vers le haut) ; UV2 : une graine par flamme, pour qu'elles ne dansent pas ensemble.
+// UV de 0 à 1 (v vers le haut) ; UV2.x : une graine par flamme, pour qu'elles ne dansent pas ensemble ;
+// (v21) UV2.y : le numéro de la flamme. « etats » (256 de large) dit pour chaque numéro si elle brûle
+// (rouge : 1 allumée, 0 éteinte, entre les deux : elle meurt ou elle prend) ; sans « etats », tout brûle.
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
 
 uniform float force = 1.0;
 uniform vec3 couleur : source_color = vec3(1.0, 0.42, 0.1);
 uniform vec3 coeur : source_color = vec3(1.0, 0.86, 0.55);
+uniform sampler2D etats : hint_default_white, filter_nearest;
+uniform int etats_n = 0;
 
 varying float graine;
+varying float allume;
 
 float h(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -21,7 +26,19 @@ float bruit(vec2 p) {
 }
 
 void vertex() {
-	graine = fract(UV2.x * 0.137 + UV2.y * 0.291);
+	graine = UV2.x;
+	allume = 1.0;
+	int id = int(UV2.y + 0.5);
+	if (id > 0 && id < etats_n) {
+		allume = texelFetch(etats, ivec2(id % 256, id / 256), 0).r;
+	}
+	// éteinte : rien à dessiner (les quatre coins au même point)
+	if (allume < 0.004) {
+		VERTEX = vec3(0.0);
+	} else {
+		// elle s'affaisse en mourant, se redresse en prenant
+		VERTEX.y -= (1.0 - allume) * UV.y * 0.08;
+	}
 }
 
 void fragment() {
@@ -35,5 +52,5 @@ void fragment() {
 	float f = smoothstep(larg, larg * 0.35, abs(x));
 	f *= 1.0 - smoothstep(0.45, 0.95, y + (n2 - 0.5) * 0.35);
 	vec3 col = mix(couleur, coeur, smoothstep(0.35, 0.85, f * (1.1 - y)));
-	ALBEDO = col * f * force * 2.2;
+	ALBEDO = col * f * force * 2.2 * allume;
 }

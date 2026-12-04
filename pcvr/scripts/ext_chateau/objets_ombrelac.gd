@@ -17,6 +17,8 @@ extends Node3D
 ## (v16) Les quêtes (quetes_ombrelac.gd) passent avant l'objet (intercepte), et ajoutent leurs propres objets
 ## (ajouter : Hortense, la chaussette tombée, les racines, l'escalier de la fontaine, les énigmes des caves).
 ## (v17) Les exercices des cours (cours_ombrelac.gd, intercepte) passent avant les quêtes ; le bulletin du cloître.
+## (v21) Les petits objets qu'on prend (mains_ombrelac.gd), les lumières qu'on éteint (lumieres_ombrelac.gd), ce
+## qui s'ouvre (coffres_ombrelac.gd) s'inscrivent ici (ajouter) ; un objet dans la main : E le pose ou le lance.
 
 const T = preload("res://scripts/ext_chateau/textes_ombrelac.gd")
 
@@ -42,7 +44,9 @@ var courant: Dictionary = {}        # l'objet devant lequel on se tient
 var assis: Dictionary = {}          # {siege (Transform3D), pied, regard, piece, spot, t, lecon, partie…}
 var _ia: Dictionary = {}
 var cours: Node                     # (v17) les cours de l'Académie (cours_ombrelac.gd) : leurs exercices passent avant tout
+var secrets: Node                   # (v19) les passages secrets des Fondateurs (secrets_ombrelac.gd)
 var quetes: Node                    # (v16) les quêtes des habitants (quetes_ombrelac.gd) : elles passent avant
+var mains: Node                     # (v21) l'objet qu'on tient (mains_ombrelac.gd) : E le pose ou le lance
 var _inscrit: bool = false
 var _t: float = 0.0
 var _rng := RandomNumberGenerator.new()
@@ -86,7 +90,7 @@ func build(the_main: Node, the_ombrelac: Node, the_chateau: Node3D, the_vie: Nod
 		objets.append({"sorte": "fontaine", "a": fp, "b": fp, "face": Vector3.ZERO, "portee": PORTEE["fontaine"], "rmin": 3.2, "n": objets.size()})
 	var me = self
 	_ia = {"id": "ombrelac_objets", "pos": Vector3(0, -9999, 0), "radius": 0.1, "text": "", "vr": "",
-		"call": func(): me.agir(), "when": func(): return not me.courant.is_empty() or not me.assis.is_empty()}
+		"call": func(): me.agir(), "when": func(): return not me.courant.is_empty() or not me.assis.is_empty() or (me.mains != null and me.mains.tient())}
 
 
 ## (v16) Un objet de plus (les quêtes, les caves de la Minuit) : {id, a (monde), portee, verbe (texte ou
@@ -207,10 +211,13 @@ static func _proche(a: Vector3, b: Vector3, p: Vector3) -> Vector3:
 	return a.lerp(b, t)
 
 
-## L'objet devant lequel on se tient (ou {}) : le plus proche, de préférence celui qu'on regarde
+## L'objet devant lequel on se tient (ou {}) : le plus proche, de préférence celui qu'on regarde.
+## (v21) Un objet « second » (un lustre, une lanterne : on les atteint de loin) ne passe que s'il n'y a rien d'autre.
 func cherche(p: Vector3, regard: Vector3 = Vector3.ZERO) -> Dictionary:
 	var best: Dictionary = {}
 	var bs: float = INF
+	var best2: Dictionary = {}
+	var bs2: float = INF
 	for o in objets:
 		var a: Vector3 = o["a"]
 		var dy: float = p.y - a.y
@@ -229,10 +236,14 @@ func cherche(p: Vector3, regard: Vector3 = Vector3.ZERO) -> Dictionary:
 		var s: float = d - float(o.get("prio", 0.0))
 		if d > 0.05 and regard != Vector3.ZERO:
 			s -= 0.35 * maxf(Vector2(regard.x, regard.z).dot(-off / d), 0.0)
-		if s < bs:
+		if bool(o.get("second", false)):
+			if s < bs2:
+				bs2 = s
+				best2 = o
+		elif s < bs:
 			bs = s
 			best = o
-	return best
+	return best if not best.is_empty() else best2
 
 
 func _verbe(o: Dictionary) -> String:
@@ -304,6 +315,13 @@ func _process(delta: float) -> void:
 func _suivre() -> void:
 	var p: Vector3 = _joueur()
 	courant = {}
+	# (v21) un objet dans la main : E le pose (ou le lance)
+	if mains != null and mains.tient():
+		_ia["pos"] = p
+		_ia["radius"] = 1.0
+		_ia["text"] = mains.invite_pc()
+		_ia["vr"] = mains.invite_vr()
+		return
 	if not assis.is_empty():
 		_ia["pos"] = p
 		_ia["radius"] = 1.0
@@ -343,6 +361,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if main == null or _xr() or not (event is InputEventKey):
 		return
 	var e: InputEventKey = event
+	# (v21) un objet dans la main : E tapé le pose, tenu puis lâché le lance
+	if mains != null and mains.tient() and _jouable() and mains.clavier(e):
+		get_viewport().set_input_as_handled()
+		return
 	if not e.pressed or e.echo or e.keycode != KEY_E:
 		return
 	if assis.is_empty() and courant.is_empty():
@@ -355,6 +377,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Faire ce que l'objet courant propose (E, la gâchette, ou les tests)
 func agir() -> void:
+	# (v21) un objet dans la main : on le pose
+	if mains != null and mains.tient():
+		mains.poser()
+		return
 	if not assis.is_empty():
 		lever()
 		return
@@ -369,6 +395,9 @@ func agir_sur(o: Dictionary) -> void:
 	var p: Vector3 = (o["a"] as Vector3).lerp(o["b"], 0.5)
 	# (v17) un exercice de cours se fait avec cet objet (la paillasse, le tableau, une lunette, les cartes, les mannequins)
 	if cours != null and cours.has_method("intercepte") and cours.intercepte(o):
+		return
+	# (v19) un portrait des Fondateurs, la relique de poche : un indice des passages secrets
+	if secrets != null and secrets.has_method("intercepte") and secrets.intercepte(o):
 		return
 	# (v16) une quête a besoin de cet objet (la lunette, la cloche, la paillasse, un rayon de livres, la fontaine)
 	if quetes != null and quetes.has_method("intercepte") and quetes.intercepte(o):

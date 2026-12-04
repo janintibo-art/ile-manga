@@ -27,6 +27,8 @@ var ri: float = 5.3
 var cab: float = 24.0
 var plafond: float = 34.0
 var _tm: float = 0.0
+## (v19) l'ouverture du plafond étoilé, par où monte un escalier secret ((dx, dz) -> vrai : ouvert)
+var trou_plafond: Callable = Callable()
 
 
 func construire_sortileges(p: Vector3, r: float, T: float, the_cab: float, the_plafond: float) -> void:
@@ -50,6 +52,7 @@ func construire_sortileges(p: Vector3, r: float, T: float, the_cab: float, the_p
 	_escalier_flottant(k)
 	# --- le cabinet
 	_plancher_cabinet(k)
+	trou_plafond = Callable(Secrets, "trou_etoile")
 	_plafond_etoile(k)
 	for a2 in [210.0, 240.0, 270.0]:
 		var d2 := _dir(deg_to_rad(a2))
@@ -342,14 +345,43 @@ func _rambarde_droite(k: RefCounted, p0: Vector3, p1: Vector3) -> void:
 func _plafond_etoile(k: RefCounted) -> void:
 	var y: float = plafond - 0.02
 	var n: int = 28
-	for i in range(n):
-		var a0: float = TAU * i / n
-		var a1: float = TAU * (i + 1) / n
-		k.tri("lambris", xf, Vector3(0, y, 0), _dir(a0) * (ri + 0.05) + Vector3(0, y, 0), _dir(a1) * (ri + 0.05) + Vector3(0, y, 0), Vector3.DOWN,
-			Vector2(0.5, 0.5), Vector2(0.5 + cos(a0) * 0.5, 0.5 + sin(a0) * 0.5), Vector2(0.5 + cos(a1) * 0.5, 0.5 + sin(a1) * 0.5))
+	if trou_plafond.is_valid():
+		# (v19) en cellules, sans celles de l'ouverture (l'escalier secret y passe)
+		var R: float = ri + 0.05
+		var na: int = 12
+		var ns: int = 72
+		for i in range(na):
+			for j in range(ns):
+				var a0: float = TAU * j / ns
+				var a1: float = TAU * (j + 1) / ns
+				var r0: float = R * i / na
+				var r1: float = R * (i + 1) / na
+				var am: float = (a0 + a1) * 0.5
+				if bool(trou_plafond.call(cos(am) * (r0 + r1) * 0.5, sin(am) * (r0 + r1) * 0.5)):
+					continue
+				var q: Array = [_dir(a0) * r0, _dir(a1) * r0, _dir(a1) * r1, _dir(a0) * r1]
+				var uv: Array = []
+				for v in q:
+					uv.append(Vector2(0.5 + (v as Vector3).x / R * 0.5, 0.5 + (v as Vector3).z / R * 0.5))
+				k.quad("lambris", xf, q[0] + Vector3(0, y, 0), q[1] + Vector3(0, y, 0), q[2] + Vector3(0, y, 0), q[3] + Vector3(0, y, 0), Vector3.DOWN, uv[0], uv[1], uv[2], uv[3])
+	else:
+		for i in range(n):
+			var a0: float = TAU * i / n
+			var a1: float = TAU * (i + 1) / n
+			k.tri("lambris", xf, Vector3(0, y, 0), _dir(a0) * (ri + 0.05) + Vector3(0, y, 0), _dir(a1) * (ri + 0.05) + Vector3(0, y, 0), Vector3.DOWN,
+				Vector2(0.5, 0.5), Vector2(0.5 + cos(a0) * 0.5, 0.5 + sin(a0) * 0.5), Vector2(0.5 + cos(a1) * 0.5, 0.5 + sin(a1) * 0.5))
 	for i2 in range(8):
 		var a: float = TAU * i2 / 8.0
-		_pl(k, "chene", Vector3(0, plafond - 0.25, 0), _dir(a) * ri + Vector3(0, plafond - 0.25, 0), 0.26, Vector3.UP)
+		# (v19) une solive qui croise l'ouverture s'arrête à son bord
+		var rb: float = ri
+		if trou_plafond.is_valid():
+			for t in range(1, 41):
+				var rr: float = ri * t / 40.0
+				if bool(trou_plafond.call(cos(a) * rr, sin(a) * rr)):
+					rb = ri * (t - 1) / 40.0
+					break
+		if rb > 0.7:
+			_pl(k, "chene", Vector3(0, plafond - 0.25, 0), _dir(a) * rb + Vector3(0, plafond - 0.25, 0), 0.26, Vector3.UP)
 	k.cyl("or", _tr(0.0, plafond - 0.5, 0.0), 0.45, 0.6, 0.3, 16)
 	k.cyl("chene", _tr(0.0, plafond - 0.2, 0.0), 0.6, 0.6, 0.2, 16)
 

@@ -15,6 +15,11 @@ const ObjetsScript = preload("res://scripts/ext_chateau/objets_ombrelac.gd")
 const QuetesScript = preload("res://scripts/ext_chateau/quetes_ombrelac.gd")
 const CoursScript = preload("res://scripts/ext_chateau/cours_ombrelac.gd")
 const CreaturesScript = preload("res://scripts/ext_chateau/creatures_ombrelac.gd")
+const SecretsScript = preload("res://scripts/ext_chateau/secrets_ombrelac.gd")
+const FondateursScript = preload("res://scripts/ext_chateau/fondateurs_ombrelac.gd")
+const MainsScript = preload("res://scripts/ext_chateau/mains_ombrelac.gd")
+const LumieresScript = preload("res://scripts/ext_chateau/lumieres_ombrelac.gd")
+const CoffresScript = preload("res://scripts/ext_chateau/coffres_ombrelac.gd")
 
 const PLACES := {"ombrelac": "l'île d'Ombrelac", "ombrelac_debarcadere": "le débarcadère d'Ombrelac",
 	"ombrelac_guet": "la Colline du Guet", "ombrelac_viaduc": "le grand viaduc", "ombrelac_cour": "la Cour d'Honneur",
@@ -33,7 +38,9 @@ const PLACES := {"ombrelac": "l'île d'Ombrelac", "ombrelac_debarcadere": "le d�
 	"ombrelac_balcon_sortileges": "le Balcon des Sortilèges",
 	"ombrelac_salle_conseil": "la Salle du Conseil", "ombrelac_vis_grosse_tour": "l'escalier de la Grosse Tour",
 	"ombrelac_bureau_recteur": "le Bureau du Recteur", "ombrelac_salle_reliques": "la Salle des Reliques",
-	"ombrelac_caves_minuit": "les caves de la Maison de Minuit"}
+	"ombrelac_caves_minuit": "les caves de la Maison de Minuit",
+	"ombrelac_scriptorium": "le Scriptorium d'Ermengarde", "ombrelac_salle_armes": "la Salle d'Armes de Gaucelin",
+	"ombrelac_atelier_aubin": "l'Atelier d'Aubin", "ombrelac_chambre_etoile": "la Chambre de l'Étoile"}
 
 var main: Node
 var ile: Node3D
@@ -45,6 +52,11 @@ var objets: Node3D                        # (v15) les objets avec lesquels on fa
 var quetes: Node3D                        # (v16) les quêtes des habitants, la Maison de Minuit (quetes_ombrelac.gd)
 var cours: Node3D                         # (v17) les cours de l'Académie, le bulletin, le diplôme (cours_ombrelac.gd)
 var creatures: Node3D                     # (v18) Mistigri, Minerve, les chauves-souris, Séraphine (creatures_ombrelac.gd)
+var secrets: Node3D                       # (v19) les passages secrets et les pièces cachées des Fondateurs (secrets_ombrelac.gd)
+var fondateurs: Node3D                    # (v20) la quête « Le secret des Fondateurs », ses deux énigmes (fondateurs_ombrelac.gd)
+var mains: Node3D                         # (v21) les petits objets qu'on prend, pose, lance (mains_ombrelac.gd)
+var lumieres: Node3D                      # (v21) les bougies, lustres et feux qu'on éteint et rallume (lumieres_ombrelac.gd)
+var coffres: Node3D                       # (v21) les malles, coffres et tiroirs qui s'ouvrent (coffres_ombrelac.gd)
 var _attente_pnj: float = 0.0
 var pc: bool = true
 var state := {"visite": false}
@@ -124,6 +136,27 @@ func build_town() -> void:
 	creatures.name = "Creatures_ombrelac"
 	add_child(creatures)
 	creatures.build(main, self, chateau, vie, objets, quetes)
+	# (v19) les passages secrets des quatre Fondateurs, leurs pièces cachées, leurs sceaux
+	secrets = SecretsScript.new()
+	secrets.name = "Ombrelac_secrets"
+	chateau.add_child(secrets)
+	secrets.build(main, self, chateau, objets, quetes)
+	# (v20) Ombeline, la Lettre des Fondateurs (une énigme par passage), les socles de la Couronne (l'ordre des sceaux)
+	fondateurs = FondateursScript.new()
+	fondateurs.name = "Ombrelac_fondateurs"
+	chateau.add_child(fondateurs)
+	fondateurs.build(main, self, chateau, vie, objets, secrets)
+	# (v21) prendre et lancer les petits objets ; éteindre et rallumer les lumières ; ouvrir ce qui s'ouvre
+	mains = MainsScript.new()
+	add_child(mains)
+	mains.build(main, self, chateau, objets, vie)
+	objets.mains = mains
+	lumieres = LumieresScript.new()
+	add_child(lumieres)
+	lumieres.build(main, self, chateau, objets)
+	coffres = CoffresScript.new()
+	add_child(coffres)
+	coffres.build(main, self, chateau, objets)
 
 
 func _eau_mat(deep: Color, shallow: Color, vif: float = 0.0) -> Material:
@@ -266,6 +299,16 @@ func zone_at(p: Vector3) -> String:
 		return "ombrelac_vents"
 	if l.distance_to(IleScript.ROC) < IleScript.ROC_R0 and p.y > IleScript.ROC_Y - 3.0:
 		var c: Vector2 = l - IleScript.ROC
+		# (v19) les pièces cachées des Fondateurs (secrets_ombrelac.gd)
+		var hy: float = p.y - IleScript.ROC_Y
+		if c.distance_to(Vector2(52.0, -32.5)) < 3.6 and c.y < -30.0 and hy < 5.0:
+			return "ombrelac_scriptorium"
+		if c.distance_to(Vector2(-17.5, -46.0)) < 4.6 and c.x < -16.0 and hy > 5.5 and hy < 12.0:
+			return "ombrelac_salle_armes"
+		if c.distance_to(Vector2(62.0, -40.0)) < 6.95 and hy >= 35.6:
+			return "ombrelac_atelier_aubin"
+		if c.distance_to(Vector2(-52.0, 34.0)) < 6.6 and hy > 34.35 and hy < 42.0:
+			return "ombrelac_chambre_etoile"
 		if absf(c.x) < 28.6 and c.y > -5.1 and c.y < 13.1:
 			return "ombrelac_grande_salle"
 		if c.x > 46.7 and c.x < 57.3 and c.y > -28.8 and c.y < 12.8:
@@ -381,7 +424,7 @@ func _process(delta: float) -> void:
 		_nuit = nuit
 		for m in Kit.vitres():
 			(m as ShaderMaterial).set_shader_parameter("nuit", nuit)
-		for nom in ["Ombrelac_interieurs", "Ombrelac_bibliotheque", "Ombrelac_salles", "Ombrelac_dortoirs", "Ombrelac_astrolabe_dedans", "Ombrelac_horloge_dedans", "Ombrelac_sortileges_dedans", "Ombrelac_grosse_tour_dedans"]:
+		for nom in ["Ombrelac_interieurs", "Ombrelac_bibliotheque", "Ombrelac_salles", "Ombrelac_dortoirs", "Ombrelac_astrolabe_dedans", "Ombrelac_horloge_dedans", "Ombrelac_sortileges_dedans", "Ombrelac_grosse_tour_dedans", "Ombrelac_secrets"]:
 			var inter: Node = chateau.get_node_or_null(nom) if chateau != null else null
 			if inter != null:
 				inter.set_nuit(nuit)
@@ -406,3 +449,13 @@ func load_data(d: Dictionary) -> void:
 	# (v18) Séraphine, ses souvenirs, le cadeau du jour de Mistigri
 	if creatures != null and creatures.has_method("apres_chargement"):
 		creatures.apres_chargement()
+	# (v19) les passages ouverts, les sceaux trouvés
+	if secrets != null and secrets.has_method("apres_chargement"):
+		secrets.apres_chargement()
+	# (v20) la quête des Fondateurs, les sceaux posés sur leurs socles
+	if fondateurs != null and fondateurs.has_method("apres_chargement"):
+		fondateurs.apres_chargement()
+	# (v21) les objets déplacés, les lumières éteintes, ce qui est resté ouvert
+	for m in [mains, lumieres, coffres]:
+		if m != null and m.has_method("apres_chargement"):
+			m.apres_chargement()

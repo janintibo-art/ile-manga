@@ -11,6 +11,8 @@ extends "res://scripts/ext_chateau/interieurs_ombrelac.gd"
 ## Repère : xf (celui de l'aile) : x le long de l'aile, z en travers (z < 0 : la cour, la porte),
 ## y = le plateau.
 
+## (v19) les passages secrets des Fondateurs (leurs mesures, pour les intérieurs qu'ils traversent)
+const Secrets = preload("res://scripts/ext_chateau/secrets_ombrelac.gd")
 const GALERIE := 5.6          # le plancher de la galerie
 const GAL_L := 1.7            # sa largeur
 const EPI := 3.2              # la profondeur d'un épi de rayonnages
@@ -18,6 +20,9 @@ const EPI_H := 4.6            # sa hauteur
 
 var xf: Transform3D
 var _graine: int = 0
+var rayon_secret: Node3D        # (v19) le pan de rayonnage qui pivote (la porte du Scriptorium)
+var _sur_tables: Array = []     # (v21) les petits objets qu'on pose sur les tables de la pièce (_table_l)
+var _n_sur_tables: int = 0
 
 
 func _tr(x: float, y: float, z: float, yaw: float = 0.0) -> Transform3D:
@@ -113,6 +118,11 @@ func _chaise(k: RefCounted, x: float, z: float, yaw: float) -> void:
 ## (v11 : le plateau et son chant, la ceinture, les pieds tournés, l'entretoise)
 func _table_l(k: RefCounted, x: float, z: float, lg: float, lar: float) -> void:
 	k.box("chene", _tr(x, 0.74, z), Vector3(lg, 0.06, lar), true)
+	# (v21) deux petits objets à prendre sur la table (ce qu'on trouve dans la pièce : _sur_tables)
+	if not _sur_tables.is_empty():
+		_portable(str(_sur_tables[_n_sur_tables % _sur_tables.size()]), _p(x - lg * 0.28, 0.8, z + lar * 0.18), 0.3 + _n_sur_tables * 0.7)
+		_portable(str(_sur_tables[(_n_sur_tables + 1) % _sur_tables.size()]), _p(x + lg * 0.22, 0.8, z - lar * 0.2), -0.4 + _n_sur_tables * 0.5)
+		_n_sur_tables += 2
 	k.box("chene", _tr(x, 0.73, z), Vector3(lg - 0.04, 0.02, lar - 0.04))
 	for ex in [-1.0, 1.0]:
 		for ez in [-1.0, 1.0]:
@@ -153,6 +163,7 @@ func _anneau(k: RefCounted, c: Vector3, n: Vector3, r: float, s: float = 0.035) 
 # =================================================================== la salle
 
 func construire(the_xf: Transform3D, L: float, W: float, H: float, T: float, voute: float) -> void:
+	_sur_tables = ["livre_bleu", "parchemin", "livre_pourpre", "sablier", "livre_vert", "livre_bleu"]
 	piece = "bibliotheque"
 	xf = the_xf
 	var k := Kit.new()
@@ -194,7 +205,28 @@ func construire(the_xf: Transform3D, L: float, W: float, H: float, T: float, vou
 		for i in range(nl):
 			_lampe(k, _p(x0 + (i + 0.5) * (x1 - x0) / nl, 0.8, 0.0))
 	# --- les rayonnages des pignons (au nord du sol au plafond de la galerie, au sud sous la galerie)
-	_rayonnage(k, _tr(hl - 0.33, 0.0, 0.0, -PI * 0.5), hw * 2.0 - 0.1, GALERIE - 0.35, 0.6, false)
+	# (v19) au nord, un pan du rayonnage est une porte : il pivote sur sa charnière et ouvre le passage du
+	# Scriptorium d'Ermengarde (un nœud à part, que fait tourner secrets_ombrelac.gd)
+	var zs0: float = Secrets.BIB_PORTE.x - xf.origin.x - Secrets.RAYON_L * 0.5
+	var zs1: float = zs0 + Secrets.RAYON_L
+	var zb0: float = -(hw - 0.05)
+	var zb1: float = hw - 0.05
+	_rayonnage(k, _tr(hl - 0.33, 0.0, (zb0 + zs0 - 0.02) * 0.5, -PI * 0.5), zs0 - 0.02 - zb0, GALERIE - 0.35, 0.6, false)
+	_rayonnage(k, _tr(hl - 0.33, 0.0, (zs1 + 0.02 + zb1) * 0.5, -PI * 0.5), zb1 - zs1 - 0.02, GALERIE - 0.35, 0.6, false)
+	rayon_secret = Node3D.new()
+	rayon_secret.name = "Rayon_secret"
+	rayon_secret.transform = _tr(hl - 0.63, 0.0, zs0)
+	add_child(rayon_secret)
+	var kr := Kit.new()
+	var n_obj: int = objets.size()
+	_rayonnage(kr, Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(0.3, 0.0, Secrets.RAYON_L * 0.5)), Secrets.RAYON_L - 0.02, GALERIE - 0.35, 0.6, false)
+	objets.resize(n_obj)
+	# (v19) la section qui pivote est pleine sur toute sa hauteur : elle ferme le passage
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(0.55, GALERIE - 0.35, Secrets.RAYON_L - 0.04)
+	kr.shapes.append([bs, Transform3D(Basis.IDENTITY, Vector3(0.3, (GALERIE - 0.35) * 0.5, Secrets.RAYON_L * 0.5))])
+	rayon_secret.add_child(kr.commit("Rayon_secret_maillage"))
+	rayon_secret.add_child(kr.body("Rayon_secret_col"))
 	_rayonnage(k, _tr(-hl + 0.33, 0.0, 0.0, PI * 0.5), hw * 2.0 - 0.1, GALERIE - 0.35, 0.6, false)
 	# --- la galerie : le plancher, la balustrade, les poteaux, les rayonnages contre les murs
 	var gz: float = hw - GAL_L

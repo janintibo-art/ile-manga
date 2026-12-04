@@ -28,6 +28,8 @@ const TISSU := "res://shaders/ext_chateau/ombrelac_tissu.gdshader"
 const PORTRAIT := "res://shaders/ext_chateau/ombrelac_portrait.gdshader"
 
 static var _mats: Dictionary = {}
+## (v21) Le nombre de flammes dessinées (chacune son numéro, en UV2.y : lumieres_ombrelac.gd les éteint)
+static var flammes_n: int = 0
 
 var _st: Dictionary = {}
 var _uv_mats := {"ardoise": true, "vitre": true, "vitrail": true, "flamme": true, "livres": true, "tableau": true, "tableau_amphi": true, "carte_ciel": true, "portrait": true, "banniere_bleu": true, "banniere_pourpre": true, "tapis": true}

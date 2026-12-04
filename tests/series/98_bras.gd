@@ -173,11 +173,22 @@ func _epaules98(lieu: Node3D) -> void:
 			var r_arm244: float = sk244.get_bone_rest(arm244).basis.get_rotation_quaternion().angle_to(sk244.get_bone_pose_rotation(arm244))
 			var r_dm244: float = sk244.get_bone_rest(arm244).basis.get_rotation_quaternion().angle_to(sk244.get_bone_pose_rotation(dm244))
 			_ok(absf(r_dm244 - r_arm244 * 0.5) < 0.05, "%s, %s : le mi-bras tourne de la moitié du bras (%.0f° / %.0f°)" % [corps244, nom244, rad_to_deg(r_dm244), rad_to_deg(r_arm244)])
+			# l'épaule se hausse avec le bras (plus de creux entre le cou et le bras levé)
+			var sh245: int = sk244.find_bone("LeftShoulder")
+			var hausse245: float = sk244.get_bone_global_pose(sh245).origin.y - sk244.get_bone_global_rest(sh245).origin.y
+			_ok(hausse245 > 2.0 and hausse245 < 4.5, "%s, %s : l'épaule se hausse (%.1f cm)" % [corps244, nom244, hausse245])
 			var av244: Array = _volume98(sk244, sk_bind244, vx244, bo_av244, we_av244, ids244, arm244)
 			var ap244: Array = _volume98(sk244, sk_bind244, vx244, bo244, we244, ids244, arm244)
 			print("EPAULES244 %s %s : avant moy %.2f min %.2f écrasés %d, après moy %.2f min %.2f écrasés %d" % [corps244, nom244, av244[0], av244[1], av244[2], ap244[0], ap244[1], ap244[2]])
-			_ok(ap244[0] > av244[0] + 0.02 and ap244[0] > 0.9, "%s, %s : l'épaule garde son volume (%.2f, avant %.2f)" % [corps244, nom244, ap244[0], av244[0]])
+			# (la moyenne seule ne départage plus : l'épaule haussée étire aussi les anciens poids)
+			_ok(ap244[0] > 0.9 and ap244[0] < 1.25, "%s, %s : l'épaule garde son volume, sans gonfler (%.2f, avant %.2f)" % [corps244, nom244, ap244[0], av244[0]])
 			_ok(ap244[2] == 0 and av244[2] > 10 and ap244[1] > 0.5, "%s, %s : plus aucun sommet de l'épaule écrasé de moitié (%d, avant %d ; au plus près %.2f, avant %.2f)" % [corps244, nom244, ap244[2], av244[2], ap244[1], av244[1]])
+		_poser98(sk244, {})
+		var ep245: Node = sk244.get_node_or_null("Epaules64")
+		if ep245 != null:
+			ep245.call("_process_modification_with_delta", 0.0)
+			var sh246: int = sk244.find_bone("LeftShoulder")
+			_ok(absf(sk244.get_bone_global_pose(sh246).origin.y - sk244.get_bone_global_rest(sh246).origin.y) < 0.01, "%s : au repos, l'épaule ne se hausse pas" % corps244)
 		fig244.npc.queue_free()
 		await _images(1)
 

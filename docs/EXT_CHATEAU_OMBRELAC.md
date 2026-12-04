@@ -47,7 +47,7 @@ explorer : l'Académie d'Ombrelac. Tout est original (noms, architecture, textur
     - sous le toit, la **cloche** de bronze : elle sonne les heures du jeu, autant de coups que
       l'heure ;
   - la **Grosse Tour** du nord-est, sur l'enceinte : massive, crénelée, un haut toit. **On y
-    entre** par sa porte sud-ouest, sur la cour :
+    entre** par sa porte ouest, sur la cour du nord-est (v19) :
     - la **Salle du Conseil**, au pied : la grande table ronde de chêne et son étoile d'or
       incrustée, les hautes chaises des maîtres et le siège du Recteur, le tapis rond, la couronne
       de fer et ses bougies, les bannières de l'Académie, les lanternes de la porte ;
@@ -387,6 +387,11 @@ Nouveaux (tout le code de l'extension est rangé à part) :
 | `pcvr/scripts/ext_chateau/minuit_ombrelac.gd` | (v16) les caves de la Maison de Minuit : les quatre salles, les trois portes à énigmes, le trésor, descendre et remonter |
 | `pcvr/scripts/ext_chateau/cours_ombrelac.gd` | (v17) les cours de l'Académie : les cinq matières, les leçons et leurs questions, les exercices (la jauge, les cartes, les runes, les mannequins), les notes, le bulletin et son chevalet, le diplôme |
 | `pcvr/scripts/ext_chateau/creatures_ombrelac.gd` | (v18) les créatures du château : Mistigri le chat, Minerve la chouette, les chauves-souris, Séraphine le fantôme du cloître et sa quête |
+| `pcvr/scripts/ext_chateau/secrets_ombrelac.gd` | (v19) les passages secrets des quatre Fondateurs : le Scriptorium d'Ermengarde, la Salle d'Armes de Gaucelin, l'Atelier d'Aubin, la Chambre de l'Étoile ; leurs mécanismes (le rayonnage qui pivote, le panneau de pierre, l'escalier qui sort du mur, les marches de lumière), les indices, les sceaux, la Couronne |
+| `pcvr/scripts/ext_chateau/fondateurs_ombrelac.gd` | (v20) la quête « Le secret des Fondateurs » (chez Ombeline) : la Lettre des Fondateurs (une énigme par passage), les phrases gravées sous les sceaux, les quatre socles de la Couronne et l'énigme de l'ordre d'arrivée |
+| `pcvr/scripts/ext_chateau/mains_ombrelac.gd` | (v21) les petits objets qu'on prend : les fabriquer, les tenir (main droite du héros, manette droite), les poser, les lancer, leur chute (rebonds, murs, tables), la fiole qui se brise, l'aube qui range |
+| `pcvr/scripts/ext_chateau/lumieres_ombrelac.gd` | (v21) éteindre et rallumer les flammes du château : les groupes (bougie, chandelier, lanterne, lustre, feu), leurs lumières, la fumée, la ronde du soir |
+| `pcvr/scripts/ext_chateau/coffres_ombrelac.gd` | (v21) ce qui s'ouvre : malles, tiroirs, coffres ; ce qu'on y trouve |
 | `pcvr/tools/ext_chateau_textures.py` | fabrique les textures du château (à lancer une fois) |
 | `www/assets/textures/ext_chateau/*.png` | pierre de taille, pierre fine, dalles (et leur relief) |
 | `tests/series/48_ombrelac.gd` | la série de tests de l'extension |
@@ -409,3 +414,91 @@ Pour retirer l'extension : enlever ces lignes ajoutées et les fichiers nouveaux
 ```
 python3 tests/lancer.py 48_ombrelac
 ```
+
+## Nouveau dans cette version (v19) : les passages secrets des Fondateurs
+
+L'Académie a été bâtie par quatre fondateurs (leurs portraits sont dans le Bureau du Recteur). Chacun
+s'est gardé une **pièce cachée**, qu'on ouvre par un **passage secret**. On les trouve dans l'ordre qu'on
+veut, et on entre à pied dans chaque pièce.
+
+| Fondateur | Le passage | La pièce cachée |
+|---|---|---|
+| **Ermengarde la Scribe** | Au bout nord de la Bibliothèque, un registre rouge dépasse d'un rayonnage. On le tire (E) : une section du rayonnage pivote sur une charnière cachée. Derrière, un passage voûté traverse le pignon. | Le **Scriptorium d'Ermengarde**, dans la tour ronde au bout de la Bibliothèque : le pupitre et son registre secret (cinq pages d'indices sur les autres pièces), les rayonnages de registres, le coffre ferré. |
+| **Gaucelin Fer-de-Lance** | Au bout du Dortoir de l'Aube, une panoplie (un écu, deux épées) sur un panneau de pierre. On tire l'épée (E) : le panneau recule, puis glisse dans le mur. Un couloir traverse la muraille. | La **Salle d'Armes de Gaucelin**, dans la tour d'angle : les armures, le râtelier d'armes, la cible, et sa partie d'échecs contre Ermengarde, jamais finie. |
+| **Aubin le Polisseur** | Dans la Salle des Reliques, on regarde l'astrolabe de poche : sous sa vitrine, une petite molette. On la tourne (E) : la rambarde du dernier palier de la vis s'enfonce, et 68 marches sortent une à une de la muraille de la cage. Une trappe s'ouvre en haut. | L'**Atelier d'Aubin**, sous le toit de la Grosse Tour (à 36 m) : l'établi, la meule qui tourne, les lentilles suspendues, la lunette, les cartes du ciel. |
+| **Mélisende d'Ombre** | Sur la 120e marche flottante de la Tour des Sortilèges (celle qui arrive au Cabinet), une étoile gravée. On pose la main dessus (E) : 52 marches de lumière se posent dans le vide, et le plafond étoilé du Cabinet s'ouvre. | La **Chambre de l'Étoile** (à 34 m) : une étoile qui flotte et tourne, des bougies qui flottent autour, le bureau et le journal de Mélisende. |
+
+- **Les indices** : au dos des portraits des quatre fondateurs (Bureau du Recteur), une phrase pour
+  chacun ; Dame Reliure, la bibliothécaire, a une rumeur à raconter (★) ; le registre secret
+  d'Ermengarde dit où sont les trois autres.
+- **Les sceaux** : chaque pièce garde le sceau de son fondateur (avec deux pièces d'or). Avec les
+  quatre, on va à la **Couronne des Fondateurs** (Salle des Reliques) : on les pose à son pied, elle
+  s'arrête de tourner, les fondateurs parlent. La récompense : 12 pièces d'or, 2 élixirs d'étoile,
+  1 éclat de lune.
+- Les deux premiers passages se referment et se rouvrent (de dehors comme de dedans). Les deux
+  escaliers, une fois réveillés, restent là.
+- Tout est enregistré avec la partie (`state["secrets"]`).
+- **La porte de la Grosse Tour.** Elle donnait dans la tour d'angle de la Bibliothèque, qui la bouchait :
+  on ne pouvait pas entrer à pied. Elle est tournée de deux pans (pans 12 et 13 au lieu de 10 et 11) et
+  donne maintenant sur la cour du nord-est. Le plan des chemins des habitants est recalculé : la Salle du
+  Conseil y est maintenant reliée au reste du château, et les dortoirs aussi (grâce à l'escalier
+  corrigé en v18). Les habitants y vont donc en marchant au lieu d'y apparaître.
+- **La tour d'angle de la Bibliothèque** dépassait de près d'un mètre dans la Bibliothèque, à travers
+  le pignon nord (on voyait sa pierre devant les rayonnages). De ce côté, elle ne se dessine plus
+  qu'au-dessus du toit de la Bibliothèque : le pignon et ses rayonnages se voient en entier.
+
+## Nouveau dans cette version (v20) : la quête et l'énigme des Fondateurs
+
+- **La quête « Le secret des Fondateurs »**, chez **Ombeline**, la préfète du Crépuscule. On lui demande
+  (★) « Vous avez l'air soucieuse, préfète ? » : dans la reliure d'un vieux règlement, elle a trouvé la
+  **Lettre des Fondateurs**. Le règlement lui interdit de chercher elle-même : elle nous la confie. La
+  quête est au carnet, avec ses étapes (les passages, les sceaux, la Couronne, revenir voir Ombeline).
+- **La première énigme : la Lettre.** Quatre strophes, une par fondateur, qui disent où est chaque
+  passage sans le nommer (« mille dos et pas un visage… », « deux lames se croisent sur un écu… », « le
+  petit astre dort sous le verre… », « cent vingt marches dans le vide… »). En la relisant chez Ombeline,
+  les strophes déjà résolues sont marquées « ✓ trouvé ».
+- **La deuxième énigme : l'ordre d'arrivée.** Sous chaque sceau, le fondateur a gravé une phrase sur son
+  arrivée à Ombrelac. Au pied de la Couronne, quatre socles (la plume, la lance, la lentille, l'étoile) :
+  on y pose les sceaux un à un (E), dans l'ordre où les fondateurs sont venus. Les quatre phrases suffisent
+  (une seule réponse : Gaucelin, Ermengarde, Mélisende, Aubin). Dans le mauvais ordre, les sceaux
+  retombent ; après deux essais, un indice. Dans le bon, la Couronne s'arrête et les fondateurs parlent
+  (la récompense de la v19).
+- On revient voir Ombeline : la quête est accomplie (5 pièces d'or de plus, de l'expérience).
+- On peut avoir ouvert des passages avant de parler à Ombeline : les étapes se déduisent de ce qu'on a
+  trouvé. Tout est enregistré avec la partie (`state["fondateurs"]`).
+
+## Nouveau dans cette version (v21) : prendre, éteindre, ouvrir
+
+- **Prendre, porter, poser, lancer.** 63 petits objets sur les tables du château : des livres et des
+  parchemins (Bibliothèque, tables de chevet, Salle Commune), une pomme et un gobelet sur chaque table de
+  la Grande Salle, des sabliers (Salle des Astres), une fiole au bout de chaque paillasse des Élixirs, le
+  rouage de rechange de Maître Rouage, et deux bougeoirs allumés (Salle Commune, bureau du Recteur) qui
+  éclairent autour d'eux quand on les emporte.
+  - PC : **E** pour prendre (l'objet passe dans la main droite du héros, l'arme se range le temps qu'on le
+    tient). **E tapé** : on le pose devant soi (sur la table s'il y en a une). **E tenu puis lâché** : on le
+    lance, d'autant plus loin qu'on a tenu longtemps.
+  - VR : la main droite près de l'objet, **poignée serrée** : on le prend ; poignée relâchée : il tombe, ou
+    il part avec la vitesse de la main. La gâchette devant un objet le prend aussi. La roue des armes ne
+    s'ouvre pas tant qu'on tient quelque chose.
+  - Ce qu'on lâche tombe, rebondit, s'arrête sur le sol ou une table, rebondit sur les murs. Une fiole qui
+    touche trop vite se brise (elle revient sur sa paillasse un peu plus tard). Un objet lancé qui frôle un
+    habitant le fait protester.
+  - Les objets restent où on les laisse (`state["mains"]`) ; chaque matin à l'aube, Mère Fournil remet tout
+    en place. Emporté hors de l'île, un objet retourne tout seul à l'Académie.
+- **Éteindre et rallumer.** Les 381 flammes du château sont regroupées (120 groupes : bougies, chandeliers,
+  lanternes, lustres, cheminées et poêles). Devant (E, la gâchette) : « souffler la bougie », « éteindre
+  le lustre » (on claque des doigts), « éteindre le feu », puis « rallumer ». La flamme meurt en
+  s'affaissant, un filet de fumée monte, et la lumière qui va avec baisse vraiment. Au crépuscule,
+  Gaspard Herse fait sa ronde : tout se rallume. Enregistré (`state["lumieres"]`).
+  Comment : chaque flamme porte son numéro (`_flamme`, UV2.y), une petite image dit au shader
+  `ombrelac_flamme` lesquelles brûlent. Les lustres et les lanternes, qu'on atteint de loin, ne passent
+  qu'après les autres objets (`second` dans `objets_ombrelac.gd`).
+- **Ouvrir.** Les 12 malles des dortoirs (le couvercle bombé se soulève ; on l'ouvre de côté, au pied du
+  lit E reste « dormir »), les 8 tiroirs des tables de chevet, le tiroir de la Rectrice, les deux coffres
+  d'archives de la Salle des Reliques, le coffre aux rechanges de la Salle de l'Horloge, les coffres du
+  Scriptorium et de l'Atelier d'Aubin. Chacun son contenu (un texte, parfois un cadeau, une seule fois :
+  un biscuit, un chocolat, des pièces d'or chez les Fondateurs). Enregistré (`state["coffres"]`).
+- Dans les intérieurs : `_portable` (un objet à prendre), `_ouvrable` (une pièce qui bouge, dessinée à
+  part), `_demi_cyl` (un couvercle bombé) ; `_coffre_ferre` prend un « contenu » pour s'ouvrir.
+- Les valeurs à garder ne bougent pas : le dallage de la cour (0,012), le tapis de l'astrolabe (0,03) et
+  son cercle d'or (0,026) ; `chateau_ombrelac.gd` et `astrolabe_ombrelac.gd` ne sont pas touchés.

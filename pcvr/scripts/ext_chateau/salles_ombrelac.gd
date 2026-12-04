@@ -71,6 +71,7 @@ func set_nuit(n: float) -> void:
 # =================================================================== les trois salles
 
 func construire_salles(the_xf: Transform3D, L: float, W: float, rz: float, T: float, refends: Array, portes: Array, bout: float = 0.0, bouts: Array = [true, true]) -> void:
+	_sur_tables = ["sablier", "parchemin"]
 	# bout : l'épaisseur de maçonnerie pleine aux deux extrémités (les tours d'angle mordent sur l'aile)
 	xf = the_xf
 	_rng.seed = 51177
@@ -252,6 +253,8 @@ func _paillasse(k: RefCounted, x0: float, x1: float, z: float) -> void:
 			k.box("or", _tr(px, 0.72, z + e * 0.465), Vector3(0.08, 0.015, 0.012))
 			k._ball(Transform3D(xf.basis, _p(px + pw * 0.3, 0.42, z + e * 0.475)), 0.016)
 	k.box("pierre_claire", _tr((x0 + x1) * 0.5, 0.85, z), Vector3(lg + 0.1, 0.07, 1.0))
+	# (v21) une fiole d'élixir au bout de la paillasse, qu'on peut prendre
+	_portable(["fiole_bleu", "fiole_vert", "fiole_rouge", "fiole_violet"][int(absf(x0 * 3.0 + z)) % 4], _p(x0 + 0.12, 0.92, z + sz * 0.32), 0.0)
 	var pots := ["potion_vert", "potion_bleu", "potion_rouge", "potion_ambre", "potion_violet"]
 	var x: float = x0 + 0.35
 	while x < x1 - 0.35:

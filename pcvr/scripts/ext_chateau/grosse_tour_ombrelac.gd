@@ -16,6 +16,9 @@ const A_VIS := deg_to_rad(300.0)  # la cage de l'escalier, contre le mur (au nor
 const RV := 2.6                   # le dehors de la cage
 const RV_T := 0.32                # l'épaisseur de son mur
 const NOYAU := 0.3                # le noyau de la vis
+## (v19) la porte de la tour (le milieu du pan qu'elle ouvre, GROSSE_PORTES dans chateau_ombrelac.gd) : tournée
+## vers la cour du nord-est (avant, elle donnait dans la tour d'angle de la Bibliothèque, qui la bouchait)
+const A_PORTE := TAU * 13.0 / 28.0
 const PALIER := deg_to_rad(30.0)  # la moitié d'un palier, de part et d'autre de la porte
 const PAS_VIS := deg_to_rad(15.0)
 const MARCHES_VIS := 68           # par volée (trois tours moins le palier)
@@ -28,7 +31,10 @@ var phi: float = 0.0              # l'angle des portes de la cage (vers le milie
 var e1: float = 12.0
 var e2: float = 24.0
 var couronne: Node3D              # la Couronne des Fondateurs, qui tourne
+var rambarde_vis: Node3D          # (v19) la rambarde du dernier palier (elle s'ouvre sur la vis secrète d'Aubin)
 var _y_couronne: float = 0.0
+var arret_couronne: float = 0.0   # (v19) les quatre sceaux réunis : la couronne s'arrête quelques secondes
+var _rot_couronne: float = 0.0
 
 
 func construire_grosse_tour(p: Vector3, r: float, T: float, the_e1: float, the_e2: float, the_plafond: float, baies: Array) -> void:
@@ -72,7 +78,7 @@ func construire_grosse_tour(p: Vector3, r: float, T: float, the_e1: float, the_e
 		_sonde(Vector3(0.0, (y0 + y1) * 0.5, 0.0), Vector3(ri * 2.0 + 0.6, y1 - y0 + 0.4, ri * 2.0 + 0.6))
 		(sondes[sondes.size() - 1] as ReflectionProbe).blend_distance = 0.1
 	# les lieux
-	var dporte := _dir(TAU * 11.0 / 28.0)
+	var dporte := _dir(A_PORTE)
 	lieux["grosse_porte"] = _p(0, 0, 0) + dporte * (r + 2.6)
 	lieux["grosse_conseil"] = _p(0, 0, 0) + dporte * 4.4
 	lieux["grosse_centre"] = _p(0, 0, 0)
@@ -208,13 +214,10 @@ func _cage_vis(k: RefCounted) -> void:
 			k.box("pierre_claire", base * Transform3D(bp, b0 + tg * e * (demi + 0.14)), Vector3(0.26, PORTE_VIS_H, 0.2))
 		k.box("pierre_claire", base * Transform3D(bp, b0 + Vector3(0, PORTE_VIS_H, 0)), Vector3(demi * 2.0 + 0.56, 0.3, 0.22))
 		k.box("or", base * Transform3D(bp, b0 + dp * 0.08 + Vector3(0, PORTE_VIS_H + 0.08, 0)), Vector3(0.16, 0.16, 0.1))
-	# le noyau, le plafond de la cage (au-dessus du dernier palier)
-	var ytop: float = e2 + 3.0
+	# le noyau (v19 : jusqu'au plafond ; au-dessus du dernier palier, la vis secrète d'Aubin continue
+	# dans la cage, jusqu'à la trappe des combles : secrets_ombrelac.gd)
+	var ytop: float = plafond
 	k.cyl("pierre_claire", Transform3D(Basis.IDENTITY, _p(c.x, 0.0, c.z)), NOYAU, NOYAU, ytop, 12, false, true)
-	for i2 in range(PANS_VIS):
-		var a2: float = TAU * i2 / PANS_VIS
-		var a3: float = TAU * (i2 + 1) / PANS_VIS
-		k.tri("chene", base, c + Vector3(0, ytop, 0), c + _dir(a2) * rvi + Vector3(0, ytop, 0), c + _dir(a3) * rvi + Vector3(0, ytop, 0), Vector3.DOWN)
 	# deux lanternes dans la cage
 	for lv in [[phi + PI, 8.7], [phi + PI * 0.5, 19.5]]:
 		var dl := _dir(float(lv[0]))
@@ -270,9 +273,22 @@ func _vis(k: RefCounted) -> void:
 			var b := Basis(d, Vector3.UP, _dir(a + PI * 0.5))
 			var w: float = 2.0 * rvi * sin(da * 0.5) + 0.08
 			k.box("pierre_claire", base * Transform3D(b, c + d * (rm + 0.02) + Vector3(0, y - 0.32, 0)), Vector3(rvi - NOYAU + 0.04, 0.32, w), true)
-	# la rambarde du dernier palier, au-dessus de la vis
+	# la rambarde du dernier palier, au-dessus de la vis (v19 : à part, elle pivote sur son poteau du
+	# côté du mur quand la vis secrète d'Aubin sort de la muraille)
 	var ar: float = phi + deg_to_rad(120.0)
-	_rambarde_droite(k, c + _dir(ar) * (NOYAU + 0.02) + Vector3(0, e2, 0), c + _dir(ar) * (rvi - 0.02) + Vector3(0, e2, 0))
+	var pivot: Vector3 = c + _dir(ar) * (rvi - 0.02) + Vector3(0, e2, 0)
+	rambarde_vis = Node3D.new()
+	rambarde_vis.name = "Rambarde_vis"
+	rambarde_vis.transform = base * Transform3D(Basis.IDENTITY, pivot)
+	add_child(rambarde_vis)
+	var kr := Kit.new()
+	var garde_xf: Transform3D = xf
+	xf = Transform3D.IDENTITY
+	_rambarde_droite(kr, c + _dir(ar) * (NOYAU + 0.02) + Vector3(0, e2, 0) - pivot, Vector3.ZERO)
+	xf = garde_xf
+	rambarde_vis.add_child(kr.commit("Rambarde_vis_maillage"))
+	if not kr.shapes.is_empty():
+		rambarde_vis.add_child(kr.body("Rambarde_vis_col"))
 
 
 # =================================================================== la Salle du Conseil
@@ -296,7 +312,8 @@ func _conseil(k: RefCounted) -> void:
 		k.box("or", Transform3D(xf.basis * Basis(Vector3.UP, atan2(dd.x, dd.z)), _p(tc.x, 0.806, tc.z) + dd * lg * 0.5), Vector3(0.07, 0.004, lg))
 	k.cyl("or", _tr(tc.x, 0.806, tc.z), 0.2, 0.2, 0.005, 16)
 	# les sièges des maîtres : tout autour, sauf du côté de la porte ; le siège du Recteur (au fond)
-	var vers_porte: float = atan2(4.34 - tc.z, -5.36 - tc.x)
+	var vp: Vector3 = _dir(A_PORTE) * 6.9
+	var vers_porte: float = atan2(vp.z - tc.z, vp.x - tc.x)
 	for i2 in range(1, 10):
 		var a2: float = vers_porte + TAU * i2 / 10.0
 		var d2 := _dir(a2)
@@ -313,7 +330,7 @@ func _conseil(k: RefCounted) -> void:
 		var d3 := _dir(deg_to_rad(float(bb[0])))
 		_banniere(k, str(bb[1]), _p(0, h - 1.2, 0) + d3 * (ri - 0.08), 1.4, 5.2, xf.basis * -d3)
 	# les lanternes de part et d'autre de la porte
-	var ap: float = TAU * 11.0 / 28.0
+	var ap: float = A_PORTE
 	for e in [-1.0, 1.0]:
 		_lanterne_murale(k, ap + e * deg_to_rad(24.0), 2.6)
 	_lumiere(_p(0, 4.0, 0) + _dir(ap) * 3.0, 9.0, 0.6, 1.0)
@@ -399,6 +416,9 @@ func _bureau(k: RefCounted) -> void:
 	for e in [-1.0, 1.0]:
 		k.box("bois", t * Transform3D(Basis.IDENTITY, Vector3(e * 0.82, 0.0, 0.0)), Vector3(0.6, 0.78, 1.0), true)
 		for j in range(3):
+			# (v21) le tiroir du haut, à droite, a sa poignée sur sa façade (il s'ouvre : plus bas)
+			if e > 0.0 and j == 2:
+				continue
 			k.box("or", t * Transform3D(Basis.IDENTITY, Vector3(e * 0.82, 0.16 + j * 0.24, -0.505)), Vector3(0.12, 0.03, 0.02))
 	k.box("bois", t * Transform3D(Basis.IDENTITY, Vector3(0, 0.2, 0.42)), Vector3(1.1, 0.56, 0.04))
 	k.box("velours_vert", t * Transform3D(Basis.IDENTITY, Vector3(0.1, 0.85, 0.05)), Vector3(1.3, 0.005, 0.7))
@@ -417,6 +437,22 @@ func _bureau(k: RefCounted) -> void:
 	k.box("or", t * Transform3D(Basis(Vector3.UP, 0.3), Vector3(-0.75, 0.935, 0.05)), Vector3(0.1, 0.005, 0.1))
 	_sablier(k, t * Vector3(-0.35, 0.855, -0.3))
 	_bougie(k, t * Vector3(0.85, 0.855, -0.25), 0.22)
+	# (v21) un bougeoir à main et un parchemin, qu'on peut prendre ; le tiroir du haut, à droite, s'ouvre
+	_portable("bougeoir", t * Vector3(0.78, 0.855, 0.12), atan2(-dd.x, -dd.z))
+	_portable("parchemin", t * Vector3(-0.42, 0.855, 0.4), atan2(-dd.x, -dd.z) + 0.3)
+	var kt := Kit.new()
+	var yt: float = 0.16 + 2 * 0.24 - 0.1
+	kt.box("chene", t * Transform3D(Basis.IDENTITY, Vector3(0.82, yt, -0.512)), Vector3(0.5, 0.2, 0.024))
+	kt.box("or", t * Transform3D(Basis.IDENTITY, Vector3(0.82, yt + 0.085, -0.528)), Vector3(0.12, 0.03, 0.02))
+	kt.box("bois", t * Transform3D(Basis.IDENTITY, Vector3(0.82, yt + 0.01, -0.3)), Vector3(0.48, 0.012, 0.42))
+	for e3 in [-1.0, 1.0]:
+		kt.box("bois", t * Transform3D(Basis.IDENTITY, Vector3(0.82 + e3 * 0.235, yt + 0.01, -0.3)), Vector3(0.012, 0.15, 0.42))
+	kt.box("bois", t * Transform3D(Basis.IDENTITY, Vector3(0.82, yt + 0.01, -0.09)), Vector3(0.48, 0.15, 0.012))
+	kt.box("velours_pourpre", t * Transform3D(Basis(Vector3.UP, 0.15), Vector3(0.75, yt + 0.022, -0.32)), Vector3(0.16, 0.03, 0.22))
+	kt.box("or", t * Transform3D(Basis(Vector3.UP, -0.3), Vector3(0.92, yt + 0.022, -0.25)), Vector3(0.05, 0.006, 0.09))
+	k.box("suie", t * Transform3D(Basis.IDENTITY, Vector3(0.82, yt + 0.005, -0.501)), Vector3(0.51, 0.21, 0.002))
+	_ouvrable("tiroir", kt, t * Vector3(0.82, yt, -0.5), t.basis * Vector3(0, 0, -1), t * Vector3(0.82, yt, -0.5),
+		t * Vector3(0.82, 0.0, -1.05), t.basis * Vector3(0, 0, -1), {"glisse": 0.3, "contenu": "recteur"})
 	_lumiere(t * Vector3(0.8, 1.4, 0.2), 5.0, 0.5, 1.0)
 	var pf: Vector3 = dd * 4.6
 	_canape(k, pf.x, pf.z, atan2(dd.x, dd.z), 0.8, "velours_pourpre")
@@ -482,6 +518,7 @@ func _sablier(k: RefCounted, p: Vector3) -> void:
 
 func _reliques(k: RefCounted) -> void:
 	xf = base
+	trou_plafond = Callable(Secrets, "trou_aubin")
 	_plafond_etoile(k)
 	_etage(e2)
 	# le cercle de runes autour du socle de la Couronne
@@ -618,13 +655,22 @@ func _vitrine(k: RefCounted, q: Vector3, yaw: float, n: int) -> void:
 func _coffre(k: RefCounted, q: Vector3, yaw: float) -> void:
 	var t: Transform3D = _tr(q.x, 0.0, q.z, yaw)
 	k.box("bois", t, Vector3(1.2, 0.55, 0.65), true)
-	var couche := Basis(Vector3.BACK, -PI * 0.5)
-	k.cyl("bois", t * Transform3D(couche, Vector3(-0.6, 0.55, 0)), 0.325, 0.325, 1.2, 14, true)
+	# (v21) le couvercle bombé est à part : il s'ouvre (coffres_ombrelac.gd)
+	var kc := Kit.new()
+	var ax: Vector3 = t.basis.x
+	var up: Vector3 = t.basis.y
+	_demi_cyl(kc, "bois", t * Vector3(0, 0.55, 0), ax, up, 0.325, 1.2, 12)
 	for xb in [-0.42, 0.0, 0.42]:
 		k.box("fer", t * Transform3D(Basis.IDENTITY, Vector3(xb, 0.0, 0.0)), Vector3(0.07, 0.56, 0.67))
-		k.cyl("fer", t * Transform3D(couche, Vector3(xb - 0.035, 0.55, 0)), 0.335, 0.335, 0.07, 14, false)
+		_demi_cyl(kc, "fer", t * Vector3(xb, 0.55, 0), ax, up, 0.335, 0.07, 12)
 	k.box("or", t * Transform3D(Basis.IDENTITY, Vector3(0, 0.38, 0.33)), Vector3(0.12, 0.16, 0.03))
 	k.cyl("fer", t * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 0.44, 0.345)), 0.02, 0.02, 0.01, 6)
+	# le dedans : le fond sombre, des rouleaux d'archives
+	k.box("suie", t * Transform3D(Basis.IDENTITY, Vector3(0, 0.5, 0)), Vector3(1.1, 0.052, 0.55))
+	for xr in [-0.3, -0.12, 0.08, 0.3]:
+		k.cyl("drap", t * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(xr, 0.6, -0.22)), 0.045, 0.045, 0.44, 8)
+	_ouvrable("coffre", kc, t * Vector3(0, 0.55, -0.325), ax, t * Vector3(0, 0.55, 0.325), t * Vector3(0, 0.0, 1.05), t.basis.z,
+		{"angle": 1.9, "contenu": "archives"})
 
 
 ## Un écu au mur (p : au mur, d : vers le dehors ; y : le milieu ; v : la variante)
@@ -647,5 +693,9 @@ func _ecu(k: RefCounted, p: Vector3, d: Vector3, y: float, v: int) -> void:
 func _process(delta: float) -> void:
 	super._process(delta)
 	if couronne != null:
-		couronne.rotation.y = _tm * 0.35
+		if arret_couronne > 0.0:
+			arret_couronne = maxf(0.0, arret_couronne - delta)
+		else:
+			_rot_couronne += delta * 0.35
+		couronne.rotation.y = _rot_couronne
 		couronne.position = _p(0, e2 + _y_couronne + 0.06 * sin(_tm * 0.9), 0)

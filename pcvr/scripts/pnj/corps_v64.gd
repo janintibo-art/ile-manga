@@ -758,9 +758,12 @@ static func build_full(model: Node3D, skel: Skeleton3D, anim: AnimationPlayer, i
 ## Le haut du bras ne pivote plus seul de 170° contre le buste : l'épaule reste attachée.
 ## Agit après toutes les animations (clips du modèle comme poses construites).
 class Epaules extends SkeletonModifier3D:
-	const K: float = 0.5
+	const K: float = 0.6
 	const START: float = 40.0
-	const MAX: float = 55.0
+	const MAX: float = 75.0
+	## V244 : l'épaule se hausse aussi (l'omoplate monte quand le bras se lève), jusqu'à HAUSSE
+	## (unités du squelette, des centimètres) bras tout en haut : plus de creux entre le cou et le bras
+	const HAUSSE: float = 4.0
 	var sides: Array = []
 
 	func setup(sk: Skeleton3D) -> void:
@@ -790,6 +793,8 @@ class Epaules extends SkeletonModifier3D:
 			var a: Vector3 = gp_rest * (gp.inverse() * (garm * Vector3.UP))
 			var elev: float = rad_to_deg(acos(clampf(-a.y, -1.0, 1.0)))
 			var lift: float = minf(MAX, K * maxf(0.0, elev - START))
+			var gpar: Basis = sk.get_bone_global_pose(e[2]).basis.orthonormalized()
+			sk.set_bone_pose_position(sh, sk.get_bone_rest(sh).origin + gpar.inverse() * Vector3(0, HAUSSE * lift / MAX, 0))
 			if lift >= 0.05:
 				var c := Quaternion(Vector3(0, 0, 1), deg_to_rad(lift) * float(e[3]))
 				var shl: Quaternion = (gp_rest.inverse() * c * gp_rest * sk.get_bone_pose_rotation(sh)).normalized()

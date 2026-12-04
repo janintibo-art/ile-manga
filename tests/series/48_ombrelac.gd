@@ -16,6 +16,10 @@
 ## jusqu'au Cabinet, la rambarde de lumière arrête le héros, on sort sur le balcon. La Grosse Tour :
 ## on entre dans la Salle du Conseil, on monte à pied l'escalier à vis jusqu'à la Salle des Reliques,
 ## on entre dans le Bureau du Recteur, la Couronne des Fondateurs tourne.
+## v19 : les passages secrets des quatre Fondateurs (fermés, ils arrêtent le héros ; ouverts, on y passe
+## à pied), leurs pièces cachées, les indices, les sceaux, la Couronne, la sauvegarde. v20 : la quête
+## d'Ombeline (la Lettre des Fondateurs, le carnet), les gravures sous les sceaux, l'énigme de l'ordre des
+## sceaux au pied de la Couronne (le mauvais ordre, l'indice, le bon ordre), la sauvegarde.
 ## v10 : les falaises, le jardin du cloître, la Cour d'Honneur. v11 : les matières du bois, des métaux et
 ## des étoffes ; les tables garnies, les lampes, les lits faits. v12 : les détails des tours.
 const NOM := "48_ombrelac"
@@ -476,6 +480,14 @@ func _serie() -> void:
 	await _cours_v17()
 	# --- v18 : les créatures du château (creatures_ombrelac.gd)
 	await _creatures_v18()
+	# --- v19 : les passages secrets des Fondateurs (secrets_ombrelac.gd)
+	await _secrets_v19()
+	# --- v20 : la quête des Fondateurs, la Lettre et l'énigme de la Couronne (fondateurs_ombrelac.gd)
+	await _fondateurs_v20()
+	# --- v21 : prendre, poser, lancer (mains_ombrelac.gd) ; éteindre, rallumer (lumieres_ombrelac.gd) ; ouvrir (coffres_ombrelac.gd)
+	await _mains_v21()
+	await _lumieres_v21()
+	await _coffres_v21()
 
 
 ## (v14) Les dix-huit habitants : leurs lieux, leurs chemins, leurs corps, leur journée, la parole
@@ -1611,3 +1623,566 @@ func _creatures_v18() -> void:
 func _physique_v181(n: int) -> void:
 	for i in n:
 		await get_tree().physics_frame
+
+
+# =================================================================== v19 : les passages secrets
+
+## (v19) Marcher droit devant (Z/W tenus) pendant t secondes, en regardant « dirm »
+func marcher_v19(dirm: Vector3, t: float) -> void:
+	place_player_v35(_pos() + Vector3.UP * 0.03, dirm.normalized())
+	await _att(0.1)
+	_touche(KEY_Z, true)
+	_touche(KEY_W, true)
+	await _att(t)
+	_touche(KEY_Z, false)
+	_touche(KEY_W, false)
+	await _att(0.3)
+
+
+## (v19) Monter à pied une vis autour du centre c (à r mètres du centre), jusqu'à la hauteur y_fin
+func monter_v19(c: Vector3, r: float, y_fin: float, n: int = 300) -> void:
+	for i in range(n):
+		var rv: Vector3 = _pos() - c
+		rv.y = 0.0
+		var rl: float = rv.length()
+		rv = rv / maxf(rl, 0.01)
+		var dirm: Vector3 = (rv.cross(Vector3.UP) + rv * clampf(r - rl, -0.6, 0.6)).normalized()
+		place_player_v35(_pos() + Vector3.UP * 0.03, dirm)
+		await _att(0.05)
+		_touche(KEY_Z, true)
+		_touche(KEY_W, true)
+		await _att(0.3)
+		_touche(KEY_Z, false)
+		_touche(KEY_W, false)
+		if _pos().y > y_fin:
+			break
+	await _att(0.4)
+
+
+func _secrets_v19() -> void:
+	var S: Node = ombrelac_ext.secrets
+	var O: Node = ombrelac_ext.objets
+	var lx: Dictionary = ombrelac_ext.chateau.lieux
+	_ok(S != null and S.rayon != null and S.panneau != null and S.rambarde != null and S.couvercle != null and S.sceaux_n.size() == 4,
+		"les quatre passages secrets sont en place (le rayonnage, le panneau, la rambarde, le plafond étoilé, les sceaux)")
+	if S == null:
+		return
+	_ok(S.marches_aubin.size() == S.AUBIN_N and S.marches_etoile.size() == S.ETOILE_N,
+		"les marches cachées : %d dans le mur de la Grosse Tour, %d qui n'existent pas encore" % [S.marches_aubin.size(), S.marches_etoile.size()])
+	var ids_ok: bool = true
+	for id in ["secret_rayon", "secret_rayon_dedans", "secret_panoplie", "secret_panneau_dedans", "secret_molette", "secret_etoile_gravee",
+			"secret_sceau_ermengarde", "secret_sceau_gaucelin", "secret_sceau_aubin", "secret_sceau_melisende", "secret_couronne",
+			"secret_registre_secret", "secret_partie_gaucelin", "secret_lunette_aubin", "secret_journal_melisende"]:
+		if O.objet(id).is_empty():
+			ids_ok = false
+			print("  (manque l'objet %s)" % id)
+	_ok(ids_ok, "leurs objets (E) : le registre rouge, l'épée, la molette, l'étoile gravée, les sceaux, la Couronne…")
+	ombrelac_ext.state.erase("secrets")
+	S.appliquer()
+	temps_v56.set_hour(12.0)
+	_ok(S.nb_trouves() == 0 and S.nb_sceaux() == 0 and not S.fini(), "au début, aucun passage n'est trouvé")
+	# --- les indices : le dos des portraits des fondateurs, la rumeur de Dame Reliure
+	var por: Dictionary = ob_v15("portrait", func(o): return int(o.get("portrait", -1)) == 1)
+	_ok(not por.is_empty(), "le portrait d'Ermengarde la Scribe, dans le Bureau du Recteur")
+	if not por.is_empty():
+		O.agir_sur(por)
+		await _att(0.2)
+		_ok(_message_v15().contains("registre préféré"), "au dos de son cadre, un indice : %s" % _message_v15().right(60))
+	var suj: Array = sujets_v16("reliure_om")
+	_ok(suj.has("q56:service:oms_rumeur"), "Dame Reliure : ★ « L'Académie a-t-elle des passages secrets ? »")
+	var r: Dictionary = dire_v16("reliure_om", "q56:service:oms_rumeur")
+	_ok(str(r.get("texte", "")).contains("quatre fondateurs") and bool(S.st().get("rumeur", false)), "elle chuchote la rumeur : %s" % str(r.get("texte", "")).left(50))
+	_ranger()
+	var po: int = inventory_v28.count("piece_or")
+	var vise: bool
+	# --- Ermengarde : le rayonnage du pignon nord de la Bibliothèque
+	var cote_bib: Vector3 = S.monde(S.BIB_PORTE + Vector3(0, 0, 2.0))
+	var passage_bib: Vector3 = S.monde(S.BIB_PORTE + Vector3(0, 0, -1.0))
+	var scr: Vector3 = S.monde(S.BIB_TOUR)
+	_ok(not _voie_libre(cote_bib, passage_bib), "fermé, le rayonnage bouche le passage")
+	vise = await e_devant_v18("secret_rayon")
+	_ok(vise and S.trouve("ermengarde") and S.ouvert("ermengarde"), "on tire le registre rouge qui dépasse (E) : le rayonnage pivote")
+	await _att(3.0)
+	_ok(_voie_libre(cote_bib, passage_bib) and _voie_libre(passage_bib, scr), "ouvert, la voie est libre jusqu'au Scriptorium")
+	await _poser(cote_bib + Vector3.UP * 0.4, S.monde(S.BIB_PORTE) - cote_bib)
+	await marcher_v19((passage_bib - cote_bib).normalized(), 2.2)
+	_ok(str(ombrelac_ext.zone_at(_pos())) == "ombrelac_scriptorium", "on entre à pied dans le Scriptorium d'Ermengarde (%s)" % str(ombrelac_ext.zone_at(_pos())))
+	await _poser(scr + Vector3.UP * 1.0)
+	_ok(await _debout("le Scriptorium"), "on tient debout dans le Scriptorium")
+	vise = await e_devant_v18("secret_registre_secret")
+	_ok(vise and int(S.st().get("registre", 0)) == 1 and _message_v15().contains("REGISTRE SECRET"), "on lit le registre secret d'Ermengarde (page 1)")
+	vise = await e_devant_v18("secret_sceau_ermengarde")
+	_ok(vise and S.a_sceau("ermengarde") and not (S.sceaux_n["ermengarde"] as Node3D).visible and inventory_v28.count("piece_or") == po + 2,
+		"on prend le sceau d'Ermengarde (et deux pièces d'or)")
+	vise = await e_devant_v18("secret_rayon_dedans")
+	await _att(3.0)
+	_ok(not S.ouvert("ermengarde") and not _voie_libre(cote_bib, passage_bib), "de dedans, on referme le rayonnage")
+	S.actionner("ermengarde")
+	await _att(3.0)
+	_ok(S.ouvert("ermengarde") and _voie_libre(cote_bib, passage_bib), "et on le rouvre pour sortir")
+	# --- Gaucelin : la panoplie au bout du Dortoir de l'Aube
+	var cote_d: Vector3 = S.monde(Vector3(S.DORTOIR_MUR_X + 1.2, S.ARMES_SOL, S.ARMES_COULOIR.z))
+	var couloir: Vector3 = S.monde(Vector3(S.DORTOIR_MUR_X - 1.5, S.ARMES_SOL, S.ARMES_COULOIR.z))
+	var arm: Vector3 = S.monde(S.ARMES_TOUR + Vector3(0, S.ARMES_SOL, 0))
+	_ok(not _voie_libre(cote_d, couloir), "fermé, le panneau de pierre bouche le couloir")
+	vise = await e_devant_v18("secret_panoplie")
+	_ok(vise and S.trouve("gaucelin") and S.ouvert("gaucelin"), "on tire l'épée de la panoplie (E) : le panneau recule et glisse")
+	await _att(3.2)
+	_ok(_voie_libre(cote_d, couloir) and _voie_libre(couloir, arm), "ouvert, la voie est libre jusqu'à la Salle d'Armes")
+	await _poser(cote_d + Vector3.UP * 0.4, couloir - cote_d)
+	await marcher_v19((couloir - cote_d).normalized(), 2.6)
+	_ok(str(ombrelac_ext.zone_at(_pos())) == "ombrelac_salle_armes", "on entre à pied dans la Salle d'Armes de Gaucelin (%s)" % str(ombrelac_ext.zone_at(_pos())))
+	await _poser(arm + Vector3.UP * 1.0)
+	_ok(await _debout("la Salle d'Armes"), "on tient debout dans la Salle d'Armes")
+	vise = await e_devant_v18("secret_partie_gaucelin")
+	_ok(vise and _message_v15().length() > 20, "la partie d'échecs jamais finie : %s" % _message_v15().left(50))
+	vise = await e_devant_v18("secret_sceau_gaucelin")
+	_ok(vise and S.a_sceau("gaucelin"), "on prend le sceau de Gaucelin")
+	# --- Aubin : la molette sous la vitrine de l'astrolabe de poche, la troisième volée de la vis
+	# (la porte de la Grosse Tour donne maintenant sur la cour du nord-est : on y entre à pied)
+	var gpo: Vector3 = _wc(lx["grosse_porte"], 0.4)
+	await _poser(gpo, _wc(lx["grosse_conseil"], 0.4) - gpo)
+	await marcher_v19((_wc(lx["grosse_conseil"], 0.4) - gpo) * Vector3(1, 0, 1), 1.6)
+	_ok(str(ombrelac_ext.zone_at(_pos())) == "ombrelac_salle_conseil", "on entre à pied dans la Grosse Tour par sa porte (%s)" % str(ombrelac_ext.zone_at(_pos())))
+	_ok(not bool(O.objet("secret_molette")["si"].call()), "la molette ne se voit pas avant d'avoir regardé l'astrolabe de poche")
+	var rel: Dictionary = ob_v15("relique", func(o): return int(o.get("relique", -1)) == 5)
+	_ok(not rel.is_empty(), "la vitrine de l'astrolabe de poche, dans la Salle des Reliques")
+	if not rel.is_empty():
+		await devant_v15(rel)
+		O.agir_sur(rel)
+		await _att(0.2)
+	_ok(bool(S.st().get("molette", false)) and _message_v15().contains("molette") and bool(O.objet("secret_molette")["si"].call()), "en la regardant, on voit la petite molette")
+	_ok((S.col_aubin[0] as CollisionShape3D).disabled and not (S.marches_aubin[0] as Node3D).visible, "avant, les marches dorment dans le mur")
+	vise = await e_devant_v18("secret_molette")
+	_ok(vise and S.trouve("aubin"), "on tourne la molette (E) : l'escalier se réveille")
+	await _att(7.0)
+	_ok(not S.rambarde.visible and not (S.col_aubin[S.AUBIN_N - 1] as CollisionShape3D).disabled and (S.marches_aubin[S.AUBIN_N - 1] as Node3D).visible,
+		"la rambarde du dernier palier s'est enfoncée, les %d marches sont sorties du mur" % S.AUBIN_N)
+	await _poser(_wc(lx["grosse_vis_e2"], 1.0))
+	var ya: float = IleO.ROC_Y + S.ATELIER_Y - 0.2
+	await monter_v19(_wc(lx["grosse_vis_c"], 0.0), 1.3, ya)
+	_ok(_pos().y > ya, "on monte à pied la troisième volée jusqu'aux combles (y %.1f)" % (_pos().y - IleO.ROC_Y))
+	_ok(str(ombrelac_ext.zone_at(_pos())) == "ombrelac_atelier_aubin", "on arrive dans l'Atelier d'Aubin (%s)" % str(ombrelac_ext.zone_at(_pos())))
+	await _poser(S.monde(S.GROSSE + Vector3(-2.5, S.ATELIER_Y, 1.5)) + Vector3.UP * 1.0)
+	_ok(await _debout("l'Atelier d'Aubin"), "on tient debout dans l'Atelier d'Aubin")
+	vise = await e_devant_v18("secret_lunette_aubin")
+	_ok(vise and _message_v15().length() > 20, "on regarde dans la première lunette d'Aubin")
+	vise = await e_devant_v18("secret_sceau_aubin")
+	_ok(vise and S.a_sceau("aubin"), "on prend le sceau d'Aubin")
+	# --- Mélisende : l'étoile gravée sur la cent-vingtième marche, les marches qui n'existaient pas
+	await _poser(_wc(lx["sortileges_cabinet"], 1.0))
+	_ok(not S.ouvert("melisende") and S.couvercle.visible and (S.col_etoile[0] as CollisionShape3D).disabled, "avant, le plafond étoilé est fermé et les marches n'existent pas")
+	vise = await e_devant_v18("secret_etoile_gravee", 0.8)
+	_ok(vise and S.trouve("melisende"), "on pose la main sur l'étoile gravée (E)")
+	await _att(6.5)
+	_ok(not S.couvercle.visible and not (S.col_etoile[S.ETOILE_N * 2 - 2] as CollisionShape3D).disabled, "les %d marches se sont posées, le plafond s'est ouvert" % S.ETOILE_N)
+	await _poser(S.monde(S.etoile_gravee.position) + Vector3.UP * 1.0)
+	var ye: float = IleO.ROC_Y + S.ETOILE_Y - 0.2
+	await monter_v19(S.monde(S.SORT), 4.6, ye, 200)
+	_ok(_pos().y > ye, "on monte à pied les marches de lumière jusqu'en haut (y %.1f)" % (_pos().y - IleO.ROC_Y))
+	var rve: Vector3 = (_pos() - S.monde(S.SORT)) * Vector3(1, 0, 1)
+	await marcher_v19(rve.normalized().cross(Vector3.UP), 1.2)
+	_ok(str(ombrelac_ext.zone_at(_pos())) == "ombrelac_chambre_etoile", "on arrive dans la Chambre de l'Étoile (%s)" % str(ombrelac_ext.zone_at(_pos())))
+	await _poser(S.monde(S.SORT + Vector3(-2.0, S.ETOILE_Y, -1.5)) + Vector3.UP * 1.0)
+	_ok(await _debout("la Chambre de l'Étoile"), "on tient debout dans la Chambre de l'Étoile")
+	vise = await e_devant_v18("secret_journal_melisende")
+	_ok(vise and int(S.st().get("journal", 0)) == 1, "on lit le journal de Mélisende")
+	vise = await e_devant_v18("secret_sceau_melisende")
+	_ok(vise and S.a_sceau("melisende") and S.nb_sceaux() == 4, "on prend le sceau de Mélisende : les quatre sceaux sont réunis")
+	# --- la Couronne des Fondateurs (v20 : on y pose les sceaux dans l'ordre, voir _fondateurs_v20)
+	await _poser(_wc(lx["grosse_reliques"], 1.0))
+	_ok(bool(O.objet("secret_couronne")["si"].call()), "à la Couronne des Fondateurs, on peut regarder ses socles")
+	vise = await e_devant_v18("secret_couronne", 1.4)
+	_ok(vise and _message_v15().contains("ordre où nous sommes venus") and not S.fini(), "au pied de la Couronne, quatre socles et une ligne gravée (l'énigme de l'ordre)")
+	_ok(not sujets_v16("reliure_om").has("q56:service:oms_rumeur"), "Dame Reliure ne répète pas la rumeur")
+	# --- la partie enregistrée
+	var d: Dictionary = ombrelac_ext.serialize()
+	ombrelac_ext.load_data({})
+	_ok(S.nb_trouves() == 0 and not S.ouvert("ermengarde") and S.rayon.transform.is_equal_approx(S.rayon_xf0) and (S.col_aubin[0] as CollisionShape3D).disabled
+		and S.rambarde.visible and S.couvercle.visible and (S.sceaux_n["aubin"] as Node3D).visible, "une nouvelle partie : tout est refermé, les sceaux à leur place")
+	ombrelac_ext.load_data(JSON.parse_string(JSON.stringify(d)))
+	_ok(S.nb_trouves() == 4 and S.ouvert("ermengarde") and S.ouvert("gaucelin") and not (S.col_aubin[0] as CollisionShape3D).disabled and not S.rambarde.visible
+		and not S.couvercle.visible and not (S.sceaux_n["melisende"] as Node3D).visible, "une partie chargée : les passages sont ouverts, les sceaux pris")
+	_ok(_voie_libre(cote_bib, passage_bib) and _voie_libre(cote_d, couloir), "et l'on y passe toujours")
+	_ranger()
+
+
+# =================================================================== v20 : la quête des Fondateurs
+
+func _fondateurs_v20() -> void:
+	var F: Node = ombrelac_ext.fondateurs
+	var S: Node = ombrelac_ext.secrets
+	var O: Node = ombrelac_ext.objets
+	var lx: Dictionary = ombrelac_ext.chateau.lieux
+	_ok(F != null and F.socles.size() == 4 and journal_v56.services.has("ombeline_om"), "la quête des Fondateurs est en place : quatre socles, Ombeline a ses sujets")
+	if F == null:
+		return
+	var ids_ok: bool = true
+	for id in ["fondateurs_socle_ermengarde", "fondateurs_socle_gaucelin", "fondateurs_socle_aubin", "fondateurs_socle_melisende",
+			"fondateurs_gravure_ermengarde", "fondateurs_gravure_gaucelin", "fondateurs_gravure_aubin", "fondateurs_gravure_melisende"]:
+		if O.objet(id).is_empty():
+			ids_ok = false
+			print("  (manque l'objet %s)" % id)
+	_ok(ids_ok, "leurs objets (E) : les quatre socles, les gravures sous les sceaux")
+	# une partie neuve pour les secrets et la quête
+	ombrelac_ext.state.erase("secrets")
+	ombrelac_ext.state.erase("fondateurs")
+	S.appliquer()
+	F.appliquer()
+	temps_v56.set_hour(12.0)
+	var nom: Node = ombrelac_ext.vie.by_id.get("ombeline_om")
+	if nom != null:
+		nom.brain.memoire["visites"] = maxi(1, int(nom.brain.memoire.get("visites", 0)))   # (on l'a déjà croisée)
+	await _att(0.7)
+	var c0: Array = carnet_v16(F.TITRE)
+	_ok(F.etape() == -1 and not c0.is_empty() and str(c0[0]) == "a_faire", "dans le carnet : « Le secret des Fondateurs », à faire (%s)" % (str(c0[0]) if not c0.is_empty() else "absente"))
+	_ok(sujets_v16("ombeline_om").has("q56:service:omf_lettre"), "Ombeline : ★ « Vous avez l'air soucieuse, préfète ? »")
+	var r: Dictionary = dire_v16("ombeline_om", "q56:service:omf_lettre")
+	await _att(0.7)
+	var t: String = str(r.get("texte", ""))
+	_ok(F.commencee() and t.contains("LETTRE DES FONDATEURS") and t.contains("mille dos") and t.contains("deux lames") and t.contains("petit astre") and t.contains("Cent vingt marches"),
+		"elle confie la Lettre des Fondateurs : une énigme par passage")
+	c0 = carnet_v16(F.TITRE)
+	_ok(F.etape() == 0 and not c0.is_empty() and str(c0[0]) == "en_cours" and str(c0[1]["objectif"]).contains("0 / 4"),
+		"la quête commence ; le carnet : « %s »" % (str(c0[1]["objectif"]) if not c0.is_empty() else "?"))
+	_ok(not sujets_v16("ombeline_om").has("q56:service:omf_lettre") and sujets_v16("ombeline_om").has("q56:service:omf_relire"), "le sujet change : relire la lettre")
+	# les passages (on les a ouverts à pied en v19 : ici, d'un coup)
+	S.actionner("ermengarde")
+	await _att(0.8)
+	t = str(dire_v16("ombeline_om", "q56:service:omf_relire").get("texte", ""))
+	_ok(t.contains("✓ trouvé") and t.count("✓") == 1, "relue, la lettre marque le passage trouvé")
+	for id in ["gaucelin", "aubin", "melisende"]:
+		S.actionner(id)
+	await _att(7.0)
+	c0 = carnet_v16(F.TITRE)
+	_ok(F.etape() == 1 and not c0.is_empty() and str(c0[1]["objectif"]).contains("sceaux"), "les quatre passages trouvés ; le carnet : « %s »" % (str(c0[1]["objectif"]) if not c0.is_empty() else "?"))
+	# les sceaux : dessous, une phrase gravée
+	await _poser(S.monde(S.BIB_TOUR) + Vector3.UP * 1.0)
+	var vise: bool = await e_devant_v18("secret_sceau_ermengarde")
+	_ok(vise and S.a_sceau("ermengarde") and _message_v15().contains("quelqu'un montait déjà la garde"), "sous le sceau d'Ermengarde, une phrase gravée")
+	vise = await e_devant_v18("fondateurs_gravure_ermengarde")
+	_ok(vise and _message_v15().contains("montait déjà la garde"), "on peut la relire (E)")
+	for id in ["gaucelin", "aubin", "melisende"]:
+		S.prendre_sceau(id)
+	await _att(0.7)
+	c0 = carnet_v16(F.TITRE)
+	_ok(F.etape() == 2 and not c0.is_empty() and str(c0[1]["objectif"]).contains("ordre"), "les quatre sceaux ; le carnet : « %s »" % (str(c0[1]["objectif"]) if not c0.is_empty() else "?"))
+	var g: String = ""
+	for id in F.ORDRE:
+		g += str(F.GRAVURES[id])
+	_ok(g.contains("avant mon épée") and g.contains("après l'Étoile") and g.contains("La Scribe était déjà là"), "les quatre gravures donnent l'ordre d'arrivée")
+	# l'énigme de la Couronne : le mauvais ordre
+	await _poser(_wc(lx["grosse_reliques"], 1.0))
+	var po: int = inventory_v28.count("piece_or")
+	var el: int = inventory_v28.count("elixir_etoile")
+	var ec: int = inventory_v28.count("eclat_lune")
+	var faux: Array = ["ermengarde", "gaucelin", "melisende", "aubin"]
+	for id in faux:
+		vise = await e_devant_v18("fondateurs_socle_" + str(id))
+		if not vise:
+			print("  (socle %s : visé %s, courant %s)" % [id, str(vise), str(O.courant.get("id", ""))])
+	_ok(F.ordre().size() == 4 and not S.fini() and _message_v15().contains("retombent"), "dans le mauvais ordre, les sceaux s'éteignent")
+	await _att(3.0)
+	_ok(F.ordre().is_empty() and not (F.socles["gaucelin"] as Node3D).visible and S.nb_sceaux() == 4 and F.essais() == 1, "… et retombent dans la main (on peut réessayer)")
+	for id in faux:
+		F.poser(str(id))
+	_ok(_message_v15().contains("épée"), "au deuxième essai manqué, une voix donne un indice")
+	await _att(3.0)
+	# le bon ordre : Gaucelin, Ermengarde, Mélisende, Aubin
+	var gt: Node = ombrelac_ext.chateau.get_node_or_null("Ombrelac_grosse_tour_dedans")
+	for id in F.ORDRE:
+		vise = await e_devant_v18("fondateurs_socle_" + str(id))
+		_ok(vise and (F.socles[id] as Node3D).visible, "on pose le sceau de %s sur son socle (E)" % str(id))
+	_ok(S.fini() and inventory_v28.count("piece_or") == po + 12 and inventory_v28.count("elixir_etoile") == el + 2 and inventory_v28.count("eclat_lune") == ec + 1,
+		"dans le bon ordre, les fondateurs parlent : douze pièces d'or, deux élixirs d'étoile, un éclat de lune")
+	if gt != null:
+		var r0: float = (gt.couronne as Node3D).rotation.y
+		await _att(0.5)
+		_ok(absf((gt.couronne as Node3D).rotation.y - r0) < 0.001 and float(gt.arret_couronne) > 0.0, "la Couronne s'arrête de tourner")
+		gt.arret_couronne = 0.0
+		r0 = (gt.couronne as Node3D).rotation.y
+		await _att(0.5)
+		_ok(absf((gt.couronne as Node3D).rotation.y - r0) > 0.01, "puis elle se remet à tourner")
+	_ok(not bool(O.objet("fondateurs_socle_aubin")["si"].call()) and not bool(O.objet("secret_couronne")["si"].call()), "les sceaux restent sur leurs socles ; on ne la récompense qu'une fois")
+	# on raconte tout à Ombeline
+	await _att(0.7)
+	c0 = carnet_v16(F.TITRE)
+	_ok(F.etape() == 3 and not c0.is_empty() and str(c0[1]["objectif"]).contains("préfète") and sujets_v16("ombeline_om").has("q56:service:omf_fin"),
+		"le carnet : « %s »" % (str(c0[1]["objectif"]) if not c0.is_empty() else "?"))
+	po = inventory_v28.count("piece_or")
+	r = dire_v16("ombeline_om", "q56:service:omf_fin")
+	await _att(0.7)
+	c0 = carnet_v16(F.TITRE)
+	_ok(F.rendue() and inventory_v28.count("piece_or") == po + 5 and not c0.is_empty() and str(c0[0]) == "accomplies", "Ombeline note tout dans la marge, au crayon : la quête est accomplie (cinq pièces d'or)")
+	_ok(sujets_v16("ombeline_om").is_empty() or not str(sujets_v16("ombeline_om")).contains("omf_"), "Ombeline n'a plus de sujet ★ sur les fondateurs")
+	# la partie enregistrée
+	var d: Dictionary = ombrelac_ext.serialize()
+	ombrelac_ext.load_data({})
+	_ok(F.etape() == -1 and F.ordre().is_empty() and not (F.socles["melisende"] as Node3D).visible, "une nouvelle partie : la quête est à faire, les socles sont vides")
+	ombrelac_ext.load_data(JSON.parse_string(JSON.stringify(d)))
+	_ok(F.etape() == 4 and S.fini() and (F.socles["melisende"] as Node3D).visible and (F.socles["gaucelin"] as Node3D).visible, "une partie chargée : la quête est accomplie, les sceaux sur leurs socles")
+	# une partie chargée au milieu de l'énigme : les sceaux déjà posés restent posés
+	ombrelac_ext.state["fondateurs"] = {"commencee": true, "ordre": ["gaucelin", "ermengarde"]}
+	ombrelac_ext.state["secrets"]["fini"] = false
+	ombrelac_ext.load_data(JSON.parse_string(JSON.stringify(ombrelac_ext.serialize())))
+	_ok(F.etape() == 2 and (F.socles["ermengarde"] as Node3D).visible and not (F.socles["aubin"] as Node3D).visible, "au milieu de l'énigme : les sceaux déjà posés restent sur leurs socles")
+	ombrelac_ext.load_data(JSON.parse_string(JSON.stringify(d)))
+	temps_v56.set_hour(12.0)
+	_ranger()
+
+
+# =================================================================== v21 : prendre, éteindre, ouvrir
+
+## (v21) Se poser devant une entrée des objets du château (par son identifiant), du côté libre
+func devant_v21(id: String, d: float = 0.55) -> Dictionary:
+	var o: Dictionary = ombrelac_ext.objets.objet(id)
+	if not o.is_empty():
+		await devant_v15(o, d)
+	return o
+
+
+## (v21) Les petits objets : posés sur quelque chose ; E pour prendre, E pour poser, E tenu pour lancer ;
+## une fiole qui se brise et revient ; VR : la main, le geste ; l'aube range tout ; la sauvegarde
+func _mains_v21() -> void:
+	var M: Node = ombrelac_ext.mains
+	var O: Node = ombrelac_ext.objets
+	_ok(M != null and not M.liste.is_empty(), "v21 : les petits objets qu'on prend sont en place (%d)" % (M.liste.size() if M != null else 0))
+	if M == null or M.liste.is_empty():
+		return
+	temps_v56.set_hour(12.0)
+	await _att(0.5)
+	var compte_ok: bool = true
+	for e in [["livre", 8], ["parchemin", 3], ["pomme", 7], ["gobelet", 7], ["fiole", 4], ["sablier", 2], ["rouage", 1], ["bougeoir", 2]]:
+		if M.nombre(str(e[0])) < int(e[1]):
+			compte_ok = _note(false, "« %s » : %d (au moins %d)" % [e[0], M.nombre(str(e[0])), e[1]])
+	_ok(compte_ok, "des livres, des parchemins, des pommes, des gobelets, des fioles, des sabliers, un rouage, deux bougeoirs")
+	# chacun est posé sur quelque chose (une table, un bureau, une table de chevet, la paillasse)
+	var space := get_world_3d().direct_space_state
+	var en_l_air: Array = []
+	for o in M.liste:
+		var p: Vector3 = (o["noeud"] as Node3D).global_position
+		var r: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.05, 0), p - Vector3(0, 0.12, 0), 1))
+		if r.is_empty():
+			en_l_air.append("%s (%s)" % [o["sorte"], o["piece"]])
+	_ok(en_l_air.is_empty(), "chacun est posé sur quelque chose %s" % (str(en_l_air) if not en_l_air.is_empty() else ""))
+	_ok(M.liste.filter(func(o): return (o["noeud"] as Node3D).get_node_or_null("Lueur") != null).size() == M.nombre("bougeoir"), "les bougeoirs éclairent")
+	# --- PC : E pour prendre un livre de la Bibliothèque
+	var liv: Dictionary = {}
+	for o in M.liste:
+		if str(o["sorte"]) == "livre":
+			liv = o
+			break
+	var arme: String = str(inventory_v28.equipped)
+	await devant_v21(str(liv["id"]), 0.5)
+	O._suivre()
+	_ok(str(O.courant.get("id", "")) == str(liv["id"]) and donjon_v35.prompt(_pos()).contains("prendre le livre"), "devant un livre posé : « %s »" % donjon_v35.prompt(_pos()))
+	await _appui(KEY_E)
+	_ok(M.tient() and M.tenu == liv and str(liv["etat"]) == "main", "E : le livre est dans la main")
+	var accroche: Node = (liv["noeud"] as Node3D).get_parent()
+	_ok(accroche != M and accroche.get_parent() is BoneAttachment3D, "dans la main droite du héros (%s)" % (accroche.get_parent().name if accroche != null and accroche.get_parent() != null else "?"))
+	_ok(str(inventory_v28.equipped) == "", "l'arme est rangée le temps de le tenir")
+	await _att(0.4)
+	O._suivre()
+	_ok(donjon_v35.prompt(_pos()).contains("poser le livre"), "l'invite : « %s »" % donjon_v35.prompt(_pos()))
+	# E tapé : on le pose devant soi
+	await _appui(KEY_E)
+	await _att(1.5)
+	var pl: Vector3 = (liv["noeud"] as Node3D).global_position
+	_ok(not M.tient() and str(liv["etat"]) == "pose", "E tapé : on le pose")
+	_ok(Vector2(pl.x - _pos().x, pl.z - _pos().z).length() < 1.2 and pl.y > _pos().y - 0.3 and pl.y < _pos().y + 1.2, "devant soi, sur ce qui est dessous (%.2f m, %.2f m plus haut)" % [Vector2(pl.x - _pos().x, pl.z - _pos().z).length(), pl.y - _pos().y])
+	_ok(str(inventory_v28.equipped) == arme, "l'arme revient dans la main")
+	_ok(M._st().has(str(liv["id"])), "sa nouvelle place est notée")
+	var ia: Dictionary = O.objet(str(liv["id"]))
+	_ok((ia["a"] as Vector3).distance_to(pl - Vector3(0, 0.75, 0)) < 0.05, "l'invite le suit")
+	# E tenu, puis lâché : on le lance
+	M.prendre(liv)
+	var p0: Vector3 = _pos()
+	_touche(KEY_E, true)
+	await _att(0.9)
+	_touche(KEY_E, false)
+	await _images(2)
+	_ok(str(liv["etat"]) == "vol", "E tenu puis lâché : le livre part")
+	await _att(3.0)
+	var pf: Vector3 = (liv["noeud"] as Node3D).global_position
+	_ok(str(liv["etat"]) == "pose", "il retombe et s'arrête")
+	_ok(Vector2(pf.x - p0.x, pf.z - p0.z).length() > 1.5, "plus loin (%.1f m)" % Vector2(pf.x - p0.x, pf.z - p0.z).length())
+	_ok(ombrelac_ext.owns_point(pf) and pf.y > p0.y - 0.5, "toujours dans le château, pas passé à travers un mur ni le plancher")
+	# --- une fiole lâchée de haut se brise, puis revient sur sa paillasse
+	var fi: Dictionary = {}
+	for o in M.liste:
+		if str(o["sorte"]) == "fiole":
+			fi = o
+			break
+	var mf: Transform3D = fi["maison"]
+	(fi["noeud"] as Node3D).global_position = mf.origin + Vector3(0, 0.4, 0) + (mf.basis.x * 0.0)
+	M._lacher(fi, Vector3(0, -7.0, 0), Vector3.ZERO)
+	await _att(0.5)
+	_ok(str(fi["etat"]) == "casse" and not (fi["noeud"] as Node3D).visible and _message_v15().contains("brise"), "une fiole qui tombe trop vite se brise")
+	fi["t"] = M.RETOUR_CASSE + 1.0
+	await _images(3)
+	_ok(str(fi["etat"]) == "pose" and (fi["noeud"] as Node3D).visible and (fi["noeud"] as Node3D).global_position.distance_to(mf.origin) < 0.01, "elle revient sur sa paillasse")
+	# --- VR (sans casque) : la main près d'un objet le trouve ; la main ouverte le lâche avec sa vitesse
+	var go: Dictionary = {}
+	for o in M.liste:
+		if str(o["sorte"]) == "gobelet":
+			go = o
+			break
+	var gp: Vector3 = (go["noeud"] as Node3D).global_position
+	_ok(M.pres_de_la_main(gp + Vector3(0.05, 0.1, 0.0)) == go and M.pres_de_la_main(gp + Vector3(0.5, 0.1, 0)).is_empty(), "VR : la main tout près du gobelet le trouve, à 50 cm non")
+	M.prendre(go)
+	M.lacher_vr(Vector3(0, 3.0, 0))
+	_ok(str(go["etat"]) == "vol" and (go["v"] as Vector3).y > 3.0, "VR : la main s'ouvre, le gobelet part avec son élan")
+	await _att(2.0)
+	_ok(str(go["etat"]) == "pose", "il retombe")
+	# --- à l'aube, Mère Fournil range tout
+	var moved: int = M.liste.filter(func(o): return (o["noeud"] as Node3D).global_position.distance_to((o["maison"] as Transform3D).origin) > 0.05).size()
+	var d: Dictionary = ombrelac_ext.serialize()
+	_ok(moved >= 2 and (d.get("mains", {}) as Dictionary).size() >= 2, "deux objets déplacés, notés dans la sauvegarde")
+	ombrelac_ext.load_data({})
+	_ok((liv["noeud"] as Node3D).global_position.distance_to((liv["maison"] as Transform3D).origin) < 0.01, "une nouvelle partie : tout est à sa place")
+	ombrelac_ext.load_data(d)
+	_ok((liv["noeud"] as Node3D).global_position.distance_to(pf) < 0.02, "une partie chargée : le livre est où on l'a lancé")
+	M._aube_jour = -1
+	temps_v56.set_hour(5.4)
+	await _att(2.6)
+	_ok(M.liste.filter(func(o): return (o["noeud"] as Node3D).global_position.distance_to((o["maison"] as Transform3D).origin) > 0.05).is_empty(), "à l'aube, Mère Fournil a tout remis en place")
+	temps_v56.set_hour(12.0)
+	await _att(0.5)
+
+
+## (v21) Les lumières : les groupes de flammes ; souffler, rallumer (la flamme, la lumière) ; le lustre, le feu ;
+## la ronde du soir ; la sauvegarde
+func _lumieres_v21() -> void:
+	var L: Node = ombrelac_ext.lumieres
+	var O: Node = ombrelac_ext.objets
+	_ok(L != null and L.pret and L.groupes.size() > 40, "v21 : les flammes du château en groupes (%d : %d bougies, %d chandeliers, %d lanternes, %d lustres, %d feux)" % [L.groupes.size(), L.nombre("bougie"), L.nombre("chandelier"), L.nombre("lanterne"), L.nombre("lustre"), L.nombre("feu")] if L != null else "v21 : les lumières")
+	if L == null or not L.pret:
+		return
+	_ok(L.nombre("feu") >= 3 and L.nombre("lustre") + L.nombre("lanterne") >= 6 and L.nombre("chandelier") >= 7, "des feux, des lustres et des lanternes, les chandeliers des tables")
+	var Kt = ombrelac_ext.Kit
+	var fm: ShaderMaterial = Kt.mat("flamme")
+	_ok(int(fm.get_shader_parameter("etats_n")) == L._n_ids and fm.get_shader_parameter("etats") != null, "le shader des flammes sait lesquelles brûlent (%d numéros)" % L._n_ids)
+	var sol_ok: bool = true
+	for g in L.groupes:
+		var h: float = (g["centre"] as Vector3).y - float(g["sol"])
+		if h < 0.0 or h > 8.0:
+			sol_ok = _note(false, "groupe %d (%s) : %.1f m au-dessus du sol" % [g["n"], g["sorte"], h])
+	_ok(sol_ok, "chaque groupe a son sol en dessous (on l'atteint debout)")
+	_ok(L.lumieres.size() >= 15, "les lumières des bougies suivent leurs groupes (%d)" % L.lumieres.size())
+	# --- souffler la bougie d'une table de chevet (E)
+	temps_v56.set_hour(22.5)
+	await _att(1.2)
+	var cg: Dictionary = L.proche(_wc(lx_v14("dortoir_aube"), 0.7), "bougie")
+	await devant_v21("oml_%d" % int(cg["n"]), 0.6)
+	O._suivre()
+	print("v21 devant la bougie : « %s »" % donjon_v35.prompt(_pos()))
+	var li: OmniLight3D = L.lumieres[cg["lumieres"][0]]["l"] if not (cg["lumieres"] as Array).is_empty() else null
+	var e0: float = li.light_energy if li != null else 0.0
+	O.agir_sur(O.objet("oml_%d" % int(cg["n"])))
+	await _att(0.8)
+	_ok(not L.allume(cg) and L.etat_flamme(int(cg["flammes"][0])) < 0.01, "on souffle la bougie : la flamme est éteinte")
+	_ok(li == null or li.light_energy < e0 - 0.01, "la lumière qui va avec baisse (%.2f → %.2f)" % [e0, li.light_energy if li != null else 0.0])
+	_ok((ombrelac_ext.state.get("lumieres", []) as Array).has(str(cg["cle"])), "c'est noté")
+	_ok(L.verbe(cg) == "rallumer la bougie", "l'invite devient « rallumer la bougie »")
+	O.agir_sur(O.objet("oml_%d" % int(cg["n"])))
+	await _att(0.8)
+	_ok(L.allume(cg) and L.etat_flamme(int(cg["flammes"][0])) > 0.99 and (li == null or absf(li.light_energy - e0) < 0.05), "on la rallume : la flamme, la lumière")
+	# --- le feu de la Grande Salle
+	var inter: Node = ombrelac_ext.chateau.get_node("Ombrelac_interieurs")
+	var fg: Dictionary = L.proche(inter.feu.global_position, "feu")
+	_ok(not fg.is_empty() and L.verbe(fg) == "éteindre le feu", "devant la grande cheminée : « éteindre le feu »")
+	L.eteindre(fg)
+	await _att(0.8)
+	_ok(not inter.feu.visible or inter.feu.light_energy < 0.3, "le feu éteint, la cheminée n'éclaire plus (%.2f)" % inter.feu.light_energy)
+	# --- un lustre
+	var lu: Dictionary = {}
+	for g in L.groupes:
+		if str(g["sorte"]) == "lustre":
+			lu = g
+			break
+	_ok(not lu.is_empty() and L.verbe(lu) == "éteindre le lustre", "sous un lustre : « éteindre le lustre »")
+	L.eteindre(lu)
+	await _att(0.8)
+	var tous: bool = true
+	for id in lu["flammes"]:
+		if L.etat_flamme(int(id)) > 0.01:
+			tous = false
+	_ok(tous, "toutes les bougies du lustre s'éteignent (%d)" % (lu["flammes"] as Array).size())
+	# --- la sauvegarde
+	var d: Dictionary = ombrelac_ext.serialize()
+	ombrelac_ext.load_data({})
+	_ok(L.nb_eteints() == 0 and L.etat_flamme(int(lu["flammes"][0])) > 0.99, "une nouvelle partie : tout brûle")
+	ombrelac_ext.load_data(d)
+	_ok(not L.allume(lu) and not L.allume(fg) and L.etat_flamme(int(lu["flammes"][0])) < 0.01, "une partie chargée : le lustre et le feu restent éteints")
+	# --- au crépuscule, la ronde du portier rallume tout
+	temps_v56.set_hour(18.6)
+	await _att(1.6)
+	_ok(L.nb_eteints() == 0, "au crépuscule, Gaspard Herse rallume tout")
+	await _att(0.8)
+	_ok(inter.feu.visible and inter.feu.light_energy > 0.8, "le feu de la Grande Salle danse de nouveau (%.2f)" % inter.feu.light_energy)
+	temps_v56.set_hour(12.0)
+	await _att(0.5)
+
+
+## (v21) Ce qui s'ouvre : les malles, les tiroirs, les coffres ; ce qu'on y trouve (une fois) ; la sauvegarde
+func _coffres_v21() -> void:
+	var C: Node = ombrelac_ext.coffres
+	var O: Node = ombrelac_ext.objets
+	_ok(C != null and C.nombre("malle") == 12 and C.nombre("tiroir") == 9 and C.nombre("coffre") == 5,
+		"v21 : 12 malles, 9 tiroirs, 5 coffres qui s'ouvrent (%d, %d, %d)" % [C.nombre("malle"), C.nombre("tiroir"), C.nombre("coffre")] if C != null else "v21 : ce qui s'ouvre")
+	if C == null:
+		return
+	# --- une malle, avec E
+	var ma: Dictionary = C.par_contenu("malle", 0)
+	await devant_v21("omo_%d" % int(ma["n"]), 0.5)
+	O._suivre()
+	_note(str(O.courant.get("id", "")) == "omo_%d" % int(ma["n"]), "devant la malle : « %s »" % donjon_v35.prompt(_pos()))
+	O.agir_sur(O.objet("omo_%d" % int(ma["n"])))
+	await _att(0.9)
+	var pv: Node3D = ma["pivot"]
+	var av: Vector3 = pv.transform * ((ma["avant"] as Vector3) - (ma["charniere"] as Vector3))
+	_ok(bool(ma["ouvert"]) and av.y > (ma["avant"] as Vector3).y + 0.25, "le couvercle se soulève (le devant monte de %.2f m)" % (av.y - (ma["avant"] as Vector3).y))
+	_ok(_message_v15().contains(str(C.MALLES[0]).left(20)), "dedans : %s…" % _message_v15().left(50))
+	_ok(C.verbe(ma) == "refermer la malle", "l'invite : « refermer la malle »")
+	C.fermer(ma)
+	await _att(0.9)
+	_ok(pv.transform.is_equal_approx(ma["base"]), "on la referme")
+	# --- un tiroir de table de chevet (un biscuit, une seule fois)
+	var ti: Dictionary = C.par_contenu("chevet", 1)
+	var b0: int = inventory_v28.count("biscuit_lunaire")
+	C.ouvrir(ti)
+	await _att(0.9)
+	var dep: float = ((ti["pivot"] as Node3D).position - (ti["base"] as Transform3D).origin).length()
+	_ok(absf(dep - float(ti["glisse"])) < 0.01, "le tiroir glisse vers l'allée (%.2f m)" % dep)
+	_ok(inventory_v28.count("biscuit_lunaire") == b0 + 1, "dedans, un biscuit et un mot de Barnabé")
+	C.fermer(ti)
+	C.ouvrir(ti)
+	_ok(inventory_v28.count("biscuit_lunaire") == b0 + 1, "une seule fois")
+	# --- le coffre d'Ermengarde : cinq pièces d'or, une fois
+	var sc: Dictionary = C.par_contenu("scriptorium", 0)
+	var or0: int = inventory_v28.count("piece_or")
+	C.ouvrir(sc)
+	_ok(inventory_v28.count("piece_or") == or0 + 5, "le coffre du Scriptorium : cinq pièces d'or")
+	C.fermer(sc)
+	C.ouvrir(sc)
+	_ok(inventory_v28.count("piece_or") == or0 + 5, "pas deux fois")
+	# --- le tiroir du Recteur, les archives, l'horloge, l'atelier : chacun son texte
+	var textes_ok: bool = true
+	for c in ["recteur", "archives", "horloge", "atelier"]:
+		var oc: Dictionary = C.par_contenu(c, 0)
+		message.text = ""
+		C.ouvrir(oc)
+		if oc.is_empty() or _message_v15().length() < 30:
+			textes_ok = _note(false, "« %s » : %s" % [c, _message_v15()])
+	_ok(textes_ok, "le tiroir de la Rectrice, les archives, les rechanges de Maître Rouage, le coffre d'Aubin")
+	await _att(0.9)
+	# --- la sauvegarde
+	var d: Dictionary = ombrelac_ext.serialize()
+	ombrelac_ext.load_data({})
+	_ok(not bool(sc["ouvert"]) and (sc["pivot"] as Node3D).transform.is_equal_approx(sc["base"]), "une nouvelle partie : tout est fermé")
+	ombrelac_ext.load_data(d)
+	_ok(bool(sc["ouvert"]) and not (sc["pivot"] as Node3D).transform.is_equal_approx(sc["base"]), "une partie chargée : ce qui était ouvert l'est encore")
+	or0 = inventory_v28.count("piece_or")
+	C.fermer(sc)
+	C.ouvrir(sc)
+	_ok(inventory_v28.count("piece_or") == or0, "et ce qui a été trouvé ne se retrouve pas")

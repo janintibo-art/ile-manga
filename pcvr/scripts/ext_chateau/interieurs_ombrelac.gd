@@ -34,6 +34,13 @@ var postes: Dictionary = {}
 ## {"sorte", "a", "b" : le segment où l'on se tient devant (repère château, au niveau du sol), "face" : le
 ## côté d'où l'on s'en sert (ou zéro), "n" : un numéro, …}. objets_ombrelac.gd les rend actifs.
 var objets: Array = []
+## (v21) Les petits objets qu'on peut prendre (mains_ombrelac.gd les fabrique) : [sorte, position (repère
+## château, le dessous de l'objet), angle (yaw), pièce]
+var portables: Array = []
+## (v21) Ce qui s'ouvre (coffres_ombrelac.gd) : {sorte, pivot (Node3D, à la charnière), axe (repère château),
+## avant (un point du devant, repère château), glisse (Vector3 : un tiroir) ou angle (un couvercle),
+## a (au sol, devant), face, contenu, piece, n}
+var ouvrables: Array = []
 
 
 ## (v14) Une assise, pour les habitants (voir « bancs »)
@@ -54,6 +61,47 @@ func _objet(sorte: String, a: Vector3, b: Vector3, face: Vector3 = Vector3.ZERO,
 	objets.append(o)
 
 
+## (v21) Un petit objet à prendre, posé en p (repère château, le dessous de l'objet)
+func _portable(sorte: String, p: Vector3, yaw: float = 0.0) -> void:
+	portables.append([sorte, p, yaw, piece])
+
+
+## (v21) Une pièce qui s'ouvre : kc, son maillage (dessiné en place, repère château) ; charniere : le point
+## autour duquel elle tourne (ou d'où elle glisse) ; axe : l'axe de la charnière (ou le sens du tiroir) ;
+## avant : un point du devant ; a : où l'on se tient (au sol) ; face : de quel côté
+func _ouvrable(sorte: String, kc: RefCounted, charniere: Vector3, axe: Vector3, avant: Vector3, a: Vector3, face: Vector3, extra: Dictionary = {}) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.name = "Ouvrable_%s_%d" % [sorte, ouvrables.size()]
+	pivot.position = charniere
+	var mi: MeshInstance3D = kc.commit("Maillage")
+	mi.position = -charniere
+	pivot.add_child(mi)
+	add_child(pivot)
+	var o: Dictionary = {"sorte": sorte, "pivot": pivot, "charniere": charniere, "axe": axe.normalized(), "avant": avant, "a": a,
+		"face": face.normalized() if face.length() > 0.01 else Vector3.ZERO, "piece": piece, "n": ouvrables.size()}
+	o.merge(extra, true)
+	ouvrables.append(o)
+	return pivot
+
+
+## (v21) Un demi-cylindre couché (le dessus bombé d'un couvercle) : c, le milieu de sa base ; ax, son axe
+## (longueur lg) ; haut, vers où il se bombe ; r, son rayon ; ses deux bouts fermés
+func _demi_cyl(k: RefCounted, m: String, c: Vector3, ax: Vector3, haut: Vector3, r: float, lg: float, seg: int = 10) -> void:
+	var a: Vector3 = ax.normalized()
+	var u: Vector3 = (haut - a * haut.dot(a)).normalized()
+	var cote: Vector3 = a.cross(u).normalized()
+	var a0: Vector3 = c - a * lg * 0.5
+	var a1: Vector3 = c + a * lg * 0.5
+	for i in range(seg):
+		var t0: float = PI * i / seg
+		var t1: float = PI * (i + 1) / seg
+		var n0: Vector3 = cote * cos(t0) + u * sin(t0)
+		var n1: Vector3 = cote * cos(t1) + u * sin(t1)
+		k.quad_smooth(m, Transform3D.IDENTITY, a0 + n0 * r, a1 + n0 * r, a1 + n1 * r, a0 + n1 * r, n0, n0, n1, n1)
+		k.tri(m, Transform3D.IDENTITY, a0, a0 + n0 * r, a0 + n1 * r, -a)
+		k.tri(m, Transform3D.IDENTITY, a1, a1 + n0 * r, a1 + n1 * r, a)
+
+
 ## Une poutre de section s (carrée) de a à b ; « large » : l'axe des x de la section
 func _poutre(k: RefCounted, m: String, a: Vector3, b: Vector3, s: float, large := Vector3.RIGHT) -> void:
 	var y: Vector3 = b - a
@@ -68,9 +116,12 @@ func _poutre(k: RefCounted, m: String, a: Vector3, b: Vector3, s: float, large :
 	k.box(m, Transform3D(Basis(x, y, z), a), Vector3(s, lg, s))
 
 
-## Une flamme : deux quads croisés, le bas en p
+## Une flamme : deux quads croisés, le bas en p. (v21) UV2 : x, la graine (pour qu'elles ne dansent pas
+## ensemble) ; y, le numéro de la flamme (lumieres_ombrelac.gd les éteint une à une)
 func _flamme(k: RefCounted, p: Vector3, w: float, h: float) -> void:
-	var g := Vector2(p.x * 3.1 + p.y, p.z * 2.7)
+	var g0 := Vector2(p.x * 3.1 + p.y, p.z * 2.7)
+	Kit.flammes_n += 1
+	var g := Vector2(fposmod(g0.x * 0.137 + g0.y * 0.291, 1.0), float(Kit.flammes_n))
 	for d in [Vector3.RIGHT, Vector3.BACK]:
 		var e: Vector3 = d * w * 0.5
 		var n: Vector3 = d.cross(Vector3.UP)
@@ -181,26 +232,45 @@ func _banc(k: RefCounted, t: Transform3D, lg: float, velours: String = "velours_
 
 
 ## (v12) Un coffre ferré (t : le milieu du dessous ; z+ : sa face) : le corps, le couvercle, les
-## bandes et les coins de fer, la serrure, les poignées, les petits pieds
-func _coffre_ferre(k: RefCounted, t: Transform3D, w: float, h: float, d: float, collide: bool = true) -> void:
+## bandes et les coins de fer, la serrure, les poignées, les petits pieds. (v21) Avec un « contenu », le
+## couvercle est à part et s'ouvre (coffres_ombrelac.gd) : dedans, un fond sombre et ce qu'on y range
+func _coffre_ferre(k: RefCounted, t: Transform3D, w: float, h: float, d: float, collide: bool = true, contenu: String = "") -> void:
 	for ex in [-1.0, 1.0]:
 		for ez in [-1.0, 1.0]:
 			k.box("chene", t * Transform3D(Basis.IDENTITY, Vector3(ex * (w * 0.5 - 0.05), 0, ez * (d * 0.5 - 0.05))), Vector3(0.08, 0.05, 0.08))
 	k.box("bois", t * Transform3D(Basis.IDENTITY, Vector3(0, 0.05, 0)), Vector3(w, h - 0.15, d), collide)
-	k.box("chene", t * Transform3D(Basis.IDENTITY, Vector3(0, h - 0.1, 0)), Vector3(w + 0.04, 0.1, d + 0.04))
-	k.box("chene", t * Transform3D(Basis.IDENTITY, Vector3(0, h - 0.13, 0)), Vector3(w + 0.02, 0.03, d + 0.02))
+	var kc: RefCounted = Kit.new() if contenu != "" else k
+	kc.box("chene", t * Transform3D(Basis.IDENTITY, Vector3(0, h - 0.1, 0)), Vector3(w + 0.04, 0.1, d + 0.04))
+	kc.box("chene", t * Transform3D(Basis.IDENTITY, Vector3(0, h - 0.13, 0)), Vector3(w + 0.02, 0.03, d + 0.02))
 	var nb: int = maxi(2, int(w / 0.45) + 1)
 	for i in range(nb):
 		var x: float = -w * 0.5 + 0.08 + (w - 0.16) * i / (nb - 1)
-		k.box("fer", t * Transform3D(Basis.IDENTITY, Vector3(x, 0.045, 0)), Vector3(0.05, h - 0.04, d + 0.03))
+		if contenu == "":
+			k.box("fer", t * Transform3D(Basis.IDENTITY, Vector3(x, 0.045, 0)), Vector3(0.05, h - 0.04, d + 0.03))
+		else:
+			k.box("fer", t * Transform3D(Basis.IDENTITY, Vector3(x, 0.045, 0)), Vector3(0.05, h - 0.175, d + 0.03))
+			kc.box("fer", t * Transform3D(Basis.IDENTITY, Vector3(x, h - 0.13, 0)), Vector3(0.05, 0.135, d + 0.06))
 	for ex2 in [-1.0, 1.0]:
 		for ez2 in [-1.0, 1.0]:
-			k.box("fer", t * Transform3D(Basis.IDENTITY, Vector3(ex2 * (w * 0.5 - 0.02), 0.045, ez2 * (d * 0.5 - 0.02))), Vector3(0.07, h - 0.04, 0.07))
+			if contenu == "":
+				k.box("fer", t * Transform3D(Basis.IDENTITY, Vector3(ex2 * (w * 0.5 - 0.02), 0.045, ez2 * (d * 0.5 - 0.02))), Vector3(0.07, h - 0.04, 0.07))
+			else:
+				k.box("fer", t * Transform3D(Basis.IDENTITY, Vector3(ex2 * (w * 0.5 - 0.02), 0.045, ez2 * (d * 0.5 - 0.02))), Vector3(0.07, h - 0.175, 0.07))
+				kc.box("fer", t * Transform3D(Basis.IDENTITY, Vector3(ex2 * (w * 0.5), h - 0.13, ez2 * (d * 0.5))), Vector3(0.07, 0.135, 0.07))
 		k.box("fer", t * Transform3D(Basis.IDENTITY, Vector3(ex2 * (w * 0.5 + 0.015), h * 0.6, 0)), Vector3(0.02, 0.03, 0.2))
 		for ez3 in [-0.08, 0.08]:
 			k.box("fer", t * Transform3D(Basis.IDENTITY, Vector3(ex2 * (w * 0.5 + 0.015), h * 0.6 - 0.06, ez3)), Vector3(0.02, 0.07, 0.02))
 	k.box("or", t * Transform3D(Basis.IDENTITY, Vector3(0, h * 0.62, d * 0.5 + 0.01)), Vector3(0.13, 0.16, 0.015))
 	k.box("suie", t * Transform3D(Basis.IDENTITY, Vector3(0, h * 0.66, d * 0.5 + 0.018)), Vector3(0.02, 0.05, 0.004))
+	if contenu != "":
+		# le dedans : le fond sombre ; quelques pièces, une bourse, un rouleau
+		k.box("suie", t * Transform3D(Basis.IDENTITY, Vector3(0, h - 0.13, 0)), Vector3(w - 0.04, 0.032, d - 0.04))
+		k.cyl("velours_pourpre", t * Transform3D(Basis.IDENTITY, Vector3(-w * 0.22, h - 0.1, 0.0)), 0.07, 0.04, 0.09, 10)
+		k.cyl("drap", t * Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(w * 0.25, h - 0.06, -d * 0.1)), 0.04, 0.04, w * 0.35, 8)
+		for i2 in range(5):
+			k.cyl("or", t * Transform3D(Basis.IDENTITY, Vector3(-0.02 + 0.05 * (i2 % 3), h - 0.098 + 0.006 * (i2 / 3), 0.08 - 0.04 * (i2 % 2))), 0.02, 0.02, 0.005, 10)
+		_ouvrable("coffre", kc, t * Vector3(0, h - 0.1, -d * 0.5 - 0.02), t.basis.x, t * Vector3(0, h - 0.1, d * 0.5 + 0.02),
+			t * Vector3(0, 0, d * 0.5 + 0.75), t.basis.z, {"angle": 1.85, "contenu": contenu})
 
 
 ## (v12) Un tabouret (t : au sol) : trois pieds tournés écartés, l'entretoise, l'assise ronde
@@ -453,6 +523,10 @@ func _table(k: RefCounted, p: Vector3, lg: float, lar: float, travers: bool = fa
 		if i < nc - 1 or nc == 1:
 			var fp: Vector3 = cp + ax * (lg / nc * 0.5) if i < nc - 1 else cp + ax * 0.9
 			_coupe_fruits(k, fp)
+		# (v21) sur chaque table, une pomme et un gobelet qu'on peut prendre
+		if i == 0:
+			_portable("pomme_rouge" if int(absf(p.z)) % 2 == 0 else "pomme_verte", cp + ax * 0.62 + sx * 0.12 + Vector3(0, 0.006, 0), 0.4)
+			_portable("gobelet", cp - ax * 0.62 - sx * 0.1 + Vector3(0, 0.006, 0))
 		for j in [-1.0, 0.0, 1.0]:
 			var bp: Vector3 = cp + ax * j * 0.16 + Vector3(0, 0.32 + (0.06 if j == 0.0 else 0.0), 0)
 			k.cyl("or", Transform3D(Basis.IDENTITY, bp - Vector3(0, 0.03, 0)), 0.045, 0.05, 0.03, 8)

@@ -56,7 +56,7 @@ func construire_horloge(p: Vector3, hs: float, T: float, h: float, cy: float, rc
 	_rose_des_vents(k, Vector3(0.0, 0.0, PIVOT.z), 1.9)
 	_etabli(k, Vector3(hi - 0.45, 0.0, -1.6), -PI * 0.5)
 	_banc(k, _tr(-1.8, 0.0, -hi + 0.3), 2.4)
-	_coffre_ferre(k, _tr(1.6, 0.0, -hi + 0.4), 1.4, 0.9, 0.7)                        # le coffre aux pièces de rechange
+	_coffre_ferre(k, _tr(1.6, 0.0, -hi + 0.4), 1.4, 0.9, 0.7, true, "horloge")                        # le coffre aux pièces de rechange
 	# (v12) sur le coffre : une roue de rechange, une burette d'huile
 	_anneau(k, _p(1.3, 0.92, -hi + 0.4), Vector3.UP, 0.18, 0.025)
 	k.cyl("or", _tr(1.3, 0.9, -hi + 0.4), 0.035, 0.035, 0.03, 8)
@@ -154,6 +154,8 @@ func _rose_des_vents(k: RefCounted, c: Vector3, r: float) -> void:
 func _etabli(k: RefCounted, c: Vector3, yaw: float) -> void:
 	var t: Transform3D = _tr(c.x, c.y, c.z, yaw)
 	k.box("chene", t * Transform3D(Basis.IDENTITY, Vector3(0, 0.82, 0)), Vector3(2.4, 0.08, 0.8), true)
+	# (v21) un rouage de rechange, qu'on peut prendre
+	_portable("rouage", t * Vector3(0.95, 0.9, 0.12), yaw)
 	for ex in [-1.1, 1.1]:
 		k.box("chene", t * Transform3D(Basis.IDENTITY, Vector3(ex, 0, 0)), Vector3(0.1, 0.82, 0.7))
 	k.box("chene", t * Transform3D(Basis.IDENTITY, Vector3(0.55, 0.45, 0)), Vector3(1.0, 0.37, 0.7))
