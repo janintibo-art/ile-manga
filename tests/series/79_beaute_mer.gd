@@ -33,3 +33,30 @@ func _serie() -> void:
 				break
 		var rt: Texture2D = sol.get_shader_parameter("rock_tex") if sol != null else null
 		_ok(sol != null and bool(sol.get_shader_parameter("karst")) and rt != null and rt.resource_path.ends_with("beau162/karst.png"), "le calcaire des pitons (les cannelures, les coulures, les lichens)")
+	# --- V242 : la mer jusqu'à l'horizon (plus de rectangles vus de haut)
+	var bandes242: Array = []
+	for c242 in ocean.get_children():
+		if str(c242.name).begins_with("Mer_au_loin_v242"):
+			bandes242.append(c242)
+	_ok(bandes242.size() == 4, "quatre bandes de mer autour du carré de l'océan (%d)" % bandes242.size())
+	var carre242: PlaneMesh = ocean.mesh as PlaneMesh
+	var demi242: float = carre242.size.x * 0.5
+	var pas242: float = carre242.size.x / float(carre242.subdivide_width + 1)
+	var loin242: float = 1e9
+	var couture242: bool = true
+	var meme242: bool = true
+	for b242 in bandes242:
+		var mi242: MeshInstance3D = b242
+		var pm242: PlaneMesh = mi242.mesh as PlaneMesh
+		var bb242: AABB = AABB(mi242.position - Vector3(pm242.size.x, 0, pm242.size.y) * 0.5, Vector3(pm242.size.x, 0, pm242.size.y))
+		loin242 = minf(loin242, maxf(absf(bb242.position.x), absf(bb242.end.x)) if absf(mi242.position.x) > 1.0 else maxf(absf(bb242.position.z), absf(bb242.end.z)))
+		# le bord intérieur touche le carré, ni fente ni recouvrement
+		var interieur242: float = (minf(absf(bb242.position.x), absf(bb242.end.x)) if absf(mi242.position.x) > 1.0 else minf(absf(bb242.position.z), absf(bb242.end.z)))
+		couture242 = couture242 and absf(interieur242 - demi242) < 0.01
+		# les sommets de la couture au même pas que ceux du carré
+		var pas_b242: float = pm242.size.x / float(pm242.subdivide_width + 1) if absf(mi242.position.x) < 1.0 else pm242.size.y / float(pm242.subdivide_depth + 1)
+		couture242 = couture242 and absf(pas_b242 - pas242) < 0.001
+		meme242 = meme242 and mi242.material_override == ocean.material_override and mi242.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ok(loin242 > 10000.0, "la mer s'étend à plus de 10 km du joueur dans toutes les directions (%.0f m)" % loin242)
+	_ok(couture242, "les bandes touchent le carré bord à bord, leurs sommets au même pas (%.2f m)" % pas242)
+	_ok(meme242, "la même eau que le carré (même matière), sans ombre")

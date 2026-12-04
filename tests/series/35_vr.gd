@@ -468,3 +468,42 @@ func _serie() -> void:
 		sonde240.queue_free()
 	var monstres240: Node = get("monstres_v36")
 	_ok(monstres240 == null or monstres240.has_method("_process_corps_v240"), "les monstres ont leur chrono")
+	# ------------------------------------------------------------------ V242 : les armes ne s'accumulent plus dans la main
+	for id242 in ["epee_bois", "epee", "epee_naine", "epee"]:
+		_on_equip_v28(str(id242))
+	var armes242: int = 0
+	for c242 in right_hand.get_children():
+		if c242.has_meta("arme_vr_v242"):
+			armes242 += 1
+	_ok(armes242 == 1, "quatre armes prises coup sur coup : une seule dans la main (%d)" % armes242)
+	_on_equip_v28("")
+	var armes242b: int = 0
+	for c242b in right_hand.get_children():
+		if c242b.has_meta("arme_vr_v242") or str(c242b.name).begins_with("Arme_VR"):
+			armes242b += 1
+	_ok(armes242b == 0, "mains nues : plus rien dans la main (%d)" % armes242b)
+	if inventory_v28 != null:
+		_on_equip_v28(str(inventory_v28.equipped))
+	# ------------------------------------------------------------------ V242 : le menu du casque passe devant tout
+	var menu242: Node = load("res://scripts/menu_v8.gd").new()
+	add_child(menu242)
+	menu242.setup(true, xr_camera, right_hand)
+	var devant242: bool = true
+	var nb242: int = 0
+	for n242 in (menu242.get("vr_panel") as Node3D).get_children():
+		if n242 is Label3D:
+			nb242 += 1
+			devant242 = devant242 and (n242 as Label3D).no_depth_test and (n242 as Label3D).render_priority > (n242 as Label3D).outline_render_priority
+		elif n242 is MeshInstance3D:
+			nb242 += 1
+			var m242: StandardMaterial3D = (n242 as MeshInstance3D).material_override as StandardMaterial3D
+			devant242 = devant242 and m242 != null and m242.no_depth_test and m242.render_priority >= 99
+	_ok(devant242 and nb242 > 10, "le menu du casque se dessine par-dessus le décor (%d morceaux)" % nb242)
+	var fond242: StandardMaterial3D = ((menu242.get("vr_panel") as Node3D).get_child(0) as MeshInstance3D).material_override
+	var barre242: StandardMaterial3D = (menu242.get("vr_surbrillance") as MeshInstance3D).material_override
+	_ok(fond242.render_priority < barre242.render_priority, "dans l'ordre : le fond, puis la ligne choisie, puis les textes")
+	menu242.get("vr_rayon").queue_free()
+	menu242.get("vr_point").queue_free()
+	menu242.get("vr_panel").queue_free()
+	menu242.queue_free()
+	await _images(2)

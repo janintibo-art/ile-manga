@@ -121,3 +121,10 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
   (`pcvr/tools/generate_*.py`). Beaucoup de bruitages (pas, coups, portes, coffres, objets ramassés, des chats et des
   chiens) sont de vrais enregistrements CC0 ; un spectre « qui sonne » (une pierre, une plaque) n'est pas forcément
   synthétique. J'avais remplacé 33 familles enregistrées par du calcul : rendues.
+- (V242) `queue_free()` puis `add_child()` d'un nœud du même nom dans la même image : le nouveau est renommé
+  (« @Node3D@… »), et un `get_node("Nom")` suivant ne le trouve plus. C'est ce qui empilait les armes dans la main
+  du casque. Retirer l'ancien (`remove_child`) avant de le libérer, ou marquer les nœuds (`set_meta`).
+- (V242) Plusieurs enfants ajoutés sous le même nom : Godot renomme tous sauf le premier ; un test qui compte
+  par `name.begins_with(...)` en voit un. Donner des noms distincts (`"Nom_%d" % get_child_count()`).
+- (V242) Une plainte « je n'ai pas pu faire X » au casque : suivre les positions de la sonde (`pos (…)` des
+  lignes ECOUTE) pour voir où le joueur était et ce qu'il avait ; à Pile-ou-Face, il n'avait pas de parachute.

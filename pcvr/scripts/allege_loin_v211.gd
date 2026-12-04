@@ -198,7 +198,9 @@ func _process_corps_v240(_delta: float) -> void:
 		if r.is_empty():
 			break
 		_en_cours -= 1
+		var tp242: int = Time.get_ticks_usec()
 		_poser(r[0], conclure(r[0], r[1]), int(r[2]))
+		_trop_long_v242("poser", r[0], int(r[2]), tp242)
 	# 1. préparer les suivants (le fil en a toujours quelques-uns d'avance)
 	# V234 : quand l'image est préparée sur un second cœur, relire un maillage le fait attendre (mesuré au
 	# casque : le jeu à 25 images par seconde pendant la première minute). Un seul maillage par image, alors.
@@ -208,7 +210,9 @@ func _process_corps_v240(_delta: float) -> void:
 		lus += 1
 		var m: ArrayMesh = _maillages.pop_back()
 		var avant: int = triangles(m)
+		var tl242: int = Time.get_ticks_usec()
 		var imp: ImporterMesh = preparer(m)
+		_trop_long_v242("lire", m, avant, tl242)
 		if imp == null:
 			_poser(m, null, avant)
 			continue
@@ -223,6 +227,24 @@ func _process_corps_v240(_delta: float) -> void:
 		_porteurs.clear()
 		ms_total = float(Time.get_ticks_msec() - _t0)
 		print("ILE_MANGA_V211: détail allégé de loin : %d gros maillages, %d ont leurs paliers, de %d k à %d k triangles au plus léger, en %.0f s" % [faits, gagnes, tri_avant / 1000, tri_loin / 1000, ms_total / 1000.0])
+
+
+## V242 : une étape qui prend plus de 50 ms (lire un maillage, ou poser sa version allégée) est signalée à
+## la sonde du casque, avec le nom et la taille du maillage : la balade du 3 décembre a vu un arrêt d'une
+## seconde et demie ici, la minute qui suit le chargement ; on saura lequel, et à quelle étape.
+func _trop_long_v242(etape: String, m: ArrayMesh, tri: int, depuis: int) -> void:
+	var ms: float = float(Time.get_ticks_usec() - depuis) / 1000.0
+	if ms < 50.0:
+		return
+	var nom: String = m.resource_name if m != null and m.resource_name != "" else ""
+	if nom == "" and m != null:
+		for mi in _porteurs.get(m.get_instance_id(), []):
+			if is_instance_valid(mi):
+				nom = str((mi as Node).name)
+				break
+	if nom == "":
+		nom = "sans nom"
+	LOURD_V240.signaler("allègement du lointain : %s %s (%d k triangles) en %.0f ms" % [etape, nom, tri / 1000, ms])
 
 
 func _arreter() -> void:

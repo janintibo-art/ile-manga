@@ -9,6 +9,7 @@ extends Node3D
 ## Au PC, c'est un état du héros (hero_v28.state = "parachute") ; en VR, la chute remplace la marche
 ## (main._physics_process). Dans les deux cas : le corps physique du joueur, ses collisions, rien d'autre.
 
+const Langue := preload("res://scripts/langue_v104.gd")
 const ITEM := "parachute"
 const H_MIN_SAUT := 80.0          # on ne saute en chute libre qu'avec au moins 80 m de vide dessous
 const H_OUVERTURE := 60.0         # la voile s'ouvre à 60 m du sol ou de la mer
@@ -411,6 +412,47 @@ func laisse_sauter(p: Vector3) -> bool:
 			# seulement là où il y a assez de vide dessous pour que la voile s'ouvre
 			return _hauteur(p + Vector3.UP * 0.3) > H_MIN_SAUT
 	return false
+
+
+## V242 : retenu au bord d'une île flottante faute de parachute, on le dit (une fois de temps en temps), et
+## l'on dit où est le kiosque du Saut des Nuées. Avant, le bord arrêtait le joueur sans un mot : dans le
+## casque, à Pile-ou-Face, on croyait que le saut ne marchait pas. Renvoie le message dit, ou "".
+var _t_retenu_v242: int = -100000
+var retenus_v242: int = 0
+
+func retenu_au_bord(p: Vector3) -> String:
+	if a_un_parachute() or actif():
+		return ""
+	var maintenant: int = Time.get_ticks_msec()
+	if maintenant - _t_retenu_v242 < 9000:
+		return ""
+	for ile in ILES:
+		var c: Vector2 = ile[1]
+		if Vector2(p.x, p.z).distance_to(c) >= 480.0 or p.y <= float(ile[2]) - 60.0:
+			continue
+		if _hauteur(p + Vector3.UP * 0.3) <= H_MIN_SAUT:
+			return ""
+		_t_retenu_v242 = maintenant
+		retenus_v242 += 1
+		var ou: String = ""
+		for k in kiosques:
+			if str(k[0]) == str(ile[0]):
+				ou = _cote_v242((k[1] as Vector3) - Vector3(c.x, 0.0, c.y))
+		var txt: String = Langue.t("Le vide, là, sous vos pieds ! Sans parachute, on ne saute pas.")
+		if ou != "":
+			txt += " " + Langue.t("Le kiosque du Saut des Nuées en prête un : au bord de l'île, côté %s.") % Langue.t(ou)
+		if main.has_method("_show_message_v28"):
+			main._show_message_v28(txt)
+		_vibrer(0.25, 0.08)
+		return txt
+	return ""
+
+
+## Le côté de l'île (nord, sud-ouest…) vers lequel pointe un écart (+z : le sud, +x : l'est).
+static func _cote_v242(d: Vector3) -> String:
+	var noms: Array = ["est", "sud-est", "sud", "sud-ouest", "ouest", "nord-ouest", "nord", "nord-est"]
+	var a: float = fposmod(atan2(d.z, d.x), TAU)
+	return str(noms[int(round(a / (TAU / 8.0))) % 8])
 
 
 ## Le héros (PC) a quitté la chute autrement qu'en se posant (repêché, téléporté, évanoui) : on

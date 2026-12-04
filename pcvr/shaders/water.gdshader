@@ -72,6 +72,10 @@ void fragment() {
 		// Hauteur du fond sous l'eau (de -12 m à +2 m), lue dans la carte des rivages.
 		vec2 suv = (water_position.xz - shore_origin) / shore_size;
 		float ground = texture(shore_map, suv).r * 14.0 - 12.0;
+		// V242 : hors de la carte (la mer au loin, jusqu'à l'horizon), le large : pas de bord étiré à l'infini
+		if (suv.x < 0.0 || suv.y < 0.0 || suv.x > 1.0 || suv.y > 1.0) {
+			ground = -12.0;
+		}
 		float wob = sin(water_position.x * 0.21 + TIME * 0.7) * 0.12 + cos(water_position.z * 0.17 - TIME * 0.5) * 0.12;
 		lagoon = smoothstep(-7.5, -1.2, ground) * 0.9;
 		float edge = abs(ground + 0.3 + wob);

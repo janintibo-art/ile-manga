@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 3 décembre 2026 : V239 poussée (d55bed0). V240 en cours : la course en casque réparée, la chasse aux à-coups (mesure seulement).*
+*Mis à jour le 3 décembre 2026 au soir : V241 livrée ; V242 = les retours de la balade au casque du 3 décembre (V241).*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -20,6 +20,7 @@
 | V239 | dans le casque : l'ombrage des recoins coupé en « optimisée » et « priorité fluidité » (choix de l'auteur, au lancement) ; l'affiche dans l'écran de chargement, dans une salle sombre ; une vraie vue d'Ysmara la nuit dans l'éclair du saut ; l'outil photo va sur Ysmara |
 | V240 | dans le casque, le souffle revient (avant : une fois à bout, plus jamais de course) ; la chasse aux à-coups : chaque image en retard notée par la sonde avec sa cause et les tâches lourdes qui tournaient (`pcvr/scripts/lourd_v240.gd`), la durée de l'endormissement et du réveil de notre monde |
 | V241 | les sons, premier lot : les cris des bêtes (calculés avant, des notes trop pures) refaits avec une vraie voix ; l'atelier des sons (`tests/outils/sons/`) ; les enregistrements (pas, coups, objets) gardés |
+| V242 | retours de la balade au casque : les armes ne s'empilent plus dans la main, le menu passe devant le décor, les yeux à 80 cm au-dessus du siège du rover, la mer jusqu'à 12 km (fin des « rectangles »), le message « sans parachute » au bord des îles flottantes, l'allègement du lointain signale ses étapes de plus de 50 ms |
 
 ## Le grand chantier en cours : les aventuriers d'Ysmara
 Demande de l'auteur : un peuple d'aventuriers explorateurs, des donjons, une guilde où l'on monte une
@@ -61,11 +62,9 @@ V238 ; V239 : quatre vues d'Ysmara la nuit (l'outil photo sait y aller). Reste :
   visages sombres la nuit, le coût de la ville (quinze habitants de plus sur Ysmara).
 
 ## Questions ouvertes
-- **Les rectangles autour des îles lointaines** : vus sur le PC le 2 décembre (V238, photos
-  `effets_v235/rectangles_*`, à 400 m de haut) : de grandes plaques claires et carrées autour des îles
-  lointaines, au ras de l'eau, dans la brume ; et la mer elle-même s'arrête net au bord du monde (au-delà,
-  un fond plus sombre). Donc ce n'est pas lié au retour d'Ysmara. Reste à trouver quels nœuds dessinent ces
-  plaques (fonds marins carrés, modèles simplifiés de loin ?) avant de corriger.
+- **Les rectangles autour des îles lointaines** : RÉGLÉ en V242. L'océan n'était qu'un carré (1,6 km au
+  casque, 2,4 km au PC) qui suit le joueur ; au-delà, les sols carrés des îles (leurs fonds marins) sur du
+  vide. Quatre bandes de la même eau jusqu'à 12 km (`main._mer_au_loin_v242`). À revoir au casque, de haut.
 - **Plantage en arrivant sur Ysmara** (casque, 2 décembre, V239, journal `vr.txt` de 20 h 51) : juste après
   « 9 Trognes à Grouillebourg », des dizaines de shaders échouent à la compilation (« Reflection of SPIR-V
   shader stage failed parsing shader », « Failed to compile code to native for SPIR-V »), puis le runtime

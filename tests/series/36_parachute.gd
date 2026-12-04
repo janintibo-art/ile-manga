@@ -126,3 +126,41 @@ func _serie() -> void:
 	var apres: String = pa.libelle_confort()
 	pa.basculer_confort()
 	_ok(avant != apres and pa.libelle_confort() == avant, "Paramètres : le confort de chute se règle (%s / %s)" % [avant, apres])
+	# ------------------------------------------------------------------ V242 : à Pile-ou-Face, au bord, dans le casque
+	var pk242: Array = _kiosque("perchee")
+	var pn242: Node3D = pa.get_node("Saut_des_Nuees_perchee")
+	var vers242: Vector3 = -pn242.global_basis.z
+	vers242.y = 0.0
+	vers242 = vers242.normalized()
+	while inventory_v28.count("parachute") > 0:
+		inventory_v28.remove("parachute", 1)
+	pa._t_retenu_v242 = -100000
+	var bord242: Dictionary = _bord("perchee")
+	var dit242: String = pa.retenu_au_bord(bord242["dehors"])
+	_ok(dit242.contains("Sans parachute") and dit242.contains("nord-ouest"), "sans parachute, retenu au bord de l'Île Perchée : on le dit, et où est le kiosque (« %s »)" % dit242)
+	_ok(pa.retenu_au_bord(bord242["dehors"]) == "", "le message ne se répète pas à chaque pas")
+	inventory_v28.add("parachute", 1)
+	var xr242: bool = xr_active
+	xr_active = true
+	var depart242: Vector3 = (pk242[1] as Vector3) + Vector3.UP * 0.3
+	vr_body.global_position = depart242
+	vr_body.velocity = Vector3.ZERO
+	xr_origin.global_position = depart242
+	xr_camera.position = Vector3(0, 1.6, 0)
+	await _att(0.4)
+	var chute242: bool = false
+	var t242: float = 0.0
+	while t242 < 6.0 and not chute242:
+		await get_tree().physics_frame
+		var dt242: float = get_physics_process_delta_time()
+		t242 += dt242
+		if pa.actif():
+			chute242 = true
+		else:
+			_move_xr_body_v23(vers242 * 3.0 * dt242)
+	_ok(chute242, "dans le casque, avec un parachute : on marche droit vers le vide depuis le kiosque de Pile-ou-Face, et l'on saute (%.1f s)" % t242)
+	xr_active = xr242
+	await _att(0.2)
+	pa._finir()
+	place_player_v35(Vector3(2, 5, 8), Vector3.FORWARD)
+	await _att(0.5)

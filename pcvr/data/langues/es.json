@@ -831,7 +831,8 @@
   "{}, {n} points ({}). Ta cordée : {}.": "{}, {n} puntos ({}). Tu cordada: {}.",
   "« Le nid d'araignées de cristal, {}, à {n} mètres. Fanion rouge. »": "«El nido de arañas de cristal, {}, a {n} metros. Banderín rojo.»",
   "{} rentre à la Guilde de Vertige. Sa table l'attend.": "{} vuelve al Gremio de Vertige. Su mesa le espera.",
-  "Le cristal frémit sous ta main, puis s'allume, bleu et calme. ({n} sur 3)": "El cristal tiembla bajo tu mano y luego se enciende, azul y tranquilo. ({n} de 3)"
+  "Le cristal frémit sous ta main, puis s'allume, bleu et calme. ({n} sur 3)": "El cristal tiembla bajo tu mano y luego se enciende, azul y tranquilo. ({n} de 3)",
+  "Le kiosque du Saut des Nuées en prête un : au bord de l'île, côté {}.": "El quiosco del Salto de las Nubes presta uno: en el borde de la isla, del lado {}."
  },
  "textes": {
   "\n\n(Il te regarde de travers. Ses doigts tapotent la table.)": "\n\n(Te mira de reojo. Tamborilea con los dedos sobre la mesa.)",
@@ -55797,6 +55798,15 @@
   "Plus bas : « Premier palier du Gouffre — ton nom est sur la plaque. »": "Más abajo: «Primer rellano de la Sima — tu nombre está en la placa.»",
   "Plus bas : « Premier palier du Gouffre — ouvert : voir Basalte, au Grand Treuil. »": "Más abajo: «Primer rellano de la Sima — abierto: ver a Basalte, en el Gran Torno.»",
   "Plus bas : « Premier palier du Gouffre — voir Maître Silex. »": "Más abajo: «Primer rellano de la Sima — ver al Maestro Silex.»",
-  "En route pour Ysmara…": "Rumbo a Ysmara…"
+  "En route pour Ysmara…": "Rumbo a Ysmara…",
+  "Le vide, là, sous vos pieds ! Sans parachute, on ne saute pas.": "¡El vacío, justo bajo tus pies! Sin paracaídas, no se salta.",
+  "est": "este",
+  "sud-est": "sureste",
+  "sud": "sur",
+  "sud-ouest": "suroeste",
+  "ouest": "oeste",
+  "nord-ouest": "noroeste",
+  "nord": "norte",
+  "nord-est": "noreste"
  }
 }

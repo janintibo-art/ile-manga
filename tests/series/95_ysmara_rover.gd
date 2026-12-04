@@ -193,6 +193,23 @@ func _serie() -> void:
 	_ok(roule225 > 3.0 or xr_active, "la touche Z : il avance avec nous (%.1f m)" % roule225)
 	sg225 = rv225.siege().origin
 	_ok(Vector2(_pos().x - sg225.x, _pos().z - sg225.z).length() < 1.2, "et le joueur avec lui")
+	# V242 : dans le casque, les yeux au-dessus du volant, que l'on soit grand, petit, debout ou assis dans sa pièce
+	var xr242: bool = xr_active
+	var orig242: Transform3D = xr_origin.global_transform
+	var cam242: Vector3 = xr_camera.position
+	xr_active = true
+	var hauteurs242: PackedFloat32Array = PackedFloat32Array()
+	for h242 in [1.15, 1.75]:
+		xr_camera.position = Vector3(0.0, float(h242), 0.0)
+		rv225._redresser()
+		rv225._cam_y0_v242 = rv225._hauteur_casque_v242()
+		rv225._placer_conducteur()
+		hauteurs242.append(xr_camera.global_position.y - rv225.siege().origin.y)
+	xr_active = xr242
+	rv225._redresser()
+	xr_origin.global_transform = orig242
+	xr_camera.position = cam242
+	_ok(absf(hauteurs242[0] - rv225.YEUX_SIEGE) < 0.12 and absf(hauteurs242[1] - rv225.YEUX_SIEGE) < 0.12, "dans le casque, les yeux à %.2f m et %.2f m au-dessus du siège (assis ou debout dans sa pièce)" % [hauteurs242[0], hauteurs242[1]])
 	_interact_v28()
 	await _att(0.5)
 	var cote225: float = _pos().distance_to(rv225.global_position)

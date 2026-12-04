@@ -521,6 +521,41 @@ func _create_water() -> void:
 	ocean.material_override = ocean_material
 	ocean.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ocean)
+	_mer_au_loin_v242(plane)
+
+
+## V242 : la mer jusqu'à l'horizon. L'océan animé est un carré (1,6 km dans le casque, 2,4 km au PC) qui suit
+## le joueur ; vu de haut (une île flottante, l'aéronef, le retour d'Ysmara), on voyait son bord, et au-delà
+## les fonds carrés des îles lointaines posés sur du vide : de grands rectangles clairs. Quatre bandes de la
+## même eau entourent le carré jusqu'à environ 12 km, enfants de l'océan : elles le suivent et se cachent
+## avec lui. Même matière (mêmes couleurs, mêmes reflets, mêmes vagues) ; le long de la couture, leurs
+## sommets tombent exactement sur ceux du carré (même pas), donc la houle les soulève ensemble : pas de
+## fente. Vers le large, plus aucun sommet entre la couture et le bord lointain : presque rien à dessiner.
+const MER_LOIN_V242: float = 12000.0
+
+func _mer_au_loin_v242(plan: PlaneMesh) -> void:
+	var demi: float = plan.size.x * 0.5
+	var nb: int = plan.subdivide_width + 1                     # les cases du carré, sur un côté
+	var pas: float = plan.size.x / float(nb)
+	var cases_large: int = int(round((MER_LOIN_V242 - demi) / pas))
+	var large: float = float(cases_large) * pas
+	var milieu: float = demi + large * 0.5
+	var tout: int = nb + 2 * cases_large                      # les cases du nord et du sud, d'un bout à l'autre
+	# [taille, position, découpes en x, découpes en z]
+	for b242 in [[Vector2(float(tout) * pas, large), Vector3(0, 0, -milieu), tout - 1, 0], [Vector2(float(tout) * pas, large), Vector3(0, 0, milieu), tout - 1, 0],
+			[Vector2(large, demi * 2.0), Vector3(-milieu, 0, 0), 0, nb - 1], [Vector2(large, demi * 2.0), Vector3(milieu, 0, 0), 0, nb - 1]]:
+		var bande := MeshInstance3D.new()
+		bande.name = "Mer_au_loin_v242_%d" % ocean.get_child_count()
+		var pm := PlaneMesh.new()
+		pm.size = b242[0]
+		pm.subdivide_width = int(b242[2])
+		pm.subdivide_depth = int(b242[3])
+		bande.mesh = pm
+		bande.position = b242[1]
+		bande.material_override = ocean_material
+		bande.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		bande.set_meta("portee_libre", true)
+		ocean.add_child(bande)
 
 
 ## V126 : « parler à Gontran », « parler au Muet », « parler à la Rouquine », « parler à l'Ancien » :
@@ -2812,12 +2847,17 @@ func _on_equip_v28(item_id: String) -> void:
 	if hero_v28 != null:
 		hero_v28.equip(item_id, damage, inventory_v28.make_model(item_id) if item_id != "" else null)
 	# En VR, l'arme se tient dans la main droite, lame vers l'avant.
-	var old: Node = right_hand.get_node_or_null("Arme_VR_v28")
-	if old != null:
-		old.queue_free()
+	# V242 : l'ancienne arme quitte la main tout de suite. Avant, elle restait jusqu'à la fin de l'image : la
+	# nouvelle, ajoutée sous le même nom, était renommée, et l'échange suivant ne la retrouvait plus ; les
+	# armes s'accumulaient dans la main. On retire aussi toute arme restée d'avant (repérée par sa marque).
+	for old in right_hand.get_children():
+		if old.name == "Arme_VR_v28" or old.has_meta("arme_vr_v242"):
+			right_hand.remove_child(old)
+			old.queue_free()
 	if item_id != "":
 		var holder := Node3D.new()
 		holder.name = "Arme_VR_v28"
+		holder.set_meta("arme_vr_v242", true)
 		holder.rotation_degrees = Vector3(-90, 0, 0)
 		holder.position = Vector3(0, -0.01, 0.03)
 		holder.add_child(inventory_v28.make_model(item_id))
@@ -3382,6 +3422,9 @@ func _limit_on_foot_v29(body: CharacterBody3D) -> void:
 	elif last_ok_v29.has(key):
 		body.position = last_ok_v29[key]
 		body.velocity = Vector3.ZERO
+		# V242 : retenu au bord d'une île flottante faute de parachute : on le dit, et où en trouver un
+		if parachute_v201 != null:
+			parachute_v201.retenu_au_bord(p)
 
 
 ## V176 : a-t-on le droit d'être là, à pied ou à la nage ? (la terre ferme de chaque île, ses pontons,

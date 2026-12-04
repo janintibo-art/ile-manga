@@ -233,6 +233,44 @@ func _make_vr_panel() -> void:
 	vr_point.top_level = true
 	vr_point.visible = false
 	add_child(vr_point)
+	_premier_plan_v242()
+
+
+## V242 : le menu passe devant tout. Posé à 1,8 m, il pouvait se cacher derrière un mur, un arbre, un
+## habitant ou le tableau de bord du rover. Chaque morceau du panneau se dessine désormais sans tenir compte
+## de ce qui est devant, dans un ordre fixé : le cadre, le fond, le bandeau et les filets, la ligne choisie,
+## puis les textes (le contour, puis la lettre) ; le rayon et son point en dernier.
+func _premier_plan_v242() -> void:
+	var nb_deco: int = 0
+	for n in vr_panel.get_children():
+		if n is Label3D:
+			var l: Label3D = n
+			l.no_depth_test = true
+			l.outline_render_priority = 103
+			l.render_priority = 104
+		elif n is MeshInstance3D:
+			var mi: MeshInstance3D = n
+			var prio: int = 100
+			if mi == vr_surbrillance:
+				prio = 102
+			elif str(mi.name).begins_with("Deco_v235"):
+				prio = 99 if nb_deco == 0 else 101
+				nb_deco += 1
+			_devant_v242(mi, prio)
+	_devant_v242(vr_rayon, 105)
+	_devant_v242(vr_point, 105)
+
+
+func _devant_v242(mi: MeshInstance3D, prio: int) -> void:
+	var m: StandardMaterial3D = mi.material_override as StandardMaterial3D
+	if m == null:
+		return
+	m.no_depth_test = true
+	# (dans la passe des transparents, où l'ordre de dessin suit la priorité ; à 1,0 d'opacité, rien ne change)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.render_priority = prio
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.set_meta("portee_libre", true)
 
 
 ## V199 : le panneau, devant la tête, à 1,8 m, à la hauteur des yeux (un peu plus bas), tourné vers elle.

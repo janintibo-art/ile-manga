@@ -38,6 +38,17 @@ casque le lissage pèse davantage, parce qu'il y a bien plus de points.
 
 Relevés bruts : `mesures_relief_v234.csv`.
 
+## Balade au casque du 3 décembre (V241, paquet avec la sonde des à-coups V240), 19 min
+- 71 images/s en médiane (72 voulues) ; processeur 4,4 ms ; carte 10,7 ms en médiane, 17,9 ms au pire 5 %
+  (budget 13,9) ; la carte freine 24 % du temps, le processeur 8 %. L'auteur : « pas mal niveau fluidité ».
+- Lieux les plus lourds pour la carte : (0, −1250) 17,3 ms et 36 i/s, 7,4 M triangles ; le village (0, 0)
+  14,2 ms ; (−750, 1250) 15,6 M triangles ; les Nuées (−1000, 1500) 13,6 ms.
+- À-coups : 1 335 sur 1 829 détaillés viennent de la carte, du casque ou d'un chargement (ni calculs ni
+  physique) ; 492 du processeur. Tâches présentes : le cache (329 fois, pire 247 ms), l'allègement du
+  lointain (272 fois, pire 1 435 ms, une fois, une minute après le chargement), le relief qui cache (84).
+- V242 : l'allègement signale désormais ses étapes de plus de 50 ms (lire / poser, nom, triangles) : lire
+  « Grands moments » au prochain `lire_ecoute.py`.
+
 ## Les leviers, du plus sûr au plus incertain
 1. Lissage et taille des ombres, choisis au lancement (fait : « priorité fluidité »).
 2. L'ombrage des recoins (SSAO) et le halo (glow) sont allumés aussi dans le casque. **Mesurés le 2 décembre

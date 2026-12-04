@@ -26,6 +26,7 @@ const GRAVITE := 6.5                # m/s² : la pesanteur d'Ysmara est faible (
 const DECOLLE := 0.06               # m : au-dessus du sol de plus que ça, il est en l'air
 const BRAQUAGE := 0.95              # rad/s à pleine vitesse de manœuvre
 const SIEGE := Vector3(-0.48, GARDE + 0.52, 0.18)     # là où l'on s'assoit (le conducteur, à gauche)
+const YEUX_SIEGE := 0.8             # V242 : m, les yeux du conducteur au-dessus du siège (au-dessus du volant)
 
 var planete: Node3D
 var main: Node
@@ -67,6 +68,7 @@ var _tete_y: float = 0.0             # la hauteur de la tête du conducteur (lis
 var _secoue: float = 0.0             # la secousse de l'atterrissage, qui s'éteint
 var _secoue_t: float = 0.0
 var _mat_feu: StandardMaterial3D
+var _cam_y0_v242: float = 0.0        # V242 : la hauteur du casque dans la pièce, prise en montant
 
 
 func _init() -> void:
@@ -481,6 +483,7 @@ func monter() -> void:
 	if bool(main.xr_active):
 		# assis face à la route : le regard dans l'axe du 4x4, où que l'on regardait en montant
 		_cap_vue = cap - float(main.xr_camera.rotation.y)
+		_cam_y0_v242 = _hauteur_casque_v242()
 		planete.dire("Le Bourlingueur. Stick gauche : avancer, reculer, tourner ; gâchette droite : turbo. Bouton A : descendre. Pour les grands sauts : les dunes du désert de cristal, au sud.", 7.0)
 	else:
 		planete.dire("Le Bourlingueur. Z, S : avancer, reculer ; Q, D : tourner ; Maj : turbo. E : descendre. Pour les grands sauts : les dunes du désert de cristal, au sud.", 7.0)
@@ -709,7 +712,12 @@ func _placer_conducteur() -> void:
 		var cam_local: Vector3 = main.xr_camera.position
 		main.xr_origin.global_transform = Transform3D(b, Vector3.ZERO)
 		var off: Vector3 = b * Vector3(cam_local.x, 0.0, cam_local.z)
-		main.xr_origin.global_position = tete - off - b * Vector3(0, 0.55, 0)
+		# V242 : les yeux à YEUX_SIEGE au-dessus du siège, quelle que soit la taille du joueur, debout ou assis
+		# dans sa pièce (la hauteur du casque est prise en montant ; la tête garde ses vrais mouvements). Avant,
+		# l'origine était posée 0,55 m sous le siège : assis dans sa pièce, on se retrouvait sous le volant.
+		if _cam_y0_v242 < 0.3:
+			_cam_y0_v242 = _hauteur_casque_v242()
+		main.xr_origin.global_position = tete - off + b * Vector3(0, YEUX_SIEGE - _cam_y0_v242, 0)
 		main.vr_body.global_position = s.origin + Vector3.UP * 0.4
 		main.vr_body.velocity = Vector3.ZERO
 	else:
@@ -722,8 +730,15 @@ func _placer_conducteur() -> void:
 			h.ride(Transform3D(_penche, s.origin + Vector3.UP * 0.1))
 
 
+## V242 : la hauteur du casque dans la pièce (au-dessus du sol réel) ; s'il ne la donne pas encore : 1,2 m.
+func _hauteur_casque_v242() -> float:
+	var y: float = float(main.xr_camera.position.y) if main != null and main.get("xr_camera") != null else 0.0
+	return clampf(y, 0.6, 2.1) if y > 0.3 else 1.2
+
+
 ## La vue redevient droite (on descend, on est envoyé ailleurs).
 func _redresser() -> void:
+	_cam_y0_v242 = 0.0
 	_tete_y = 0.0
 	_secoue = 0.0
 	if main != null and bool(main.get("xr_active")) and main.get("xr_origin") != null:

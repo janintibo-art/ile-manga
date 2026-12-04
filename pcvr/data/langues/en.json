@@ -831,7 +831,8 @@
   "{}, {n} points ({}). Ta cordée : {}.": "{}, {n} points ({}). Your rope team: {}.",
   "« Le nid d'araignées de cristal, {}, à {n} mètres. Fanion rouge. »": "“The crystal spiders' nest, {}, {n} metres. Red pennant.”",
   "{} rentre à la Guilde de Vertige. Sa table l'attend.": "{} heads back to the Guild of Vertige. Their table is waiting.",
-  "Le cristal frémit sous ta main, puis s'allume, bleu et calme. ({n} sur 3)": "The crystal quivers under your hand, then lights up, blue and calm. ({n} of 3)"
+  "Le cristal frémit sous ta main, puis s'allume, bleu et calme. ({n} sur 3)": "The crystal quivers under your hand, then lights up, blue and calm. ({n} of 3)",
+  "Le kiosque du Saut des Nuées en prête un : au bord de l'île, côté {}.": "The Cloud Leap kiosk lends one: at the edge of the island, on the {} side."
  },
  "textes": {
   "\n\n(Il te regarde de travers. Ses doigts tapotent la table.)": "\n\n(He gives you a sideways look. His fingers drum on the table.)",
@@ -55797,6 +55798,15 @@
   "Plus bas : « Premier palier du Gouffre — ton nom est sur la plaque. »": "Further down: “First level of the Chasm — your name is on the plaque.”",
   "Plus bas : « Premier palier du Gouffre — ouvert : voir Basalte, au Grand Treuil. »": "Further down: “First level of the Chasm — open: see Basalte, at the Great Winch.”",
   "Plus bas : « Premier palier du Gouffre — voir Maître Silex. »": "Further down: “First level of the Chasm — see Master Silex.”",
-  "En route pour Ysmara…": "On the way to Ysmara…"
+  "En route pour Ysmara…": "On the way to Ysmara…",
+  "Le vide, là, sous vos pieds ! Sans parachute, on ne saute pas.": "The void, right under your feet! Without a parachute, you can't jump.",
+  "est": "east",
+  "sud-est": "south-east",
+  "sud": "south",
+  "sud-ouest": "south-west",
+  "ouest": "west",
+  "nord-ouest": "north-west",
+  "nord": "north",
+  "nord-est": "north-east"
  }
 }
