@@ -2,7 +2,7 @@ extends SceneTree
 ## V244 : des images d'atelier des épaules : des habitants de plusieurs îles, au repos, les bras levés (la
 ## danse de DJ Mistral), un poing en l'air, les bras à l'horizontale sur les côtés. De face et de trois
 ## quarts, au plus près de l'épaule. Rendu OpenGL (xvfb) : une approximation du jeu.
-## Arguments : DOSSIER [liste "fichier:id,fichier:id"]
+## Arguments : DOSSIER [liste "fichier:id,fichier:id"] [sans : sans le modificateur Epaules64, pour comparer]
 
 const PNJ := "res://scripts/pnj/pnj_v31.gd"
 const GENS := [["teufeurs_v57", "mistral"], ["teufeurs_v57", "zoe"], ["perchee_habitants_v146", "bartholome_pp"],
@@ -50,13 +50,11 @@ var out: String = ""
 var cam: Camera3D
 var fm: FakeMain
 var gens: Array = []
-var corrige: bool = false
 
 
 func _initialize() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	out = str(args[0])
-	corrige = args.size() > 2 and str(args[2]) == "corrige"
 	var liste: Array = GENS
 	if args.size() > 1 and str(args[1]) != "":
 		liste = []
@@ -106,8 +104,11 @@ func _initialize() -> void:
 		npc.body64_build()
 		npc.set_process(false)
 		npc.set_physics_process(false)
-		if corrige:
-			load("res://scripts/epaules_v244.gd").equiper(npc.get("skel"))
+		if args.size() > 2 and str(args[2]) == "sans":
+			var ep: Node = (npc.get("skel") as Skeleton3D).get_node_or_null("Epaules64")
+			if ep != null:
+				ep.get_parent().remove_child(ep)
+				ep.free()
 		gens.append(npc)
 		i += 1
 	for k2 in range(20):

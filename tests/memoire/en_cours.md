@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 4 décembre 2026 : V242 poussée ; V243 = l'Île Foraine (trois trains, les forains) ; ensuite V244 les épaules, V245 les stands.*
+*Mis à jour le 4 décembre 2026 : V243 poussée (l'Île Foraine) ; V244 = les épaules (os mi-bras) ; ensuite V245 les stands.*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -22,6 +22,7 @@
 | V241 | les sons, premier lot : les cris des bêtes (calculés avant, des notes trop pures) refaits avec une vraie voix ; l'atelier des sons (`tests/outils/sons/`) ; les enregistrements (pas, coups, objets) gardés |
 | V242 | retours de la balade au casque : les armes ne s'empilent plus dans la main, le menu passe devant le décor, les yeux à 80 cm au-dessus du siège du rover, la mer jusqu'à 12 km (fin des « rectangles »), le message « sans parachute » au bord des îles flottantes, l'allègement du lointain signale ses étapes de plus de 50 ms |
 | V243 | l'Île Foraine : trois trains dans le Grand Frisson (au plus 44 s d'attente), neuf forains costumés en gens des cavernes (Rocco, Ida, Brutus, Nina, Obsidienne, Coralie, Ambre, Grégoire, Jojo) |
+| V244 | les épaules ne se coupent plus quand on lève le bras : os « mi-bras » (corps_v64 : ajouter_demi, demi_poids, Epaules), pour tous les vrais corps |
 
 ## Le grand chantier en cours : les aventuriers d'Ysmara
 Demande de l'auteur : un peuple d'aventuriers explorateurs, des donjons, une guilde où l'on monte une
@@ -113,11 +114,5 @@ V238 ; V239 : quatre vues d'Ysmara la nuit (l'outil photo sait y aller). Reste :
 
 ## Les chantiers demandés le 4 décembre (dans cet ordre)
 - V243 (fait) : l'Île Foraine, trois trains et les forains (`docs/V243_FORAINE_FORAINS.md`).
-- V244 : **les épaules** : « elles se coupent presque quand ils lèvent le bras (le DJ de l'île de départ) ;
-  il faudrait une grosse vérification ». Constaté en atelier (`tests/outils/rendu_epaules.gd`, xvfb) : bras
-  levé par le seul os du bras (jusqu'à 172°, les danses de la teuf, `pnj_teuf_v57`), la clavicule immobile ;
-  le haut de l'épaule s'écrase et le dessous du bras se déchire en dents de scie (la peau et surtout les
-  habits). Un premier modificateur qui lève la clavicule avec le bras (`epaules_v244.gd`, gardé hors du
-  dépôt dans le brouillon en attendant) arrondit l'épaule mais ne règle pas l'aisselle : regarder les poids
-  des habits (corps_v64 add_shell / add_proxy) et limiter l'élévation des poses.
+- V244 (fait) : les épaules, l'os mi-bras (`docs/V244_EPAULES.md`). Reste : l'emmanchure en dents de scie des vêtements superposés (Hugues).
 - V245 : les six stands de l'allée (jeux avec lots, nourriture, souvenirs), tenus par de nouveaux forains.

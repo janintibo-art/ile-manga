@@ -132,3 +132,8 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
   qu'aux poses assises et à l'orientation). Chaque lieu doit avoir son propre point, relié à l'allée.
 - (V243) Une fiche d'habitant sans clé « azur » reçoit les accessoires de Barnabé (son perroquet sur l'épaule) :
   mettre au moins `"azur": {}`.
+- (V244) Un SkeletonModifier3D (Epaules64) pose ses rotations pendant l'image : `get_bone_pose_rotation`
+  et `get_bone_global_pose` relus ensuite donnent la pose d'avant le modificateur. Dans un essai, appeler
+  `_process_modification_with_delta(0.0)` à la main juste après avoir posé les os.
+- (V244) Les maillages de corps_v64 sont liés aux os mi-bras (LeftArmDemi64, RightArmDemi64) : un maillage
+  posé sur un autre squelette (cache de monstre_v121) demande `Corps.ajouter_demi(skel)` d'abord.

@@ -7,6 +7,8 @@ extends RefCounted
 ## Données : assets/models/pnj64/base.bin (topologie, UV, poids) + <id>.bin (forme).
 
 const DIR := "res://assets/models/pnj64/"
+## V244 : l'os « mi-bras » de chaque côté (LeftArmDemi64, RightArmDemi64)
+const DEMI := "ArmDemi64"
 
 static var _base: Dictionary = {}
 static var _stripped: bool = false
@@ -182,11 +184,22 @@ static func build(model: Node3D, skel: Skeleton3D, anim: AnimationPlayer, id: St
 	for i in range(names.size()):
 		var g := Transform3D(gbasis[i], joints[i] * 100.0)
 		skin.add_named_bind(str(names[i]), g.affine_inverse() * Transform3D(Basis.from_scale(Vector3.ONE * 100.0), Vector3.ZERO))
-	if skel.get_node_or_null("Epaules64") == null:
+	# V244 : les os « mi-bras » (même place que le bras, à mi-chemin de sa rotation), liés comme le bras
+	ajouter_demi(skel)
+	for cote in ["Left", "Right"]:
+		var ia: int = names.find(cote + "Arm")
+		if ia < 0:
+			continue
+		var ga := Transform3D(gbasis[ia], joints[ia] * 100.0)
+		skin.add_named_bind(cote + DEMI, ga.affine_inverse() * Transform3D(Basis.from_scale(Vector3.ONE * 100.0), Vector3.ZERO))
+	var ep0: Node = skel.get_node_or_null("Epaules64")
+	if ep0 == null:
 		var ep := Epaules.new()
 		ep.name = "Epaules64"
 		ep.setup(skel)
 		skel.add_child(ep)
+	elif ep0.has_method("setup"):
+		ep0.setup(skel)
 	# vêtements « coques » : chaque triangle de peau appartient à la couche la plus externe
 	var nw: PackedVector3Array = normals(d)
 	var out := {"positions": pw, "normals": nw, "skin": skin, "shells": []}
@@ -253,8 +266,9 @@ static func build(model: Node3D, skel: Skeleton3D, anim: AnimationPlayer, id: St
 		arr[Mesh.ARRAY_NORMAL] = nn
 		arr[Mesh.ARRAY_TANGENT] = b["t_" + sname]
 		arr[Mesh.ARRAY_TEX_UV] = b["uv_" + sname]
-		arr[Mesh.ARRAY_BONES] = b["b_" + sname]
-		arr[Mesh.ARRAY_WEIGHTS] = b["p_" + sname]
+		var bw: Array = demi_poids(b, "b_" + sname, "p_" + sname)
+		arr[Mesh.ARRAY_BONES] = bw[0]
+		arr[Mesh.ARRAY_WEIGHTS] = bw[1]
 		arr[Mesh.ARRAY_INDEX] = skin_idx if sname == "peau" else b["i_" + sname]
 		var am := ArrayMesh.new()
 		var shapes := []
@@ -430,6 +444,96 @@ static func fit(a: Dictionary, pw: PackedVector3Array, sc: Array) -> PackedVecto
 	return out
 
 
+## V244 : ajoute (ou remet à la mesure du bras) les os mi-bras d'un squelette : enfants de la clavicule,
+## au repos à la place du bras. À appeler après setup_skeleton, avant d'y poser un maillage de build
+## (ses liaisons « LeftArmDemi64 », « RightArmDemi64 » doivent trouver leurs os). Puis Epaules les tourne.
+static func ajouter_demi(skel: Skeleton3D) -> void:
+	for cote in ["Left", "Right"]:
+		var sh: int = skel.find_bone(cote + "Shoulder")
+		var arm: int = skel.find_bone(cote + "Arm")
+		if sh < 0 or arm < 0:
+			continue
+		var dm: int = skel.find_bone(cote + DEMI)
+		if dm < 0:
+			skel.add_bone(cote + DEMI)
+			dm = skel.find_bone(cote + DEMI)
+			skel.set_bone_parent(dm, sh)
+		skel.set_bone_rest(dm, skel.get_bone_rest(arm))
+		skel.reset_bone_pose(dm)
+	var ep: Node = skel.get_node_or_null("Epaules64")
+	if ep != null and ep.has_method("setup"):
+		ep.setup(skel)
+
+
+## V244 : les poids de l'épaule passent par l'os « mi-bras ». Le skinning linéaire mélange les sommets
+## de l'épaule entre le buste et le bras : quand le bras tourne de plus de 90° (bras levés, poing en
+## l'air), ce mélange écrase l'épaule (elle « se coupe »). Un sommet à moitié buste, à moitié bras suit
+## maintenant l'os mi-bras (tourné de la moitié du bras) ; entre deux, le mélange se fait entre deux os
+## qui ne s'écartent que de la moitié de l'angle. Les sommets de l'avant-bras et de la main ne changent pas.
+## Renvoie [os, poids] (calculés une fois, gardés dans d sous les clés <cle>_v244).
+static func demi_poids(d: Dictionary, kb: String, kw: String) -> Array:
+	if d.has(kb + "_v244"):
+		return [d[kb + "_v244"], d[kw + "_v244"]]
+	var bones: PackedInt32Array = d[kb]
+	var wts: PackedFloat32Array = d[kw]
+	var names: Array = base().get("bone_names", [])
+	var nb: int = names.size()
+	var cotes: Array = []
+	for c in [["Left", 0], ["Right", 1]]:
+		var ia: int = names.find(str(c[0]) + "Arm")
+		var bas: Array = [names.find(str(c[0]) + "ForeArm"), names.find(str(c[0]) + "Hand")]
+		if ia >= 0:
+			cotes.append([ia, bas, nb + int(c[1])])
+	var nbo: PackedInt32Array = bones.duplicate()
+	var nwo: PackedFloat32Array = wts.duplicate()
+	var per: int = 4
+	if bones.size() == wts.size() and bones.size() % 4 == 0:
+		for v in range(bones.size() / per):
+			var o: int = v * per
+			for c2 in cotes:
+				var ia2: int = c2[0]
+				var sa: int = -1
+				var bas2: bool = false
+				var total: float = 0.0
+				for k in range(per):
+					var bk: int = bones[o + k]
+					var wk: float = wts[o + k]
+					if wk <= 0.0:
+						continue
+					total += wk
+					if bk == ia2:
+						sa = o + k
+					elif bk in c2[1]:
+						bas2 = true
+				if sa < 0 or bas2:
+					continue
+				var wa: float = wts[sa]
+				var reste: float = total - wa
+				if reste <= 0.0001:
+					continue
+				if wa < 0.5 * total:
+					nbo[sa] = int(c2[2])
+					nwo[sa] = 2.0 * wa
+					var f: float = (total - 2.0 * wa) / reste
+					for k2 in range(per):
+						if o + k2 != sa:
+							nwo[o + k2] = wts[o + k2] * f
+				else:
+					var big: int = -1
+					for k3 in range(per):
+						if o + k3 != sa and wts[o + k3] > 0.0 and (big < 0 or wts[o + k3] > wts[big]):
+							big = o + k3
+					for k4 in range(per):
+						if o + k4 != sa:
+							nwo[o + k4] = 0.0
+					nbo[big] = int(c2[2])
+					nwo[big] = 2.0 * reste
+					nwo[sa] = 2.0 * wa - total
+	d[kb + "_v244"] = nbo
+	d[kw + "_v244"] = nwo
+	return [nbo, nwo]
+
+
 ## Ajoute un proxy (cartes) au squelette ; renvoie le MeshInstance3D.
 static func add_proxy(skel: Skeleton3D, skin: Skin, a: Dictionary, pw: PackedVector3Array, sc: Array, mat: Material, name: String) -> MeshInstance3D:
 	if a.is_empty():
@@ -442,8 +546,9 @@ static func add_proxy(skel: Skeleton3D, skin: Skin, a: Dictionary, pw: PackedVec
 	arr[Mesh.ARRAY_TEX_UV] = a["uv"]
 	if a.has("col"):
 		arr[Mesh.ARRAY_COLOR] = a["col"]
-	arr[Mesh.ARRAY_BONES] = a["bones"]
-	arr[Mesh.ARRAY_WEIGHTS] = a["weights"]
+	var bw: Array = demi_poids(a, "bones", "weights")
+	arr[Mesh.ARRAY_BONES] = bw[0]
+	arr[Mesh.ARRAY_WEIGHTS] = bw[1]
 	arr[Mesh.ARRAY_INDEX] = a["idx"]
 	var flags: int = 0
 	if not a.has("hem"):
@@ -548,8 +653,9 @@ static func add_shell(skel: Skeleton3D, skin: Skin, g: Dictionary, pw: PackedVec
 	arr[Mesh.ARRAY_NORMAL] = nn
 	arr[Mesh.ARRAY_TANGENT] = g["tan"]
 	arr[Mesh.ARRAY_TEX_UV] = g["uv"]
-	arr[Mesh.ARRAY_BONES] = g["bones"]
-	arr[Mesh.ARRAY_WEIGHTS] = g["weights"]
+	var bw: Array = demi_poids(g, "bones", "weights")
+	arr[Mesh.ARRAY_BONES] = bw[0]
+	arr[Mesh.ARRAY_WEIGHTS] = bw[1]
 	arr[Mesh.ARRAY_CUSTOM0] = c0
 	arr[Mesh.ARRAY_CUSTOM1] = c1
 	arr[Mesh.ARRAY_INDEX] = idx
@@ -658,12 +764,17 @@ class Epaules extends SkeletonModifier3D:
 	var sides: Array = []
 
 	func setup(sk: Skeleton3D) -> void:
+		sides.clear()
 		for s in [["Left", 1.0], ["Right", -1.0]]:
 			var sh: int = sk.find_bone(str(s[0]) + "Shoulder")
 			var arm: int = sk.find_bone(str(s[0]) + "Arm")
 			if sh < 0 or arm < 0 or sk.get_bone_parent(arm) != sh or sk.get_bone_parent(sh) < 0:
 				continue
-			sides.append([sh, arm, sk.get_bone_parent(sh), float(s[1])])
+			# V244 : l'os mi-bras (s'il existe : corps construits par build)
+			var dm: int = sk.find_bone(str(s[0]) + DEMI)
+			if dm >= 0 and sk.get_bone_parent(dm) != sh:
+				dm = -1
+			sides.append([sh, arm, sk.get_bone_parent(sh), float(s[1]), dm])
 
 	func _process_modification_with_delta(_delta: float) -> void:
 		var sk: Skeleton3D = get_skeleton()
@@ -679,12 +790,17 @@ class Epaules extends SkeletonModifier3D:
 			var a: Vector3 = gp_rest * (gp.inverse() * (garm * Vector3.UP))
 			var elev: float = rad_to_deg(acos(clampf(-a.y, -1.0, 1.0)))
 			var lift: float = minf(MAX, K * maxf(0.0, elev - START))
-			if lift < 0.05:
-				continue
-			var c := Quaternion(Vector3(0, 0, 1), deg_to_rad(lift) * float(e[3]))
-			var shl: Quaternion = (gp_rest.inverse() * c * gp_rest * sk.get_bone_pose_rotation(sh)).normalized()
-			sk.set_bone_pose_rotation(sh, shl)
-			sk.set_bone_pose_rotation(arm, ((gp * shl).inverse() * garm).normalized())
+			if lift >= 0.05:
+				var c := Quaternion(Vector3(0, 0, 1), deg_to_rad(lift) * float(e[3]))
+				var shl: Quaternion = (gp_rest.inverse() * c * gp_rest * sk.get_bone_pose_rotation(sh)).normalized()
+				sk.set_bone_pose_rotation(sh, shl)
+				sk.set_bone_pose_rotation(arm, ((gp * shl).inverse() * garm).normalized())
+			# V244 : le mi-bras, à mi-chemin entre le repos et la rotation du bras (même parent)
+			var dm: int = e[4]
+			if dm >= 0:
+				var rr: Quaternion = sk.get_bone_rest(arm).basis.get_rotation_quaternion()
+				sk.set_bone_pose_rotation(dm, rr.slerp(sk.get_bone_pose_rotation(arm).normalized(), 0.5).normalized())
+				sk.set_bone_pose_position(dm, sk.get_bone_pose_position(arm))
 
 
 ## Expressions : cligne (paupières), bouche (ouverte), sourire. w : 0..1.

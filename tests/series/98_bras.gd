@@ -92,7 +92,146 @@ func _serie() -> void:
 			f2.npc.queue_free()
 		await _images(3)
 	await _heros98(lieu)
+	await _epaules98(lieu)
 	lieu.queue_free()
+
+
+## V244 : l'épaule qui « se coupe » quand on lève le bras (DJ Mistral à l'île de départ). Le skinning
+## linéaire écrasait les sommets mélangés buste-bras ; ils passent maintenant par l'os mi-bras (corps_v64 :
+## ajouter_demi, demi_poids, Epaules). On lève les deux bras (comme la danse du DJ) et le poing, puis on
+## recalcule la peau sur le processeur, avec les poids d'avant et ceux d'aujourd'hui : la distance des
+## sommets de l'épaule à l'articulation, rapportée à celle du repos (1 : l'épaule garde son volume).
+func _epaules98(lieu: Node3D) -> void:
+	var poses244: Dictionary = {
+		"bras levés": {"RightArm": Vector3(-172, 0, 6), "LeftArm": Vector3(-172, 0, -6)},
+		"poing levé": {"LeftArm": Vector3(-155, 0, -10), "LeftForeArm": Vector3(-30, 0, 0)},
+	}
+	for corps244 in ["montjoie:0", "montjoie:1", "montjoie:2"]:
+		var p244: Dictionary = Gens98.profile("f81_%s_%d" % [str(corps244).get_slice(":", 0), int(str(corps244).get_slice(":", 1))])
+		var fig244: Node = Fig98.spawn(lieu, self, p244.duplicate(true), lieu.global_position + Vector3(6, 0, -6), Vector3(0, 0, 1), "debout")
+		fig244.follow = false
+		fig244.lines = []
+		if fig244.npc.has_method("body64_build"):
+			fig244.npc.call("body64_build")
+		await _images(3)
+		var sk244: Skeleton3D = fig244.npc.get("skel")
+		if not _note(sk244 != null, "%s : le squelette" % corps244):
+			fig244.npc.queue_free()
+			continue
+		_ok(sk244.find_bone("LeftArmDemi64") >= 0 and sk244.get_bone_parent(sk244.find_bone("LeftArmDemi64")) == sk244.find_bone("LeftShoulder") and sk244.find_bone("RightArmDemi64") >= 0, "%s : les os mi-bras, enfants des clavicules" % corps244)
+		var peau244: MeshInstance3D = sk244.get_node_or_null("Corps64_peau") as MeshInstance3D
+		if not _note(peau244 != null and peau244.skin != null, "%s : la peau" % corps244):
+			fig244.npc.queue_free()
+			continue
+		var sk_bind244: Skin = peau244.skin
+		var noms244: Array = []
+		for bi244 in sk_bind244.get_bind_count():
+			noms244.append(str(sk_bind244.get_bind_name(bi244)))
+		_ok(noms244.has("LeftArmDemi64") and noms244.has("RightArmDemi64"), "%s : la peau est liée aux os mi-bras" % corps244)
+		var arr244: Array = peau244.mesh.surface_get_arrays(0)
+		var vx244: PackedVector3Array = arr244[Mesh.ARRAY_VERTEX]
+		var bo244: PackedInt32Array = arr244[Mesh.ARRAY_BONES]
+		var we244: PackedFloat32Array = arr244[Mesh.ARRAY_WEIGHTS]
+		var bo_av244: PackedInt32Array = Corps98.base()["b_peau"]
+		var we_av244: PackedFloat32Array = Corps98.base()["p_peau"]
+		var demi_g244: int = noms244.find("LeftArmDemi64")
+		# les sommets de l'épaule gauche (ceux qui passent par le mi-bras) ; les poids gardent leur somme
+		var ids244: Array = []
+		var somme_ok244: bool = true
+		for v244 in vx244.size():
+			var s_av244: float = 0.0
+			var s_ap244: float = 0.0
+			var lie244: bool = false
+			for k244 in 4:
+				s_av244 += we_av244[v244 * 4 + k244]
+				s_ap244 += we244[v244 * 4 + k244]
+				if bo244[v244 * 4 + k244] == demi_g244 and we244[v244 * 4 + k244] > 0.0:
+					lie244 = true
+			if absf(s_av244 - s_ap244) > 0.002:
+				somme_ok244 = false
+			if lie244:
+				ids244.append(v244)
+		_ok(somme_ok244, "%s : chaque sommet garde la somme de ses poids" % corps244)
+		_ok(ids244.size() > 40, "%s : des sommets de l'épaule passent par le mi-bras (%d)" % [corps244, ids244.size()])
+		var an244: AnimationPlayer = fig244.npc.get("anim")
+		if an244 != null:
+			an244.stop()
+			an244.active = false
+		fig244.set_process(false)
+		fig244.npc.set_process(false)
+		fig244.npc.set_physics_process(false)
+		for nom244 in poses244:
+			_poser98(sk244, poses244[nom244])
+			# le modificateur des épaules (Epaules64), appliqué ici à la main : ce qu'il pose pendant
+			# l'image n'est pas relu par get_bone_pose
+			var ep244: Node = sk244.get_node_or_null("Epaules64")
+			if not _note(ep244 != null, "%s : le modificateur des épaules" % corps244):
+				continue
+			ep244.call("_process_modification_with_delta", 0.0)
+			var arm244: int = sk244.find_bone("LeftArm")
+			var dm244: int = sk244.find_bone("LeftArmDemi64")
+			var r_arm244: float = sk244.get_bone_rest(arm244).basis.get_rotation_quaternion().angle_to(sk244.get_bone_pose_rotation(arm244))
+			var r_dm244: float = sk244.get_bone_rest(arm244).basis.get_rotation_quaternion().angle_to(sk244.get_bone_pose_rotation(dm244))
+			_ok(absf(r_dm244 - r_arm244 * 0.5) < 0.05, "%s, %s : le mi-bras tourne de la moitié du bras (%.0f° / %.0f°)" % [corps244, nom244, rad_to_deg(r_dm244), rad_to_deg(r_arm244)])
+			var av244: Array = _volume98(sk244, sk_bind244, vx244, bo_av244, we_av244, ids244, arm244)
+			var ap244: Array = _volume98(sk244, sk_bind244, vx244, bo244, we244, ids244, arm244)
+			print("EPAULES244 %s %s : avant moy %.2f min %.2f écrasés %d, après moy %.2f min %.2f écrasés %d" % [corps244, nom244, av244[0], av244[1], av244[2], ap244[0], ap244[1], ap244[2]])
+			_ok(ap244[0] > av244[0] + 0.02 and ap244[0] > 0.9, "%s, %s : l'épaule garde son volume (%.2f, avant %.2f)" % [corps244, nom244, ap244[0], av244[0]])
+			_ok(ap244[2] == 0 and av244[2] > 10 and ap244[1] > 0.5, "%s, %s : plus aucun sommet de l'épaule écrasé de moitié (%d, avant %d ; au plus près %.2f, avant %.2f)" % [corps244, nom244, ap244[2], av244[2], ap244[1], av244[1]])
+		fig244.npc.queue_free()
+		await _images(1)
+
+
+const Corps98 = preload("res://scripts/pnj/corps_v64.gd")
+
+
+## Pose quelques os (angles dans le repère du buste au repos), les autres au repos
+func _poser98(sk: Skeleton3D, pose: Dictionary) -> void:
+	for b in sk.get_bone_count():
+		sk.set_bone_pose_rotation(b, sk.get_bone_rest(b).basis.get_rotation_quaternion())
+		sk.set_bone_pose_position(b, sk.get_bone_rest(b).origin)
+	for nom in pose:
+		var b2: int = sk.find_bone(str(nom))
+		if b2 < 0:
+			continue
+		var rest: Quaternion = sk.get_bone_rest(b2).basis.orthonormalized().get_rotation_quaternion()
+		var gp := Quaternion.IDENTITY
+		if sk.get_bone_parent(b2) >= 0:
+			gp = sk.get_bone_global_rest(sk.get_bone_parent(b2)).basis.orthonormalized().get_rotation_quaternion()
+		var r := Quaternion.from_euler((pose[nom] as Vector3) * (PI / 180.0))
+		sk.set_bone_pose_rotation(b2, (gp.inverse() * r * gp * rest).normalized())
+
+
+## La peau calculée sur le processeur (skinning linéaire) : pour les sommets ids, la distance à
+## l'articulation du bras posé, rapportée à celle du repos. Renvoie [moyenne, minimum, nombre sous 0,5].
+func _volume98(sk: Skeleton3D, skin: Skin, vx: PackedVector3Array, bo: PackedInt32Array, we: PackedFloat32Array, ids: Array, arm: int) -> Array:
+	var mats: Array = []
+	var rests: Array = []
+	for i in skin.get_bind_count():
+		var b: int = sk.find_bone(skin.get_bind_name(i))
+		mats.append(sk.get_bone_global_pose(b) * skin.get_bind_pose(i))
+		rests.append(sk.get_bone_global_rest(b) * skin.get_bind_pose(i))
+	var j: Vector3 = sk.get_bone_global_pose(arm).origin
+	var j0: Vector3 = sk.get_bone_global_rest(arm).origin
+	var tot: float = 0.0
+	var mn: float = INF
+	var ecr: int = 0
+	for v0 in ids:
+		var v: int = int(v0)
+		var p := Vector3.ZERO
+		var p0 := Vector3.ZERO
+		for k in 4:
+			var w: float = we[v * 4 + k]
+			if w <= 0.0:
+				continue
+			p += ((mats[bo[v * 4 + k]] as Transform3D) * vx[v]) * w
+			p0 += ((rests[bo[v * 4 + k]] as Transform3D) * vx[v]) * w
+		var r: float = p.distance_to(j) / maxf(0.001, p0.distance_to(j0))
+		tot += r
+		mn = minf(mn, r)
+		if r < 0.5:
+			ecr += 1
+	return [tot / maxf(1.0, float(ids.size())), mn, ecr]
 
 
 ## V180 : les poses du héros (hero_v28 : sauter, tomber, se recevoir, grimper, se hisser, pousser une

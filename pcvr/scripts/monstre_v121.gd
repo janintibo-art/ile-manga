@@ -204,6 +204,7 @@ func _dress121(id: String) -> bool:
 		mi1.get_parent().remove_child(mi1)
 		mi1.queue_free()
 	Corps121.setup_skeleton(_skel121, _anim121, e["d"])
+	Corps121.ajouter_demi(_skel121)   # V244 : les maillages en cache sont liés aux os mi-bras
 	if _skel121.get_node_or_null("Epaules64") == null:
 		var ep = Corps121.Epaules.new()
 		ep.name = "Epaules64"
