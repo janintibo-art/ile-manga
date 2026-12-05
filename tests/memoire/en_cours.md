@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 4 décembre 2026 : V245 livrée (château v19-v21, l'épaule qui se hausse) ; V246 = les six stands de l'Île Foraine.*
+*Mis à jour le 4 décembre 2026 : V246 livrée (les stands de l'Île Foraine) ; V247 = prendre, porter, poser, lancer, casser (premier pas du chantier des interactions).*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -25,6 +25,7 @@
 | V244 | les épaules ne se coupent plus quand on lève le bras : os « mi-bras » (corps_v64 : ajouter_demi, demi_poids, Epaules), pour tous les vrais corps |
 | V245 | château d'Ombrelac v19 (passages secrets), v20 (quête des Fondateurs), v21 (prendre, éteindre, ouvrir) ; l'épaule se hausse avec le bras (plus de creux à côté du cou) |
 | V246 | les six stands de l'allée de l'Île Foraine (stands_v246) : trois jeux à tickets, le Comptoir des lots, la grillade, les douceurs ; six forains de plus ; textes de l'île traduits |
+| V247 | prendre, porter, poser, lancer, casser les petits objets (prises_v247) : maisons et boutiques (maisons_pieces_v81.prise), vingt objets sur l'île de départ ; les habitants réagissent ; tout revient à l'aube |
 
 ## Le grand chantier en cours : les aventuriers d'Ysmara
 Demande de l'auteur : un peuple d'aventuriers explorateurs, des donjons, une guilde où l'on monte une
@@ -126,14 +127,39 @@ prendre, casser ou brûler des choses, ouvrir les placards, s'asseoir sur une ch
 tout ce qu'on peut faire dans la vraie vie. » (C'est le chantier n° 2 du 3 décembre, voir plus haut ce que l'auteur
 avait coché.) Plan annoncé à l'auteur, dans tout le jeu (pas seulement au château), mêmes gestes qu'à Ombrelac v21
 (PC : E prend, E tapé pose, E tenu lance ; casque : la poignée prend, on relâche pour lâcher ou lancer) :
-1. V247 : prendre, porter, poser, lancer les petits objets ; ce qui est fragile se casse. D'abord l'île de départ
-   et les maisons (les pièces de maisons_pieces_v81 servent partout).
-2. V248 : ouvrir et fouiller (placards, armoires, tiroirs, buffets) ; s'asseoir (chaises, bancs, tabourets,
-   fauteuils), se coucher.
-3. V249 : le feu et la casse (les sorts de feu, la torche : le bois, la paille, le tissu brûlent ; l'eau éteint ;
+1. V247 (FAIT, `docs/V247_PRENDRE.md`) : prendre, porter, poser, lancer les petits objets ; ce qui est fragile se casse.
+   L'île de départ et les maisons (les pièces de maisons_pieces_v81 servent partout).
+2. V249 (après le grand check-up, V248) : ouvrir et fouiller (placards, armoires, tiroirs, buffets) ; s'asseoir
+   (chaises, bancs, tabourets, fauteuils), se coucher.
+3. V250 : le feu et la casse (les sorts de feu, la torche : le bois, la paille, le tissu brûlent ; l'eau éteint ;
    l'épée casse caisses, tonneaux, pots).
-4. V250 : déplacer les gros objets (l'échelle qu'on porte, qu'on pose contre un mur et qu'on grimpe ; les caisses
+4. V251 : déplacer les gros objets (l'échelle qu'on porte, qu'on pose contre un mur et qu'on grimpe ; les caisses
    et les chaises qu'on pousse).
 Règles : l'île de départ reste paisible ; rien de gratuit : les habitants réagissent si l'on casse chez eux, et
 tout revient en place à l'aube (comme Mère Fournil au château). Existant : objets_v66, elements_v143 (feu, gel,
 eau sur les ennemis), vr_mains_v199, pnj/assises_v181 (habitants assis), ext_chateau/mains, lumieres, coffres.
+
+## Le grand check-up (demandé le 4 décembre à 21 h 39, À FAIRE JUSTE APRÈS LA LIVRAISON DE LA V247)
+« Une fois cette partie terminée, j'aimerais faire un grand check-up au niveau des objets cachés et de leur
+création ; j'aimerais que tout soit impeccable pour ne pas détruire le travail qu'on a fait au fur et à mesure de
+l'évolution du jeu. » Précisé par l'auteur (il a tout coché) : ce qui n'est pas dessiné, les nouveaux objets de la
+V247, les trésors à trouver, « un peu tout, et voir si la règle s'applique bien à tout ce qu'on fait de nouveau ».
+C'est la V248 ; « ouvrir et s'asseoir » passe en V249, « brûler et casser » en V250, « l'échelle » en V251.
+Plan :
+1. Relire les règles déjà posées (fluidite.md, pieges.md ; V211 paliers de loin, V215 ce qu'on ne peut pas voir
+   n'est pas dessiné, V218 la veille, V232 ce que le relief cache, V240 le lourd étalé) et en faire une liste.
+2. Un outil qui passe le jeu entier en revue, île par île (les outils existent : audit_fluidite, audit_calculs,
+   audit_tri, audit_dehors) : maillages sans portée de vue, lumières sans fondu de distance ou avec ombres,
+   particules qui tournent loin, nœuds qui calculent à chaque image loin du joueur, objets dessinés sous terre
+   ou derrière le relief, gros maillages sans paliers.
+3. Passer tout ce qui est neuf depuis ces règles (V236 à V247 : Ysmara, la Guilde, le Palier, l'Île Foraine et
+   ses stands, les forains, le château v19 à v21, les objets de la V247) au même crible, corriger, et mesurer
+   avant/après.
+4. Les trésors à trouver (coffres, cachettes, trésors enterrés, passages secrets) : qu'ils marchent toujours,
+   et que E choisisse bien entre « ramasser », « ouvrir », « creuser » et « prendre » (V247 : un objet à
+   ramasser tout près d'un objet à prendre : le plus proche doit gagner).
+5. Une série d'essais qui garde la règle pour la suite (tout ce qu'on ajoutera devra la passer).
+
+## La base des essais (depuis V247)
+La série `64_prises` s'ajoute à la seconde moitié (après `64_cibles`). La base se lance en quatre morceaux (une
+moitié entière dépasse la limite de deux heures d'une tâche de fond) : 01–41, 42–63, 64–86, 87–99.

@@ -306,14 +306,18 @@ static func _sol(R, name: String, x: float, z: float, yaw: float, r: RandomNumbe
 			_c(R, T, Vector3(0.1, 1.57, 0.05), 0.15, 0.15, 0.01, "tissu_brun", 14)
 			_b(R, T, Vector3(-0.08, 1.2, -0.04), Vector3(0.1, 0.75, 0.05), "tissu_" + ["rouge", "vert", "bleu", "jaune"][r.randi() % 4], Vector3(0, 0, -6))
 		"panier":
-			_c(R, T, Vector3.ZERO, 0.2, 0.24, 0.4, "deco_osier", 16)
-			_c(R, T, Vector3(0, 0.4, 0), 0.25, 0.25, 0.03, "deco_osier", 16)
-			for k2 in range(3):
-				_b(R, T, Vector3(-0.08 + k2 * 0.08, 0.43, r.randf_range(-0.05, 0.05)), Vector3(0.2, 0.06, 0.16), "tissu_" + ["blanc", "bleu", "rose", "creme"][(k2 + r.randi()) % 4], Vector3(r.randf_range(-15, 15), r.randf_range(0, 90), 10))
+			# V247 : le panier à linge se prend
+			R.prise("panier", T, 0.25, 0.46, func() -> void:
+				_c(R, T, Vector3.ZERO, 0.2, 0.24, 0.4, "deco_osier", 16)
+				_c(R, T, Vector3(0, 0.4, 0), 0.25, 0.25, 0.03, "deco_osier", 16)
+				for k2 in range(3):
+					_b(R, T, Vector3(-0.08 + k2 * 0.08, 0.43, r.randf_range(-0.05, 0.05)), Vector3(0.2, 0.06, 0.16), "tissu_" + ["blanc", "bleu", "rose", "creme"][(k2 + r.randi()) % 4], Vector3(r.randf_range(-15, 15), r.randf_range(0, 90), 10)))
 		"bois_feu":
+			# V247 : chaque bûche se prend (celles du dessus retombent)
 			for row in range(3):
 				for k3 in range(4 - row):
-					_c(R, T, Vector3(-0.36 + k3 * 0.2 + row * 0.1, 0.07 + row * 0.13, -0.2), 0.07, 0.07, 0.4, "bois", 7, Vector3(90, 0, 0))
+					var bl := Vector3(-0.36 + k3 * 0.2 + row * 0.1, 0.07 + row * 0.13, -0.2)
+					R.prise("buche", _x(T, Vector3(bl.x, bl.y - 0.07, 0.0)), 0.2, 0.14, func() -> void: _c(R, T, bl, 0.07, 0.07, 0.4, "bois", 7, Vector3(90, 0, 0)))
 			_b(R, T, Vector3(0.38, 0.25, 0), Vector3(0.04, 0.5, 0.04), "fer", Vector3(0, 0, 8))
 		"plante_haute":
 			R.plante(x, z, 0.0, 1.55)
@@ -322,8 +326,10 @@ static func _sol(R, name: String, x: float, z: float, yaw: float, r: RandomNumbe
 			R.coffre_deco(x, z, yaw)
 			R.occupied.pop_back()
 		"seau_balai":
-			_c(R, T, Vector3(-0.1, 0, 0), 0.13, 0.11, 0.26, "metal", 14)
-			_c(R, T, Vector3(-0.1, 0.25, 0), 0.13, 0.13, 0.01, "noir", 14)
+			# V247 : le seau se prend (le balai reste contre le mur)
+			R.prise("seau", _x(T, Vector3(-0.1, 0, 0)), 0.13, 0.26, func() -> void:
+				_c(R, T, Vector3(-0.1, 0, 0), 0.13, 0.11, 0.26, "metal", 14)
+				_c(R, T, Vector3(-0.1, 0.25, 0), 0.13, 0.13, 0.01, "noir", 14))
 			_c(R, T, Vector3(0.15, 0.0, -0.08), 0.018, 0.018, 1.3, "bois", 6, Vector3(-10, 0, -8))
 			_c(R, T, Vector3(0.13, 0.0, -0.06), 0.09, 0.04, 0.28, "deco_osier", 10, Vector3(-10, 0, -8))
 		"gueridon":
@@ -336,12 +342,14 @@ static func _sol(R, name: String, x: float, z: float, yaw: float, r: RandomNumbe
 			_c(R, T, Vector3(0, 0.92, 0), 0.06, 0.16, 0.16, "tissu_creme", 14)
 			_c(R, T, Vector3(0, 0.9, 0), 0.03, 0.03, 0.04, "deco_lueur", 8)
 		"bottes":
+			# V247 : chaque paire de bottes se prend
 			for k4 in range(2):
 				var bx: float = -0.12 + k4 * 0.24
 				var c: String = ["cuir", "noir", "tissu_brun"][(k4 + r.randi()) % 3]
-				for s in [-0.05, 0.05]:
-					_b(R, T, Vector3(bx + s, 0.18, -0.04), Vector3(0.08, 0.36, 0.1), c)
-					_b(R, T, Vector3(bx + s, 0.04, 0.03), Vector3(0.08, 0.08, 0.22), c)
+				R.prise("bottes", _x(T, Vector3(bx, 0, 0)), 0.12, 0.36, func() -> void:
+					for s in [-0.05, 0.05]:
+						_b(R, T, Vector3(bx + s, 0.18, -0.04), Vector3(0.08, 0.36, 0.1), c)
+						_b(R, T, Vector3(bx + s, 0.04, 0.03), Vector3(0.08, 0.08, 0.22), c))
 		"caisses":
 			R.caisse(x - 0.1, z, 0.55)
 			R.occupied.pop_back()
@@ -494,17 +502,22 @@ static func _mur(R, name: String, x: float, y: float, z: float, yaw: float, r: R
 			_boule(R, T, Vector3(0, 0.12, 0.14), 0.018, "deco_flamme", Vector3(1, 1.8, 1))
 		"casseroles":
 			_b(R, T, Vector3(0, 0.25, 0.04), Vector3(0.9, 0.025, 0.025), "fer")
+			# V247 : chaque casserole se prend (posée, elle est à plat)
 			for k3 in range(4):
 				var cx: float = -0.33 + k3 * 0.22
 				var rr: float = r.randf_range(0.07, 0.11)
-				_b(R, T, Vector3(cx, 0.16, 0.05), Vector3(0.015, 0.16, 0.015), "fer")
-				_c(R, T, Vector3(cx, 0.08 - rr, 0.05), rr, rr, 0.03, "cuivre", 14, Vector3(90, 0, 0))
+				R.prise("casserole", _x(T, Vector3(cx, 0.08 - rr, 0.05), Vector3(90, 0, 0)), rr, 0.03, func() -> void:
+					_b(R, T, Vector3(cx, 0.16, 0.05), Vector3(0.015, 0.16, 0.015), "fer")
+					_c(R, T, Vector3(cx, 0.08 - rr, 0.05), rr, rr, 0.03, "cuivre", 14, Vector3(90, 0, 0)))
 		"assiettes":
 			for k4 in range(5):
 				var px: float = -0.4 + k4 * 0.2
 				var py: float = 0.12 if k4 % 2 == 0 else -0.08
-				_c(R, T, Vector3(px, py, 0.005), 0.085, 0.085, 0.015, "ceramique", 18, Vector3(90, 0, 0))
-				R.kit.ring(_x(T, Vector3(px, py, 0.021), Vector3(90, 0, 0)), 0.055, 0.075, 0.003, "tissu_" + ["bleu", "turquoise", "rouge", "jaune"][(k4 + r.randi()) % 4], 18)
+				# V247 : chaque assiette du mur se prend (posée, elle est à plat)
+				var lisere: String = "tissu_" + ["bleu", "turquoise", "rouge", "jaune"][(k4 + r.randi()) % 4]
+				R.prise("assiette", _x(T, Vector3(px, py, 0.005), Vector3(90, 0, 0)), 0.085, 0.02, func() -> void:
+					_c(R, T, Vector3(px, py, 0.005), 0.085, 0.085, 0.015, "ceramique", 18, Vector3(90, 0, 0))
+					R.kit.ring(_x(T, Vector3(px, py, 0.021), Vector3(90, 0, 0)), 0.055, 0.075, 0.003, lisere, 18))
 		"bouclier":
 			_c(R, T, Vector3(0, 0, 0.01), 0.32, 0.32, 0.04, "tissu_" + ["rouge", "bleu", "vert"][r.randi() % 3], 6, Vector3(90, 0, 0))
 			R.kit.ring(_x(T, Vector3(0, 0, 0.05), Vector3(90, 0, 0)), 0.29, 0.33, 0.01, "argent", 6)
@@ -560,8 +573,11 @@ static func _mur(R, name: String, x: float, y: float, z: float, yaw: float, r: R
 			for k7 in range(6):
 				var px3: float = -0.42 + k7 * 0.17
 				var c: String = ["deco_cristal", "deco_cristal_rose", "deco_lave", "deco_jade", "deco_lueur", "deco_cristal"][(k7 + r.randi()) % 6]
-				_c(R, T, Vector3(px3, -0.135, 0.13), 0.035, 0.035, r.randf_range(0.08, 0.14), c, 8)
-				_c(R, T, Vector3(px3, -0.0, 0.13), 0.012, 0.01, 0.04, "bois", 6)
+				var hf: float = r.randf_range(0.08, 0.14)
+				# V247 : chaque fiole se prend
+				R.prise("flacon", _x(T, Vector3(px3, -0.135, 0.13)), 0.035, 0.175, func() -> void:
+					_c(R, T, Vector3(px3, -0.135, 0.13), 0.035, 0.035, hf, c, 8)
+					_c(R, T, Vector3(px3, -0.0, 0.13), 0.012, 0.01, 0.04, "bois", 6))
 		"barre":
 			R.kit.ring(_x(T, Vector3(0, 0, 0.04), Vector3(90, 0, 0)), 0.26, 0.3, 0.05, "bois", 24)
 			_c(R, T, Vector3(0, 0, 0.0), 0.06, 0.06, 0.09, "bois_sombre", 12, Vector3(90, 0, 0))
@@ -624,9 +640,11 @@ static func _mur(R, name: String, x: float, y: float, z: float, yaw: float, r: R
 			R.etagere_murale(x + sin(deg_to_rad(yaw)) * 0.13, y - 0.15, z + cos(deg_to_rad(yaw)) * 0.13, yaw, 1.1, "verre", 1)
 			for k16 in range(5):
 				var px5: float = -0.4 + k16 * 0.2
-				_c(R, T, Vector3(px5, -0.135, 0.13), 0.055, 0.06, 0.14, "bois" if k16 % 2 == 0 else "fer", 12)
-				R.kit.ring(_x(T, Vector3(px5, -0.07, 0.13)), 0.055, 0.065, 0.02, "fer", 12)
-				_b(R, T, Vector3(px5 + 0.07, -0.07, 0.13), Vector3(0.02, 0.09, 0.02), "bois_sombre")
+				# V247 : chaque chope se prend
+				R.prise("chope", _x(T, Vector3(px5, -0.135, 0.13)), 0.06, 0.14, func() -> void:
+					_c(R, T, Vector3(px5, -0.135, 0.13), 0.055, 0.06, 0.14, "bois" if k16 % 2 == 0 else "fer", 12)
+					R.kit.ring(_x(T, Vector3(px5, -0.07, 0.13)), 0.055, 0.065, 0.02, "fer", 12)
+					_b(R, T, Vector3(px5 + 0.07, -0.07, 0.13), Vector3(0.02, 0.09, 0.02), "bois_sombre"))
 
 
 # =================================================================== au plafond

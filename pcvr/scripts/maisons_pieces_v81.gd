@@ -336,6 +336,7 @@ var flames: Array = []                    # [OmniLight3D, énergie] qui vacillen
 var occupied: Array = []                  # [Rect2] déjà meublés (repère de la pièce)
 var variante: int = 0                     # V86 : 0 = la palette de la ville, sinon une variante
 var wall_marks: Array = []                # V86 : [x, y, z, demi-largeur] déjà pris sur les murs
+var prises: Array = []                    # V247 : les petits objets qu'on peut prendre : {sorte, noeud, r, h}
 var _mats: Dictionary = {}
 static var sondes: bool = true            # V158 : la sonde de reflets (l'outil d'images, sans carte graphique, s'en passe)
 static var _cobweb: Texture2D
@@ -1098,7 +1099,10 @@ func etagere_murale(x: float, y: float, z: float, yaw: float, w: float, key: Str
 	for i in range(n):
 		var px: float = -w * 0.5 + w * (i + 0.5) / n
 		var r: float = rng.randf_range(0.04, 0.07)
-		kit.cyl(xf * Transform3D(Basis(), Vector3(px, 0.015, 0)), r, r * 0.9, rng.randf_range(0.1, 0.2), key, 10)
+		var hp: float = rng.randf_range(0.1, 0.2)
+		var bx: Transform3D = xf * Transform3D(Basis(), Vector3(px, 0.015, 0))
+		# V247 : chaque pot se prend
+		prise(sorte_de(key), bx, r, hp, func() -> void: kit.cyl(bx, r, r * 0.9, hp, key, 10))
 
 
 func coffre_deco(x: float, z: float, yaw: float) -> void:
@@ -1362,16 +1366,18 @@ func fire(at: Vector3, s: float = 1.0) -> void:
 
 
 func bougie(x: float, y: float, z: float, lumiere: bool = true) -> void:
-	kit.cyl(L(x, y, z), 0.025, 0.025, 0.14, "ceramique", 8)
-	kit.cyl(L(x, y + 0.14, z), 0.008, 0.0, 0.035, "flamme", 6, false)
-	if lumiere:
-		var l := OmniLight3D.new()
-		l.light_color = Color(1.0, 0.7, 0.4)
-		l.light_energy = 0.7
-		l.omni_range = 3.2
-		root.add_child(l)
-		l.global_position = P(x, y + 0.25, z)
-		flames.append([l, 0.7])
+	# V247 : la bougie se prend (sa lumière la suit)
+	prise("bougie", L(x, y, z), 0.03, 0.175, func() -> void:
+		kit.cyl(L(x, y, z), 0.025, 0.025, 0.14, "ceramique", 8)
+		kit.cyl(L(x, y + 0.14, z), 0.008, 0.0, 0.035, "flamme", 6, false)
+		if lumiere:
+			var l := OmniLight3D.new()
+			l.light_color = Color(1.0, 0.7, 0.4)
+			l.light_energy = 0.7
+			l.omni_range = 3.2
+			root.add_child(l)
+			l.global_position = P(x, y + 0.25, z)
+			flames.append([l, 0.7]))
 
 
 static func dot_texture() -> Texture2D:
@@ -1403,12 +1409,18 @@ func cuisine(x: float, z: float, yaw: float, w: float = 2.4) -> void:
 	kit.cyl(xf * Transform3D(Basis(), Vector3(-w * 0.5 - 0.4, 0.9, 0.0)), 0.18, 0.2, 0.22, "cuivre", 12)
 	kit.box(xf * Transform3D(Basis(), Vector3(-w * 0.5 - 0.4, 0.45, 0.315)), Vector3(0.5, 0.35, 0.01), "noir", 1.0, 16)
 	# des casseroles pendues, des bocaux, une miche
+	# V247 : les casseroles, les bocaux et la miche se prennent
 	for i2 in range(3):
-		kit.cyl(xf * Transform3D(Basis(), Vector3(-w * 0.3 + i2 * 0.35, 1.55, -0.2)), 0.1 + i2 * 0.02, 0.1 + i2 * 0.02, 0.1, "cuivre", 10)
+		var cb: Transform3D = xf * Transform3D(Basis(), Vector3(-w * 0.3 + i2 * 0.35, 1.55, -0.2))
+		var cr: float = 0.1 + i2 * 0.02
+		prise("casserole", cb, cr, 0.1, func() -> void: kit.cyl(cb, cr, cr, 0.1, "cuivre", 10))
 	kit.box(xf * Transform3D(Basis(), Vector3(0, 1.7, -0.28)), Vector3(w, 0.04, 0.04), "fer", 1.0)
 	for i3 in range(4):
-		kit.cyl(xf * Transform3D(Basis(), Vector3(w * 0.15 + i3 * 0.16, 0.945, -0.15)), 0.05, 0.05, 0.16, ["verre", "confiture", "ceramique", "terre_cuite"][i3], 10)
-	kit.box(xf * Transform3D(Basis(Vector3.UP, 0.4), Vector3(-w * 0.15, 1.0, 0.0)), Vector3(0.3, 0.1, 0.16), "pain", 1.0)
+		var jb: Transform3D = xf * Transform3D(Basis(), Vector3(w * 0.15 + i3 * 0.16, 0.945, -0.15))
+		var jm: String = ["verre", "confiture", "ceramique", "terre_cuite"][i3]
+		prise(sorte_de(jm), jb, 0.05, 0.16, func() -> void: kit.cyl(jb, 0.05, 0.05, 0.16, jm, 10))
+	var pb: Transform3D = xf * Transform3D(Basis(Vector3.UP, 0.4), Vector3(-w * 0.15, 0.95, 0.0))
+	prise("pain", pb, 0.15, 0.1, func() -> void: kit.box(pb * Transform3D(Basis(), Vector3(0, 0.05, 0)), Vector3(0.3, 0.1, 0.16), "pain", 1.0))
 	kit.col_box(xf * Transform3D(Basis(), Vector3(-0.2, 0.45, 0)), Vector3(w + 0.8, 0.9, 0.6))
 	reserve(x, z, w + 1.0, 0.9)
 
@@ -1446,12 +1458,18 @@ func canape(x: float, z: float, yaw: float, c: String = "vert", w: float = 1.9) 
 ## Une plante en pot (y : posée sur un meuble à cette hauteur).
 func plante(x: float, z: float, y: float = 0.0, s: float = 1.0) -> void:
 	var xf: Transform3D = L(x, y, z)
-	kit.cyl(xf, 0.14 * s, 0.18 * s, 0.28 * s, "terre_cuite", 12)
-	kit.cyl(xf * Transform3D(Basis(), Vector3(0, 0.27 * s, 0)), 0.15 * s, 0.15 * s, 0.01, "terreau", 12)
-	for k in range(6):
-		var a: float = TAU * k / 6.0 + rng.randf()
-		var lx: Transform3D = xf * Transform3D(Basis(Vector3.UP, -a) * Basis(Vector3.RIGHT, rng.randf_range(0.4, 0.9)), Vector3(0, 0.28 * s, 0))
-		kit.box(lx * Transform3D(Basis(), Vector3(0, 0.22 * s, 0)), Vector3(0.12 * s, 0.45 * s, 0.02), "feuillage", 1.0)
+	var fn := func() -> void:
+		kit.cyl(xf, 0.14 * s, 0.18 * s, 0.28 * s, "terre_cuite", 12)
+		kit.cyl(xf * Transform3D(Basis(), Vector3(0, 0.27 * s, 0)), 0.15 * s, 0.15 * s, 0.01, "terreau", 12)
+		for k in range(6):
+			var a: float = TAU * k / 6.0 + rng.randf()
+			var lx: Transform3D = xf * Transform3D(Basis(Vector3.UP, -a) * Basis(Vector3.RIGHT, rng.randf_range(0.4, 0.9)), Vector3(0, 0.28 * s, 0))
+			kit.box(lx * Transform3D(Basis(), Vector3(0, 0.22 * s, 0)), Vector3(0.12 * s, 0.45 * s, 0.02), "feuillage", 1.0)
+	# V247 : un pot de fleurs se prend (pas les grandes plantes)
+	if s <= 1.2:
+		prise("pot_fleurs", xf, 0.18 * s, 0.3 * s, fn)
+	else:
+		fn.call()
 	if y < 0.1:
 		reserve(x, z, 0.5 * s, 0.5 * s)
 
@@ -1542,12 +1560,14 @@ func echelle(x: float, z: float, yaw: float, h: float = 2.4) -> void:
 
 ## Des assiettes, des verres et un plat au milieu d'une table (hauteur y).
 func couverts(x: float, z: float, y: float, places: Array, plat: String = "soupe") -> void:
+	# V247 : les assiettes, les verres et le plat se prennent
 	for pp in places:
 		var p: Vector2 = pp
-		kit.cyl(L(x + p.x, y, z + p.y), 0.13, 0.12, 0.02, "ceramique", 14)
-		kit.cyl(L(x + p.x * 1.3 + 0.12, y, z + p.y * 1.3), 0.035, 0.03, 0.1, "verre", 8, false)
-	kit.cyl(L(x, y, z), 0.2, 0.17, 0.12, "ceramique", 16)
-	kit.cyl(L(x, y + 0.11, z), 0.19, 0.19, 0.005, plat, 16)
+		prise("assiette", L(x + p.x, y, z + p.y), 0.13, 0.02, func() -> void: kit.cyl(L(x + p.x, y, z + p.y), 0.13, 0.12, 0.02, "ceramique", 14))
+		prise("verre", L(x + p.x * 1.3 + 0.12, y, z + p.y * 1.3), 0.035, 0.1, func() -> void: kit.cyl(L(x + p.x * 1.3 + 0.12, y, z + p.y * 1.3), 0.035, 0.03, 0.1, "verre", 8, false))
+	prise("plat", L(x, y, z), 0.2, 0.125, func() -> void:
+		kit.cyl(L(x, y, z), 0.2, 0.17, 0.12, "ceramique", 16)
+		kit.cyl(L(x, y + 0.11, z), 0.19, 0.19, 0.005, plat, 16))
 
 
 ## Un gâteau d'anniversaire (avec des bougies allumées).
@@ -1596,7 +1616,14 @@ func pile(x: float, z: float, key: String = "livres", n: int = 5) -> void:
 	var y: float = 0.0
 	for i in range(n):
 		var t: float = rng.randf_range(0.04, 0.08)
-		kit.box(L(x + rng.randf_range(-0.03, 0.03), y + t * 0.5, z, rng.randf_range(-20, 20)), Vector3(rng.randf_range(0.22, 0.3), t, rng.randf_range(0.16, 0.22)), key if key != "livres" else "tissu_" + ["rouge", "bleu", "vert", "brun", "creme"][rng.randi() % 5], 0.4)
+		var dx: float = rng.randf_range(-0.03, 0.03)
+		var rot: float = rng.randf_range(-20, 20)
+		var bw: float = rng.randf_range(0.22, 0.3)
+		var bd: float = rng.randf_range(0.16, 0.22)
+		var m: String = key if key != "livres" else "tissu_" + ["rouge", "bleu", "vert", "brun", "creme"][rng.randi() % 5]
+		var cx: Transform3D = L(x + dx, y + t * 0.5, z, rot)
+		# V247 : chaque livre de la pile se prend (ceux du dessus retombent)
+		prise("livre" if key == "livres" else "liasse", L(x + dx, y, z, rot), maxf(bw, bd) * 0.5, t, func() -> void: kit.box(cx, Vector3(bw, t, bd), m, 0.4))
 		y += t
 
 
@@ -1744,6 +1771,43 @@ func movable(fn: Callable) -> Node3D:
 	kit.commit()
 	kit = saved
 	return n
+
+
+## V247 : un petit objet qu'on peut prendre, poser, lancer (prises_v247) : ce que « fn » construit part dans
+## un nœud à lui, posé en « base » (le milieu de son pied, son axe vers le haut). r : son rayon ; h : sa
+## hauteur. Le reste de la pièce reste regroupé par matériau.
+func prise(sorte: String, base: Transform3D, r: float, h: float, fn: Callable) -> Node3D:
+	var n := Node3D.new()
+	n.name = "Prise_%s_%d" % [sorte, prises.size()]
+	root.add_child(n)
+	n.global_transform = base
+	var dedans := Node3D.new()
+	dedans.name = "Dedans"
+	n.add_child(dedans)
+	dedans.transform = base.affine_inverse()
+	var kit0 = kit
+	var root0: Node3D = root
+	kit = Kit.new()
+	kit.root = dedans
+	kit.mats = kit0.mats
+	root = dedans
+	fn.call()
+	kit.commit()
+	kit = kit0
+	root = root0
+	prises.append({"sorte": sorte, "noeud": n, "r": r, "h": h})
+	return n
+
+
+## V247 : la sorte d'un petit objet d'étagère d'après sa matière
+static func sorte_de(key: String) -> String:
+	if key in ["verre", "confiture", "fu_sirop"]:
+		return "bocal"
+	if key in ["cuivre", "or", "argent", "fer", "metal"]:
+		return "bibelot"
+	if key == "papier":
+		return "rouleau"
+	return "pot"
 
 
 ## Toute la géométrie regroupée part dans la scène (un maillage par matériau).

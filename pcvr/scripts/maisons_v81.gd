@@ -365,6 +365,9 @@ func inside_stage(p: Vector3) -> bool:
 
 func _teardown() -> void:
 	var dj: Node = main.get("donjon_v35")
+	# V247 : les petits objets de la maison partent avec elle (celui qu'on tient sort avec nous)
+	if main.get("prises_v247") != null:
+		main.prises_v247.fermer_piece()
 	Sud169.sortir(self)
 	for it in _its:
 		if dj != null:
@@ -504,6 +507,9 @@ func _build() -> Array:
 	if not Yourtes.is_yourte(style) and not Lieux116.is_lieu(style) and not Lieux117.is_lieu(style) and not Lieux118.is_lieu(style) and not Lieux119.is_lieu(style) and not Lieux147.is_lieu(style) and not Sud169.is_lieu(style) and not B170.is_b170(cur):
 		Deco.habiller(self)
 	R.commit()
+	# V247 : les petits objets qu'on peut prendre (là où on les a laissés aujourd'hui)
+	if main.get("prises_v247") != null:
+		main.prises_v247.ouvrir_piece(R, id)
 	# V169 : dans un arbre-maison de l'Île Crayonnée, la pièce est dessinée comme l'île (le coloriage)
 	Sud169.apres(self)
 	print("ILE_MANGA_V81: maison %s (%s, %s) construite en %d ms" % [id, style, scenario, Time.get_ticks_msec() - t0])

@@ -141,3 +141,8 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
 - V246 : une partie à un stand passe par `foraine_v209.riding()` / `ride_prompt()` / `ride_interact()` (E et la gâchette avant les habitants, sans toucher main) ; tout ce qui teste « riding » (compagnons, déblocage) croit qu'on est sur un manège pendant la partie : voulu.
 - V246 : en essai, `_images(1)` peut durer bien moins d'1/60 s (on tourne vite) : pour attendre un vol de 0,34 s, `_att(0.05)` en boucle, pas un nombre d'images.
 - V246 : un motif de `match` ne peut pas s'étendre sur deux lignes (« Expected expression for match pattern »).
+- V247 : un objet « sous la mer » n'est pas forcément dans l'eau (l'Atlantide sous son dôme, à -30 m) : demander à `mer_v55.is_sea(p)`, pas à la hauteur.
+- V247 : `String.capitalize()` met une majuscule à CHAQUE mot (« La Noix De Coco ») : écrire les phrases sans avoir à mettre la majuscule au nom.
+- V247 : les messages avec le nom d'un objet (%s) : pas de pronom (« le poser ») : l'objet peut être féminin.
+- V247 : dans `maisons_pieces_v81`, garder l'ordre des tirages au hasard quand on entoure une géométrie de `prise(...)` (sinon toutes les maisons changent) : tirer dans des variables, dans l'ordre d'avant.
+- V247 : l'habitant d'à côté passait avant l'objet (la vaisselle d'une table entourée de gens n'était jamais prenable) : `prises_v247.avant_habitant()` dans main, et la note « distance + 1,2 × écart au regard ».

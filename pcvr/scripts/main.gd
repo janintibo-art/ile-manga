@@ -231,6 +231,7 @@ func _ready() -> void:
 	await chargement_v131.pas("ombrelac_vie")
 	_create_v209()
 	await chargement_v131.pas("foraine_vie")
+	_create_v247()
 	_create_v103()
 	_create_v120()
 	_create_v132()
@@ -1321,6 +1322,8 @@ func _start_save_slot(slot: int, new_game: bool) -> void:
 			ombrelac_ext.load_data({})
 		if foraine_v209 != null and foraine_v209.ile != null:
 			foraine_v209.load_data({})
+		if prises_v247 != null:
+			prises_v247.load_data({})
 		if jeux_v147 != null:
 			jeux_v147.load_data({})
 		if compagnons_animaux_v76 != null:
@@ -1535,6 +1538,10 @@ func _start_save_slot(slot: int, new_game: bool) -> void:
 	if not new_game and foraine_v209 != null and foraine_v209.ile != null:
 		var fodata: Variant = SaveStore.read_slot(slot).get("foraine", {})
 		foraine_v209.load_data(fodata if fodata is Dictionary else {})
+	# V247 : les petits objets déplacés ou cassés aujourd'hui
+	if not new_game and prises_v247 != null:
+		var prdata: Variant = SaveStore.read_slot(slot).get("prises", {})
+		prises_v247.load_data(prdata if prdata is Dictionary else {})
 	# V147 : les jeux de Pile-ou-Face (la réputation, les jetons du jour)
 	if not new_game and jeux_v147 != null:
 		var jxdata: Variant = SaveStore.read_slot(slot).get("jeux", {})
@@ -1714,6 +1721,8 @@ func _save_slot(slot: int, a_part: bool = false) -> bool:
 		extra["ombrelac"] = ombrelac_ext.serialize()
 	if foraine_v209 != null and foraine_v209.ile != null:
 		extra["foraine"] = foraine_v209.serialize()
+	if prises_v247 != null:
+		extra["prises"] = prises_v247.serialize()
 	if planete_v222 != null:
 		extra["ysmara"] = planete_v222.serialize()
 	if jeux_v147 != null:
@@ -2497,6 +2506,9 @@ func _doors_update_v27() -> void:
 	var near_npc: Node3D = _nearest_npc_v31() if playing else null
 	# V127 : devant la porte d'une maison, la porte passe avant l'habitant qui est plus loin
 	if near_npc != null and _door_before_npc_v127(near_npc):
+		near_npc = null
+	# V247 : le petit objet qu'on regarde (ou qu'on tient) passe avant l'habitant d'à côté
+	if near_npc != null and not xr_active and prises_v247 != null and prises_v247.avant_habitant():
 		near_npc = null
 	if near_npc != null and not xr_active:
 		text = "E : " + talk_label_v126(str(near_npc.display_name))
@@ -4339,6 +4351,7 @@ var geants_v142: Node3D                    # V142 : l'Île des Géants (la ferme
 var perchee_v146: Node3D                   # V146 : l'Île Perchée (Pile-ou-Face, le bourg du Far West dans le ciel)
 var foraine_v209: Node3D                   # V209 : l'Île Foraine (le Grand Frisson, un grand huit qui fait le tour de l'île)
 var ombrelac_ext: Node3D                   # Extension : l'île d'Ombrelac et son château géant (scripts/ext_chateau/)
+var prises_v247: Node3D                    # V247 : les petits objets qu'on prend, pose, lance, casse (prises_v247.gd)
 var jeux_v147: Node                        # V147 : les jeux de Pile-ou-Face (les tables, les mises, la réputation)
 var trafic_v103: Node3D                    # V103 : les navettes, leurs passagers et les voiliers
 var oiseaux_v103: Node3D                   # V103 : les goélands, les moineaux, les vols qui passent
@@ -4760,6 +4773,15 @@ func _create_v209() -> void:
 
 
 ## Extension : le château d'Ombrelac, l'eau du lac et du torrent, la végétation de l'île.
+## V247 : les petits objets qu'on prend, pose, lance et casse (dans les maisons, et dehors sur l'île de départ)
+func _create_v247() -> void:
+	prises_v247 = preload("res://scripts/prises_v247.gd").new()
+	prises_v247.name = "Prises_v247"
+	add_child(prises_v247)
+	prises_v247.setup(self)
+	prises_v247.ile_depart()
+
+
 func _create_ombrelac_ext() -> void:
 	if ombrelac_ext == null:
 		return

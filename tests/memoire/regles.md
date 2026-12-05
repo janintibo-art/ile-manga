@@ -13,8 +13,9 @@
 1. Monter le numéro : `pcvr/project.godot`, ligne 5.
 2. `bash tests/outils/analyser.sh <scripts changés>` (seulement des scripts sous `pcvr/`).
 3. Chaque série neuve ou changée seule : `python3 tests/lancer.py --seul NN_nom`.
-4. La base complète en deux moitiés, en arrière-plan, jamais les deux dans la même tâche (les listes
-   sont dans `tests/LISEZMOI.md`). Compter 1 h 45 puis 35 min.
+4. La base complète en quatre morceaux (depuis la V247 : une moitié entière dépasse la limite de deux
+   heures d'une tâche de fond), en arrière-plan, jamais deux dans la même tâche : 01 à 41, 42 à 63,
+   64 à 86, 87 à 99 (les séries sont dans `tests/LISEZMOI.md`). Compter 45, 60, 15 et 25 minutes.
 5. `timeout 900 python3 tests/outils/verifier_workflow.py` : doit finir par `FAILS 0`, et seulement
    quand aucun Godot ne tourne.
 6. Enregistrer : `git fetch`, `git add -A pcvr www tests site .gitignore docs`,
