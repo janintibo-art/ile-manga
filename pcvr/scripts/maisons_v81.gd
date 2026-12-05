@@ -43,6 +43,7 @@ var room: Node3D                         # tout ce qui est construit (pièce, ca
 var R                                    # maisons_pieces_v81 (la pièce)
 var ctx: Dictionary = {}                 # scénario en cours (voir maisons_scenes_v81)
 var people: Array = []                   # Figurant (contrôleurs) de la maison
+var annexes: Array = []                  # V248 : [pièce, préfixe] : la cave, la pièce secrète (leurs petits objets se prennent aussi)
 var scenario: String = ""
 var _its: Array = []                     # interactions de la maison (retirées en sortant)
 var _it_door: Dictionary = {}            # « E : entrer » (suit la porte la plus proche)
@@ -380,6 +381,7 @@ func _teardown() -> void:
 			if rid.is_valid():
 				PnjV31._npc_bodies.erase(rid)
 	people.clear()
+	annexes.clear()
 	if room != null and is_instance_valid(room):
 		room.queue_free()
 	room = null
@@ -395,6 +397,7 @@ func _build() -> Array:
 	if room != null:
 		_teardown()
 		inside = true
+	annexes.clear()
 	var t0: int = Time.get_ticks_msec()
 	room = Node3D.new()
 	room.name = "Maison_v81"
@@ -510,6 +513,9 @@ func _build() -> Array:
 	# V247 : les petits objets qu'on peut prendre (là où on les a laissés aujourd'hui)
 	if main.get("prises_v247") != null:
 		main.prises_v247.ouvrir_piece(R, id)
+		# V248 : ceux de la cave et de la pièce secrète aussi
+		for an in annexes:
+			main.prises_v247.ajouter_piece(an[0], str(an[1]))
 	# V169 : dans un arbre-maison de l'Île Crayonnée, la pièce est dessinée comme l'île (le coloriage)
 	Sud169.apres(self)
 	print("ILE_MANGA_V81: maison %s (%s, %s) construite en %d ms" % [id, style, scenario, Time.get_ticks_msec() - t0])

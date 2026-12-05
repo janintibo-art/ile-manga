@@ -64,6 +64,7 @@ var _neon_mats: Dictionary = {}
 var _cols: StaticBody3D
 var _rng := RandomNumberGenerator.new()
 var _lights: Array = []                   # [OmniLight3D, énergie]
+var _place_v248: bool = false            # V248 : les carpes ont pris place une première fois
 var _koi: Array = []                      # [MeshInstance3D, rayon, vitesse, phase, hauteur]
 var _holo_ring: MeshInstance3D
 var _cars: Array = []                     # {"lane", "t", "speed"}
@@ -1589,16 +1590,8 @@ func is_raining() -> bool:
 	return h >= 21.0 or h < 4.5
 
 
-func _process(delta: float) -> void:
-	if main == null or ile == null:
-		return
-	_clock += delta
-	var p: Vector3 = main._player_pos_v27()
-	var near_city: bool = Vector2(p.x - IleScript.CENTER.x, p.z - IleScript.CENTER.z).length() < 900.0
-	if not near_city:
-		return
-	_cars_tick(delta)
-	_train_tick(delta)
+## Les trois carpes de lumière, là où elles en sont de leur ronde au-dessus de la Place des Hologrammes
+func _poser_carpes() -> void:
 	for k in _koi:
 		var mi: MeshInstance3D = k[0]
 		var a: float = float(k[3]) + _clock * float(k[2])
@@ -1607,6 +1600,26 @@ func _process(delta: float) -> void:
 		var pos: Vector3 = c + Vector3(cos(a), 0, sin(a)) * rr
 		var tang := Vector3(-sin(a), 0, cos(a))
 		mi.global_transform = Transform3D(Basis(Vector3.UP, atan2(-tang.z, tang.x)).rotated(Vector3.UP, sin(_clock * 3.0 + float(k[3])) * 0.12), pos)
+
+
+func _process(delta: float) -> void:
+	if main == null or ile == null:
+		return
+	_clock += delta
+	var p: Vector3 = main._player_pos_v27()
+	var near_city: bool = Vector2(p.x - IleScript.CENTER.x, p.z - IleScript.CENTER.z).length() < 900.0
+	if not near_city:
+		# V248 : les carpes de lumière prennent place au-dessus de leur place une première fois, où que soit
+		# le joueur. (Avant, elles restaient au point zéro du monde — sous le sol du village de départ,
+		# dessinées pour rien — tant qu'on n'était pas venu à Néopolis.)
+		if not _place_v248:
+			_place_v248 = true
+			_poser_carpes()
+		return
+	_place_v248 = true
+	_cars_tick(delta)
+	_train_tick(delta)
+	_poser_carpes()
 	if _holo_ring != null:
 		_holo_ring.rotation.y = _clock * 0.25
 		_holo_ring.rotation.x = sin(_clock * 0.3) * 0.08

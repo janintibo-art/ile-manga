@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 4 décembre 2026 : V246 livrée (les stands de l'Île Foraine) ; V247 = prendre, porter, poser, lancer, casser (premier pas du chantier des interactions).*
+*Mis à jour le 5 décembre 2026 : V247 livrée (prendre, porter, poser, lancer, casser) ; V248 = le grand check-up (les règles de fluidité partout, les trésors à trouver).*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -26,6 +26,7 @@
 | V245 | château d'Ombrelac v19 (passages secrets), v20 (quête des Fondateurs), v21 (prendre, éteindre, ouvrir) ; l'épaule se hausse avec le bras (plus de creux à côté du cou) |
 | V246 | les six stands de l'allée de l'Île Foraine (stands_v246) : trois jeux à tickets, le Comptoir des lots, la grillade, les douceurs ; six forains de plus ; textes de l'île traduits |
 | V247 | prendre, porter, poser, lancer, casser les petits objets (prises_v247) : maisons et boutiques (maisons_pieces_v81.prise), vingt objets sur l'île de départ ; les habitants réagissent ; tout revient à l'aube |
+| V248 | le grand check-up (`docs/V248_CHECKUP.md`, `tests/memoire/regles_fluidite.md`) : un outil qui passe tout le jeu en revue (`audit_regles.py`) et une série qui garde les règles (`31_regles`) ; le relief qui cache troué aussi par ce qui arrive sous terre après sa pose ; un objet sans forme revu une fois par minute tant qu'il vit ; les lampes enfermées (sous terre, sous la mer : 325) s'effacent avec la distance ; les 599 à l'air libre attendent le choix de l'auteur (Paramètres > Image > « Lampes lointaines : allumées / éteintes », allumées par défaut : À LUI DEMANDER après une balade de nuit), les particules ont une portée, les paliers de loin pour ce qui est posé après le chargement (les Racines), Forgefer n'est plus dessiné du dehors, 115 objets oubliés au point zéro du monde replacés, les géants visibles à 850 m au lieu de 250 ; trois défauts anciens trouvés et corrigés : la pelle sur Al Dente (la quête de la Râpe d'Or était bloquée), les cinq fleurs de braise (la quête des Jardins de Cendre aussi), les traces de Sombreval ; V247 : les meubles mobiles gardent leurs objets (la pièce en apesanteur), les pots de confiture des caves se prennent, « le plus proche gagne » entre prendre, ramasser et la porte ; la série `40_tresors` |
 
 ## Le grand chantier en cours : les aventuriers d'Ysmara
 Demande de l'auteur : un peuple d'aventuriers explorateurs, des donjons, une guilde où l'on monte une
@@ -50,6 +51,11 @@ V238 ; V239 : quatre vues d'Ysmara la nuit (l'outil photo sait y aller). Reste :
 à `films_pc.gd` à y aller), un film de la magie mieux cadré.
 
 ## À vérifier dans le casque (pas encore vu par l'auteur)
+- V248 : la nuit, « Lampes lointaines : allumées » puis « éteintes » (Paramètres > Image et fluidité), au
+  village et sur le quai de Néopolis : la nuit y perd-elle ? Le journal dira ce que cela rapporte. C'est le
+  choix de l'auteur (allumées tant qu'il n'a rien dit).
+- V248 : les géants se voient-ils en arrivant sur leur île (850 m au lieu de 250) ? L'Île des Trois Soleils
+  après une visite (le relief qui cache y est troué au-dessus des deux donjons) : pas plus lente ?
 - V234 : la première minute est-elle moins lourde ?
 - « Priorité fluidité » choisie, puis quitter et relancer : l'image convient-elle ?
 - « Relief qui cache » oui puis non, trente secondes chacun dans une ville.
@@ -86,6 +92,10 @@ V238 ; V239 : quatre vues d'Ysmara la nuit (l'outil photo sait y aller). Reste :
   l'auteur après l'essai au casque.
 - **La pose du relief** se fait en une image (environ 43 600 triangles) : lire le temps dans le
   journal (`ILE_MANGA_V232: le relief qui cache : … en N ms`) avant de l'étaler.
+
+- **Lampes lointaines** (V248) : 599 lampes à l'air libre sans limite de distance ; les effacer de loin
+  change la nuit (un peu ?) : allumées ou éteintes par défaut, à décider avec l'auteur après une balade de
+  nuit avec chaque réglage.
 
 ## En réserve (ne pas lancer sans demande)
 - Ombrage des recoins et halo dans le casque : mesure prévue, décision à l'auteur.
@@ -139,7 +149,7 @@ Règles : l'île de départ reste paisible ; rien de gratuit : les habitants ré
 tout revient en place à l'aube (comme Mère Fournil au château). Existant : objets_v66, elements_v143 (feu, gel,
 eau sur les ennemis), vr_mains_v199, pnj/assises_v181 (habitants assis), ext_chateau/mains, lumieres, coffres.
 
-## Le grand check-up (demandé le 4 décembre à 21 h 39, À FAIRE JUSTE APRÈS LA LIVRAISON DE LA V247)
+## Le grand check-up (demandé le 4 décembre à 21 h 39) : FAIT en V248, voir `docs/V248_CHECKUP.md`
 « Une fois cette partie terminée, j'aimerais faire un grand check-up au niveau des objets cachés et de leur
 création ; j'aimerais que tout soit impeccable pour ne pas détruire le travail qu'on a fait au fur et à mesure de
 l'évolution du jeu. » Précisé par l'auteur (il a tout coché) : ce qui n'est pas dessiné, les nouveaux objets de la
@@ -163,3 +173,8 @@ Plan :
 ## La base des essais (depuis V247)
 La série `64_prises` s'ajoute à la seconde moitié (après `64_cibles`). La base se lance en quatre morceaux (une
 moitié entière dépasse la limite de deux heures d'une tâche de fond) : 01–41, 42–63, 64–86, 87–99.
+Depuis la V248 : `31_regles` (après `31_cache`) et `40_tresors` (après `40_lieux_speciaux`) dans le premier morceau.
+`36_parachute` passe maintenant en groupe (elle échouait depuis la V240, voir `pieges.md`).
+`41_chemins` « ne se terminait pas » en groupe depuis longtemps : le système arrêtait le jeu faute de
+mémoire (`dmesg` : 6 Go) vers le 46ᵉ détour, parce que la série gardait jusqu'à la fin les triangles de
+tous ses détours. Elle les rend maintenant après chaque détour.

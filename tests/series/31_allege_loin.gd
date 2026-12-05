@@ -11,10 +11,18 @@ func _serie() -> void:
 	if allege_v211 == null:
 		return
 	var garde211: int = 0
-	while not allege_v211.fini and garde211 < 1200:
+	while not allege_v211.tout_fini() and garde211 < 1200:
 		await _att(0.5)
 		garde211 += 1
 	_ok(allege_v211.fini, "le calcul à part se termine (%.0f s)" % (float(allege_v211.ms_total) / 1000.0))
+	# V248 : ce qui est posé après le chargement (le Temple, les Racines, la teuf) est recensé une seconde fois
+	_ok(allege_v211.second_v248 == 2 and int(allege_v211.seconds_trouves_v248) > 20, "un second recensement, après le début de la partie, a trouvé ce qui a été posé entre-temps (%d gros maillages)" % int(allege_v211.seconds_trouves_v248))
+	var racines248: MeshInstance3D = null
+	if elfes_v41 != null and elfes_v41.get("feerique") != null and elfes_v41.feerique != null:
+		for g248 in (elfes_v41.feerique as Node).find_children("Racines", "MeshInstance3D", true, false):
+			racines248 = g248
+	if _ok(racines248 != null and racines248.mesh != null, "le Royaume des Racines a son grand maillage"):
+		_ok(racines248.mesh.has_meta("allege_v211"), "il a reçu ses paliers, lui aussi (%d triangles au plus léger)" % int(racines248.mesh.get_meta("leger_v211", 0)))
 	_ok(int(allege_v211.faits) > 800, "les gros maillages sont passés en revue (%d)" % int(allege_v211.faits))
 	_ok(int(allege_v211.gagnes) > int(allege_v211.faits) / 2, "la plupart ont reçu leurs paliers (%d sur %d)" % [int(allege_v211.gagnes), int(allege_v211.faits)])
 	_ok(int(allege_v211.tri_loin) * 3 < int(allege_v211.tri_avant), "au plus léger, moins du tiers des triangles (de %d k à %d k)" % [int(allege_v211.tri_avant) / 1000, int(allege_v211.tri_loin) / 1000])

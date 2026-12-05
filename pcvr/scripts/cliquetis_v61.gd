@@ -48,6 +48,7 @@ var _spin: Array = []                  # [Node3D, axe local, vitesse rad/s]
 var _steam_spots: Array = []
 var _clock_hands: Array = []           # [aiguille des heures, des minutes]
 var _train: Array = []
+var _place_v248: bool = false             # V248 : le monorail a pris place une première fois
 var _train_s: float = 0.0
 var _rail_pts: Array = []
 var _tesla_tops: Array = []
@@ -1224,13 +1225,32 @@ func hour() -> float:
 	return float(main.temps_v56.hour) if main != null and main.get("temps_v56") != null and main.temps_v56 != null else 12.0
 
 
+## Les voitures du monorail, là où elles en sont sur le rail
+func _poser_train() -> void:
+	for k in range(_train.size()):
+		var s2: float = fmod(_train_s + k * 0.028, 1.0)
+		var a: float = TAU * s2
+		var pos: Vector3 = T(cos(a) * RAIL_RX, sin(a) * RAIL_RZ, RAIL_H)
+		var ahead: Vector3 = T(cos(a + 0.02) * RAIL_RX, sin(a + 0.02) * RAIL_RZ, RAIL_H)
+		var car: Node3D = _train[k]
+		car.global_position = pos
+		car.look_at(ahead, Vector3.UP)
+
+
 func _process(delta: float) -> void:
 	if main == null:
 		return
 	_clock += delta
 	var p: Vector3 = main._player_pos_v27()
 	if Vector2(p.x - R.ORIGIN.x, p.z - R.ORIGIN.z).length() > 450.0:
+		# V248 : le monorail prend place sur son rail une première fois, où que soit le joueur. (Avant, ses
+		# trois voitures restaient au point zéro du monde — sous le sol du village de départ, dessinées
+		# pour rien — tant qu'on n'était pas venu à Cliquetis.)
+		if not _place_v248:
+			_place_v248 = true
+			_poser_train()
 		return
+	_place_v248 = true
 	for s in _spin:
 		var n: Node3D = s[0]
 		if s.size() > 3:
@@ -1244,14 +1264,7 @@ func _process(delta: float) -> void:
 		(hands[1] as Node3D).rotation.z = -TAU * fmod(h, 1.0)
 	# le monorail
 	_train_s = fmod(_train_s + delta * 0.045, 1.0)
-	for k in range(_train.size()):
-		var s2: float = fmod(_train_s + k * 0.028, 1.0)
-		var a: float = TAU * s2
-		var pos: Vector3 = T(cos(a) * RAIL_RX, sin(a) * RAIL_RZ, RAIL_H)
-		var ahead: Vector3 = T(cos(a + 0.02) * RAIL_RX, sin(a + 0.02) * RAIL_RZ, RAIL_H)
-		var car: Node3D = _train[k]
-		car.global_position = pos
-		car.look_at(ahead, Vector3.UP)
+	_poser_train()
 	if _crane_jib != null:
 		_crane_jib.rotation.y = sin(_clock * 0.05) * 1.2 + 0.6
 	_tick_tesla(delta, p)

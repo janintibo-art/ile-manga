@@ -72,6 +72,33 @@ func _serie() -> void:
 	cache_v215.controler(cache_v215.racines_centre + Vector3(0, -70.0, 0), 400)
 	var rac1_215: int = cache_v215._racines_calques.size()
 	_ok(cache_v215.racines_vues and rac1_215 == 0, "sous terre, le Royaume des Racines est dessiné")
+	# V248 : Forgefer, la cité des nains (70 m sous la mer, on y entre par la Grande Porte) : la même règle
+	var ff248: Array = cache_v215.souterrains
+	if _ok(ff248.size() >= 1 and (ff248[0]["objets"] as Array).size() > 300, "Forgefer est recensé (%d objets)" % ((ff248[0]["objets"] as Array).size() if ff248.size() >= 1 else 0)):
+		var f248: Dictionary = ff248[0]
+		var cf248: Vector3 = f248["centre"]
+		var nf248: int = (f248["objets"] as Array).size()
+		cache_v215.controler(village215, 400)
+		_ok(not bool(f248["vus"]) and (f248["calques"] as Dictionary).size() > nf248 * 9 / 10, "du village, Forgefer n'est pas dessiné (%d sur %d)" % [(f248["calques"] as Dictionary).size(), nf248])
+		cache_v215.controler(Vector3(cf248.x + 30.0, 60.0, cf248.z), 400)
+		_ok(not bool(f248["vus"]), "sur la Montagne de Feu, au-dessus de lui, non plus")
+		cache_v215.controler(cf248 + Vector3(0, 2.0, 5.0), 400)
+		_ok(bool(f248["vus"]) and (f248["calques"] as Dictionary).is_empty(), "dans la Grande Halle, tout est dessiné")
+		var faux248: int = 0
+		for g248 in f248["objets"]:
+			if is_instance_valid(g248) and (g248 as VisualInstance3D).layers == 0:
+				faux248 += 1
+		_ok(faux248 == 0, "aucun objet de la halle ne reste effacé (%d)" % faux248)
+		# on y entre vraiment (la Grande Porte) : le jeu le montre de lui-même
+		cache_v215.controler(village215, 400)
+		cache_v215.actif = true
+		place_player_v35(nains_v46.forgefer.entry_point(), nains_v46.forgefer.entry_facing())
+		await _att(0.6)
+		_ok(bool(f248["vus"]) and (f248["calques"] as Dictionary).is_empty(), "par la Grande Porte : la halle est là quand on arrive")
+		place_player_v35(village215, Vector3.FORWARD)
+		await _att(0.6)
+		_ok(not bool(f248["vus"]), "de retour au village : elle n'est plus dessinée")
+		cache_v215.actif = false
 	# au-dessus d'une île : tout son dessus revient d'un coup
 	cache_v215.controler(village215, 400)
 	for t2_215 in 80:
@@ -80,5 +107,9 @@ func _serie() -> void:
 	var reste215: int = (i215["calques"] as Dictionary).size()
 	_ok(reste215 == 0, "posé sur une île, tout son dessus est redessiné aussitôt (%d encore effacés)" % reste215)
 	cache_v215.tout_montrer()
-	_ok(cache_v215._racines_calques.is_empty() and cache_v215.caches == 0, "les calques de rendu sont tous rendus")
+	var rendus248: bool = true
+	for st248 in cache_v215.souterrains:
+		if not (st248["calques"] as Dictionary).is_empty():
+			rendus248 = false
+	_ok(cache_v215._racines_calques.is_empty() and cache_v215.caches == 0 and rendus248, "les calques de rendu sont tous rendus")
 	cache_v215.actif = true

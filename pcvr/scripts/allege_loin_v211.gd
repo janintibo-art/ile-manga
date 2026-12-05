@@ -48,21 +48,76 @@ func recenser(racine: Node) -> int:
 		var n: Node = pile.pop_back()
 		for c in n.get_children():
 			pile.append(c)
-		if not (n is MeshInstance3D):
-			continue
-		var m: Mesh = (n as MeshInstance3D).mesh
-		if not (m is ArrayMesh) or m.has_meta("allege_v211"):
-			continue
-		var id: int = m.get_instance_id()
-		if _porteurs.has(id):
-			(_porteurs[id] as Array).append(n)
-			continue
-		if triangles(m as ArrayMesh) < MINI_TRIANGLES or deja_paliers(m as ArrayMesh):
-			continue
-		_porteurs[id] = [n]
-		_maillages.append(m)
+		_inscrire(n)
 	fini = _maillages.is_empty()
 	return _maillages.size()
+
+
+## Un objet : si son maillage est gros, fabriqué par le jeu et pas encore traité, il attend son tour
+func _inscrire(n: Node) -> void:
+	if not (n is MeshInstance3D):
+		return
+	var m: Mesh = (n as MeshInstance3D).mesh
+	if not (m is ArrayMesh) or m.has_meta("allege_v211") or m.has_meta("vu_v211"):
+		return
+	var id: int = m.get_instance_id()
+	if _porteurs.has(id):
+		if not (_porteurs[id] as Array).has(n):
+			(_porteurs[id] as Array).append(n)
+		return
+	if triangles(m as ArrayMesh) < MINI_TRIANGLES or deja_paliers(m as ArrayMesh):
+		return
+	_porteurs[id] = [n]
+	_maillages.append(m)
+
+
+## V248 : ce qui a été construit APRÈS le premier recensement reçoit aussi ses paliers. Le grand contrôle des
+## règles l'a montré : le Temple englouti, le Royaume des Racines, les lieux des quêtes, la teuf de la plage
+## sont posés une fois les habitants installés, après le recensement de la fin du chargement ; les Racines
+## (153 000 triangles d'un seul tenant) n'avaient donc jamais eu leurs versions allégées. Un second
+## recensement passe SECOND_APRES secondes après le début de la partie, étalé (une milliseconde par image).
+const SECOND_APRES := 3.0
+const SECOND_BUDGET_US := 1000
+var second_v248: int = 0                 # 0 : pas commencé ; 1 : en route ; 2 : fait
+var seconds_trouves_v248: int = 0        # combien de gros maillages il a trouvés
+var _second_t: float = 0.0
+var _second_pile: Array = []
+
+
+## Le premier lot ET le second recensement sont finis (les essais, les outils)
+func tout_fini() -> bool:
+	return fini and second_v248 == 2
+
+
+func _second_recensement(delta: float) -> void:
+	if second_v248 == 2 or main == null:
+		return
+	if second_v248 == 0:
+		if not bool(main.get("game_started")):
+			return
+		_second_t += delta
+		if _second_t < SECOND_APRES:
+			return
+		second_v248 = 1
+		_second_pile = [main]
+	var t0: int = Time.get_ticks_usec()
+	var avant: int = _maillages.size()
+	while not _second_pile.is_empty() and Time.get_ticks_usec() - t0 < SECOND_BUDGET_US:
+		var n: Variant = _second_pile.pop_back()
+		if not is_instance_valid(n):
+			continue
+		for c in (n as Node).get_children():
+			_second_pile.append(c)
+		_inscrire(n as Node)
+	seconds_trouves_v248 += _maillages.size() - avant
+	if not _second_pile.is_empty():
+		return
+	second_v248 = 2
+	# (le premier lot est fini : on relance le fil pour ce qu'on vient de trouver ; s'il tourne encore, il
+	# prendra la suite de lui-même)
+	if not _maillages.is_empty() and _fil == null:
+		demarrer()
+	print("ILE_MANGA_V248: second recensement du détail allégé : %d gros maillages de plus" % seconds_trouves_v248)
 
 
 ## Les modèles importés (ils viennent d'un fichier) ont déjà leurs paliers : on ne les refait pas.
@@ -142,6 +197,9 @@ func _poser(m: ArrayMesh, neuf: ArrayMesh, avant: int) -> void:
 	tri_avant += avant
 	if neuf == null:
 		tri_loin += avant
+		# V248 : vu, rien à gagner (un squelette, des formes, déjà au plus simple) : on le marque, pour que le
+		# contrôle des règles (tests/outils/audit_regles.py) le distingue d'un maillage jamais recensé
+		m.set_meta("vu_v211", true)
 		return
 	gagnes += 1
 	tri_loin += int(neuf.get_meta("leger_v211", avant))
@@ -182,6 +240,7 @@ func _travail() -> void:
 func _process(_delta: float) -> void:
 	# V240 : le chrono de la tâche (lu par la sonde du casque ; il ne change rien)
 	var t240: int = LOURD_V240.t0()
+	_second_recensement(_delta)
 	_process_corps_v240(_delta)
 	LOURD_V240.note("allege_loin", t240)
 

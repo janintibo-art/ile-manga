@@ -49,9 +49,16 @@ def toutes():
     return sorted(f[:-3] for f in os.listdir(SERIES) if f.endswith(".gd") and not f.startswith("_"))
 
 
+INCLURE = re.compile(r"^## INCLURE: (_\w+\.gd)\s*$", re.M)
+
+
 def texte(sid):
     commun = open(os.path.join(SERIES, "_commun.gd"), encoding="utf-8").read()
-    return commun + "\n\n" + open(os.path.join(SERIES, sid + ".gd"), encoding="utf-8").read()
+    serie = open(os.path.join(SERIES, sid + ".gd"), encoding="utf-8").read()
+    # V248 : une série peut inclure un morceau partagé (une ligne « ## INCLURE: _regles.gd »)
+    for nom in INCLURE.findall(serie):
+        commun += "\n\n" + open(os.path.join(SERIES, nom), encoding="utf-8").read()
+    return commun + "\n\n" + serie
 
 
 def isolees():

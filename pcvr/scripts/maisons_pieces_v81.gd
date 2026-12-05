@@ -337,6 +337,7 @@ var occupied: Array = []                  # [Rect2] déjà meublés (repère de 
 var variante: int = 0                     # V86 : 0 = la palette de la ville, sinon une variante
 var wall_marks: Array = []                # V86 : [x, y, z, demi-largeur] déjà pris sur les murs
 var prises: Array = []                    # V247 : les petits objets qu'on peut prendre : {sorte, noeud, r, h}
+var _dans_mobile: int = 0                 # V248 : on est en train de bâtir un meuble mobile (movable)
 var _mats: Dictionary = {}
 static var sondes: bool = true            # V158 : la sonde de reflets (l'outil d'images, sans carte graphique, s'en passe)
 static var _cobweb: Texture2D
@@ -1767,7 +1768,9 @@ func movable(fn: Callable) -> Node3D:
 	kit = Kit.new()
 	kit.setup(n, null)
 	kit.mats = saved.mats
+	_dans_mobile += 1
 	fn.call()
+	_dans_mobile -= 1
 	kit.commit()
 	kit = saved
 	return n
@@ -1777,6 +1780,13 @@ func movable(fn: Callable) -> Node3D:
 ## un nœud à lui, posé en « base » (le milieu de son pied, son axe vers le haut). r : son rayon ; h : sa
 ## hauteur. Le reste de la pièce reste regroupé par matériau.
 func prise(sorte: String, base: Transform3D, r: float, h: float, fn: Callable) -> Node3D:
+	# V248 : dans un meuble mobile (movable : la pile de livres et la plante qui flottent dans la maison sans
+	# pesanteur, la plante qui pousse quand on chante, les blocs qui bougent des grands lieux), l'objet reste
+	# un morceau du meuble, comme avant la V247 : il bouge avec lui, et on ne le prend pas. (En V247, il
+	# partait dans son propre nœud : le meuble bougeait, lui restait par terre.)
+	if _dans_mobile > 0:
+		fn.call()
+		return null
 	var n := Node3D.new()
 	n.name = "Prise_%s_%d" % [sorte, prises.size()]
 	root.add_child(n)

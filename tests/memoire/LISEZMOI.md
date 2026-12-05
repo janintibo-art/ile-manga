@@ -11,6 +11,7 @@ après une longue pause ou dans une nouvelle conversation.
 | `regles.md` | Comment on livre une version, ce qu'on ne touche jamais, les règles du PC de l'auteur |
 | `essais_pc.md` | Les essais sur le vrai PC : photos, casque, journaux, ce qui est interdit |
 | `fluidite.md` | Toutes les mesures de fluidité et ce qu'elles ont appris |
+| `regles_fluidite.md` | Les règles que tout ajout au jeu doit respecter (portée, lampes, particules, veille, paliers, ce qui est caché), leurs gardiens, comment on les vérifie (V248) |
 | `pieges.md` | Les erreurs déjà faites, avec leur cause et leur remède |
 | `en_cours.md` | Où on en est : la version en cours, ce qui attend, les idées en réserve |
 | `outils/` | Les outils qui vivaient hors du dépôt (paquets pour le PC, sonde, listes de photos) |

@@ -219,6 +219,43 @@ func _fleurs() -> void:
 		objets["fleur_braise_%d" % (found + 1)] = w + Vector3.UP * 0.3
 		flora_avoid.append([Vector2(w.x, w.z), 1.5])
 		found += 1
+	# V248 : le grand check-up l'a trouvé (tests/series/40_tresors) : depuis que le relief du volcan a changé,
+	# la première pente (à 70°) est partout trop raide ; la boucle ci-dessus y restait jusqu'au bout, AUCUNE
+	# fleur n'était posée, et la quête des Jardins de Cendre ne pouvait pas se finir. Celles qui manquent sont
+	# cherchées plus largement (tout le tour du volcan, mêmes règles : on peut y marcher, loin de la lave),
+	# à plus de quinze mètres les unes des autres. (Un tirage à part : rien d'autre ne bouge sur l'île.)
+	var rng2 := RandomNumberGenerator.new()
+	rng2.seed = 7077
+	var essais: int = 0
+	while found < 5 and essais < 4000:
+		essais += 1
+		var a2: float = deg_to_rad(float(angles[found]) + rng2.randf_range(-1.0, 1.0) * minf(180.0, 20.0 + essais * 0.25))
+		var d2: float = rng2.randf_range(78.0, 104.0)
+		var l2: Vector2 = R.VOLCANO + Vector2(cos(a2), sin(a2)) * d2
+		var w2: Vector3 = R.W(l2.x, l2.y)
+		w2.y = ile.height(w2.x, w2.z)
+		if w2.y < 6.0 or w2.y > 52.0 or ile.lava_at(w2.x, w2.z) > -1e9:
+			continue
+		var fd2: Vector2 = R.flow_dist(l2.x, l2.y)
+		if fd2.x < fd2.y + 6.0:
+			continue
+		var e2: float = 1.5
+		var sx2: float = absf(ile.height(w2.x + e2, w2.z) - ile.height(w2.x - e2, w2.z)) / (2.0 * e2)
+		var sz2: float = absf(ile.height(w2.x, w2.z + e2) - ile.height(w2.x, w2.z - e2)) / (2.0 * e2)
+		if maxf(sx2, sz2) > 0.62:
+			continue
+		var trop_pres: bool = false
+		for k2 in range(found):
+			var autre: Vector3 = objets["fleur_braise_%d" % (k2 + 1)]
+			if Vector2(autre.x - w2.x, autre.z - w2.z).length() < 15.0:
+				trop_pres = true
+		if trop_pres:
+			continue
+		objets["fleur_braise_%d" % (found + 1)] = w2 + Vector3.UP * 0.3
+		flora_avoid.append([Vector2(w2.x, w2.z), 1.5])
+		found += 1
+	if found < 5:
+		push_warning("ILE_MANGA_V248: seulement %d fleurs de braise sur 5 ont trouvé leur place" % found)
 
 
 # =================================================================== les panneaux de danger

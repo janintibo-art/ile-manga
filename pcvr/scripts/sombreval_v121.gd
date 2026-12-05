@@ -120,6 +120,7 @@ var _eclair: DirectionalLight3D
 var _eclair_seq: Array = []
 var _tonnerre_t: float = -1.0
 var _brume: CPUParticles3D
+var _place_v248: bool = false            # V248 : les chauves-souris ont pris place une première fois
 var _bats: Array = []                     # [Node3D, rayon, vitesse, phase, hauteur]
 var _wing_l: Array = []
 var _castle_lights: Array = []            # [OmniLight3D, énergie]
@@ -1289,6 +1290,11 @@ func _traces() -> void:
 	if mi != null:
 		for s in range(mi.mesh.get_surface_count()):
 			mi.set_surface_override_material(s, _traces_mat)
+		# V248 : la portée se compte depuis le MILIEU du lot, et ce lot-ci couvre toute la ville (550 m) : avec
+		# 120 m, les traces des maisons du bord n'étaient jamais dessinées, même le nez dessus (trouvé par le
+		# grand contrôle des règles). On les voit maintenant à 120 m de n'importe laquelle.
+		var boite: AABB = mi.get_aabb()
+		mi.visibility_range_end = Vector2(boite.size.x, boite.size.z).length() * 0.5 + 120.0
 
 
 ## Les cinq pages du journal du docteur Vasseur (une feuille qui luit à peine)
@@ -1625,7 +1631,14 @@ func _process(delta: float) -> void:
 	if d > 900.0:
 		if _brume.emitting:
 			_brume.emitting = false
+		# V248 : les chauves-souris prennent place autour du donjon une première fois, où que soit le joueur.
+		# (Avant, elles restaient au point zéro du monde — sous le sol du village de départ, dessinées pour
+		# rien — tant qu'on n'était pas venu à Sombreval.)
+		if not _place_v248:
+			_place_v248 = true
+			_bats_tick(delta)
 		return
+	_place_v248 = true
 	_bats_tick(delta)
 	_orage_tick(delta, d < 480.0)
 	# V124 : dans le château (loin sous la ville) : ni brume, ni hordes, ni morts-vivants dans le dos

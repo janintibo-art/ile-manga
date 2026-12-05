@@ -324,3 +324,51 @@ func _maison247(P247: Node3D) -> void:
 	P247.aube()
 	_ok(not P247.liste.has(emp247), "à l'aube, il retourne chez lui")
 	_ranger()
+	await _mobiles248(P247)
+
+
+## V248 : dans un meuble mobile, les objets restent des morceaux du meuble (ils bougent avec lui). En V247, la
+## pile de livres et la plante de la pièce en apesanteur d'Astralys étaient restées par terre pendant que
+## leur « meuble » flottait à vide ; les plantes qui poussent quand on chante ne poussaient plus.
+func _mobiles248(P248: Node3D) -> void:
+	var M248: Node3D = maisons_v81
+	place_player_v35(Vector3(0.0, _height_at(0.0, 0.0) + 0.3, 0.0), Vector3.FORWARD)
+	await _att(0.4)
+	testeur_v78._visit("apesanteur")
+	await _att(0.5)
+	for k248 in range(80):
+		if not M248.busy:
+			break
+		await _att(0.1)
+	if not _ok(M248.inside and str(M248.scenario) == "apesanteur", "la pièce en apesanteur d'Astralys (%s)" % str(M248.scenario)):
+		_ranger()
+		return
+	# (les meubles mobiles : des Node3D tout simples, enfants de la pièce, que l'histoire a soulevés ; le
+	# moteur renomme ceux qui portent le même nom)
+	var mobiles248: Array = []
+	for c248 in M248.room.get_children():
+		if c248.get_class() == "Node3D" and (str(c248.name).begins_with("Mobile") or str(c248.name).begins_with("@Node3D@")) and (c248 as Node3D).position.y > 0.2:
+			mobiles248.append(c248)
+	var vides248: int = 0
+	var en_l_air248: int = 0
+	for m248 in mobiles248:
+		var formes248: Array = (m248 as Node).find_children("*", "MeshInstance3D", true, false)
+		if formes248.is_empty():
+			vides248 += 1
+		if (m248 as Node3D).position.y > 0.2:
+			en_l_air248 += 1
+	_ok(mobiles248.size() >= 7 and vides248 == 0, "les sept meubles qui flottent portent bien leur forme (la table, les chaises, le fauteuil, la pile de livres, la plante, le lit) : %d meubles, %d vides" % [mobiles248.size(), vides248])
+	_ok(en_l_air248 >= 7, "ils flottent (%d en l'air)" % en_l_air248)
+	var par_terre248: int = 0
+	for o248 in P248.de_lieu(str(M248.cur["id"])):
+		var s248: String = str((o248 as Dictionary)["sorte"])
+		var y248: float = ((o248 as Dictionary)["noeud"] as Node3D).global_position.y - M248.STAGE.y
+		if s248 in ["livre", "pot_fleurs"] and y248 < 0.12:
+			par_terre248 += 1
+	_ok(par_terre248 == 0, "ni livre ni plante restés par terre sous les meubles qui flottent (%d)" % par_terre248)
+	# et la règle elle-même : ce qu'on bâtit dans un meuble mobile ne devient pas un objet à prendre
+	var avant248: int = M248.R.prises.size()
+	var essai248: Node3D = M248.R.movable(func() -> void: M248.R.pile(0.0, 1.0, "livres", 4))
+	_ok(M248.R.prises.size() == avant248 and not essai248.find_children("*", "MeshInstance3D", true, false).is_empty(), "une pile de livres bâtie dans un meuble mobile reste dans le meuble")
+	essai248.queue_free()
+	_ranger()

@@ -92,6 +92,11 @@ func _serie() -> void:
 	pa.confort = true
 	vr_body.global_position = c["dehors"] + Vector3.UP * 0.3
 	vr_body.velocity = Vector3(0, -5.0, 0)
+	# V248 : le corps peut se croire encore « au sol » depuis une autre série (35_vr le pose sur une dalle, et
+	# 36_parachute échouait toujours en groupe, depuis la V240). En jeu, il est déplacé à chaque image et le
+	# sait ; ici, un pas dans le vide le lui apprend.
+	vr_body.move_and_slide()
+	vr_body.velocity = Vector3(0, -5.0, 0)
 	xr_camera.position = Vector3(0, 1.6, 0)
 	var vu_vr := false
 	var vu_voile_vr := false

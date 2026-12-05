@@ -385,6 +385,10 @@ func _show_view(which: String) -> void:
 		var occ: Variant = get_parent().get("occlusion_v232") if get_parent() != null else null
 		if occ != null:
 			options.append(str(occ.libelle()))
+		# V248 : les lampes à l'air libre s'effacent-elles de loin ? (allumées / éteintes, pour comparer)
+		var por: Variant = get_parent().get("portee_v192") if get_parent() != null else null
+		if por != null and por.has_method("libelle_lampes"):
+			options.append(str(por.libelle_lampes()))
 		options.append_array(["Graphismes : PC/VR automatiques", "Retour"])
 	elif view == "set_vr":
 		# V199 : la vue dans la peau du héros ou de dehors, la rotation ; V205 : debout ou assis ;
@@ -568,6 +572,14 @@ func _activate(index: int) -> void:
 			var keep4: int = index
 			_show_view(view)
 			selection = keep4
+			_redraw()
+		elif action.begins_with("Lampes lointaines : "):
+			var por2: Variant = get_parent().get("portee_v192") if get_parent() != null else null
+			if por2 != null:
+				por2.basculer_lampes()
+			var keep248: int = index
+			_show_view(view)
+			selection = keep248
 			_redraw()
 		elif action.begins_with("Relief qui cache : "):
 			var occ2: Variant = get_parent().get("occlusion_v232") if get_parent() != null else null

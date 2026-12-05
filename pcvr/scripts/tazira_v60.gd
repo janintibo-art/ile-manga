@@ -57,6 +57,7 @@ var _fete_lights: Array = []
 var _fires: Array = []                 # [OmniLight3D, MeshInstance3D]
 var _smoke: Array = []                 # particules des grills
 var _gulls: Array = []
+var _place_v248: bool = false            # V248 : la flotte et les bêtes ont été placées une première fois
 var _cats: Array = []
 var _music: AudioStreamPlayer3D
 var fete_on: bool = false
@@ -1498,7 +1499,11 @@ func _process(delta: float) -> void:
 	var p: Vector3 = main._player_pos_v27()
 	var near: bool = Vector2(p.x - R.ORIGIN.x, p.z - R.ORIGIN.z).length() < 420.0
 	var h: float = hour()
-	if near:
+	# V248 : une première fois où que soit le joueur. (Avant, les six barques de pêche et les mouettes
+	# restaient au point zéro du monde — sous le sol du village de départ, dessinées pour rien — tant qu'on
+	# n'était pas venu à Tazira.)
+	if near or not _place_v248:
+		_place_v248 = true
 		_update_moored(_clock)
 		for f in _fleet:
 			var pose: Array = _fleet_pose(f, h)

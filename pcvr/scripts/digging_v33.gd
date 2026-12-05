@@ -8,6 +8,10 @@ extends Node3D
 
 signal found(item_id: String, n: int)
 
+## Les sols où la pelle creuse : l'île du village, la jungle, Port-Azur. V248 : et l'Île Al Dente — la quête du
+## Plat de la Grande Réconciliation y fait déterrer la Râpe d'Or ; la pelle refusait ce sol (« Impossible de
+## creuser ici »), et la quête ne pouvait pas se finir. (Trouvé par le grand check-up : tests/series/40_tresors.)
+const SOLS := ["Sol_collision_v11", "Sol_jungle_v29", "Sol_azur_v56", "Sol_al_dente_v97"]
 const CELL: float = 1.5
 const WATER: float = -0.42
 const MAX_HOLES: int = 400
@@ -73,8 +77,7 @@ func ground_at(p: Vector3) -> Dictionary:
 	var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.2, p + Vector3.DOWN * 2.5, 1))
 	if hit.is_empty() or hit.normal.y < 0.75:
 		return {}
-	var n: String = str(hit.collider.name)
-	if n != "Sol_collision_v11" and n != "Sol_jungle_v29" and n != "Sol_azur_v56":
+	if not (str(hit.collider.name) in SOLS):
 		return {}
 	if hit.position.y < WATER + 0.12:
 		return {}

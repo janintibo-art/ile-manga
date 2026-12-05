@@ -308,6 +308,22 @@ func ouvrir_piece(R, lieu: String) -> void:
 		_appliquer(o, R.xf0)
 
 
+## V248 : une pièce de plus dans la même maison (la cave sous le tapis, la pièce secrète derrière la
+## bibliothèque) : ses objets se prennent aussi. Ils sont notés avec ceux de la maison (leur clé commence par
+## le préfixe), par rapport à la même origine.
+func ajouter_piece(P, prefixe: String) -> void:
+	if piece_lieu == "" or piece_R == null or P == null or not (P.get("prises") is Array):
+		return
+	var prises: Array = P.get("prises")
+	for i in range(prises.size()):
+		var e: Dictionary = prises[i]
+		var n: Variant = e.get("noeud")
+		if not (n is Node3D) or not is_instance_valid(n):
+			continue
+		var o: Dictionary = _nouvel(piece_lieu, prefixe + str(i), str(e["sorte"]), n, float(e["r"]), float(e["h"]))
+		_appliquer(o, piece_R.xf0)
+
+
 ## On quitte la maison (maisons_v81._teardown) : ses objets partent avec elle. Celui qu'on tient sort
 ## avec nous (il reviendra à l'aube).
 func fermer_piece() -> void:
@@ -891,6 +907,10 @@ func _suivre() -> void:
 			var q0: Vector3 = (o["noeud"] as Node3D).global_position
 			if _note_regard(npc.global_position, p, regard) < _note_regard(q0, p, regard):
 				o = {}
+	# V248 : le plus proche gagne. Un objet à ramasser pour le sac, ou la porte d'une maison du village, plus
+	# près que l'objet à prendre : E est pour lui (avant, « prendre » passait toujours devant)
+	if not o.is_empty() and autre_plus_pres(p, (o["noeud"] as Node3D).global_position):
+		o = {}
 	courant = o
 	if o.is_empty():
 		_ia["pos"] = Vector3(0, -9999, 0)
@@ -902,6 +922,24 @@ func _suivre() -> void:
 	_ia["radius"] = Vector2(q.x - p.x, q.z - p.z).length() + 0.35
 	_ia["text"] = "E : prendre %s" % nom(o)
 	_ia["vr"] = "Poignée ou gâchette : prendre %s" % nom(o)
+
+
+## V248 : y a-t-il, plus près que « q », autre chose que E servirait : un objet à ramasser (le sac), la porte
+## d'une maison du village ? (Les coffres, les portes des autres maisons, les leviers… sont déjà départagés :
+## ils sont dans la même liste que notre invite, et c'est le plus proche qui est proposé.)
+func autre_plus_pres(p: Vector3, q: Vector3) -> bool:
+	var d: float = Vector2(q.x - p.x, q.z - p.z).length()
+	var sac: Node = _sac()
+	if sac != null and sac.has_method("nearest_pickup"):
+		var pk: int = int(sac.nearest_pickup(p))
+		if pk >= 0 and float(sac.pickup_distance(pk, p)) < d:
+			return true
+	var portes: Variant = main.get("houses_v27")
+	# (« nearest » et pas « prompt » : prompt règle aussi les étiquettes du casque)
+	if portes is Object and (portes as Object).has_method("nearest") and main.has_method("_door_distance_v28"):
+		if int(portes.nearest(p)) >= 0 and float(main._door_distance_v28()) < d:
+			return true
+	return false
 
 
 ## À quel point « q » est ce qu'on vise d'ici : sa distance, plus un malus s'il n'est pas devant soi
@@ -1317,15 +1355,32 @@ func _eclats(p: Vector3, c: Color, taille: float) -> void:
 # =================================================================== les habitants
 
 ## Les habitants de la maison où l'on est (ceux qui sont là)
-func _gens_piece() -> Array:
+## Les gens de la maison. V248 : avec « p », seulement ceux qui sont dans la même pièce que ce point (la
+## famille, en haut, ne voit pas ce qu'on fait dans la cave ou dans la pièce secrète)
+func _gens_piece(p: Vector3 = Vector3.INF) -> Array:
 	var out: Array = []
 	var M: Node = _maisons()
 	if M == null or M.get("people") == null:
 		return out
 	for f in M.people:
 		if is_instance_valid(f) and f.get("npc") != null and is_instance_valid(f.npc):
+			if p != Vector3.INF and piece_de((f.npc as Node3D).global_position) != piece_de(p):
+				continue
 			out.append(f.npc)
 	return out
+
+
+## Dans quelle pièce de la maison est ce point : 0 la pièce, 1 la cave (dessous), 2 la pièce secrète (à côté)
+func piece_de(p: Vector3) -> int:
+	var M: Node = _maisons()
+	if M == null:
+		return 0
+	var l: Vector3 = p - (M.STAGE as Vector3)
+	if l.y < float(M.CAVE_DY) * 0.5:
+		return 1
+	if l.x > float(M.SECRET_DX) * 0.6:
+		return 2
+	return 0
 
 
 ## Les habitants de dehors à moins de « rayon » de p
@@ -1367,7 +1422,7 @@ func _plus_proche(gens: Array, p: Vector3) -> Node:
 func _reagir_casse(o: Dictionary, p: Vector3) -> void:
 	var M: Node = _maisons()
 	if piece_lieu != "" and M != null and M.get("inside") == true:
-		var gens: Array = _gens_piece()
+		var gens: Array = _gens_piece(p)
 		if gens.is_empty():
 			return
 		_bulle(_plus_proche(gens, p), DIT_CASSE)
@@ -1393,7 +1448,7 @@ func _frole(o: Dictionary, p: Vector3) -> void:
 	if (o["v"] as Vector3).length() < 2.5:
 		return
 	if not o.has("temoins"):
-		o["temoins"] = _gens_piece() if piece_lieu != "" else _gens_pres(p, 25.0)
+		o["temoins"] = _gens_piece(p) if piece_lieu != "" else _gens_pres(p, 25.0)
 	var deja: Dictionary = o.get("frole", {})
 	for npc in o["temoins"]:
 		if not is_instance_valid(npc) or deja.has(npc.get_instance_id()):

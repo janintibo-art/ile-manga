@@ -106,17 +106,27 @@ func _serie() -> void:
 		choisis.append(d)
 	var sauts: Array = []
 	var dedans: Array = []
+	var memoire248: float = Performance.get_monitor(Performance.MEMORY_STATIC)
 	for d in choisis:
 		var pp: Array = d[2]
 		var A: Vector3 = pp[0]
 		place_player_v35(A + Vector3.UP * 0.3, (pp[1] as Vector3) - A)
 		await _att(1.3)
 		var res: Array = await _ch_parcourir(pp, float(d[4]))
+		# V248 : les triangles de ce détour sont rendus tout de suite. Gardés jusqu'à la fin, ils s'ajoutaient
+		# à tout ce que les séries d'avant avaient bâti : en groupe, le système arrêtait le jeu faute de mémoire
+		# vers le quarante-sixième détour (la rue de Néopolis : 250 000 triangles), et la série « ne se
+		# terminait pas ».
+		for sb248 in _ch_faits.values():
+			if is_instance_valid(sb248):
+				(sb248 as Node).queue_free()
+		_ch_faits.clear()
 		if float(res[0]) > 0.6:
 			sauts.append("%s—%s (%.1f m)" % [d[0], d[1], res[0]])
 		# (l'audit garde l'axe du corps à 10 cm du décor ; ici, d'autres pas de 25 cm : 5 cm de tolérance)
 		if float(res[1]) < 0.05:
 			dedans.append("%s—%s (%.2f m, %s)" % [d[0], d[1], res[1], res[2]])
+	print("NOTE la mémoire du jeu : %.0f Mo avant les détours, %.0f Mo après" % [memoire248 / 1048576.0, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
 	_ok(sauts.is_empty(), "le long de %d détours (dans %d villes), le sol ne saute pas%s" % [choisis.size(), villes_vues.size(), "" if sauts.is_empty() else " : " + ", ".join(PackedStringArray(sauts.slice(0, 5)))])
 	_ok(dedans.is_empty(), "le long de ces détours, le corps reste hors du décor (l'axe à plus de 5 cm)%s" % ["" if dedans.is_empty() else " : " + ", ".join(PackedStringArray(dedans.slice(0, 5)))])
 	# 4) un habitant qui va de a à b passe par le détour

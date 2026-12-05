@@ -66,10 +66,19 @@ Relevés bruts : `mesures_relief_v234.csv`.
 6. Ray tracing : coûte des images, n'en donne pas ; écarté.
 
 ## Ce que font déjà les scripts
-- `portee_v192.gd` : la distance d'affichage selon la taille de l'objet (et des nappes depuis V228).
+(Les règles, leurs gardiens et leur contrôle : `regles_fluidite.md`. Le grand check-up de la V248 a compté ce
+qui leur échappait — 924 lampes sans limite de distance (325 enfermées, corrigées ; 599 à l'air libre : le
+réglage « Lampes lointaines », au choix de l'auteur), 454 jeux de particules sans portée, Forgefer dessiné
+du dehors, 115 objets oubliés sous le village — et l'a corrigé ; ce sont des comptes faits sans carte
+graphique : le gain en temps d'image reste à mesurer au casque, surtout la nuit et sur l'île des nains.
+À surveiller au casque : l'Île des Trois Soleils, où le relief qui cache est maintenant troué au-dessus des
+deux donjons (375 carrés de moins sur 21 777, une fois l'île visitée).)
+- `portee_v192.gd` : la distance d'affichage selon la taille de l'objet (et des nappes depuis V228) ; V248 :
+  le fondu des lampes enfermées et le réglage des lampes à l'air libre, la portée des particules, les objets
+  sans forme (revus à 3 s, 15 s, 60 s, puis une fois par minute), les grands corps.
 - `vr_fluidite_v199.gd` : les trois modes (détail maximum, optimisée, priorité fluidité), les
   modèles « casque » plus légers de `res://allege/`.
 - `allege_loin_v211.gd` : les modèles simplifiés de loin, fabriqués après le chargement.
 - `cache_v215.gd` : ce que cachent les Racines et le dessus des îles flottantes.
 - `veille_v218.gd` : la mise en veille de ce qui est loin.
-- `occlusion_v232.gd` : le relief qui cache.
+- `occlusion_v232.gd` : le relief qui cache ; V248 : troué aussi par ce qui arrive sous terre après sa pose.

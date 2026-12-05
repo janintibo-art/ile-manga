@@ -578,6 +578,9 @@ func _build_butterflies() -> void:
 		if k >= 6:
 			center = G + Vector3(rng.randf_range(-16, 16), 0, rng.randf_range(-16, 16))
 		center.y = e.ile.height(center.x, center.z)
+		# V248 : chez lui dès sa création. (Avant, il restait au point zéro du monde — sous le sol du village
+		# de départ, dessiné pour rien — tant qu'on n'était pas venu une première fois au Bois-Doré.)
+		b.global_position = center + Vector3(0.0, 0.7, 0.0)
 		_butterflies.append({"node": b, "wings": wings, "c": center, "ph": rng.randf() * TAU,
 			"fx": rng.randf_range(0.25, 0.45), "fz": rng.randf_range(0.2, 0.4), "r": rng.randf_range(1.2, 2.8)})
 

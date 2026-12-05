@@ -39,6 +39,12 @@ var racines_centre := Vector3.INF
 var iles: Array = []                    # {nom, c (Vector2), y0, r0, yd, rd, objets: [], calques: {id: calque}, i}
 var caches: int = 0                     # combien d'objets des îles ne sont pas dessinés en ce moment
 var _racines_calques: Dictionary = {}   # objet (id) -> son calque de rendu
+# V248 (le grand check-up) : les autres lieux fermés sous terre suivent la règle du Royaume des Racines.
+# Forgefer, la cité des nains, est à 70 m sous la mer : on y entre par la Grande Porte (on y est transporté),
+# on ne la voit jamais du dehors. Pourtant ses 857 objets étaient préparés et envoyés à la carte graphique
+# dès qu'on se promenait sur l'île des nains — et 141 d'entre eux depuis le village de départ.
+const SOUTERRAINS := [["nains_v46", "forgefer", "s"]]   # [le morceau du jeu, le lieu, son milieu]
+var souterrains: Array = []             # {nom, centre, objets: [], calques: {objet (id): calque}, vus}
 var _regard := Vector3.INF
 var _tour: int = 0
 var _file: Array = []                   # le recensement en cours : les objets pas encore rangés
@@ -97,6 +103,20 @@ func recenser() -> void:
 			var b: AABB = _boite(g)
 			if b.size.length() > 0.01 and b.end.y < RACINES_SOUS:
 				racines.append(g)
+	souterrains.clear()
+	for d0 in SOUTERRAINS:
+		var m0: Node = main.get(d0[0])
+		var lieu: Variant = m0.get(d0[1]) if m0 != null else null
+		if not (lieu is Node3D):
+			continue
+		var milieu: Variant = (lieu as Node3D).get(d0[2])
+		var centre: Vector3 = (milieu as Node3D).global_position if milieu is Node3D else (lieu as Node3D).global_position
+		var objets0: Array = []
+		for g0 in (lieu as Node).find_children("*", "GeometryInstance3D", true, false):
+			var b0: AABB = _boite(g0)
+			if b0.size.length() > 0.01 and b0.end.y < RACINES_SOUS:
+				objets0.append(g0)
+		souterrains.append({"nom": str(d0[1]), "centre": centre, "objets": objets0, "calques": {}, "vus": true})
 	for d in [["ciel_v54", "ile"], ["astralys_v76", "ile"], ["perchee_v146", "ile"], ["hautefond_v112", "nuees_ile"], ["feerie_v58", "ile"]]:
 		var m: Node = main.get(d[0])
 		if m == null or m.get(d[1]) == null:
@@ -150,6 +170,8 @@ func _fin_recensement() -> void:
 	for il2 in iles:
 		n += (il2["objets"] as Array).size()
 	print("ILE_MANGA_V215: ce qu'on ne peut pas voir n'est pas dessiné : %d objets du Royaume des Racines, %d objets sur %d îles aériennes" % [racines.size(), n, iles.size()])
+	for st in souterrains:
+		print("ILE_MANGA_V248: et %d objets sous terre (%s)" % [(st["objets"] as Array).size(), str(st["nom"])])
 
 
 func _cacher(g, calques: Dictionary) -> bool:
@@ -220,6 +242,9 @@ func tout_montrer() -> void:
 		_montrer_ile(il)
 	_montrer_tout(_racines_calques)
 	racines_vues = true
+	for st in souterrains:
+		_montrer_tout(st["calques"])
+		st["vus"] = true
 	_regard = Vector3.INF
 
 
@@ -235,6 +260,17 @@ func controler(e: Vector3, n: int) -> void:
 		else:
 			for g in racines:
 				_cacher(g, _racines_calques)
+	# V248 : les autres lieux fermés sous terre (Forgefer) : dessinés seulement si l'on est sous terre, près d'eux
+	for st in souterrains:
+		var c0: Vector3 = st["centre"]
+		var voir: bool = e.y <= RACINES_SOUS and Vector2(e.x - c0.x, e.z - c0.z).length() < RACINES_PRES
+		if voir != bool(st["vus"]):
+			st["vus"] = voir
+			if voir:
+				_montrer_tout(st["calques"])
+			else:
+				for g0 in st["objets"]:
+					_cacher(g0, st["calques"])
 	if _regard != Vector3.INF and e.distance_to(_regard) > SAUT:
 		for il0 in iles:
 			_montrer_ile(il0)

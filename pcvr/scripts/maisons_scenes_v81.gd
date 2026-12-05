@@ -900,6 +900,7 @@ static func _trappe(M, x: float, z: float, contenu: String) -> void:
 	_cave_contenu(M, C, contenu)
 	C.echelle(0.0, 2.1, 180, 2.6)
 	C.commit()
+	M.annexes.append([C, "cave:"])
 	var up: Vector3 = C.P(0.0, 0.05, 1.5)
 	M.act(C.P(0.0, 0, 1.9), "E : remonter l'échelle", func(): M.go(tp + Vector3(0.9, 0.05, 0.6), Vector3(0, 0, -1)), 1.3)
 	M.act(tp, "E : soulever le tapis", func() -> void:
@@ -938,7 +939,10 @@ static func _cave_contenu(M, C, contenu: String) -> void:
 				C.etagere(-1.0 + i * 1.3, -2.25, 0, 1.2, 1.9, false, 5)
 				for row in range(5):
 					for k in range(5):
-						C.kit.cyl(C.L(-1.45 + i * 1.3 + k * 0.22, 0.1 + row * 0.36, -2.25), 0.06, 0.06, 0.13, ["confiture", "pomme", "fromage", "soupe"][(row + k + i) % 4], 10)
+						# V248 : les pots de confiture de Mamie se prennent (« Prends-en un, va. »)
+						var pot_xf: Transform3D = C.L(-1.45 + i * 1.3 + k * 0.22, 0.1 + row * 0.36, -2.25)
+						var pot_m: String = ["confiture", "pomme", "fromage", "soupe"][(row + k + i) % 4]
+						C.prise("bocal", pot_xf, 0.06, 0.13, func() -> void: C.kit.cyl(pot_xf, 0.06, 0.06, 0.13, pot_m, 10))
 			M.ctx["cave_txt"] = "Une cave pleine de pots de confiture. Des centaines. Il y a même une confiture de… cornichons ?"
 			_mot_c(M, C, 1.2, 0.5, "Une étiquette sur l'étagère : « Réserve de Mamie. 412 pots. Je les ai comptés. Prends-en un, va. »")
 			M.chest(2.0, 0.6, -90, [["miel", 1], ["jus_pomme", 1], ["piece", 5 + r.randi() % 8]], "coffre_cave", "E : ouvrir le coffre", C)
@@ -1031,6 +1035,7 @@ static func _b_biblio(M) -> void:
 	var quoi: String = str(_pick(M, ["canards", "chat", "trone", "plans", "tresor"]))
 	_secret_contenu(M, S, quoi)
 	S.commit()
+	M.annexes.append([S, "secret:"])
 	M.act(S.P(0, 0, 1.6), "E : repasser par la bibliothèque", func(): M.go(R.P(secret_x, 0.05, -hd + 1.0), Vector3(0, 0, 1)), 1.3)
 	var book: Vector3 = R.P(secret_x, 0, -hd + 0.9)
 	M.act(book, "E : tirer le livre rouge", func() -> void:

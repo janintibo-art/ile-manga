@@ -19,6 +19,15 @@ extends Node
 ##
 ## Il se construit après le début de la partie, par petits morceaux (2 ms par image) ; il est posé d'un seul
 ## coup à la fin. Paramètres > « Relief qui cache » : oui / non, pour comparer.
+##
+## V248 (le grand check-up) : ce qui arrive sous terre APRÈS la pose le troue aussi. Avant, le cache ne
+## connaissait que ce qui existait pendant sa construction : un donjon bâti à la première visite (le donjon
+## maya de l'Île des Trois Soleils), une cave, une galerie qu'on ajouterait plus tard restaient sous un cache
+## plein. Sans conséquence tant que ces lieux sont clos et profonds (on y est transporté : le cache est alors
+## au-dessus de tout) ; mais un lieu creusé près de la surface, qu'on regarde par son entrée, aurait vu ses
+## objets disparaître. Chaque maillage qui arrive est regardé deux fois (0,6 s puis 20 s plus tard : il a pris
+## sa place) ; s'il est sous terre, les carrés du cache au-dessus de lui sont retirés. Le cache ne peut que
+## rétrécir : rien de ce qui se voyait ne peut disparaître à cause de cela.
 
 const LOURD_V240 := preload("res://scripts/lourd_v240.gd")
 const REGLAGES := "user://reglages_son.cfg"
@@ -50,6 +59,20 @@ var _i: int = 0
 var _carres: Array = []                 # [x, z, y00, y10, y01, y11] : les carrés du cache
 var _objets: Array = []
 var _trous: Array = []                  # Rect2 (x, z) à retirer du cache
+# V248 : les trous d'après la pose
+const TARD_MS := [600, 20000]           # un maillage arrivé après la pose est regardé 0,6 s puis 20 s plus tard
+const TARD_US := 300                    # par image, en millionièmes de seconde
+const TARD_POSE_MS := 500               # le cache retaillé est reposé une demi-seconde après le dernier trou
+var trous_tard: int = 0                 # objets arrivés après la pose qui ont troué le cache
+var trous_tard_qui: Array = []          # les quarante premiers (chemin, place, carrés retirés) : pour le contrôle
+var carres_retires: int = 0             # carrés du cache retirés après la pose
+var _sommets := PackedVector3Array()    # les quatre coins de chaque carré posé
+var _indices := PackedInt32Array()
+var _ou: Dictionary = {}                # (x / MAILLE, z / MAILLE) -> le rang du carré encore en place
+var _tard: Array = [[], []]             # une file par regard : [maillage, heure (ms)]
+var _tard_i: Array = [0, 0]
+var _sale: bool = false                 # le cache a été retaillé : à reposer
+var _sale_heure: int = 0
 
 
 func setup(main_node: Node) -> void:
@@ -98,7 +121,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _physics_process_corps_v240(delta: float) -> void:
-	if pret or main == null or _etape < 0:
+	if pret:
+		_trous_tardifs()
+		return
+	if main == null or _etape < 0:
 		return
 	if _etape == 0:
 		if not bool(main.get("game_started")):
@@ -203,6 +229,9 @@ func _tailler(t0: int) -> void:
 	_etape = 3
 	_i = 0
 	_objets = main.find_children("*", "MeshInstance3D", true, false)
+	# V248 : à partir d'ici, ce qui arrive est noté, et regardé une fois le cache posé
+	if not get_tree().node_added.is_connected(_arrive):
+		get_tree().node_added.connect(_arrive)
 
 
 ## 3. Ce qui est sous terre (une galerie, une cave) ou s'y enfonce (un puits, une faille) troue le cache.
@@ -261,6 +290,8 @@ func _poser() -> void:
 		if troue:
 			continue
 		var base: int = sommets.size()
+		@warning_ignore("integer_division")
+		_ou[Vector2i(int(round(x / MAILLE)), int(round(z / MAILLE)))] = base / 4
 		sommets.append(Vector3(x, float(q[2]), z))
 		sommets.append(Vector3(x + MAILLE, float(q[3]), z))
 		sommets.append(Vector3(x, float(q[4]), z + MAILLE))
@@ -270,6 +301,8 @@ func _poser() -> void:
 	_trous.clear()
 	_dalles.clear()
 	triangles = indices.size() / 3
+	_sommets = sommets
+	_indices = indices
 	if triangles > 0:
 		var forme := ArrayOccluder3D.new()
 		forme.set_arrays(sommets, indices)
@@ -282,3 +315,121 @@ func _poser() -> void:
 	appliquer()
 	print("ILE_MANGA_V232: le relief qui cache : %d dalles de terre, %d triangles, %d points où le sol n'est pas plein, %d objets sous terre, en %d ms (%s)" % [
 		dalles_terre, triangles, trous_sol, trous_objets, int(ms_total), "en service" if actif else "éteint dans les Paramètres"])
+
+
+# =================================================================== V248 : les trous d'après la pose
+
+func _arrive(n: Node) -> void:
+	if n is MeshInstance3D:
+		(_tard[0] as Array).append([n, Time.get_ticks_msec() + int(TARD_MS[0])])
+
+
+## Un morceau de personnage (porté par un squelette, accroché à un os) : un habitant rentré chez lui est
+## rangé sous terre, ce n'est pas un décor
+func _personnage(mi: Node) -> bool:
+	var n: Node = mi
+	for _k in range(10):
+		n = n.get_parent()
+		if n == null or n == main:
+			return false
+		if n is Skeleton3D or n is BoneAttachment3D or str(n.name).begins_with("PNJ_"):
+			return true
+	return false
+
+
+func _trous_tardifs() -> void:
+	if not _sale and (_tard[0] as Array).is_empty() and (_tard[1] as Array).is_empty():
+		return
+	var maintenant: int = Time.get_ticks_msec()
+	var t0: int = Time.get_ticks_usec()
+	# (sur Ysmara, le relief de notre monde n'est pas lisible : on regardera au retour)
+	var pl: Variant = main.get("planete_v222") if main != null else null
+	var chez_nous: bool = main != null and (pl == null or bool(pl.sur_terre()))
+	for f in _tard.size():
+		var file: Array = _tard[f]
+		if file.is_empty():
+			continue
+		var i: int = int(_tard_i[f])
+		while i < file.size() and int((file[i] as Array)[1]) <= maintenant:
+			var g: Variant = (file[i] as Array)[0]
+			i += 1
+			if is_instance_valid(g):
+				if not chez_nous:
+					# (ce qui se bâtit sur Ysmara est hors de notre monde : oublié ; le reste attend le retour)
+					var ou: Vector3 = (g as Node3D).global_position if (g as Node).is_inside_tree() else Vector3.INF
+					if absf(ou.x) <= BORD and absf(ou.z) <= BORD:
+						(_tard[TARD_MS.size() - 1] as Array).append([g, maintenant + int(TARD_MS[TARD_MS.size() - 1])])
+				else:
+					_trouer(g)
+					if f + 1 < TARD_MS.size():
+						(_tard[f + 1] as Array).append([g, maintenant + int(TARD_MS[f + 1])])
+			if Time.get_ticks_usec() - t0 > TARD_US:
+				break
+		if i >= file.size():
+			file.clear()
+			i = 0
+		elif i > 2048:
+			_tard[f] = file.slice(i)
+			i = 0
+		_tard_i[f] = i
+	if _sale and maintenant >= _sale_heure and cache != null:
+		_sale = false
+		(cache.occluder as ArrayOccluder3D).set_arrays(_sommets, _indices)
+		print("ILE_MANGA_V248: le relief qui cache est retaillé : %d objets arrivés sous terre depuis sa pose, %d carrés retirés (il en reste %d triangles)" % [trous_tard, carres_retires, triangles])
+
+
+## Tout ce qui est arrivé a-t-il été regardé une première fois, et le cache reposé ? (pour les essais)
+func a_jour() -> bool:
+	return pret and (_tard[0] as Array).is_empty() and not _sale
+
+
+## Ce maillage est-il sous terre ? Alors les carrés du cache au-dessus de lui (et autour : MARGE_TROU) s'en vont.
+func _trouer(g: Variant) -> void:
+	if not (g as Node).is_inside_tree() or _ou.is_empty():
+		return
+	var mi := g as MeshInstance3D
+	if mi.mesh == null:
+		return
+	var b: AABB = mi.global_transform * mi.get_aabb()
+	var c: Vector3 = b.get_center()
+	if absf(c.x) > BORD or absf(c.z) > BORD or b.size == Vector3.ZERO:
+		return
+	var sol: float = float(main._height_land_v55(c.x, c.z))
+	if sol <= MER:
+		return
+	var large: float = Vector2(b.size.x, b.size.z).length()
+	var dessous: bool = b.end.y < sol - SOUS_TERRE and large < 150.0
+	var plonge: bool = b.position.y < sol - PLONGE and b.end.y >= sol - SOUS_TERRE and large < 40.0
+	if not (dessous or plonge) or _personnage(mi):
+		return
+	var m: float = MARGE_TROU if dessous else MARGE_TROU * 0.6
+	var x0: float = b.position.x - m
+	var x1: float = b.end.x + m
+	var z0: float = b.position.z - m
+	var z1: float = b.end.z + m
+	var retires: int = 0
+	for iz in range(int(floor(z0 / MAILLE)) - 1, int(floor(z1 / MAILLE)) + 1):
+		if float(iz) * MAILLE > z1 or float(iz + 1) * MAILLE < z0:
+			continue
+		for ix in range(int(floor(x0 / MAILLE)) - 1, int(floor(x1 / MAILLE)) + 1):
+			if float(ix) * MAILLE > x1 or float(ix + 1) * MAILLE < x0:
+				continue
+			var cle := Vector2i(ix, iz)
+			if not _ou.has(cle):
+				continue
+			# le carré est réduit à un point : il ne cache plus rien (les rangs des autres ne bougent pas)
+			var q: int = int(_ou[cle]) * 4
+			_ou.erase(cle)
+			var coin: Vector3 = _sommets[q]
+			_sommets[q + 1] = coin
+			_sommets[q + 2] = coin
+			_sommets[q + 3] = coin
+			retires += 1
+	if retires > 0:
+		if trous_tard_qui.size() < 40:
+			trous_tard_qui.append("%s en %s : %d carrés" % [str(mi.get_path()).right(100), str(c.snapped(Vector3.ONE)), retires])
+		trous_tard += 1
+		carres_retires += retires
+		triangles -= 2 * retires
+		_sale = true
+		_sale_heure = Time.get_ticks_msec() + TARD_POSE_MS
