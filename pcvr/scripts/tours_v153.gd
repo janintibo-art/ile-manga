@@ -255,7 +255,8 @@ func _process(delta: float) -> void:
 	# (V218 : ce filet était tendu à chaque image, une demi-seconde sur deux, en parcourant toutes les tours ;
 	# quatre fois par seconde suffisent, et il réagit plus vite qu'avant)
 	_filet_v218 -= delta
-	if inside < 0 and not busy and _grace <= 0.0 and _filet_v218 <= 0.0:
+	# (V250 : dans une boutique de Néopolis, bâtie au pied d'une tour, on n'est pas « coincé dans la tour »)
+	if inside < 0 and not busy and _grace <= 0.0 and _filet_v218 <= 0.0 and not _en_boutique_v250():
 		_filet_v218 = 0.25
 		var p: Vector3 = main._player_pos_v27()
 		var t: Dictionary = tour_at(p)
@@ -269,6 +270,12 @@ func _process(delta: float) -> void:
 				inside = int(tt["id"])
 				_batir_toit()
 				_grace = 1.0
+
+
+## V250 : est-on dans une boutique de Néopolis (maisons_v81, bâtie sur place, au pied d'une tour) ?
+func _en_boutique_v250() -> bool:
+	var mv: Node = main.get("maisons_v81") if main != null else null
+	return mv != null and mv.get("inside") == true
 
 
 ## La tour dont l'emprise contient ce point (au sol), ou {}.
@@ -289,7 +296,7 @@ func _register() -> void:
 	for t in tours:
 		var id: int = int(t["id"])
 		var it := {"id": "tour153_%d" % id, "pos": (t["sortie"] as Vector3), "radius": 2.0, "text": "E : entrer — %s" % str(t.get("enseigne", t["nom"])),
-			"vr": "Gâchette : entrer", "call": enter.bind(id), "when": func() -> bool: return inside < 0 and not busy}
+			"vr": "Gâchette : entrer", "call": enter.bind(id), "when": func() -> bool: return inside < 0 and not busy and not _en_boutique_v250()}
 		d._interactions.append(it)
 		_its_dehors.append(it)
 

@@ -29,7 +29,9 @@ const L173 = preload("res://scripts/lieux_v173.gd")
 const L174 = preload("res://scripts/lieux_v174.gd")
 ## V175 : l'Arcade du Dragon-Pixel (Néopolis), les quatre bus peints (l'Île de Larsen) ; les bus font leur coque
 const L175 = preload("res://scripts/lieux_v175.gd")
-const LIEUX := [L171, L172, L173, L174, L175]
+## V250 : les 887 boutiques de Néopolis (neo/boutiques_v249), bâties sur place, derrière leur vitrine
+const L250 = preload("res://scripts/neo/boutiques_dedans_v250.gd")
+const LIEUX := [L171, L172, L173, L174, L175, L250]
 
 const HISTOIRE := "b170"
 const ALCOOL := ["rhum", "biere", "cidre", "hydromel", "grog", "vin_"]
@@ -175,6 +177,9 @@ static func _lieu(metier: String) -> Variant:
 
 
 static func taille(cur: Dictionary) -> Vector2:
+	# V250 : une boutique de Néopolis a la taille de sa devanture (et la profondeur de sa vitrine)
+	if cur.get("taille250", null) is Vector2:
+		return cur["taille250"]
 	var me: Array = _met(str(cur.get("metier", "")))
 	return me[0] if not me.is_empty() else Vector2(9.0, 7.5)
 
@@ -209,6 +214,8 @@ static func shell(M) -> void:
 	if L == L174 and L174.coque(M):
 		return
 	if L == L175 and L175.coque(M):
+		return
+	if L == L250 and L250.coque(M):
 		return
 	R.rideaux = false
 	R.shell()

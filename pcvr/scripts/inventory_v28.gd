@@ -369,6 +369,46 @@ const ITEMS := {
 		"desc": "Une vieille puce vocale, grosse comme un timbre, avec des pattes dorées et une étiquette jaunie : « SÉRIE Z — VOIX N° 0 ». On n'en fabrique plus depuis trente ans. Cargo l'avait gardée, au cas où."},
 	"nouilles_neo": {"name": "Bol de néo-ramen", "art": "un bol de néo-ramen", "kind": "nourriture", "max": 10, "heal": 5,
 		"desc": "Le bol fumant du robot des nouilles du Marché de Nuit : des nouilles, un bouillon doré, un œuf, des légumes, et un smiley dessiné à la sauce. Rend deux cœurs et demi."},
+	# V250 : ce qu'on achète dans les boutiques de Néopolis
+	"onigiri": {"name": "Onigiri", "art": "un onigiri", "kind": "nourriture", "max": 10, "heal": 3,
+		"desc": "Un triangle de riz enveloppé d'une feuille d'algue qui craque, avec du saumon au milieu. Il s'ouvre en trois coups : un, deux, trois. Rend un cœur et demi."},
+	"bento": {"name": "Bento", "art": "un bento", "kind": "nourriture", "max": 5, "heal": 6,
+		"desc": "Une boîte à compartiments : du riz, du poulet, des légumes, un œuf roulé, une prune salée. Encore meilleur réchauffé. Rend trois cœurs."},
+	"pain_melon": {"name": "Pain au melon", "art": "un pain au melon", "kind": "nourriture", "max": 10, "heal": 3,
+		"desc": "Une brioche ronde sous une croûte sablée quadrillée, comme une écorce de melon. Il n'y a pas de melon dedans. Rend un cœur et demi."},
+	"the_vert": {"name": "Thé vert", "art": "un thé vert", "kind": "nourriture", "max": 10, "heal": 1,
+		"desc": "Une bouteille de thé vert, léger, un peu amer. Ça réveille doucement. Rend un demi-cœur."},
+	"cafe_latte": {"name": "Café latte", "art": "un café latte", "kind": "nourriture", "max": 10, "heal": 2,
+		"desc": "Un café au lait dans un gobelet à emporter, un chat dessiné sur le couvercle. Ça réveille tout à fait. Rend un cœur."},
+	"gateau_matcha": {"name": "Gâteau au thé vert", "art": "une part de gâteau au thé vert", "kind": "nourriture", "max": 10, "heal": 4,
+		"desc": "Une part de gâteau moelleux, verte comme une forêt, saupoudrée de sucre glace. Rend deux cœurs."},
+	"the_perles": {"name": "Thé aux perles", "art": "un thé aux perles", "kind": "nourriture", "max": 10, "heal": 3,
+		"desc": "Un grand gobelet de thé au lait sucré, des perles de tapioca au fond, une grosse paille. Rend un cœur et demi."},
+	"jus_mangue": {"name": "Jus de mangue", "art": "un jus de mangue", "kind": "nourriture", "max": 10, "heal": 3,
+		"desc": "Un jus de mangue pressé minute, une feuille de menthe sur le dessus. Le soleil en bouteille. Rend un cœur et demi."},
+	"gyoza": {"name": "Gyozas", "art": "une barquette de gyozas", "kind": "nourriture", "max": 10, "heal": 4,
+		"desc": "Six raviolis grillés dessous, cuits à la vapeur dessus, et un petit sachet de sauce. Rend deux cœurs."},
+	"plateau_sushi": {"name": "Plateau de sushis", "art": "un plateau de sushis", "kind": "nourriture", "max": 5, "heal": 6,
+		"desc": "Un plateau à emporter : saumon, thon, concombre, omelette sucrée, gingembre rose. Rend trois cœurs."},
+	"sirop_toux": {"name": "Sirop au miel", "art": "un sirop au miel", "kind": "nourriture", "max": 10, "heal": 3,
+		"desc": "Un petit flacon de sirop au miel et au citron, de la pharmacie. Doux, sucré, et ça calme la gorge. Rend un cœur et demi."},
+	"pastilles_miel": {"name": "Pastilles au miel", "art": "des pastilles au miel", "kind": "nourriture", "max": 10, "heal": 2,
+		"desc": "Une petite boîte de pastilles dorées au miel, de la pharmacie. Rend un cœur."},
+	"manga_neo": {"name": "Manga « Les Mondes de Travers »", "art": "un manga", "kind": "curiosite", "sorte": "Curiosité de Néopolis", "max": 5,
+		"desc": "Le tome 1 du manga le plus lu de Néopolis : un voyageur qui va d'île en île. Sur la couverture, il te ressemble un peu.",
+		"effet": "Tu lis quelques pages. Le voyageur du manga arrive dans une ville de néons et entre dans une boutique… Tu refermes le livre, un peu troublé."},
+	"bouquet_neo": {"name": "Bouquet de fleurs", "art": "un bouquet de fleurs", "kind": "curiosite", "sorte": "Curiosité de Néopolis", "max": 3,
+		"desc": "Des pivoines, des tournesols et des marguerites, noués d'un ruban, dans du papier kraft.",
+		"effet": "Tu respires le bouquet. Ça sent le jardin après la pluie. Tu as envie de l'offrir à quelqu'un."},
+	"robot_poche": {"name": "Robot de poche", "art": "un robot de poche", "kind": "curiosite", "sorte": "Curiosité de Néopolis", "max": 3,
+		"desc": "Un petit robot grand comme la main, avec des yeux qui clignotent. Il dit « bip » quand il est content, et « bip » quand il ne l'est pas.",
+		"effet": "Tu poses le robot dans ta main. Il fait trois petits pas, te regarde, et dit « bip ». Il a l'air content."},
+	"bague_jade": {"name": "Bague de jade", "art": "une bague de jade", "kind": "curiosite", "sorte": "Curiosité de Néopolis", "max": 3,
+		"desc": "Un anneau d'argent serti d'une pierre de jade, verte comme une feuille au printemps. À Néopolis, le jade porte bonheur.",
+		"effet": "Tu fais tourner la bague à ton doigt. La pierre attrape la lumière. Tu te sens chanceux."},
+	"foulard_neo": {"name": "Foulard de soie", "art": "un foulard de soie", "kind": "curiosite", "sorte": "Curiosité de Néopolis", "max": 3,
+		"desc": "Un foulard de soie imprimé de carpes et de néons, doux comme l'eau.",
+		"effet": "Tu noues le foulard autour de ton cou. Très chic. Puis tu le ranges, pour les grandes occasions."},
 	# V97 : l'Île Al Dente
 	"sauce_volcan": {"name": "Pot de sauce du volcan", "art": "un pot de sauce du volcan", "kind": "nourriture", "max": 10, "heal": 4,
 		"desc": "Un petit pot de sauce tomate, puisé à la louche géante dans la Marmite du Mont Bolognaise : de la tomate, de l'ail, du basilic, une pointe de sucre. Encore tiède. Rend deux cœurs."},
@@ -865,6 +905,11 @@ func setup(main_node: Node, use_xr: bool) -> void:
 		var path: String = "res://assets/textures/items/%s.png" % id
 		if ResourceLoader.exists(path):
 			_icons[id] = load(path)
+		elif FileAccess.file_exists(path):
+			# (V250 : une image pas encore importée — la copie du casque : lue telle quelle)
+			var im: Image = Image.load_from_file(ProjectSettings.globalize_path(path))
+			if im != null and not im.is_empty():
+				_icons[id] = ImageTexture.create_from_image(im)
 	# V56 : le carnet de voyage (inventaire, quêtes, carte, personnages, héros)
 	carnet = preload("res://scripts/carnet_v56.gd").new()
 	carnet.name = "Carnet_v56"
@@ -1348,6 +1393,7 @@ func _box_mesh(size: Vector3) -> BoxMesh:
 
 
 const Armes129 := preload("res://scripts/armes_v129.gd")
+const ObjetsNeo250 := preload("res://scripts/neo/objets_neo_v250.gd")
 
 
 ## Maillage 3D d'un objet (au sol, dans la main ou à la ceinture). Taille réelle, en mètres.
@@ -2127,6 +2173,9 @@ func make_model(id: String) -> Node3D:
 		for k4 in range(5):
 			var a6: float = TAU * k4 / 5.0
 			_part(m, _sphere(0.004), _mat("rieur_or", Color(1.0, 0.82, 0.3), 0.3), Vector3(0.006 + cos(a6) * 0.018, 0.1, sin(a6) * 0.018))
+	elif ObjetsNeo250.a(id):
+		# V250 : ce qu'on achète dans les boutiques de Néopolis
+		ObjetsNeo250.modele(self, m, id)
 	elif id == "parapluie_rainville":
 		var toile := _mat("parapluie_noir", Color(0.06, 0.06, 0.07), 0.5)
 		_part(m, _cyl(0.008, 0.008, 0.75, 6), _mat("parapluie_manche", Color(0.3, 0.18, 0.1), 0.6), Vector3(0, 0.375, 0))

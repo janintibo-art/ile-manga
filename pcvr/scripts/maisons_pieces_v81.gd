@@ -1849,7 +1849,8 @@ func _sonde() -> void:
 		s.ambient_color = Color(0.44, 0.48, 0.48) if day else Color(0.3, 0.32, 0.38)
 		s.ambient_color_energy = 0.38 if day else 0.22
 	root.add_child(s)
-	s.global_position = P(0, H * 0.5, 0)
+	# (V250 : une boutique de Néopolis, bâtie sur place, peut être tournée : la sonde tourne avec elle)
+	s.global_transform = Transform3D(xf0.basis, P(0, H * 0.5, 0))
 
 
 ## Les flammes vacillent (appelé par maisons_v81 à chaque image).

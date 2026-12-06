@@ -17,6 +17,9 @@ class FakeMain:
 	var inventory_v28: Node = null
 	var dialogue_v31: Node = null
 	var donjon_v35: Node = null
+	var neo_v94: Node = null
+	var maisons_v81: Node = null
+	var hero_v28: Node = null
 
 	func _player_pos_v27() -> Vector3:
 		return cam.global_position - Vector3.UP * 1.6 if cam != null else Vector3.ZERO
@@ -142,6 +145,11 @@ func _initialize() -> void:
 		return
 	if OS.get_cmdline_user_args().size() > 1 and str(OS.get_cmdline_user_args()[1]) == "facades":
 		await _facades(N, fm)
+		quit()
+		return
+	if OS.get_cmdline_user_args().size() > 1 and str(OS.get_cmdline_user_args()[1]).begins_with("dedans"):
+		fm.neo_v94 = N
+		await _dedans250(N, fm, str(OS.get_cmdline_user_args()[1]).trim_prefix("dedans").trim_prefix(":"))
 		quit()
 		return
 	if OS.get_cmdline_user_args().size() > 1 and str(OS.get_cmdline_user_args()[1]) == "rue":
@@ -486,3 +494,56 @@ func _boutiques249(N: Node3D, fm: Node) -> void:
 			_vue(c + n * 6.0 - le * 2.2 + Vector3.UP * 0.2, c + Vector3.DOWN * 0.1 + le * 0.6)
 			await _photo("%s_%s" % [str(b["metier"]), j])
 			n_vues += 1
+
+
+## V250 : dans les boutiques de Néopolis (bâties sur place) : une par métier, depuis la porte et depuis le
+## fond (vers la vitrine et la rue) ; « dedans:ramen,cafe » : seulement ces métiers ; « dedans:nuit » : la nuit.
+func _dedans250(N: Node3D, fm: Node, quoi: String) -> void:
+	var M: Node3D = load("res://scripts/maisons_v81.gd").new()
+	fm.add_child(M)
+	M.setup(fm)
+	fm.maisons_v81 = M
+	var Kit56 = load("res://scripts/azur_kit_v56.gd")
+	var nuit: bool = quoi.contains("nuit")
+	var seuls: PackedStringArray = quoi.replace("nuit", "").split(",", false)
+	fm.temps_v56.hour = 21.5 if nuit else 14.0
+	for k in range(40):
+		await process_frame
+	var vus: Dictionary = {}
+	for e in Kit56.PORTES_V81:
+		if str(e.get("histoire", "")) != "b250":
+			continue
+		var met: String = str(e["metier"]).trim_prefix("neo_")
+		if vus.has(met) or met == "ferme":
+			continue
+		if not seuls.is_empty() and not (met in seuls):
+			continue
+		var tl: Vector2 = e["taille250"]
+		if tl.x < 4.6 and not (met in ["ramen", "raviolis", "tatoueur", "reparation"]):
+			continue
+		vus[met] = true
+		var d: Dictionary = (e as Dictionary).duplicate()
+		d["id"] = "rendu250_" + met
+		M.cur = d
+		M.force_scenario = ""
+		M._build()
+		M.inside = true
+		var R0 = M.R
+		_vue(R0.P(R0.door_x, 1.65, R0.D * 0.5 - 0.45), R0.P(0.0, 1.1, -R0.D * 0.5))
+		for k2 in range(6):
+			await process_frame
+		var tk: Variant = M.ctx.get("tick", null)
+		if tk is Callable:
+			for k3 in range(60):
+				(tk as Callable).call(0.1)
+		var R = M.R
+		var C = M.ctx.get("c250", null)
+		var dx: float = R.door_x
+		_vue(R.P(dx, 1.65, R.D * 0.5 - 0.45), R.P(-dx * 0.3, 1.1, -R.D * 0.5))
+		await _photo("%s_porte" % met)
+		_vue(R.P(-dx * 0.4, 1.75, -R.D * 0.5 + 1.7), R.P(dx, 1.3, R.D * 0.5 + 4.0))
+		await _photo("%s_vitrine" % met)
+		print("RENDU %s : %s, %.1f x %.1f m" % [met, str(d.get("nom170", "")), R.W, R.D])
+		M._teardown()
+		for k4 in range(3):
+			await process_frame

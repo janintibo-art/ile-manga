@@ -163,6 +163,10 @@ func build_town() -> void:
 	preload("res://scripts/lourd_v240.gd").note("boutiques_v249", t249)
 	if tours_mat != null:
 		tours_mat.set_shader_parameter("boutiques_pres", boutiques_v249.PRES)
+	# V250 : les allées et venues devant les boutiques (on entre dans les boutiques : neo/boutiques_dedans_v250)
+	chalands_v250 = load("res://scripts/neo/chalands_v250.gd").new()
+	add_child(chalands_v250)
+	chalands_v250.setup(main, self)
 	print("ILE_MANGA_V94: Néopolis est prête (%d tours, %d boîtes, %d ms)" % [batiments.size(), nb_boites, Time.get_ticks_msec() - t0])
 
 
@@ -177,6 +181,7 @@ const UNIQUES := [
 ]
 var uniques: Array = []                   # les nœuds des immeubles faits à la main
 var boutiques_v249: Node3D                # V249 : les boutiques en relief (neo/boutiques_v249.gd)
+var chalands_v250: Node3D                 # V250 : les passants qui entrent et sortent des boutiques (neo/chalands_v250.gd)
 var rue_v192: Dictionary = {}             # V192 : la rue vitrine (ce qui y est posé)
 
 

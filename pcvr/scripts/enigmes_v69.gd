@@ -23,6 +23,7 @@ var O := Vector3.ZERO
 var key: String = ""                            # "egypte" | "maya" | "azteque"
 var titre: String = ""
 var built: bool = false
+var _vus_v250: bool = false               # V250 : les maillages des salles signalés à l'allègement (_hide_all)
 var state: Dictionary = {}
 var kit
 var pc: bool = true
@@ -457,6 +458,16 @@ func _visibility(r: String) -> void:
 func _hide_all(on: bool) -> void:
 	for n in rooms:
 		(rooms[n]["root"] as Node3D).visible = on
+	# V250 : les salles d'un donjon ne sont dessinées que quand on y est (la salle et ses voisines) : de loin, on
+	# ne les voit jamais, des paliers de loin n'y gagneraient rien. On le dit à l'allègement (allege_loin_v211 :
+	# « vu, rien à gagner »), une fois, à la construction ; la règle des gros maillages (31_regles) le lit aussi.
+	if not _vus_v250 and built:
+		_vus_v250 = true
+		for n2 in rooms:
+			for mi in (rooms[n2]["root"] as Node).find_children("*", "MeshInstance3D", true, false):
+				var m250: Mesh = (mi as MeshInstance3D).mesh
+				if m250 is ArrayMesh and not m250.has_meta("allege_v211"):
+					m250.set_meta("vu_v211", true)
 
 
 # =================================================================== monstres

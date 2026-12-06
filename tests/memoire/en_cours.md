@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 6 décembre 2026 : V248 livrée (le grand check-up) ; V249 = les boutiques de Néopolis en relief ; V250 = les voitures flottantes de Néopolis (décidé avec l'auteur : flottantes au ras de la route, une vraie circulation qui respecte les feux, les vitrines d'abord). Ensuite : ouvrir et fouiller les placards, s'asseoir (V251), le feu (V252), les gros objets (V253).*
+*Mis à jour le 6 décembre 2026 : V249 livrée (les boutiques de Néopolis en relief) ; V250 = on entre dans les boutiques (vendeurs, clients, acheter, vendre, manger, services) ; V251 = les voitures flottantes de Néopolis (décidé avec l'auteur : flottantes au ras de la route, une vraie circulation qui respecte les feux). Ensuite : ouvrir et fouiller les placards, s'asseoir partout (V252), le feu (V253), les gros objets (V254).*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -28,6 +28,7 @@
 | V247 | prendre, porter, poser, lancer, casser les petits objets (prises_v247) : maisons et boutiques (maisons_pieces_v81.prise), vingt objets sur l'île de départ ; les habitants réagissent ; tout revient à l'aube |
 | V248 | le grand check-up (`docs/V248_CHECKUP.md`, `tests/memoire/regles_fluidite.md`) : un outil qui passe tout le jeu en revue (`audit_regles.py`) et une série qui garde les règles (`31_regles`) ; le relief qui cache troué aussi par ce qui arrive sous terre après sa pose ; un objet sans forme revu une fois par minute tant qu'il vit ; les lampes enfermées (sous terre, sous la mer : 325) s'effacent avec la distance ; les 599 à l'air libre attendent le choix de l'auteur (Paramètres > Image > « Lampes lointaines : allumées / éteintes », allumées par défaut : À LUI DEMANDER après une balade de nuit), les particules ont une portée, les paliers de loin pour ce qui est posé après le chargement (les Racines), Forgefer n'est plus dessiné du dehors, 115 objets oubliés au point zéro du monde replacés, les géants visibles à 850 m au lieu de 250 ; trois défauts anciens trouvés et corrigés : la pelle sur Al Dente (la quête de la Râpe d'Or était bloquée), les cinq fleurs de braise (la quête des Jardins de Cendre aussi), les traces de Sombreval ; V247 : les meubles mobiles gardent leurs objets (la pièce en apesanteur), les pots de confiture des caves se prennent, « le plus proche gagne » entre prendre, ramasser et la porte ; la série `40_tresors` |
 | V249 | les boutiques de Néopolis en relief (`docs/V249_BOUTIQUES.md`) : 887 boutiques, 26 métiers, 90 enseignes ; la devanture en relief, ce qui dit le métier dehors, la boutique en profondeur derrière la vitre (`vitrine_v249`), ses heures ; les portes, les passants, les bancs respectés |
+| V250 | on entre dans les 887 boutiques de Néopolis (`docs/V250_BOUTIQUES_DEDANS.md`) : bâties à leur vraie place derrière la vitrine (la vraie rue au travers), 26 métiers meublés comme leur vitrine, le vendeur (parler, acheter, vendre, services), manger et boire assis, les clients qui entrent et sortent par la porte, les passants dehors qui entrent et sortent ; 17 objets neufs ; textes traduits |
 
 ## Néopolis (demande du 6 décembre)
 « Beaucoup d'immeubles ont des vitrines trop similaires en bas, et j'aimerais des voitures futuristes qu'on
@@ -36,7 +37,10 @@ voitures flottantes au ras du sol (le vieux qui dit « de mon temps, les voiture
 toujours raison) ; une vraie circulation (feux rouges, piétons, freiner devant le joueur) ; les vitrines
 d'abord.
 1. **V249 — fait** : les boutiques (`docs/V249_BOUTIQUES.md`).
-2. **V250 — à faire** : les voitures. Modèle de conduite : le Bourlingueur d'Ysmara (`planete_v222/rover.gd` :
+2. **V250 — fait** (demande du 6 décembre au soir : « qu'on puisse rentrer dans les boutiques, qu'il y ait des
+   vendeurs et des allées et venues de clients » ; choix : un fondu, toutes les boutiques, parler, acheter,
+   manger-boire-s'asseoir, services, vendre ; les boutiques avant les voitures) : `docs/V250_BOUTIQUES_DEDANS.md`.
+3. **V251 — à faire** : les voitures. Modèle de conduite : le Bourlingueur d'Ysmara (`planete_v222/rover.gd` :
    ride_tick, siège, casque, sensations) et le bateau (`boat_v29.gd`). Les rues : `ile_neo_v94` (une rue tous
    les 60 m, ±180 m ; chaussée de 4 m de demi-largeur, 6 m pour le Boulevard et la rue z = 0) ; les feux qui
    marchent (`neo_rue_v161`, `shaders/feux_v161` : la phase). À régler : la piste de Kira au milieu du
@@ -66,6 +70,9 @@ V238 ; V239 : quatre vues d'Ysmara la nuit (l'outil photo sait y aller). Reste :
 à `films_pc.gd` à y aller), un film de la magie mieux cadré.
 
 ## À vérifier dans le casque (pas encore vu par l'auteur)
+- V250 : entrer dans une boutique au casque (le fondu, la gâchette sur la porte), s'asseoir au comptoir des
+  nouilles et manger (la vue assise), la vraie rue par la vitre, le coût d'une boutique bâtie (le journal :
+  « maisons » dans les tâches lourdes, c'est maisons_v81 qui la bâtit ; « chalands_v250 » dehors) ; les passants qui entrent et sortent dehors.
 - V249 : les boutiques de Néopolis : la profondeur des vitrines au casque (chaque œil son angle), leur coût
   (une balade dans les Ruelles et sur le Boulevard, le soir : le journal dira) ; les néons, les stores, les
   flaques de lumière le soir.
@@ -193,6 +200,7 @@ La série `64_prises` s'ajoute à la seconde moitié (après `64_cibles`). La ba
 moitié entière dépasse la limite de deux heures d'une tâche de fond) : 01–41, 42–63, 64–86, 87–99.
 Depuis la V248 : `31_regles` (après `31_cache`) et `40_tresors` (après `40_lieux_speciaux`) dans le premier morceau.
 Depuis la V249 : `49_boutiques` (après `49_rue_vitrine`) dans le deuxième morceau.
+Depuis la V250 : `49_boutiques_dedans` (après `49_boutiques`) dans le deuxième morceau ; elle dure environ 8 min.
 `36_parachute` passe maintenant en groupe (elle échouait depuis la V240, voir `pieges.md`).
 `41_chemins` « ne se terminait pas » en groupe depuis longtemps : le système arrêtait le jeu faute de
 mémoire (`dmesg` : 6 Go) vers le 46ᵉ détour, parce que la série gardait jusqu'à la fin les triangles de

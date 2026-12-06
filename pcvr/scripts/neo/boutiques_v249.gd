@@ -381,6 +381,10 @@ func build(neo: Node3D) -> Dictionary:
 	for g2 in [_obst_grille, _segs_grille, _arrets_grille, _rects_grille, _places, _noms_pos]:
 		(g2 as Dictionary).clear()
 	print("ILE_MANGA_V249: les boutiques de Néopolis : %d boutiques sur %d façades, %d triangles, %d îlots, %d ms" % [boutiques.size(), facades.size(), tri, int(stats["ilots"]), int(stats["ms"])])
+	# V250 : on entre dans chacune (sa porte, pour maisons_v81 ; la boutique est bâtie derrière sa vitrine)
+	var t4: int = Time.get_ticks_msec()
+	stats["portes"] = int(load("res://scripts/neo/boutiques_dedans_v250.gd").portes(self))
+	stats["ms_portes"] = Time.get_ticks_msec() - t4
 	return stats
 
 
@@ -912,7 +916,8 @@ func _boutique(f: Dictionary, s0: float, s1: float, met: String) -> void:
 			var al_col: Color = cadre.darkened(0.15)
 			_boite(rel, "peint" if cadre_mat == "cadre" else cadre_mat, f, u0, u1, 0.0, al, 0.0, 0.13, al_col)
 			_boite(rel, "cadre", f, u0, u1, al - 0.02, al + 0.05, 0.0, 0.16, cadre.lightened(0.1))
-		_vitre(dev, f, a, u0, u1, al, Y_VITRE, Color(id / 255.0, graine, bits / 255.0, 0.0), uv2)
+		# (V250 : chaque vitre sait où est la porte : la boutique peinte derrière est rangée comme la vraie)
+		_vitre(dev, f, a, u0, u1, al, Y_VITRE, Color(id / 255.0, graine, bits / 255.0, (pc - a) / 16.0), uv2)
 		# les montants : un tous les 1,6 m au plus
 		var nm: int = int(floor((u1 - u0) / 1.6))
 		for k in range(1, nm + 1):
@@ -923,7 +928,7 @@ func _boutique(f: Dictionary, s0: float, s1: float, met: String) -> void:
 	_boite(rel, cadre_mat, f, p1, p1 + 0.06, 0.0, Y_VITRE, 0.0, 0.11, cadre)
 	_boite(rel, cadre_mat, f, p0, p1, Y_PORTE, Y_PORTE + 0.07, 0.0, 0.11, cadre)
 	_vitre(dev, f, a, p0, p1, 0.02, Y_PORTE, Color(id / 255.0, graine, (bits | 16) / 255.0, (pc - a) / 16.0), uv2)
-	_vitre(dev, f, a, p0, p1, Y_PORTE + 0.07, Y_VITRE, Color(id / 255.0, graine, bits / 255.0, 0.0), uv2)
+	_vitre(dev, f, a, p0, p1, Y_PORTE + 0.07, Y_VITRE, Color(id / 255.0, graine, bits / 255.0, (pc - a) / 16.0), uv2)
 	_boite(rel, "chrome", f, pc - 0.32, pc + 0.32, 1.0, 1.04, 0.09, 0.12, Color.WHITE, true)
 	for e in [-0.28, 0.28]:
 		_boite(rel, "chrome", f, pc + e - 0.015, pc + e + 0.015, 1.0, 1.04, 0.04, 0.09, Color.WHITE)
@@ -949,8 +954,11 @@ func _boutique(f: Dictionary, s0: float, s1: float, met: String) -> void:
 		var y: float = 0.016
 		fl.quad("flaque", P(f, a, y, 0.15), P(f, b, y, 0.15), P(f, b, y, prof), P(f, a, y, prof), Vector3.UP, f["le_long"],
 			Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), Color(lum.r, lum.g, lum.b, int(m["h"]) / 255.0), Vector2(graine, 0.0))
+	# (V250 : ce qu'il faut pour bâtir la boutique derrière sa vitrine : la façade, le début de la vitrine,
+	# le milieu et la largeur de la porte, l'allège, la profondeur, la graine des heures)
 	boutiques.append({"metier": met, "nom": nom, "centre": P(f, (a + b) * 0.5, 1.5, 0.0), "n": f["n"], "s0": s0, "s1": s1, "porte": P(f, pc, 0.0, 0.0),
-		"ilot": f["ilot"], "quartier": f["quartier"], "ruelle": ruelle, "largeur": W})
+		"ilot": f["ilot"], "quartier": f["quartier"], "ruelle": ruelle, "largeur": W,
+		"f": f, "a": a, "pc": pc - a, "pw": pw, "al": al, "D": D, "graine": graine})
 
 
 ## Une vitre (de u0 à u1 le long, de y0 à y1), la boutique derrière commence en « a »

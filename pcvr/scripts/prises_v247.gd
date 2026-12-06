@@ -1375,6 +1375,9 @@ func piece_de(p: Vector3) -> int:
 	var M: Node = _maisons()
 	if M == null:
 		return 0
+	# (V250 : une boutique de Néopolis est bâtie sur place, pas sur la scène : n'a ni cave ni pièce secrète)
+	if M.has_method("centre") and (M.centre() as Vector3) != (M.STAGE as Vector3):
+		return 0
 	var l: Vector3 = p - (M.STAGE as Vector3)
 	if l.y < float(M.CAVE_DY) * 0.5:
 		return 1

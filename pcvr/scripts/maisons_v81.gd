@@ -83,13 +83,13 @@ func collect() -> void:
 		var p: Dictionary = (e as Dictionary).duplicate()
 		p["id"] = id
 		portes.append(p)
-	_owners()
 	for i in range(portes.size()):
 		var d: Vector3 = portes[i]["door"]
 		var key := Vector2i(floori(d.x / 16.0), floori(d.z / 16.0))
 		if not _grid.has(key):
 			_grid[key] = []
 		(_grid[key] as Array).append(i)
+	_owners()
 	print("ILE_MANGA_V81: %d maisons où l'on peut entrer" % portes.size())
 
 
@@ -107,11 +107,15 @@ func _owners() -> void:
 			continue
 		var best: int = -1
 		var bd: float = 2.5
-		for i in range(portes.size()):
-			var dd: float = (portes[i]["door"] as Vector3).distance_to(hp)
-			if dd < bd:
-				bd = dd
-				best = i
+		# V250 : par la grille (les 887 boutiques de Néopolis ont leur porte : on ne parcourt plus tout)
+		var kh := Vector2i(floori((hp as Vector3).x / 16.0), floori((hp as Vector3).z / 16.0))
+		for gx in [-1, 0, 1]:
+			for gz in [-1, 0, 1]:
+				for i in _grid.get(kh + Vector2i(gx, gz), []):
+					var dd: float = (portes[i]["door"] as Vector3).distance_to(hp)
+					if dd < bd or (dd == bd and best >= 0 and int(i) < best):
+						bd = dd
+						best = i
 		if best >= 0:
 			portes[best]["owner"] = str((n.get("profile") as Dictionary).get("id", ""))
 			portes[best]["owner_node"] = n
@@ -177,7 +181,7 @@ func _process_corps_v240(delta: float) -> void:
 			(tk as Callable).call(delta)
 		# on est sorti par un autre chemin (téléportation, mode testeur…) : on démonte
 		var pp: Vector3 = main._player_pos_v27()
-		if not busy and pp.distance_to(STAGE) > 120.0:
+		if not busy and pp.distance_to(centre()) > (120.0 if not (cur.get("sur_place", null) is Transform3D) else 25.0):
 			_teardown()
 		return
 	_near_t -= delta
@@ -213,6 +217,11 @@ func _update_door_prompt() -> void:
 	var e: Dictionary = portes[i]
 	_it_door["pos"] = e["door"]
 	_it_door["porte"] = i
+	# V250 : une boutique fermée à cette heure (Néopolis) : on lit l'écriteau
+	if e.get("ferme_cb") is Callable and str((e["ferme_cb"] as Callable).call()) != "":
+		_it_door["text"] = str(e.get("ferme_txt", "E : lire l'écriteau (fermé)"))
+		_it_door["vr"] = "Gâchette : lire l'écriteau"
+		return
 	# V116 : un grand lieu (l'Observatoire, le Phare…) dit ce qu'on y fait en entrant
 	if str(e.get("entrer", "")) != "":
 		_it_door["text"] = str(e["entrer"])
@@ -268,6 +277,13 @@ func enter(i: int) -> void:
 		var who120: String = owner_name(portes[i])
 		say(str(_porte_close_txt(who120)), 5.0)
 		return
+	# V250 : une boutique fermée à cette heure : l'écriteau dit quand elle ouvre
+	if i >= 0 and i < portes.size() and portes[i].get("ferme_cb") is Callable:
+		var msg250: String = str((portes[i]["ferme_cb"] as Callable).call())
+		if msg250 != "":
+			main.sfx("toc_porte", portes[i]["door"])
+			say(msg250, 6.0)
+			return
 	busy = true
 	cur = portes[i]
 	var dj: Node = main.get("donjon_v35")
@@ -366,6 +382,10 @@ func inside_stage(p: Vector3) -> bool:
 
 func _teardown() -> void:
 	var dj: Node = main.get("donjon_v35")
+	# V250 : ce que la pièce avait changé dehors (les murs de l'immeuble, coupés pendant la visite)
+	var fin250: Variant = ctx.get("fin250", null)
+	if fin250 is Callable and (fin250 as Callable).is_valid():
+		(fin250 as Callable).call()
 	# V247 : les petits objets de la maison partent avec elle (celui qu'on tient sort avec nous)
 	if main.get("prises_v247") != null:
 		main.prises_v247.fermer_piece()
@@ -457,10 +477,15 @@ func _build() -> Array:
 		w = tl7.x
 		d = tl7.y
 	R = Pieces.new()
-	R.setup(room, main, STAGE, w, d, style, seed_v, hour)
+	# V250 : une boutique de Néopolis est bâtie à sa vraie place, derrière sa vitrine (comme les étages des
+	# tours, tours_v153) : par la vitre, on voit la vraie rue. Son repère : x le long de la vitrine, z vers la rue.
+	var place250: Variant = cur.get("sur_place", null)
+	R.setup(room, main, (place250 as Transform3D).origin if place250 is Transform3D else STAGE, w, d, style, seed_v, hour)
+	if place250 is Transform3D:
+		R.xf0 = place250
 	R.door_x = rng.randf_range(-w * 0.2, w * 0.2) if not Yourtes.is_yourte(style) and not Lieux116.is_lieu(style) and not Lieux117.is_lieu(style) and not Lieux118.is_lieu(style) and not Lieux119.is_lieu(style) and not Lieux147.is_lieu(style) and not Sud169.is_lieu(style) else 0.0
 	if B170.is_b170(cur):
-		R.door_x = 0.0
+		R.door_x = float(cur.get("porte_x250", 0.0))
 	ctx = {"id": id, "style": style, "rng": rng, "hour": hour, "owner": str(cur.get("owner", "")), "owner_node": cur.get("owner_node", null),
 		"revisite": bool(state().get("vu", false)), "W": w, "D": d}
 	# V83 : la maison retient son histoire (ajouter des histoires plus tard ne la change pas)
@@ -510,6 +535,16 @@ func _build() -> Array:
 	if not Yourtes.is_yourte(style) and not Lieux116.is_lieu(style) and not Lieux117.is_lieu(style) and not Lieux118.is_lieu(style) and not Lieux119.is_lieu(style) and not Lieux147.is_lieu(style) and not Sud169.is_lieu(style) and not B170.is_b170(cur):
 		Deco.habiller(self)
 	R.commit()
+	# V250 : une pièce bâtie sur place (une boutique de Néopolis) est sous le vrai soleil : ses murs, son
+	# plafond et ses meubles font ombre des deux côtés (sinon le soleil passe au travers des murs, qui ne
+	# font ombre que du côté de la pièce, et le mur au-dessus de la vitrine brille, blanc)
+	if place250 is Transform3D:
+		var pile250: Array = [room]
+		while not pile250.is_empty():
+			var nd250: Node = pile250.pop_back()
+			pile250.append_array(nd250.get_children())
+			if nd250 is MeshInstance3D and str(nd250.name).begins_with("Ville_") and (nd250 as MeshInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+				(nd250 as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	# V247 : les petits objets qu'on peut prendre (là où on les a laissés aujourd'hui)
 	if main.get("prises_v247") != null:
 		main.prises_v247.ouvrir_piece(R, id)
@@ -519,7 +554,12 @@ func _build() -> Array:
 	# V169 : dans un arbre-maison de l'Île Crayonnée, la pièce est dessinée comme l'île (le coloriage)
 	Sud169.apres(self)
 	print("ILE_MANGA_V81: maison %s (%s, %s) construite en %d ms" % [id, style, scenario, Time.get_ticks_msec() - t0])
-	return [R.P(R.door_x, 0.05, d * 0.5 - 1.1), Vector3(0, 0, -1)]
+	return [R.P(R.door_x, 0.05, d * 0.5 - 1.1), R.xf0.basis * Vector3(0, 0, -1)]
+
+
+## V250 : le milieu de la pièce où l'on est (la scène, loin sous la mer, ou la boutique bâtie sur place).
+func centre() -> Vector3:
+	return R.xf0.origin if R != null and cur.get("sur_place", null) is Transform3D else STAGE
 
 
 func state() -> Dictionary:

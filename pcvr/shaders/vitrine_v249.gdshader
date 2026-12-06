@@ -45,6 +45,16 @@ bool ouvert(int prof, float h, float s) {
 	return false;
 }
 
+// V250 : la largeur de la porte de chaque métier (boutiques_v249 : « porte »)
+float largeur_porte(int t) {
+	if (t == 0) { return 1.6; }
+	if (t == 4 || t == 6 || t == 12 || t == 14) { return 1.4; }
+	if (t == 5 || t == 17 || t == 20 || t == 23) { return 1.2; }
+	if (t == 3) { return 1.1; }
+	if (t == 11) { return 0.95; }
+	return 1.0;
+}
+
 // Une boîte (un meuble) : si le regard la touche avant ce qu'on a déjà trouvé, on la retient
 void bx(vec3 ro, vec3 ird, vec3 rd, vec3 a, vec3 b, int id, inout float tb, inout int ib, inout vec3 nb) {
 	vec3 t1 = (a - ro) * ird;
@@ -233,130 +243,269 @@ void fragment() {
 	int ib = tb == tz ? 0 : (tb == tx ? (rd.x > 0.0 ? 2 : 1) : (rd.y > 0.0 ? 4 : 3));
 	vec3 nb = ib == 0 ? vec3(0.0, 0.0, -1.0) : (ib == 1 ? vec3(1.0, 0.0, 0.0) : (ib == 2 ? vec3(-1.0, 0.0, 0.0) : (ib == 3 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, -1.0, 0.0))));
 
-	// --- les meubles du métier
+	// --- les meubles du métier (V250 : les mêmes qu'en vrai, dedans : neo/boutiques_metiers_v250, aux mêmes
+	// formules ; la boutique est « retournée » quand sa porte est à droite : la porte toujours à gauche)
+	float pxs = porte_x;
+	bool mir = abs(pxs - W * 0.5) >= 0.3 && pxs > W * 0.5;
+	if (mir) { ro.x = W - ro.x; rd.x = -rd.x; ird.x = -ird.x; }
+	float px = mir ? W - pxs : pxs;
+	float pw = min(largeur_porte(ty), max(W - 1.1, 0.9));
+	float xr = px + pw * 0.5 + 0.45;
 	if (ty == 0) {
-		int na = int(clamp(floor((W - 1.2) / 1.6), 1.0, 3.0));
-		for (int k = 0; k < 3; k++) {
-			if (k < na) {
-				float xc = 1.0 + float(k) * 1.6;
-				bx(ro, ird, rd, vec3(xc - 0.3, 0.0, 1.3), vec3(xc + 0.3, 1.55, D - 1.4), 10 + k, tb, ib, nb);
+		if (W >= 3.9) {
+			bx(ro, ird, rd, vec3(W - 1.32, 0.0, 0.95), vec3(W - 0.78, 0.96, 2.85), 14, tb, ib, nb);
+			bx(ro, ird, rd, vec3(W - 0.42, 0.0, 0.9), vec3(W - 0.02, 2.0, 2.9), 13, tb, ib, nb);
+			for (int k = 0; k < 5; k++) {
+				float x = xr + 0.3 + float(k) * 1.55;
+				if (x + 0.3 < W - 1.32 - 0.85) { bx(ro, ird, rd, vec3(x - 0.3, 0.0, 1.75), vec3(x + 0.3, 1.45, D - 1.7), 10 + k % 3, tb, ib, nb); }
 			}
+			float b0 = max(xr, 0.25);
+			float b1 = W - 1.45;
+			if (b1 - b0 > 1.1) {
+				bx(ro, ird, rd, vec3(b0, 1.04, 0.05), vec3(b1, 1.08, 0.48), 15, tb, ib, nb);
+				int ns = int((b1 - b0) / 0.7);
+				for (int k = 0; k < 10; k++) {
+					if (k < ns) {
+						float xs = b0 + (float(k) + 0.5) * (b1 - b0) / float(ns);
+						cy(ro, rd, vec2(xs, 0.82), 0.18, 0.67, 0.74, 15, tb, ib, nb);
+						cy(ro, rd, vec2(xs, 0.82), 0.025, 0.0, 0.67, 15, tb, ib, nb);
+					}
+				}
+			}
+		} else {
+			bx(ro, ird, rd, vec3(0.35, 0.0, D - 2.4), vec3(0.85, 0.96, D - 1.0), 14, tb, ib, nb);
+			bx(ro, ird, rd, vec3(W - 0.42, 0.0, 1.5), vec3(W - 0.02, 1.7, D - 0.9), 13, tb, ib, nb);
 		}
-		if (W > 3.6) { bx(ro, ird, rd, vec3(W - 1.5, 0.0, 0.7), vec3(W - 0.3, 1.0, 1.2), 14, tb, ib, nb); }
+		if (D - 0.95 - 1.7 > 0.8) { bx(ro, ird, rd, vec3(0.0, 0.0, 1.7), vec3(0.36, 1.5, min(D - 0.95, 3.6)), 12, tb, ib, nb); }
 	} else if (ty == 1) {
-		bx(ro, ird, rd, vec3(0.25, 0.0, D - 0.75), vec3(W - 0.25, 0.95, D - 0.05), 10, tb, ib, nb);
-		bx(ro, ird, rd, vec3(0.25, 0.95, D - 0.75), vec3(W - 0.25, 1.9, D - 0.05), 11, tb, ib, nb);
-		bx(ro, ird, rd, vec3(W * 0.3, 0.0, 1.6), vec3(W * 0.7, 0.45, 2.0), 12, tb, ib, nb);
-		bx(ro, ird, rd, vec3(0.0, 0.0, 1.0), vec3(0.6, 0.9, D - 1.2), 13, tb, ib, nb);
+		bx(ro, ird, rd, vec3(0.25, 0.0, D - 0.72), vec3(W - 0.25, 0.93, D - 0.05), 10, tb, ib, nb);
+		bx(ro, ird, rd, vec3(0.25, 0.95, D - 0.72), vec3(W - 0.25, 1.88, D - 0.05), 11, tb, ib, nb);
+		float bx0 = max(xr, W * 0.3);
+		float bx1 = min(W - 1.0, W * 0.75);
+		if (bx1 - bx0 > 0.9) { bx(ro, ird, rd, vec3(bx0, 0.0, 1.65), vec3(bx1, 0.47, 2.05), 12, tb, ib, nb); }
+		if (W - 0.6 > xr) { bx(ro, ird, rd, vec3(W - 0.6, 0.0, 1.4), vec3(W - 0.05, 0.92, D - 1.0), 13, tb, ib, nb); }
+		if (D - 1.0 > 2.4) { bx(ro, ird, rd, vec3(0.05, 0.0, D - 1.55), vec3(0.8, 1.85, D - 0.85), 14, tb, ib, nb); }
 	} else if (ty == 2 || ty == 24) {
 		float zc = D * 0.5;
-		bx(ro, ird, rd, vec3(0.2, 0.0, zc), vec3(W - 0.2, 1.05, zc + 0.55), 10, tb, ib, nb);
+		bx(ro, ird, rd, vec3(0.15, 0.0, zc - 0.08), vec3(W - 0.15, 1.0, zc + 0.55), 10, tb, ib, nb);
+		bx(ro, ird, rd, vec3(0.2, 1.0, zc + 0.4), vec3(W - 0.2, 1.22, zc + 0.48), 10, tb, ib, nb);
+		bx(ro, ird, rd, vec3(0.2, 0.0, D - 0.65), vec3(W - 0.2, 0.9, D - 0.05), 12, tb, ib, nb);
 		for (int k = 0; k < 3; k++) {
 			sp(ro, rd, vec3(W * (0.25 + 0.25 * float(k)), 2.65, zc - 1.0), 0.17, 16, tb, ib, nb);
 		}
 		int ns = int(clamp(floor((W - 0.6) / 0.8), 1.0, 6.0));
 		for (int k = 0; k < 6; k++) {
-			if (k < ns) {
-				float x = 0.6 + float(k) * 0.8;
-				cy(ro, rd, vec2(x, zc - 0.4), 0.18, 0.64, 0.72, 11, tb, ib, nb);
-				cy(ro, rd, vec2(x, zc - 0.4), 0.035, 0.0, 0.64, 15, tb, ib, nb);
+			float x = 0.6 + float(k) * 0.8;
+			if (k < ns && x <= W - 0.4) {
+				cy(ro, rd, vec2(x, zc - 0.4), 0.18, 0.61, 0.68, 11, tb, ib, nb);
+				cy(ro, rd, vec2(x, zc - 0.4), 0.025, 0.0, 0.61, 15, tb, ib, nb);
 			}
 		}
+		if (W - 0.75 > xr && zc - 0.9 > 0.95) { bx(ro, ird, rd, vec3(W - 0.72, 0.0, 0.25), vec3(W - 0.12, 1.7, 0.75), 14, tb, ib, nb); }
 	} else if (ty == 3) {
-		bx(ro, ird, rd, vec3(0.0, 0.0, 0.6), vec3(0.9, 0.8, D - 0.6), 10, tb, ib, nb);
-		bx(ro, ird, rd, vec3(0.0, 0.8, 0.6), vec3(0.5, 1.4, D - 0.6), 11, tb, ib, nb);
-		bx(ro, ird, rd, vec3(W * 0.38, 0.0, 1.6), vec3(W * 0.68, 0.85, 2.6), 12, tb, ib, nb);
-		bx(ro, ird, rd, vec3(W - 0.7, 0.0, 0.6), vec3(W, 0.5, D - 0.8), 13, tb, ib, nb);
+		bx(ro, ird, rd, vec3(W - 0.9, 0.0, 0.6), vec3(W, 0.8, D - 0.6), 10, tb, ib, nb);
+		bx(ro, ird, rd, vec3(W - 0.5, 0.8, 0.6), vec3(W, 1.4, D - 0.6), 11, tb, ib, nb);
+		float tx0 = max(W * 0.36, xr + 0.2);
+		float tx1 = min(W * 0.68, W - 1.6);
+		if (tx1 - tx0 > 0.6) { bx(ro, ird, rd, vec3(tx0, 0.0, 1.6), vec3(tx1, 0.85, 2.6), 12, tb, ib, nb); }
+		float cx1 = W - 1.2;
+		float cx0 = max(0.6, cx1 - 2.0);
+		if (cx1 - cx0 > 0.8) { bx(ro, ird, rd, vec3(cx0, 0.0, D - 1.35), vec3(cx1, 0.95, D - 0.8), 13, tb, ib, nb); }
 	} else if (ty == 4) {
-		bx(ro, ird, rd, vec3(0.8, 0.0, D - 1.6), vec3(W - 0.8, 1.05, D - 1.0), 10, tb, ib, nb);
-		if (W > 4.0) { bx(ro, ird, rd, vec3(W * 0.5 - 0.35, 0.0, 0.9), vec3(W * 0.5 + 0.35, 1.4, D - 2.2), 11, tb, ib, nb); }
-	} else if (ty == 5) {
-		bx(ro, ird, rd, vec3(W * 0.12, 0.0, 1.2), vec3(W * 0.44, 0.9, 2.4), 10, tb, ib, nb);
-		bx(ro, ird, rd, vec3(W * 0.56, 0.0, 1.2), vec3(W * 0.88, 0.9, 2.4), 11, tb, ib, nb);
-	} else if (ty == 6) {
-		// trois mannequins sur leur estrade : la robe (ou le pantalon), le buste, le cou, la tête
-		for (int k = 0; k < 3; k++) {
-			float x = W * (0.25 + 0.25 * float(k));
-			float z = 1.55 + 0.25 * float(k % 2);
-			bool robe = h1(s * 13.0 + float(k)) > 0.45;
-			if (robe) {
-				cy(ro, rd, vec2(x, z), 0.24, 0.3, 0.95, 10 + k, tb, ib, nb);
-			} else {
-				cy(ro, rd, vec2(x - 0.08, z), 0.07, 0.3, 0.98, 10 + k, tb, ib, nb);
-				cy(ro, rd, vec2(x + 0.08, z), 0.07, 0.3, 0.98, 10 + k, tb, ib, nb);
-			}
-			cy(ro, rd, vec2(x, z), 0.17, 0.95, 1.55, 10 + k, tb, ib, nb);
-			cy(ro, rd, vec2(x, z), 0.045, 1.55, 1.66, 13, tb, ib, nb);
-			sp(ro, rd, vec3(x, 1.76, z), 0.105, 13, tb, ib, nb);
+		bx(ro, ird, rd, vec3(0.8, 0.0, D - 1.6), vec3(W - 0.8, 1.02, D - 1.0), 10, tb, ib, nb);
+		bx(ro, ird, rd, vec3(0.3, 0.0, D - 0.42), vec3(W - 0.3, 2.4, D - 0.02), 12, tb, ib, nb);
+		if (W > 4.0) {
+			float xg = max(W * 0.5, xr + 0.35);
+			if (xg + 0.3 < W - 0.4) { bx(ro, ird, rd, vec3(xg - 0.3, 0.0, 1.6), vec3(xg + 0.3, 1.35, D - 2.2), 11, tb, ib, nb); }
 		}
-		bx(ro, ird, rd, vec3(W * 0.12, 0.0, 1.1), vec3(W * 0.88, 0.3, 2.2), 14, tb, ib, nb);
+		bx(ro, ird, rd, vec3(0.1, 0.0, 1.7), vec3(0.5, 1.25, 2.1), 13, tb, ib, nb);
+	} else if (ty == 5) {
+		float x0 = max(W * 0.12, xr);
+		if (W * 0.44 - x0 >= 0.6) { bx(ro, ird, rd, vec3(x0, 0.0, 1.6), vec3(W * 0.44, 0.9, 2.8), 10, tb, ib, nb); }
+		bx(ro, ird, rd, vec3(W * 0.56, 0.0, 1.6), vec3(W * 0.88, 0.9, 2.8), 11, tb, ib, nb);
+		bx(ro, ird, rd, vec3(max(W * 0.5, xr), 0.0, D - 1.5), vec3(W - 0.3, 0.98, D - 0.95), 12, tb, ib, nb);
+		if (D - 1.7 > 1.8) { bx(ro, ird, rd, vec3(W - 0.4, 0.0, 0.8), vec3(W - 0.02, 2.0, D - 1.7), 13, tb, ib, nb); }
+		if (D - 1.6 > 2.6) { bx(ro, ird, rd, vec3(0.0, 0.0, 1.6), vec3(0.4, 2.0, D - 1.6), 13, tb, ib, nb); }
+	} else if (ty == 6) {
+		// les estrades de la vitrine (de part et d'autre de la porte), leurs mannequins tournés vers la rue
+		float p0 = px - pw * 0.5 - 0.35;
+		float p1 = px + pw * 0.5 + 0.35;
+		for (int c = 0; c < 2; c++) {
+			float x0 = c == 0 ? 0.15 : p1;
+			float x1 = c == 0 ? p0 : W - 0.15;
+			if (x1 - x0 >= 0.7) {
+				bx(ro, ird, rd, vec3(x0, 0.0, 0.3), vec3(x1, 0.22, 1.2), 14, tb, ib, nb);
+				int nm = int(clamp(floor((x1 - x0) / 0.8), 1.0, 3.0));
+				for (int k = 0; k < 3; k++) {
+					if (k < nm) {
+						float x = x0 + (float(k) + 0.5) * (x1 - x0) / float(nm);
+						float z = 0.75;
+						bool robe = h1(s * 13.0 + float(k + c * 3)) > 0.45;
+						if (robe) { cy(ro, rd, vec2(x, z), 0.24, 0.49, 1.17, 10 + k, tb, ib, nb); }
+						else {
+							cy(ro, rd, vec2(x - 0.07, z), 0.07, 0.49, 1.17, 10 + k, tb, ib, nb);
+							cy(ro, rd, vec2(x + 0.07, z), 0.07, 0.49, 1.17, 10 + k, tb, ib, nb);
+						}
+						cy(ro, rd, vec2(x, z), 0.16, 1.17, 1.75, 10 + k, tb, ib, nb);
+						cy(ro, rd, vec2(x, z), 0.045, 1.75, 1.85, 13, tb, ib, nb);
+						sp(ro, rd, vec3(x, 1.94, z), 0.1, 13, tb, ib, nb);
+					}
+				}
+			}
+		}
+		if (D - 1.4 - 1.7 >= 0.8) {
+			bx(ro, ird, rd, vec3(0.1, 0.75, 1.7), vec3(0.6, 1.6, D - 1.4), 15, tb, ib, nb);
+			bx(ro, ird, rd, vec3(W - 0.6, 0.75, 1.7), vec3(W - 0.1, 1.6, D - 1.4), 15, tb, ib, nb);
+		}
+		bx(ro, ird, rd, vec3(W - 1.8, 0.0, D - 1.0), vec3(W - 0.5, 0.98, D - 0.5), 14, tb, ib, nb);
+		bx(ro, ird, rd, vec3(0.1, 0.0, D - 1.2), vec3(1.2, 2.3, D - 1.14), 12, tb, ib, nb);
 	} else if (ty == 7) {
-		bx(ro, ird, rd, vec3(W - 2.4, 0.0, D - 1.5), vec3(W - 0.2, 1.05, D - 0.9), 10, tb, ib, nb);
-		bx(ro, ird, rd, vec3(W - 1.45, 1.05, D - 1.4), vec3(W - 0.9, 1.5, D - 1.05), 11, tb, ib, nb);
-		for (int k = 0; k < 2; k++) {
-			float x = W * (0.22 + 0.3 * float(k));
-			cy(ro, rd, vec2(x, 1.4), 0.34, 0.72, 0.76, 12, tb, ib, nb);
-			cy(ro, rd, vec2(x, 1.4), 0.04, 0.0, 0.72, 13, tb, ib, nb);
-			for (int j = -1; j <= 1; j += 2) {
-				cy(ro, rd, vec2(x + 0.48 * float(j), 1.4), 0.17, 0.42, 0.46, 13, tb, ib, nb);
-				cy(ro, rd, vec2(x + 0.48 * float(j), 1.4), 0.025, 0.0, 0.42, 13, tb, ib, nb);
+		float cx0 = max(W - 2.4, xr);
+		bx(ro, ird, rd, vec3(cx0, 0.0, D - 1.5), vec3(W - 0.2, 1.04, D - 0.9), 10, tb, ib, nb);
+		bx(ro, ird, rd, vec3(W - 1.45, 1.04, D - 1.35), vec3(W - 0.9, 1.48, D - 1.0), 11, tb, ib, nb);
+		for (int r = 0; r < 2; r++) {
+			float zt = r == 0 ? 0.8 : 2.3;
+			if (zt + 0.9 <= D - 1.6) {
+				float xm = zt < D - 2.4 ? W - 0.3 : cx0 - 0.3;
+				for (int k = 0; k < 7; k++) {
+					float x = (r == 0 ? xr + 0.55 : 0.85) + float(k) * 1.45;
+					if (x + 0.55 < xm) {
+						cy(ro, rd, vec2(x, zt), 0.34, 0.72, 0.76, 12, tb, ib, nb);
+						cy(ro, rd, vec2(x, zt), 0.035, 0.0, 0.72, 13, tb, ib, nb);
+						for (int j = -1; j <= 1; j += 2) {
+							bx(ro, ird, rd, vec3(x + 0.52 * float(j) - 0.22, 0.0, zt - 0.21), vec3(x + 0.52 * float(j) + 0.22, 0.48, zt + 0.21), 13, tb, ib, nb);
+						}
+					}
+				}
 			}
 		}
 	} else if (ty == 8) {
-		bx(ro, ird, rd, vec3(0.4, 0.0, D - 1.8), vec3(W - 0.4, 1.1, D - 1.1), 10, tb, ib, nb);
+		bx(ro, ird, rd, vec3(0.4, 0.0, D - 1.8), vec3(W - 0.9, 1.23, D - 1.1), 10, tb, ib, nb);
+		bx(ro, ird, rd, vec3(0.3, 0.0, D - 0.5), vec3(W - 0.3, 2.1, D - 0.05), 11, tb, ib, nb);
+		if (W - 0.8 > xr + 0.6) { cy(ro, rd, vec2(W - 0.75, 1.0), 0.35, 0.0, 0.8, 12, tb, ib, nb); }
 	} else if (ty == 9 || ty == 19) {
-		bx(ro, ird, rd, vec3(0.3, 0.0, D - 1.4), vec3(W - 0.3, 1.05, D - 0.9), 10, tb, ib, nb);
-	} else if (ty == 10) {
-		bx(ro, ird, rd, vec3(0.0, 0.0, 0.3), vec3(0.35, 2.4, D), 10, tb, ib, nb);
-		bx(ro, ird, rd, vec3(W - 0.35, 0.0, 0.3), vec3(W, 2.4, D), 11, tb, ib, nb);
-		bx(ro, ird, rd, vec3(W * 0.3, 0.0, 1.4), vec3(W * 0.7, 0.8, 2.4), 12, tb, ib, nb);
-	} else if (ty == 11) {
-		bx(ro, ird, rd, vec3(W * 0.4, 0.0, 2.0), vec3(W * 0.4 + 0.65, 0.7, 3.6), 10, tb, ib, nb);
-		bx(ro, ird, rd, vec3(0.2, 0.0, 0.8), vec3(1.4, 1.0, 1.3), 11, tb, ib, nb);
-	} else if (ty == 12) {
-		bx(ro, ird, rd, vec3(0.3, 0.0, D - 1.0), vec3(W - 0.3, 0.92, D - 0.3), 10, tb, ib, nb);
-		bx(ro, ird, rd, vec3(W * 0.5 - 0.25, 0.92, D - 0.9), vec3(W * 0.5 + 0.25, 1.6, D - 0.5), 11, tb, ib, nb);
-		bx(ro, ird, rd, vec3(0.0, 0.0, 1.0), vec3(0.5, 2.0, D - 1.5), 12, tb, ib, nb);
-	} else if (ty == 13) {
-		bx(ro, ird, rd, vec3(0.0, 0.0, 0.5), vec3(0.45, 1.9, D), 10, tb, ib, nb);
-		bx(ro, ird, rd, vec3(W - 0.45, 0.0, 0.5), vec3(W, 1.9, D), 11, tb, ib, nb);
-		if (W > 3.5) { bx(ro, ird, rd, vec3(W * 0.5 - 0.4, 0.0, 1.2), vec3(W * 0.5 + 0.4, 1.4, D - 1.2), 12, tb, ib, nb); }
-	} else if (ty == 14) {
-		bx(ro, ird, rd, vec3(0.3, 0.0, 1.8), vec3(W - 0.3, 1.7, 2.4), 10, tb, ib, nb);
-		bx(ro, ird, rd, vec3(0.3, 0.0, 3.6), vec3(W - 0.3, 1.7, 4.2), 11, tb, ib, nb);
-	} else if (ty == 15) {
-		bx(ro, ird, rd, vec3(0.3, 0.0, 0.9), vec3(1.8, 1.05, 1.4), 10, tb, ib, nb);
-	} else if (ty == 16) {
-		bx(ro, ird, rd, vec3(0.8, 0.0, 1.6), vec3(W - 0.8, 0.95, D - 1.2), 10, tb, ib, nb);
-	} else if (ty == 17) {
-		for (int k = 0; k < 2; k++) {
-			float x = W * (0.3 + 0.4 * float(k));
-			bx(ro, ird, rd, vec3(x - 0.6, 0.0, 2.0), vec3(x + 0.6, 0.75, 2.8), 10, tb, ib, nb);
-			bx(ro, ird, rd, vec3(x - 0.28, 0.75, 2.6), vec3(x + 0.28, 1.12, 2.65), 12, tb, ib, nb);
-		}
-	} else if (ty == 18) {
-		int nc = int(clamp(floor((W - 0.4) / 1.3), 1.0, 3.0));
-		for (int k = 0; k < 3; k++) {
-			if (k < nc) {
-				float x = 0.9 + float(k) * 1.3;
-				bx(ro, ird, rd, vec3(x - 0.3, 0.0, D - 1.9), vec3(x + 0.3, 1.0, D - 1.3), 10, tb, ib, nb);
+		bx(ro, ird, rd, vec3(0.3, 0.0, D - 1.4), vec3(W - 0.3, 1.04, D - 0.9), 10, tb, ib, nb);
+		bx(ro, ird, rd, vec3(0.3, 0.0, D - 0.55), vec3(W - 0.3, 0.92, D - 0.05), 11, tb, ib, nb);
+		float b0 = max(xr, 0.2);
+		float b1 = W - 0.2;
+		if (b1 - b0 > 1.0) {
+			bx(ro, ird, rd, vec3(b0, 1.04, 0.05), vec3(b1, 1.08, 0.45), 12, tb, ib, nb);
+			int ns = int((b1 - b0) / 0.65);
+			for (int k = 0; k < 12; k++) {
+				if (k < ns) {
+					float xs = b0 + (float(k) + 0.5) * (b1 - b0) / float(ns);
+					cy(ro, rd, vec2(xs, 0.8), 0.18, 0.67, 0.74, 13, tb, ib, nb);
+					cy(ro, rd, vec2(xs, 0.8), 0.025, 0.0, 0.67, 15, tb, ib, nb);
+				}
 			}
 		}
+	} else if (ty == 10) {
+		bx(ro, ird, rd, vec3(W - 0.38, 0.0, 0.3), vec3(W - 0.02, 2.5, D - 0.05), 10, tb, ib, nb);
+		bx(ro, ird, rd, vec3(0.0, 0.0, 1.5), vec3(0.38, 2.5, D - 0.05), 11, tb, ib, nb);
+		float tx0 = max(W * 0.3, xr - 0.2);
+		if (W * 0.7 - tx0 > 0.7 && W > 3.6) { bx(ro, ird, rd, vec3(tx0, 0.0, 1.65), vec3(W * 0.7, 0.8, 2.55), 12, tb, ib, nb); }
+		float cx0 = max(0.6, W - 2.2);
+		if (W - 0.45 - cx0 > 0.8) { bx(ro, ird, rd, vec3(cx0, 0.0, D - 1.3), vec3(W - 0.45, 0.95, D - 0.8), 13, tb, ib, nb); }
+	} else if (ty == 11) {
+		float fx = max(W * 0.4, xr);
+		bx(ro, ird, rd, vec3(fx, 0.0, 2.0), vec3(fx + 0.65, 0.7, 3.6), 10, tb, ib, nb);
+		bx(ro, ird, rd, vec3(fx - 0.6, 0.0, 2.6), vec3(fx - 0.15, 0.8, 3.0), 11, tb, ib, nb);
+		if (W - 1.4 > xr) { bx(ro, ird, rd, vec3(W - 1.4, 0.0, 0.8), vec3(W - 0.2, 1.02, 1.3), 11, tb, ib, nb); }
+		if (D - 1.0 > 2.2) { bx(ro, ird, rd, vec3(0.1, 0.0, 1.65), vec3(0.82, 0.86, 3.15), 10, tb, ib, nb); }
+	} else if (ty == 12) {
+		bx(ro, ird, rd, vec3(0.25, 0.0, D - 1.05), vec3(W - 0.25, 0.94, D - 0.28), 10, tb, ib, nb);
+		bx(ro, ird, rd, vec3(W * 0.5 - 0.14, 0.94, D - 0.79), vec3(W * 0.5 + 0.14, 1.5, D - 0.51), 11, tb, ib, nb);
+		if (D - 1.5 > 1.6) { bx(ro, ird, rd, vec3(W - 0.48, 0.0, 0.9), vec3(W - 0.02, 2.1, D - 1.5), 12, tb, ib, nb); }
+		for (int k = 0; k < 2; k++) {
+			float z = 1.8 + float(k) * 0.85;
+			if (z < D - 1.4) { bx(ro, ird, rd, vec3(0.3, 0.0, z - 0.2), vec3(0.6, 1.0, z + 0.2), 11, tb, ib, nb); }
+		}
+		if (W - 1.5 > xr) { bx(ro, ird, rd, vec3(W - 1.5, 0.0, 0.9), vec3(W - 0.55, 1.0, 1.4), 10, tb, ib, nb); }
+	} else if (ty == 13) {
+		bx(ro, ird, rd, vec3(W - 0.45, 0.0, 0.5), vec3(W - 0.02, 2.0, D - 0.05), 10, tb, ib, nb);
+		if (D - 1.3 - 1.5 > 1.0) { bx(ro, ird, rd, vec3(0.0, 0.0, 1.5), vec3(0.45, 2.0, D - 1.3), 11, tb, ib, nb); }
+		if (W > 3.5) {
+			float xg = max(W * 0.5, xr + 0.4);
+			if (xg + 0.45 < W - 0.9) { bx(ro, ird, rd, vec3(xg - 0.45, 0.0, 1.3), vec3(xg + 0.45, 0.75, D - 1.4), 12, tb, ib, nb); }
+		}
+		bx(ro, ird, rd, vec3(0.6, 0.0, D - 1.2), vec3(min(2.4, W - 1.0), 0.95, D - 0.65), 13, tb, ib, nb);
+	} else if (ty == 14) {
+		for (int r = 0; r < 2; r++) {
+			float zl = r == 0 ? 1.8 : 3.6;
+			if (zl + 0.6 <= D - 0.3) {
+				float x0 = max(0.35, r == 0 ? xr : 0.35);
+				float n = floor((W - 0.3 - 0.62 - x0) / 0.7) + 1.0;
+				if (n >= 1.0) { bx(ro, ird, rd, vec3(x0, 0.0, zl - 0.25), vec3(x0 + (n - 1.0) * 0.7 + 0.62, 1.93, zl + 0.35), 10 + r, tb, ib, nb); }
+			}
+		}
+		if (W - 0.8 > xr) { bx(ro, ird, rd, vec3(W - 0.75, 0.0, 0.4), vec3(W - 0.2, 1.65, 0.85), 12, tb, ib, nb); }
+	} else if (ty == 15) {
+		if (W - 1.8 > xr) { bx(ro, ird, rd, vec3(W - 1.8, 0.0, 0.9), vec3(W - 0.3, 1.04, 1.4), 10, tb, ib, nb); }
+		bx(ro, ird, rd, vec3(W * 0.5 - 0.75, 0.0, D - 0.86), vec3(W * 0.5 + 0.75, 0.86, D - 0.14), 11, tb, ib, nb);
+	} else if (ty == 16) {
+		float x0 = 0.8;
+		float x1 = W - 0.8;
+		if (x1 - x0 < 1.6) { x0 = 0.5; x1 = W - 0.5; }
+		float z0 = 1.6;
+		float z1 = D - 1.2;
+		bx(ro, ird, rd, vec3(x0 - 0.05, 0.0, z0 - 0.05), vec3(x1 + 0.05, 0.95, z1 + 0.05), 10, tb, ib, nb);
+		for (int k = 0; k < 16; k++) {
+			float x = x0 + 0.3 + float(k) * 0.62;
+			if (x < x1 - 0.2 && x > xr - 0.2) {
+				cy(ro, rd, vec2(x, z0 - 0.42), 0.18, 0.61, 0.68, 11, tb, ib, nb);
+				cy(ro, rd, vec2(x, z0 - 0.42), 0.025, 0.0, 0.61, 15, tb, ib, nb);
+			}
+		}
+		for (int k = 0; k < 2; k++) {
+			sp(ro, rd, vec3(W * (0.3 + 0.4 * float(k)), 2.6, z0 - 0.9), 0.15, 17, tb, ib, nb);
+		}
+	} else if (ty == 17) {
+		int nb2 = W > 4.6 ? 2 : 1;
+		for (int k = 0; k < 2; k++) {
+			if (k < nb2) {
+				float x = nb2 == 2 ? W * (0.3 + 0.4 * float(k)) : W * 0.6;
+				bx(ro, ird, rd, vec3(x - 0.6, 0.0, 2.1), vec3(x + 0.6, 0.75, 2.8), 10, tb, ib, nb);
+				bx(ro, ird, rd, vec3(x - 0.25, 0.75, 2.6), vec3(x + 0.25, 1.08, 2.63), 12, tb, ib, nb);
+			}
+		}
+		bx(ro, ird, rd, vec3(W - 0.5, 0.0, D - 1.0), vec3(W - 0.1, 1.5, D - 0.6), 11, tb, ib, nb);
+	} else if (ty == 18) {
+		int nc = int(clamp(floor((W - 0.4) / 1.3), 1.0, 4.0));
+		for (int k = 0; k < 4; k++) {
+			float x = 0.9 + float(k) * 1.3;
+			if (k < nc && x <= W - 0.5) {
+				bx(ro, ird, rd, vec3(x - 0.28, 0.0, D - 1.88), vec3(x + 0.28, 1.13, D - 1.32), 10, tb, ib, nb);
+				bx(ro, ird, rd, vec3(x - 0.45, 0.85, D - 0.3), vec3(x + 0.45, 0.88, D - 0.05), 12, tb, ib, nb);
+			}
+		}
+		if (W - 1.6 > xr) { bx(ro, ird, rd, vec3(W - 1.6, 0.0, 0.55), vec3(W - 0.2, 0.47, 0.95), 11, tb, ib, nb); }
 	} else if (ty == 20) {
-		bx(ro, ird, rd, vec3(0.4, 0.0, 1.1), vec3(W - 0.4, 0.95, 2.1), 10, tb, ib, nb);
+		float z0 = 2.0;
+		float z1 = 2.9;
+		if (z1 > D - 1.4) { z0 = D - 2.6; z1 = D - 1.7; }
+		bx(ro, ird, rd, vec3(0.3, 0.0, z0), vec3(W - 0.95, 1.0, z1), 10, tb, ib, nb);
+		bx(ro, ird, rd, vec3(0.3, 0.0, D - 0.6), vec3(W - 0.3, 0.9, D - 0.05), 11, tb, ib, nb);
 	} else if (ty == 21) {
 		for (int k = 0; k < 2; k++) {
-			float z = 1.4 + float(k) * 1.8;
-			bx(ro, ird, rd, vec3(0.3, 0.0, z), vec3(W - 0.3, 0.75, z + 0.7), 10, tb, ib, nb);
-			bx(ro, ird, rd, vec3(0.3, 0.75, z + 0.5), vec3(W - 0.3, 1.15, z + 0.56), 12, tb, ib, nb);
+			float z = k == 0 ? 1.6 : 3.4;
+			if (z + 0.7 <= D - 0.4) {
+				bx(ro, ird, rd, vec3(0.3, 0.0, z), vec3(W - 0.3, 0.76, z + 0.7), 10, tb, ib, nb);
+				bx(ro, ird, rd, vec3(0.3, 0.76, z + 0.495), vec3(W - 0.3, 1.14, z + 0.53), 12, tb, ib, nb);
+			}
 		}
+		if (W - 1.5 > xr) { bx(ro, ird, rd, vec3(W - 1.5, 0.0, 0.55), vec3(W - 0.25, 1.0, 1.0), 11, tb, ib, nb); }
 	} else if (ty == 22) {
-		bx(ro, ird, rd, vec3(W * 0.6, 0.0, D - 1.2), vec3(W * 0.6 + 0.5, 1.8, D - 1.1), 10, tb, ib, nb);
-	} else if (ty == 25) {
-		for (int k = 0; k < 3; k++) {
-			float x = W * (0.2 + 0.3 * float(k));
-			bx(ro, ird, rd, vec3(x - 0.35, 0.0, 1.3), vec3(x + 0.35, 1.0, 1.9), 10, tb, ib, nb);
+		bx(ro, ird, rd, vec3(W * 0.6 - 0.25, 0.0, D - 1.25), vec3(W * 0.6 + 0.25, 1.75, D - 1.05), 10, tb, ib, nb);
+		if (W > 3.4 && D > 3.6) {
+			float x = max(xr + 0.6, W * 0.35);
+			bx(ro, ird, rd, vec3(x - 0.7, 0.0, 1.85), vec3(x + 0.7, 0.85, 2.55), 11, tb, ib, nb);
 		}
+	} else if (ty == 25) {
+		float p0 = px - pw * 0.5 - 0.45;
+		float p1 = px + pw * 0.5 + 0.45;
+		if (p0 - 0.3 > 0.6) { bx(ro, ird, rd, vec3(0.3, 0.0, 1.7), vec3(p0, 1.22, 2.25), 10, tb, ib, nb); }
+		if (W - 0.3 - p1 > 0.6) { bx(ro, ird, rd, vec3(p1, 0.0, 1.7), vec3(W - 0.3, 1.22, 2.25), 10, tb, ib, nb); }
+		bx(ro, ird, rd, vec3(W * 0.3, 0.0, D - 1.55), vec3(W * 0.7, 1.2, D - 1.0), 10, tb, ib, nb);
 	}
 
 	vec3 p = ro + rd * tb;
@@ -615,15 +764,17 @@ void fragment() {
 				float cote = step(abs(fract(p.y * 9.0) - 0.5), 0.06);
 				e += vec3(1.0, 0.3, 0.15) * (1.0 - cote * 0.6) * 1.4;
 			} else if (ib == 15) { m = vec3(0.25); }
+			else if (ib == 12) { m = vec3(0.7, 0.72, 0.75); }
+			else if (ib == 14) { m = vec3(0.92); }
 			else { m = dessus ? vec3(0.65, 0.12, 0.1) : vec3(0.2); }
 		} else if (ty == 3) {
-			if (dessus || ib == 12) {
+			if (dessus && ib != 13) {
 				float f = vbruit(p.xz * 7.0 + float(ib) * 3.0);
 				float fl = step(0.62, vbruit(p.xz * 13.0 + 5.0));
 				m = mix(mix(vec3(0.06, 0.25, 0.08), vec3(0.25, 0.5, 0.18), f), arc(h2(floor(p.xz * 13.0)) * 0.4 + 0.8), fl);
 			} else { m = ib == 13 ? vec3(0.55, 0.57, 0.6) : vec3(0.5, 0.36, 0.22); }
 		} else if (ty == 4) {
-			m = dessus ? vec3(0.85) : (ib == 11 ? rayons(q, 0.3, s + 5.0, vec3(0.95), 0.3) : vec3(0.92));
+			m = dessus ? vec3(0.85) : ((ib == 11 || ib == 12) ? rayons(q, 0.3, s + 5.0, vec3(0.95), 0.3) : vec3(0.92));
 		} else if (ty == 5) {
 			m = vec3(0.12);
 			if (dessus) {
@@ -639,11 +790,15 @@ void fragment() {
 				vec3 haut = arc(s * 2.0 + float(ib) * 0.23 + 0.4) * 0.6 + 0.2;
 				m = p.y > 0.97 ? haut : habit;
 			} else if (ib == 13) { m = vec3(0.92, 0.9, 0.88); }
+			else if (ib == 15) { m = arc(h1(floor(p.z / 0.07) + s * 7.0)) * 0.6 + 0.15; }
 			else { m = dessus ? vec3(0.95) : vec3(0.15); }
 		} else if (ty == 7) {
 			m = ib == 10 ? (dessus ? vec3(0.25) : vec3(0.42, 0.28, 0.16)) : (ib == 11 ? vec3(0.75, 0.76, 0.78) : (ib == 12 ? vec3(0.9, 0.88, 0.84) : vec3(0.18, 0.14, 0.12)));
 		} else if (ty == 8) {
-			if (nb.z < -0.5 || dessus) {
+			if (ib == 11) {
+				// les paniers de pains, les baguettes
+				m = mix(vec3(0.42, 0.27, 0.16), vec3(0.82, 0.56, 0.28), step(0.35, fract(p.y / 0.4)) * step(nb.z, -0.5));
+			} else if (nb.z < -0.5 || dessus) {
 				// la vitrine des gâteaux : des rangées de couleurs
 				vec2 g = fract(vec2(p.x / 0.22, p.y / 0.32 + p.z));
 				float gat = step(0.15, g.x) * step(g.x, 0.85) * step(0.2, g.y) * step(g.y, 0.55);
@@ -657,7 +812,7 @@ void fragment() {
 				m = mix(m, vec3(1.0, 0.75, 0.1), step(length(g), 0.2));
 			}
 		} else if (ty == 10) {
-			m = ib == 12 ? (dessus ? mix(vec3(0.85, 0.8, 0.7), arc(h2(floor(p.xz / vec2(0.3, 0.22)))), 0.5) : vec3(0.35, 0.24, 0.15)) : livres(q, s + float(ib) * 3.0);
+			m = ib == 12 ? (dessus ? mix(vec3(0.85, 0.8, 0.7), arc(h2(floor(p.xz / vec2(0.3, 0.22)))), 0.5) : vec3(0.35, 0.24, 0.15)) : (ib == 13 ? vec3(0.36, 0.24, 0.15) : livres(q, s + float(ib) * 3.0));
 		} else if (ty == 11) {
 			m = ib == 10 ? vec3(0.08) : vec3(0.15);
 		} else if (ty == 12) {
@@ -667,7 +822,9 @@ void fragment() {
 				e += vec3(0.2, 0.9, 1.0) * oeil * step(nb.z, -0.5) * 2.0;
 			} else { m = dessus ? vec3(0.45, 0.35, 0.25) : (ib == 12 ? rayons(q, 0.5, s, vec3(0.4), 0.4) : vec3(0.3, 0.3, 0.32)); }
 		} else if (ty == 13) {
-			m = rayons(q, 0.34, s + float(ib), vec3(0.8, 0.75, 0.65), 0.95);
+			if (ib == 12) { m = dessus ? arc(h2(floor(p.xz * 6.0)) * 0.3 + 0.95) * 0.8 : vec3(0.5, 0.36, 0.22); }
+			else if (ib == 13) { m = vec3(0.5, 0.36, 0.22); }
+			else { m = rayons(q, 0.34, s + float(ib), vec3(0.8, 0.75, 0.65), 0.95); }
 		} else if (ty == 14) {
 			m = vec3(0.06);
 			if (nb.z < -0.5) {
@@ -684,7 +841,11 @@ void fragment() {
 			m = vec3(0.3, 0.12, 0.35);
 		} else if (ty == 16) {
 			m = vec3(0.6, 0.45, 0.28);
-			if (dessus) {
+			if (ib == 17) {
+				m = vec3(0.95, 0.92, 0.85);
+				e += vec3(1.0, 0.92, 0.75) * 1.2;
+			}
+			if (dessus && ib == 10) {
 				// le tapis roulant et ses assiettes qui passent
 				float bord = min(min(p.x - 0.8, W - 0.8 - p.x), min(p.z - 1.6, D - 1.2 - p.z));
 				float tapis = step(bord, 0.3);
@@ -700,7 +861,7 @@ void fragment() {
 		} else if (ty == 18) {
 			m = dessus ? vec3(0.15) : vec3(0.12, 0.12, 0.14);
 		} else if (ty == 20) {
-			if (dessus) {
+			if (dessus && ib == 10) {
 				// la glace pilée, les poissons, les citrons
 				vec2 g = fract(p.xz / vec2(0.5, 0.25)) - 0.5;
 				float poi = step(length(g * vec2(1.0, 2.6)), 0.38);

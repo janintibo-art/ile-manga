@@ -173,6 +173,7 @@ const BOISSONS := {
 	"lait_nuage": [0.0, ""], "the_sommets": [-0.35, "the"], "jus_soleil": [0.0, ""],
 	"chocolat_mineur": [-0.3, "cafe"], "sirop_cascade": [-0.2, ""], "limonade_gouffre": [0.0, ""],
 	"limonade_bleue": [0.0, ""], "chocolat_abysses": [-0.3, "cafe"],
+	"the_vert": [-0.35, "the"], "cafe_latte": [-0.5, "cafe"], "the_perles": [0.0, ""], "jus_mangue": [0.0, ""], "sirop_toux": [-0.2, ""],
 }
 ## V193 : en « Public averti » seulement, des comptoirs servent aussi autre chose : pnj -> [boisson, prix, libellé]
 const COMPTOIRS_AVERTI := {
