@@ -136,6 +136,14 @@ func _initialize() -> void:
 		await _arcade_dehors(N, fm)
 		quit()
 		return
+	if OS.get_cmdline_user_args().size() > 1 and str(OS.get_cmdline_user_args()[1]) == "boutiques":
+		await _boutiques249(N, fm)
+		quit()
+		return
+	if OS.get_cmdline_user_args().size() > 1 and str(OS.get_cmdline_user_args()[1]) == "facades":
+		await _facades(N, fm)
+		quit()
+		return
 	if OS.get_cmdline_user_args().size() > 1 and str(OS.get_cmdline_user_args()[1]) == "rue":
 		await _rue(N, fm)
 		quit()
@@ -421,3 +429,60 @@ func _rue(N: Node3D, fm: Node) -> void:
 			await _photo("rue_" + j)
 			_vue(N._ground(5.0, 26.0) + up * 1.6, N._ground(2.6, 31.0))
 			await _photo("sol_" + j)
+
+
+
+## V249 : le pied des immeubles, quartier par quartier, à hauteur d'yeux, le long des trottoirs
+func _facades(N: Node3D, fm: Node) -> void:
+	var up := Vector3.UP
+	var vues: Array = [
+		["residences", Vector2(-117.5, -25.0), Vector2(-112.0, -75.0)],
+		["hauts", Vector2(117.5, -25.0), Vector2(112.0, -75.0)],
+		["ruelles", Vector2(-117.5, 35.0), Vector2(-112.0, 85.0)],
+		["quai", Vector2(-15.0, -117.5), Vector2(-60.0, -112.0)],
+		["arcades", Vector2(-15.0, 117.5), Vector2(-60.0, 112.0)],
+		["centre", Vector2(6.5, 15.0), Vector2(10.5, 50.0)],
+	]
+	for nuit in [false, true]:
+		fm.temps_v56.hour = 22.5 if nuit else 15.0
+		for k in range(40):
+			await process_frame
+		var j: String = "nuit" if nuit else "jour"
+		for v in vues:
+			if nuit and not (str(v[0]) in ["residences", "ruelles", "hauts", "quai"]):
+				continue
+			var a: Vector2 = v[1]
+			var c: Vector2 = v[2]
+			_vue(N._ground(a.x, a.y) + up * 1.7, N._ground(c.x, c.y) + up * 2.0)
+			await _photo("%s_%s" % [str(v[0]), j])
+
+
+## V249 : quelques boutiques de près (une par métier), de jour, et quatre la nuit
+func _boutiques249(N: Node3D, fm: Node) -> void:
+	var B: Node = N.get("boutiques_v249")
+	if B == null:
+		print("RENDU pas de boutiques")
+		return
+	print("RENDU %s" % str(B.stats))
+	var voulus: Array = ["ramen", "fleuriste", "epicerie", "mode", "laverie", "konbini", "poissonnerie", "pharmacie", "cafe", "jeux", "coiffeur", "boulangerie"]
+	var choisies: Array = []
+	for met in voulus:
+		for b in B.boutiques:
+			if str(b["metier"]) == met and not bool(b["ruelle"]) and float(b["largeur"]) > 4.5:
+				choisies.append(b)
+				break
+	for nuit in [false, true]:
+		fm.temps_v56.hour = 21.5 if nuit else 14.0
+		for k in range(40):
+			await process_frame
+		var j: String = "nuit" if nuit else "jour"
+		var n_vues: int = 0
+		for b in choisies:
+			if nuit and n_vues >= 6:
+				break
+			var c: Vector3 = b["centre"]
+			var n: Vector3 = b["n"]
+			var le: Vector3 = Vector3(n.z, 0.0, -n.x)
+			_vue(c + n * 6.0 - le * 2.2 + Vector3.UP * 0.2, c + Vector3.DOWN * 0.1 + le * 0.6)
+			await _photo("%s_%s" % [str(b["metier"]), j])
+			n_vues += 1

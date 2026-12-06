@@ -80,6 +80,10 @@ Et une règle de méthode : une tâche lourde s'étale sur plusieurs images et n
   lire pourquoi elle a échoué en groupe.
 
 ## Ce qui reste permis, et pourquoi
+- **Les boutiques de Néopolis (V249)** : de grands lots (un par îlot, 45 m) que la règle des petites choses ne
+  règle pas ; chacun reçoit sa portée de son script (`neo/boutiques_v249.gd` : 150 m + la moitié de l'îlot +
+  20 m), et le shader des tours reprend le pied des immeubles au-delà de 150 m. Des boîtes : marquées
+  `vu_v211` (rien à gagner aux paliers). Aucune lampe : la lumière est dans leurs matières.
 - **Les lampes à l'air libre sans fondu** tant que l'auteur garde « Lampes lointaines : allumées » : c'est
   un réglage d'image, il se décide avec lui (montrer avec et sans, mesurer, puis demander).
 - **Ysmara n'a pas de paliers de loin** (29 gros maillages : les anneaux du sol, qui sont déjà des paliers

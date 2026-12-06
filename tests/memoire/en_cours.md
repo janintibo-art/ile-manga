@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 5 décembre 2026 : V247 livrée (prendre, porter, poser, lancer, casser) ; V248 = le grand check-up (les règles de fluidité partout, les trésors à trouver).*
+*Mis à jour le 6 décembre 2026 : V248 livrée (le grand check-up) ; V249 = les boutiques de Néopolis en relief ; V250 = les voitures flottantes de Néopolis (décidé avec l'auteur : flottantes au ras de la route, une vraie circulation qui respecte les feux, les vitrines d'abord). Ensuite : ouvrir et fouiller les placards, s'asseoir (V251), le feu (V252), les gros objets (V253).*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -27,6 +27,21 @@
 | V246 | les six stands de l'allée de l'Île Foraine (stands_v246) : trois jeux à tickets, le Comptoir des lots, la grillade, les douceurs ; six forains de plus ; textes de l'île traduits |
 | V247 | prendre, porter, poser, lancer, casser les petits objets (prises_v247) : maisons et boutiques (maisons_pieces_v81.prise), vingt objets sur l'île de départ ; les habitants réagissent ; tout revient à l'aube |
 | V248 | le grand check-up (`docs/V248_CHECKUP.md`, `tests/memoire/regles_fluidite.md`) : un outil qui passe tout le jeu en revue (`audit_regles.py`) et une série qui garde les règles (`31_regles`) ; le relief qui cache troué aussi par ce qui arrive sous terre après sa pose ; un objet sans forme revu une fois par minute tant qu'il vit ; les lampes enfermées (sous terre, sous la mer : 325) s'effacent avec la distance ; les 599 à l'air libre attendent le choix de l'auteur (Paramètres > Image > « Lampes lointaines : allumées / éteintes », allumées par défaut : À LUI DEMANDER après une balade de nuit), les particules ont une portée, les paliers de loin pour ce qui est posé après le chargement (les Racines), Forgefer n'est plus dessiné du dehors, 115 objets oubliés au point zéro du monde replacés, les géants visibles à 850 m au lieu de 250 ; trois défauts anciens trouvés et corrigés : la pelle sur Al Dente (la quête de la Râpe d'Or était bloquée), les cinq fleurs de braise (la quête des Jardins de Cendre aussi), les traces de Sombreval ; V247 : les meubles mobiles gardent leurs objets (la pièce en apesanteur), les pots de confiture des caves se prennent, « le plus proche gagne » entre prendre, ramasser et la porte ; la série `40_tresors` |
+| V249 | les boutiques de Néopolis en relief (`docs/V249_BOUTIQUES.md`) : 887 boutiques, 26 métiers, 90 enseignes ; la devanture en relief, ce qui dit le métier dehors, la boutique en profondeur derrière la vitre (`vitrine_v249`), ses heures ; les portes, les passants, les bancs respectés |
+
+## Néopolis (demande du 6 décembre)
+« Beaucoup d'immeubles ont des vitrines trop similaires en bas, et j'aimerais des voitures futuristes qu'on
+puisse conduire sur les routes. » Choix de l'auteur (les quatre recommandés) : des boutiques en relief ; des
+voitures flottantes au ras du sol (le vieux qui dit « de mon temps, les voitures roulaient par terre » a
+toujours raison) ; une vraie circulation (feux rouges, piétons, freiner devant le joueur) ; les vitrines
+d'abord.
+1. **V249 — fait** : les boutiques (`docs/V249_BOUTIQUES.md`).
+2. **V250 — à faire** : les voitures. Modèle de conduite : le Bourlingueur d'Ysmara (`planete_v222/rover.gd` :
+   ride_tick, siège, casque, sensations) et le bateau (`boat_v29.gd`). Les rues : `ile_neo_v94` (une rue tous
+   les 60 m, ±180 m ; chaussée de 4 m de demi-largeur, 6 m pour le Boulevard et la rue z = 0) ; les feux qui
+   marchent (`neo_rue_v161`, `shaders/feux_v161` : la phase). À régler : la piste de Kira au milieu du
+   Boulevard (x 0, z 82 : elle danse sur la chaussée), les passages piétons des passants (`neo_ville_v95` :
+   ils traversent aux carrefours), les voitures volantes (`neo_v94._voitures`) qui restent en l'air.
 
 ## Le grand chantier en cours : les aventuriers d'Ysmara
 Demande de l'auteur : un peuple d'aventuriers explorateurs, des donjons, une guilde où l'on monte une
@@ -51,6 +66,9 @@ V238 ; V239 : quatre vues d'Ysmara la nuit (l'outil photo sait y aller). Reste :
 à `films_pc.gd` à y aller), un film de la magie mieux cadré.
 
 ## À vérifier dans le casque (pas encore vu par l'auteur)
+- V249 : les boutiques de Néopolis : la profondeur des vitrines au casque (chaque œil son angle), leur coût
+  (une balade dans les Ruelles et sur le Boulevard, le soir : le journal dira) ; les néons, les stores, les
+  flaques de lumière le soir.
 - V248 : la nuit, « Lampes lointaines : allumées » puis « éteintes » (Paramètres > Image et fluidité), au
   village et sur le quai de Néopolis : la nuit y perd-elle ? Le journal dira ce que cela rapporte. C'est le
   choix de l'auteur (allumées tant qu'il n'a rien dit).
@@ -174,6 +192,7 @@ Plan :
 La série `64_prises` s'ajoute à la seconde moitié (après `64_cibles`). La base se lance en quatre morceaux (une
 moitié entière dépasse la limite de deux heures d'une tâche de fond) : 01–41, 42–63, 64–86, 87–99.
 Depuis la V248 : `31_regles` (après `31_cache`) et `40_tresors` (après `40_lieux_speciaux`) dans le premier morceau.
+Depuis la V249 : `49_boutiques` (après `49_rue_vitrine`) dans le deuxième morceau.
 `36_parachute` passe maintenant en groupe (elle échouait depuis la V240, voir `pieges.md`).
 `41_chemins` « ne se terminait pas » en groupe depuis longtemps : le système arrêtait le jeu faute de
 mémoire (`dmesg` : 6 Go) vers le 46ᵉ détour, parce que la série gardait jusqu'à la fin les triangles de

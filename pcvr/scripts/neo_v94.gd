@@ -154,6 +154,15 @@ func build_town() -> void:
 	_uniques_batit()
 	# V192 : la rue vitrine, entre la Tour Kumo et la Tour Vertex (neo/rue_vitrine_v192.gd)
 	rue_v192 = load("res://scripts/neo/rue_vitrine_v192.gd").build(self)
+	# V249 : les boutiques en relief au pied des immeubles (neo/boutiques_v249.gd) ; tout près, le shader des
+	# tours ne peint plus les anciennes vitrines (elles sont derrière les nouvelles)
+	var t249: int = preload("res://scripts/lourd_v240.gd").t0()
+	boutiques_v249 = load("res://scripts/neo/boutiques_v249.gd").new()
+	add_child(boutiques_v249)
+	boutiques_v249.build(self)
+	preload("res://scripts/lourd_v240.gd").note("boutiques_v249", t249)
+	if tours_mat != null:
+		tours_mat.set_shader_parameter("boutiques_pres", boutiques_v249.PRES)
 	print("ILE_MANGA_V94: Néopolis est prête (%d tours, %d boîtes, %d ms)" % [batiments.size(), nb_boites, Time.get_ticks_msec() - t0])
 
 
@@ -167,6 +176,7 @@ const UNIQUES := [
 	{"p": Vector2(-44.0, -137.0), "script": "res://scripts/neo/tour_orion_v197.gd"},       # V197 : la maison du vivant, au sud de Hikari
 ]
 var uniques: Array = []                   # les nœuds des immeubles faits à la main
+var boutiques_v249: Node3D                # V249 : les boutiques en relief (neo/boutiques_v249.gd)
 var rue_v192: Dictionary = {}             # V192 : la rue vitrine (ce qui y est posé)
 
 
@@ -1681,6 +1691,8 @@ func _lights_tick(p: Vector3) -> void:
 	for m in ecran_mats:
 		(m as ShaderMaterial).set_shader_parameter("nuit", night)
 	Kit.set_night(night)
+	if boutiques_v249 != null:
+		boutiques_v249.regler(night, hour())
 	var maxl: int = 48 if pc else 20
 	var reach: float = 110.0 if pc else 70.0
 	var cand: Array = []

@@ -19,6 +19,9 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
 uniform float nuit : hint_range(0.0, 1.0) = 0.0;
 uniform float sol_y = 1.4;
+// V249 : jusqu'à cette distance (m), le pied des immeubles est un socle de pierre : les boutiques en relief
+// (neo/boutiques_v249) sont posées devant ; au-delà, les vitrines peintes d'avant (0 : toujours peintes)
+uniform float boutiques_pres = 0.0;
 uniform sampler2D tex_banche : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tex_banche_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tex_briques : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -291,6 +294,19 @@ void fragment() {
 			}
 			// le bandeau lumineux au-dessus des devantures
 			emit += tint * smoothstep(4.05, 4.15, y) * smoothstep(4.5, 4.4, y) * (0.15 + nuit * 1.8);
+			// V249 : de près, un socle de pierre sombre (ses joints) : les boutiques en relief sont devant
+			if (boutiques_pres > 0.0) {
+				float neuf = 1.0 - smoothstep(boutiques_pres - 14.0, boutiques_pres, length(wpos - CAMERA_POSITION_WORLD));
+				if (neuf > 0.0) {
+					vec3 socle = vec3(0.15, 0.15, 0.16) * (0.88 + 0.12 * h1(floor(u / 1.2) + floor(y / 0.6) * 7.0 + seed));
+					float joint = step(fract(u / 1.2), 0.012) + step(fract(y / 0.6), 0.02);
+					socle *= 1.0 - 0.35 * clamp(joint, 0.0, 1.0);
+					col = mix(col, socle, neuf);
+					rough = mix(rough, 0.55, neuf);
+					metal = mix(metal, 0.0, neuf);
+					emit = mix(emit, vec3(0.0), neuf);
+				}
+			}
 		}
 		// les tours de bureaux et des Hauts : un liseré de lumière aux angles, et en haut
 		if (style == 0 || style == 2) {
