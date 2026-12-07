@@ -129,7 +129,8 @@ const Q := {
 ## Les services des autres habitants (des étapes, des ingrédients)
 const SERVICES := ["tobie_om", "rouage_om", "fauconnier_om", "fournil_om", "sidonie_om", "alambic_om", "buis_om",
 	"equerre_om", "reliure_om", "anatole_om", "vesperine_om", "sortelame_om", "herse_om",
-	"ombeline_om"]                     # (v20) Ombeline : « Le secret des Fondateurs » (fondateurs_ombrelac.gd)
+	"ombeline_om",                     # (v20) Ombeline : « Le secret des Fondateurs » (fondateurs_ombrelac.gd)
+	"lison_om"]                        # (v22) Lison : « La Berceuse de la Herse » (berceuse_ombrelac.gd)
 
 const HORTENSE_A := 0.35                       # l'angle d'Hortense sur la margelle (repère château)
 const DALLE := Vector3(12.7, 0.165, -23.0)     # la dalle qui cache l'escalier, au fond du bassin (sur l'allée, haute de 0.16)
@@ -148,6 +149,7 @@ var cours: Node                         # (v17) les cours de l'Académie (cours_
 var creatures: Node                     # (v18) les créatures (creatures_ombrelac.gd) : le fantôme, chez Gaspard Herse
 var fondateurs: Node                    # (v20) la quête des Fondateurs (fondateurs_ombrelac.gd) : Ombeline
 var secrets: Node                       # (v19) les passages secrets (secrets_ombrelac.gd) : la rumeur de Dame Reliure
+var berceuse: Node                      # (v22) la quête de Lison (berceuse_ombrelac.gd) : Lison, Gaspard, Maître Rouage
 var hortense: Node3D
 var chaussette_haut: Node3D
 var chaussette_sol: Node3D
@@ -631,6 +633,8 @@ func _sujets(npc: Node) -> Array:
 		out.append_array(secrets.sujets(npc))
 	if fondateurs != null and fondateurs.has_method("sujets"):
 		out.append_array(fondateurs.sujets(npc))
+	if berceuse != null and berceuse.has_method("sujets"):
+		out.append_array(berceuse.sujets(npc))
 	return out
 
 
@@ -654,6 +658,8 @@ func _choisir(npc: Node, choice: String) -> Dictionary:
 		return secrets.choisir(npc, parts[2].substr(4))
 	if parts.size() >= 3 and parts[2].begins_with("omf_") and fondateurs != null:
 		return fondateurs.choisir(npc, parts[2].substr(4))
+	if parts.size() >= 3 and parts[2].begins_with("omb_") and berceuse != null:
+		return berceuse.choisir(npc, parts[2].substr(4))
 	if parts.size() < 3 or not parts[2].begins_with("om_"):
 		return {}
 	var rest: String = parts[2].substr(3)

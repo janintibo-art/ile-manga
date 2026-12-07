@@ -392,6 +392,9 @@ Nouveaux (tout le code de l'extension est rangé à part) :
 | `pcvr/scripts/ext_chateau/mains_ombrelac.gd` | (v21) les petits objets qu'on prend : les fabriquer, les tenir (main droite du héros, manette droite), les poser, les lancer, leur chute (rebonds, murs, tables), la fiole qui se brise, l'aube qui range |
 | `pcvr/scripts/ext_chateau/lumieres_ombrelac.gd` | (v21) éteindre et rallumer les flammes du château : les groupes (bougie, chandelier, lanterne, lustre, feu), leurs lumières, la fumée, la ronde du soir |
 | `pcvr/scripts/ext_chateau/coffres_ombrelac.gd` | (v21) ce qui s'ouvre : malles, tiroirs, coffres ; ce qu'on y trouve |
+| `pcvr/scripts/ext_chateau/herse_ombrelac.gd` | (v22) la Chambre de la Herse, cachée au-dessus du passage de la Porte du Viaduc : le châtelet creux, la chambre de Barthélemy et de Lisette, le treuil, la herse qui remonte, l'axe et sa manivelle, l'assommoir (la trappe, l'échelle de corde), la boîte à musique et sa lettre, le berceau, les flammes froides |
+| `pcvr/scripts/ext_chateau/berceuse_ombrelac.gd` | (v22) la quête « La Berceuse de la Herse » (chez Lison) : la musique la nuit sous la porte, Gaspard, Maître Rouage, la manivelle du coffre de l'horloge, la récompense |
+| `pcvr/scripts/ext_chateau/rideaux_ombrelac.gd` | (v22) tirer et rouvrir les rideaux des douze lits à baldaquin |
 | `pcvr/tools/ext_chateau_textures.py` | fabrique les textures du château (à lancer une fois) |
 | `www/assets/textures/ext_chateau/*.png` | pierre de taille, pierre fine, dalles (et leur relief) |
 | `tests/series/48_ombrelac.gd` | la série de tests de l'extension |
@@ -502,3 +505,44 @@ veut, et on entre à pied dans chaque pièce.
   part), `_demi_cyl` (un couvercle bombé) ; `_coffre_ferre` prend un « contenu » pour s'ouvrir.
 - Les valeurs à garder ne bougent pas : le dallage de la cour (0,012), le tapis de l'astrolabe (0,03) et
   son cercle d'or (0,026) ; `chateau_ombrelac.gd` et `astrolabe_ombrelac.gd` ne sont pas touchés.
+
+## Nouveau dans cette version (v22) : se servir de ce qu'on tient, la Chambre de la Herse, la Berceuse
+
+- **Se servir de l'objet qu'on tient** (E tapé, la gâchette en VR ; l'invite dit quoi) :
+  - une pomme : **croquer** (trois bouchées, un demi-cœur chacune ; il reste le trognon) ;
+  - un gobelet : **boire** le jus de mûre (un cœur) ; vide, au bord de la fontaine du cloître :
+    **remplir le gobelet** (de l'eau fraîche, qui se boit aussi). En VR : porter l'objet à la bouche ;
+  - n'importe quel objet qu'on a emporté, revenu près de sa place : **remettre à sa place** (exactement
+    comme il était) ;
+  - un bougeoir allumé, devant une bougie ou un feu éteint : **allumer au bougeoir** ;
+  - sinon, E tapé pose l'objet comme avant (E tenu : le lancer, comme avant).
+  Chaque matin, Mère Fournil remplace les pommes croquées et remplit les gobelets.
+  Enregistré : `state["mains"]["_conso"]`. Pour brancher un autre « avec » : une entrée de
+  `objets_ombrelac.gd` peut porter `avec` (Callable(objet tenu) → bool), `verbe_avec`, `call_avec`
+  (et `portee_avec`) ; `mains_ombrelac.gd` les cherche avant tout le reste (`cherche_avec`).
+- **Les rideaux des lits à baldaquin** : le long du lit (côté gauche en regardant la tête), E tire les
+  rideaux tout autour du lit ; encore E, on les rouvre et on les renoue. Les rideaux noués et les rideaux
+  tirés sont deux petits maillages par lit (`dortoirs_ombrelac.gd`, `_rideaux_tires`). Enregistré :
+  `state["rideaux"]`.
+- **Une pièce cachée : la Chambre de la Herse.** Au-dessus du passage de la Porte du Viaduc, le bloc du
+  châtelet est désormais creux (`Herse.chatelet`, à la place de la grosse boîte pleine dans
+  `chateau_ombrelac.gd`). Dedans, murée depuis le Grand Hiver : la chambre de Barthélemy Herse, le premier
+  portier, et de sa petite fille Lisette. Le grand treuil et son tambour, la herse qui passe par une fente
+  du plancher, les meurtrières, le lit, le berceau, le coffre (quatre pièces d'or), la table et la boîte à
+  musique, le dessin de Lisette, les clés et le manteau, un chandelier et deux appliques… dont les mèches
+  sont froides (`flamme_froide` : seul un bougeoir les rallume, la ronde du soir ne les connaît pas ;
+  `state["lumieres_froides"]`).
+  On y monte par l'assommoir : il faut d'abord emmancher la manivelle sur l'axe du treuil (dans le mur du
+  passage, côté cour) et faire six tours ; la herse remonte de 3,3 m, la trappe s'ouvre, l'échelle de
+  corde se déroule (E en bas : monter ; E en haut : redescendre). Le lieu a son nom : « la Chambre de la
+  Herse ». Enregistré : `state["herse"]`.
+- **Une quête : « La Berceuse de la Herse »** (chez Lison). La nuit, sous la porte, une boîte à musique
+  joue la berceuse de sa grand-mère. Écouter au milieu du passage, la nuit ; demander à Gaspard Herse ce
+  qu'il y a au-dessus ; Maître Rouage dit où est la vieille manivelle (au fond du coffre aux rechanges de
+  la Salle de l'Horloge : on ne la voit que coffre ouvert) ; l'emmancher, tourner, monter ; remonter la
+  boîte à musique (la danseuse à la lanterne, la berceuse trois fois), un tiroir secret s'ouvre : la
+  lettre de Barthélemy ; le raconter à Lison (quatre pièces d'or, deux biscuits lunaires). Ensuite la
+  boîte se tait la nuit, et Gaspard apprend qu'il est le cousin de Lison. Enregistré : `state["berceuse"]`.
+- Le dessin de la herse d'avant (les barreaux dans `chateau_ombrelac.gd`) est remplacé par la herse de
+  `herse_ombrelac.gd`, dans son propre nœud (elle bouge). Les valeurs à garder ne bougent pas : le dallage
+  de la cour (0,012), le tapis de l'astrolabe (0,03) et son cercle d'or (0,026).

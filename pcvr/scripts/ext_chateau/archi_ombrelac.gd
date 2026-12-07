@@ -362,6 +362,14 @@ static func mat(key: String) -> Material:
 			sr.emission = sr.albedo_color
 			sr.emission_energy_multiplier = 1.6
 			m = sr
+		"toile":
+			# (v22) les toiles d'araignée de la Chambre de la Herse : un voile gris, presque transparent
+			var sv3 := StandardMaterial3D.new()
+			sv3.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			sv3.albedo_color = Color(0.82, 0.82, 0.8, 0.18)
+			sv3.roughness = 1.0
+			sv3.cull_mode = BaseMaterial3D.CULL_DISABLED
+			m = sv3
 		"voile":
 			# la rambarde de lumière de l'escalier : un voile violet, presque transparent
 			var sv2 := StandardMaterial3D.new()

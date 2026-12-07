@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 7 décembre 2026 : V251 livrée (les voitures flottantes de Néopolis) ; V252 = le quartier de la Glacière à Pogo-les-Glaces (demande : agrandir la ville du héros, un donjon souterrain, des monstres drôles, des énigmes à la Sokoban). Ensuite : V253 la Glacière, premier étage (caisses, Grelottins) ; V254 le second étage (la glace qui glisse). Les placards, s'asseoir partout, le feu, les gros objets attendent derrière.*
+*Mis à jour le 7 décembre 2026 : V252 livrée (le quartier de la Glacière à Pogo-les-Glaces) ; V253 = la Glacière, premier étage (la grille au chocolat chaud, trois salles de caisses à la Sokoban, les Grelottins farceurs, le bonnet de Glagla) + le château d'Ombrelac v22. Les textes du château (v19 à v22, environ 450) ne sont pas traduits en anglais et en espagnol : à proposer. Ensuite : V254 le second étage (la glace qui glisse, le chef des Grelottins). Les placards, s'asseoir partout, le feu, les gros objets attendent derrière.*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -30,6 +30,7 @@
 | V249 | les boutiques de Néopolis en relief (`docs/V249_BOUTIQUES.md`) : 887 boutiques, 26 métiers, 90 enseignes ; la devanture en relief, ce qui dit le métier dehors, la boutique en profondeur derrière la vitre (`vitrine_v249`), ses heures ; les portes, les passants, les bancs respectés |
 | V250 | on entre dans les 887 boutiques de Néopolis (`docs/V250_BOUTIQUES_DEDANS.md`) : bâties à leur vraie place derrière la vitrine (la vraie rue au travers), 26 métiers meublés comme leur vitrine, le vendeur (parler, acheter, vendre, services), manger et boire assis, les clients qui entrent et sortent par la porte, les passants dehors qui entrent et sortent ; 17 objets neufs ; textes traduits |
 | V252 | le quartier de la Glacière à Pogo-les-Glaces (`docs/V252_GLACIERE.md`) : la Porte des Tailleurs dans le rempart, la Rue des Tailleurs et quinze maisons de briques de glace (on entre partout : huit maisons, quatre boutiques, trois réserves), la Patinoire du Dégel (on y patine), la Place de la Glacière, les sculptures de Névé, la cour de la Taillerie, la Glacière (grille prise dans la glace, un Grelottin qui guette), huit Givrés de plus, trois objets neufs, le rire des Grelottins |
+| V253 | la Glacière, premier étage (`docs/V253_GLACIERE_CAVES.md`, `planete_v222/glaciere_caves.gd`, `monstre_v253.gd`) : la grille s'ouvre avec un chocolat chaud ; sept salles sous le quartier (y = −360) ; trois grilles de Sokoban (2, 3, 4 caisses ou blocs ; on pousse en marchant contre ou avec E ; la cloche remet tout en place ; un Grelottin se moque d'une caisse coincée ; coincé, on appelle les Grelottins) ; les Grelottins (ouille, pouf, ils boudent ; les lanceurs) ; le bonnet de Glagla (sa quête) ; le coffre, le titre « Dégeleur de la Glacière » ; le bouchon du deuxième étage ; sons `caisse_pousse`, `bloc_pousse`, `grelottin_ouille/pouf/boude` ; et le château d'Ombrelac v22 (reçu de l'auteur, fait ailleurs sur la V251 : se servir de l'objet tenu, les rideaux des lits, la Chambre de la Herse, la quête « La Berceuse de la Herse » ; le patch s'appliquait tel quel) |
 | V251 | les voitures flottantes de Néopolis (`docs/V251_VOITURES.md`) : six modèles sans roues sur leur coussin d'air, une vraie circulation (à droite, les feux qui comptent, sur la même horloge que les lentilles ; les piétons, le joueur, le klaxon), les Néo-Auto en libre-service (cinq stations, on conduit, on la laisse où l'on veut, elle rentre seule), le Boulevard piéton autour de Kira ; l'escalier de la Station du Quai adossé à la Tour Vertex |
 
 ## Pogo-les-Glaces, la Glacière (demande du 7 décembre)
@@ -39,14 +40,18 @@ qu'on bat pour rire (ils tombent dans la neige, font « pouf », reviennent boud
 caisses qu'on pousse d'une case, puis des blocs de glace qui glissent jusqu'au mur, de plus en plus dur.
 1. **V252 — fait** : le quartier (`docs/V252_GLACIERE.md`, `planete_v222/glaciere.gd`), l'entrée de la
    Glacière (grille fermée, Grêlon la dégèle), le Grelottin guetteur (`planete_v222/grelottin.gd`).
-2. **V253 — à faire** : la Glacière, premier étage. On y descend par la grille (Grêlon l'ouvre : une petite
-   quête ?) ; une salle sous le sol (y < -40, comme le Premier Palier : `palier1.gd`), fondu au noir ; des
-   salles à caisses qu'on pousse d'une case (une grille au sol, on pousse en marchant contre, pas de tirer ;
-   « recommencer la salle » si l'on se bloque, un levier ou Grêlon qui crie) ; les Grelottins farceurs
-   (on les tape : « pouf », ils reviennent bouder ; ils volent un bonnet, déplacent une caisse). Le modèle du
-   Grelottin est prêt (`grelottin.gd` : un seul ; pour beaucoup, fusionner les maillages).
-3. **V254 — à faire** : le second étage, les blocs de glace qui glissent jusqu'à l'obstacle ; le chef des
-   Grelottins ; la récompense (les blocs rangés, Grêlon, Banquise, Névé).
+2. **V253 — fait** : la Glacière, premier étage (`docs/V253_GLACIERE_CAVES.md`). La grille s'ouvre avec un
+   chocolat chaud (givres.gd : `degeler`, `_appliquer_grille`) ; `glaciere_caves.gd` (socle `enigmes_v69.gd`,
+   repère sous la Glacière, y = −360) ; les énigmes : `_niv[salle]` (la carte, les cases, les caisses) ;
+   `pousser(salle, i, sens, instant)`, `bloc_en(salle, case)` ; les grilles vérifiées par
+   `tests/outils/sokoban_v253.py` ; les Grelottins : `monstre_v253.gd` (dans la chaîne de `spawn_extra`).
+   Les donjons d'Ysmara passent par `planete.donjon_de(p)` (le Palier, la Glacière) : `en_gouffre` (= dans un
+   donjon d'Ysmara), `en_glaciere`, `sortie_gouffre`, le réveil (`monstres_v36.respawn_player`), la lumière
+   (`donjon_v35`). Images d'atelier : `bash tests/outils/rendu_glaciere.sh DOSSIER`.
+3. **V254 — à faire** : le second étage, derrière le bouchon de glace du fond (« E : écouter le bouchon » :
+   ça ronfle ; Grêlon « réfléchit à comment le faire fondre ») ; les blocs de glace qui glissent jusqu'à
+   l'obstacle ; le chef des Grelottins ; la récompense (un cœur de plus ? les blocs rangés, Grêlon, Banquise,
+   Névé).
 Penser au casque : pousser en marchant (le joystick), une flèche ou une lueur sur la caisse qu'on va pousser.
 
 ## Néopolis (demande du 6 décembre)
@@ -227,6 +232,7 @@ Depuis la V249 : `49_boutiques` (après `49_rue_vitrine`) dans le deuxième morc
 Depuis la V250 : `49_boutiques_dedans` (après `49_boutiques`) dans le deuxième morceau ; elle dure environ 8 min.
 Depuis la V251 : `49_circulation` (après `49_boutiques_dedans`) dans le deuxième morceau ; environ 2 min.
 Depuis la V252 : `95_ysmara_glaciere` (après `95_ysmara_palier`) dans le quatrième morceau ; environ 3 min.
+Depuis la V253 : `95_ysmara_caves` (après `95_ysmara_glaciere`) dans le quatrième morceau ; environ 2 min.
 `36_parachute` passe maintenant en groupe (elle échouait depuis la V240, voir `pieges.md`).
 `41_chemins` « ne se terminait pas » en groupe depuis longtemps : le système arrêtait le jeu faute de
 mémoire (`dmesg` : 6 Go) vers le 46ᵉ détour, parce que la série gardait jusqu'à la fin les triangles de

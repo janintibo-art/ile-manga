@@ -20,6 +20,9 @@ const FondateursScript = preload("res://scripts/ext_chateau/fondateurs_ombrelac.
 const MainsScript = preload("res://scripts/ext_chateau/mains_ombrelac.gd")
 const LumieresScript = preload("res://scripts/ext_chateau/lumieres_ombrelac.gd")
 const CoffresScript = preload("res://scripts/ext_chateau/coffres_ombrelac.gd")
+const HerseScript = preload("res://scripts/ext_chateau/herse_ombrelac.gd")
+const BerceuseScript = preload("res://scripts/ext_chateau/berceuse_ombrelac.gd")
+const RideauxScript = preload("res://scripts/ext_chateau/rideaux_ombrelac.gd")
 
 const PLACES := {"ombrelac": "l'île d'Ombrelac", "ombrelac_debarcadere": "le débarcadère d'Ombrelac",
 	"ombrelac_guet": "la Colline du Guet", "ombrelac_viaduc": "le grand viaduc", "ombrelac_cour": "la Cour d'Honneur",
@@ -40,7 +43,8 @@ const PLACES := {"ombrelac": "l'île d'Ombrelac", "ombrelac_debarcadere": "le d�
 	"ombrelac_bureau_recteur": "le Bureau du Recteur", "ombrelac_salle_reliques": "la Salle des Reliques",
 	"ombrelac_caves_minuit": "les caves de la Maison de Minuit",
 	"ombrelac_scriptorium": "le Scriptorium d'Ermengarde", "ombrelac_salle_armes": "la Salle d'Armes de Gaucelin",
-	"ombrelac_atelier_aubin": "l'Atelier d'Aubin", "ombrelac_chambre_etoile": "la Chambre de l'Étoile"}
+	"ombrelac_atelier_aubin": "l'Atelier d'Aubin", "ombrelac_chambre_etoile": "la Chambre de l'Étoile",
+	"ombrelac_chambre_herse": "la Chambre de la Herse"}
 
 var main: Node
 var ile: Node3D
@@ -57,6 +61,9 @@ var fondateurs: Node3D                    # (v20) la quête « Le secret des Fon
 var mains: Node3D                         # (v21) les petits objets qu'on prend, pose, lance (mains_ombrelac.gd)
 var lumieres: Node3D                      # (v21) les bougies, lustres et feux qu'on éteint et rallume (lumieres_ombrelac.gd)
 var coffres: Node3D                       # (v21) les malles, coffres et tiroirs qui s'ouvrent (coffres_ombrelac.gd)
+var herse: Node3D                         # (v22) la Chambre de la Herse, au-dessus du passage de la Porte (herse_ombrelac.gd)
+var berceuse: Node3D                      # (v22) la quête « La Berceuse de la Herse » (berceuse_ombrelac.gd)
+var rideaux: Node3D                       # (v22) les rideaux des lits à baldaquin, qu'on tire et qu'on ouvre (rideaux_ombrelac.gd)
 var _attente_pnj: float = 0.0
 var pc: bool = true
 var state := {"visite": false}
@@ -146,6 +153,10 @@ func build_town() -> void:
 	fondateurs.name = "Ombrelac_fondateurs"
 	chateau.add_child(fondateurs)
 	fondateurs.build(main, self, chateau, vie, objets, secrets)
+	# (v22) la Chambre de la Herse (avant les mains, les lumières, les coffres : ils lisent ses objets)
+	herse = HerseScript.new()
+	chateau.add_child(herse)
+	herse.build(main, self, chateau, objets)
 	# (v21) prendre et lancer les petits objets ; éteindre et rallumer les lumières ; ouvrir ce qui s'ouvre
 	mains = MainsScript.new()
 	add_child(mains)
@@ -157,6 +168,13 @@ func build_town() -> void:
 	coffres = CoffresScript.new()
 	add_child(coffres)
 	coffres.build(main, self, chateau, objets)
+	# (v22) la quête de Lison : la berceuse qu'on entend la nuit sous la Porte
+	berceuse = BerceuseScript.new()
+	add_child(berceuse)
+	berceuse.build(main, self, chateau, vie, objets, mains, coffres, herse)
+	rideaux = RideauxScript.new()
+	add_child(rideaux)
+	rideaux.build(main, self, chateau, objets)
 
 
 func _eau_mat(deep: Color, shallow: Color, vif: float = 0.0) -> Material:
@@ -301,6 +319,9 @@ func zone_at(p: Vector3) -> String:
 		var c: Vector2 = l - IleScript.ROC
 		# (v19) les pièces cachées des Fondateurs (secrets_ombrelac.gd)
 		var hy: float = p.y - IleScript.ROC_Y
+		# (v22) la Chambre de la Herse, au-dessus du passage de la Porte (herse_ombrelac.gd)
+		if absf(c.x) < 3.4 and c.y > 68.1 and c.y < 79.9 and hy > 10.0 and hy < 17.5:
+			return "ombrelac_chambre_herse"
 		if c.distance_to(Vector2(52.0, -32.5)) < 3.6 and c.y < -30.0 and hy < 5.0:
 			return "ombrelac_scriptorium"
 		if c.distance_to(Vector2(-17.5, -46.0)) < 4.6 and c.x < -16.0 and hy > 5.5 and hy < 12.0:
@@ -424,7 +445,7 @@ func _process(delta: float) -> void:
 		_nuit = nuit
 		for m in Kit.vitres():
 			(m as ShaderMaterial).set_shader_parameter("nuit", nuit)
-		for nom in ["Ombrelac_interieurs", "Ombrelac_bibliotheque", "Ombrelac_salles", "Ombrelac_dortoirs", "Ombrelac_astrolabe_dedans", "Ombrelac_horloge_dedans", "Ombrelac_sortileges_dedans", "Ombrelac_grosse_tour_dedans", "Ombrelac_secrets"]:
+		for nom in ["Ombrelac_interieurs", "Ombrelac_bibliotheque", "Ombrelac_salles", "Ombrelac_dortoirs", "Ombrelac_astrolabe_dedans", "Ombrelac_horloge_dedans", "Ombrelac_sortileges_dedans", "Ombrelac_grosse_tour_dedans", "Ombrelac_secrets", "Ombrelac_herse"]:
 			var inter: Node = chateau.get_node_or_null(nom) if chateau != null else null
 			if inter != null:
 				inter.set_nuit(nuit)
@@ -457,5 +478,9 @@ func load_data(d: Dictionary) -> void:
 		fondateurs.apres_chargement()
 	# (v21) les objets déplacés, les lumières éteintes, ce qui est resté ouvert
 	for m in [mains, lumieres, coffres]:
+		if m != null and m.has_method("apres_chargement"):
+			m.apres_chargement()
+	# (v22) la herse levée ou baissée, la trappe, la boîte à musique ; la quête de Lison ; les rideaux tirés
+	for m in [herse, berceuse, rideaux]:
 		if m != null and m.has_method("apres_chargement"):
 			m.apres_chargement()

@@ -49,6 +49,8 @@ const AUTRES := {
 	"archives": ["Des rouleaux d'archives : les registres de l'Académie, siècle après siècle. Les élèves, les maîtres, et dans la marge, d'une écriture ancienne : « M., E., G., A. — ici, tout a commencé. »", []],
 	"horloge": ["Les pièces de rechange de Maître Rouage : des ressorts, des roues dentées rangées par taille, une clé de remontage longue comme le bras… et sa boîte à biscuits. Tu en prends un.", ["biscuit_engrenage", 1]],
 	"scriptorium": ["Le coffre d'Ermengarde : des registres vierges, des plumes taillées d'avance, et une bourse. « Pour le premier qui saura lire mes registres. » Cinq pièces d'or.", ["piece_or", 5]],
+	# (v22) le coffre de Barthélemy Herse, dans la Chambre de la Herse
+	"herse": ["Le coffre de Barthélemy : des chemises raccommodées, une paire de bottes fourrées, un almanach de l'an du Grand Hiver, une petite lanterne d'enfant… et, dans une chaussette, les économies d'un portier. Quatre pièces d'or.", ["piece_or", 4]],
 	"atelier": ["Le coffre d'Aubin : des lentilles polies une à une, un compas de cuivre, et quelques pièces enveloppées dans un chiffon. Trois pièces d'or.", ["piece_or", 3]],
 }
 

@@ -9,6 +9,10 @@ extends Node3D
 ##    vraiment, surtout la nuit.
 ##  - Au crépuscule, Gaspard Herse, le portier, fait sa ronde : tout ce qui était éteint se rallume.
 ##  - Ce qui est éteint est enregistré avec la partie (ombrelac.state["lumieres"]).
+##  - (v22) Un bougeoir allumé dans la main : on allume à sa flamme (« allumer la bougie au bougeoir »). Les
+##    flammes « froides » (la Chambre de la Herse, herse_ombrelac.gd : son constructeur a flamme_froide()) n'ont
+##    pas brûlé depuis cent vingt ans : éteintes au départ, un claquement de doigts n'y suffit pas, il faut le
+##    bougeoir ; la ronde du portier ne les connaît pas. Allumées : ombrelac.state["lumieres_froides"].
 ## Comment : chaque flamme porte son numéro (interieurs_ombrelac.gd, _flamme : UV2.y) ; une petite image
 ## (une case par numéro) dit au shader des flammes (ombrelac_flamme) lesquelles brûlent.
 
@@ -145,6 +149,10 @@ func _regrouper(toutes: Array) -> void:
 			"noeud": toutes[membres[0]][3]}
 		for id in ids:
 			_par_id[id] = g
+		# (v22) une flamme froide (la Chambre de la Herse) : éteinte, et seul un bougeoir la rallume
+		var nd: Node = toutes[membres[0]][3]
+		if nd != null and nd.has_method("flamme_froide") and bool(nd.flamme_froide(l)):
+			g["froid"] = true
 		groupes.append(g)
 
 
@@ -233,7 +241,11 @@ func _inscrire() -> void:
 		var a := Vector3(c.x, float(g["sol"]), c.z)
 		objets.ajouter({"id": "oml_%d" % int(g["n"]), "a": a, "portee": float(PORTEES[str(g["sorte"])]), "prio": -0.15,
 			"second": str(g["sorte"]) in ["lustre", "lanterne"],
-			"verbe": func(): return me.verbe(g), "call": func(): me.basculer(g)})
+			"verbe": func(): return me.verbe(g), "call": func(): me.basculer(g),
+			# (v22) un bougeoir allumé dans la main : on allume à sa flamme (pas les lustres : trop haut)
+			"avec": func(t: Dictionary): return str(t.get("sorte", "")) == "bougeoir" and not me.allume(g) and not (str(g["sorte"]) in ["lustre", "lanterne"]),
+			"verbe_avec": func(_t: Dictionary): return me.verbe_bougeoir(g),
+			"call_avec": func(_t: Dictionary): me.allumer_au_bougeoir(g)})
 
 
 # =================================================================== allumer, éteindre
@@ -260,8 +272,37 @@ func verbe(g: Dictionary) -> String:
 func basculer(g: Dictionary) -> void:
 	if allume(g):
 		eteindre(g)
+	elif bool(g.get("froid", false)):
+		# (v22) cent vingt ans de poussière : il faut une vraie flamme
+		_sfx("lueur", g["centre"])
+		_dire("Tu claques des doigts… une étincelle, puis rien. La mèche est pleine de poussière, la cire a durci. Il faudrait une vraie flamme : un bougeoir allumé, par exemple.", 6.0)
 	else:
 		allumer(g)
+
+
+## (v22) Le verbe, un bougeoir à la main
+func verbe_bougeoir(g: Dictionary) -> String:
+	match str(g["sorte"]):
+		"feu":
+			return "allumer le feu au bougeoir"
+		"chandelier":
+			return "allumer les bougies au bougeoir"
+	return "allumer la bougie au bougeoir"
+
+
+## (v22) Allumer un groupe à la flamme du bougeoir qu'on tient (les flammes froides aussi)
+func allumer_au_bougeoir(g: Dictionary) -> void:
+	if allume(g):
+		return
+	g["cible"] = 1.0
+	_bouge = true
+	_noter()
+	var c: Vector3 = g["centre"]
+	_sfx("lanterne_allume", c)
+	if bool(g.get("froid", false)):
+		_dire_une("froid", "Tu approches la flamme du bougeoir : la vieille mèche grésille, crache un peu de poussière… et prend. Une lumière qui n'avait pas brillé ici depuis cent vingt ans.")
+	else:
+		_dire_une("bougeoir", "Tu allumes à la flamme de ton bougeoir. À l'ancienne, sans claquer des doigts.")
 
 
 func eteindre(g: Dictionary, bruit: bool = true) -> void:
@@ -310,14 +351,23 @@ func _noter() -> void:
 	if ombrelac == null:
 		return
 	var l: Array = []
+	var fr: Array = []
 	for g in groupes:
-		if not allume(g):
+		if bool(g.get("froid", false)):
+			# (v22) les flammes froides : on note celles qui brûlent
+			if allume(g):
+				fr.append(str(g["cle"]))
+		elif not allume(g):
 			l.append(str(g["cle"]))
 	ombrelac.state["lumieres"] = l
+	if fr.is_empty():
+		ombrelac.state.erase("lumieres_froides")
+	else:
+		ombrelac.state["lumieres_froides"] = fr
 
 
 func nb_eteints() -> int:
-	return groupes.filter(func(g): return not allume(g)).size()
+	return groupes.filter(func(g): return not allume(g) and not bool(g.get("froid", false))).size()
 
 
 # =================================================================== chaque image
@@ -382,7 +432,8 @@ func _ronde() -> void:
 	if nb_eteints() == 0:
 		return
 	for g in groupes:
-		allumer(g, false)
+		if not bool(g.get("froid", false)):
+			allumer(g, false)
 	var p: Vector3 = main._player_pos_v27() if main.has_method("_player_pos_v27") else Vector3.ZERO
 	if ombrelac != null and ombrelac.has_method("owns_point") and ombrelac.owns_point(p):
 		_dire("Le soir tombe : Gaspard Herse fait sa ronde avec sa longue mèche, et toutes les bougies de l'Académie se rallument.", 6.0)
@@ -452,8 +503,11 @@ func apres_chargement() -> void:
 	if not pret:
 		return
 	var l: Array = ombrelac.state.get("lumieres", []) if ombrelac != null and ombrelac.state.get("lumieres") is Array else []
+	var fr: Array = ombrelac.state.get("lumieres_froides", []) if ombrelac != null and ombrelac.state.get("lumieres_froides") is Array else []
 	for g in groupes:
 		var on: bool = not l.has(str(g["cle"]))
+		if bool(g.get("froid", false)):
+			on = fr.has(str(g["cle"]))
 		g["cible"] = 1.0 if on else 0.0
 		g["niveau"] = g["cible"]
 		for id in g["flammes"]:

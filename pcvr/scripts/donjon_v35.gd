@@ -1979,6 +1979,15 @@ func update_inside(force: bool = false) -> void:
 			env.volumetric_fog_density = 0.01
 			env.volumetric_fog_albedo = Color(0.6, 0.7, 0.9)
 			env.tonemap_exposure = 1.3
+			# V253 : la Glacière de Pogo : la glace taillée, un froid bleu et propre ; une brume légère, blanche
+			if pl238.has_method("en_glaciere") and bool(pl238.en_glaciere(main._player_pos_v27())):
+				env.ambient_light_color = Color(0.5, 0.64, 0.85)
+				env.ambient_light_energy = 0.6
+				env.fog_light_color = Color(0.03, 0.05, 0.08)
+				env.fog_density = 0.007
+				env.volumetric_fog_density = 0.012
+				env.volumetric_fog_albedo = Color(0.78, 0.9, 1.0)
+				env.tonemap_exposure = 1.35
 		if sun != null:
 			sun.visible = false
 	elif not _env_saved.is_empty():

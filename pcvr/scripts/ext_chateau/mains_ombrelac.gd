@@ -18,6 +18,14 @@ extends Node3D
 ##    chaque matin à l'aube, Mère Fournil remet tout à sa place. Emporté hors de l'île, un objet retourne
 ##    à l'Académie tout seul.
 ## Ce qui est posé où : les intérieurs le notent (interieurs_ombrelac.gd, _portable) ; ici on les fabrique.
+## (v22) Ce qu'on tient, on s'en sert : E tapé (la gâchette en VR) fait d'abord ce que l'objet propose, sinon il
+## le pose :
+##  - devant quelque chose qui sert avec (objets_ombrelac.gd, cherche_avec) : remplir le gobelet à la fontaine,
+##    allumer une bougie au bougeoir (lumieres_ombrelac.gd), emmancher la manivelle (herse_ombrelac.gd) ;
+##  - près de sa place : le remettre à sa place (comme Mère Fournil) ;
+##  - une pomme : la croquer (trois bouchées, un demi-cœur chacune ; reste le trognon) ; un gobelet plein : le
+##    boire (un cœur). En VR, on la porte à la bouche. Chaque matin, une pomme neuve, un gobelet plein.
+##  - ajouter_portable() : un objet de plus, fabriqué après les autres (la manivelle du treuil de la herse).
 
 const Kit = preload("res://scripts/ext_chateau/archi_ombrelac.gd")
 
@@ -32,7 +40,13 @@ const SORTES := {
 	"sablier": {"nom": "le sablier", "un": "un sablier", "r": 0.065, "h": 0.18, "son": "touche_bois"},
 	"rouage": {"nom": "le rouage", "un": "un rouage", "r": 0.1, "h": 0.03, "son": "touche_pierre"},
 	"bougeoir": {"nom": "le bougeoir", "un": "un bougeoir", "r": 0.08, "h": 0.17, "son": "touche_pierre"},
+	"manivelle": {"nom": "la manivelle", "un": "une manivelle de fer", "r": 0.18, "h": 0.06, "son": "touche_pierre"},     # (v22)
 }
+const BOUCHEES: int = 3                   # (v22) une pomme, trois bouchées
+const SOIN_BOUCHEE: int = 1               # (v22) un demi-cœur par bouchée
+const SOIN_GORGEE: int = 2                # (v22) un cœur par gobelet
+const PLACE: float = 1.1                  # (v22) m : on est près de la place d'un objet (E : l'y remettre)
+const BOUCHE: float = 0.17                # (v22) VR : l'objet à moins de ça de la bouche
 const G: float = 9.8
 const PORTEE: float = 0.9                 # m : à combien on prend un objet posé (au sol, à plat)
 const PORTEE_MAIN: float = 0.2            # m : en VR, la main à moins de ça de l'objet
@@ -60,6 +74,7 @@ var _rng := RandomNumberGenerator.new()
 var _aube_jour: int = -1
 var _t_save: float = 0.0
 var protestes: int = 0                    # (pour les tests) les habitants qui ont protesté
+var _t_bouche: float = 0.0                # (v22) VR : le temps depuis la dernière bouchée
 
 
 # =================================================================== construire
@@ -81,6 +96,20 @@ func build(the_main: Node, the_ombrelac: Node, the_chateau: Node3D, the_objets: 
 			var sv: Array = _sorte_variante(str(e[0]))
 			var t := Transform3D(Basis(Vector3.UP, float(e[2])), e[1] as Vector3)
 			_creer(sv[0], sv[1], xf * t, str(e[3]))
+	# (v22) la fontaine du cloître remplit le gobelet qu'on tient
+	if objets != null and objets.get("objets") is Array:
+		var me = self
+		for f in objets.objets:
+			if str(f.get("sorte", "")) == "fontaine":
+				f["avec"] = func(t: Dictionary): return str(t["sorte"]) == "gobelet" and str(t.get("boisson", "")) != "eau" and me._fontaine_pleine()
+				f["verbe_avec"] = "remplir le gobelet à la fontaine"
+				f["call_avec"] = func(t: Dictionary): me.remplir(t, "eau")
+
+
+## (v22) Il y a de l'eau dans le bassin (la Minuit le vide quand elle est ouverte)
+func _fontaine_pleine() -> bool:
+	var q: Variant = ombrelac.get("quetes") if ombrelac != null else null
+	return q == null or not (q as Object).has_method("eau_visible") or bool(q.eau_visible())
 
 
 ## « livre_bleu » → ["livre", "bleu"]
@@ -93,13 +122,13 @@ static func _sorte_variante(s: String) -> Array:
 	return ["livre", ""]
 
 
-func _creer(sorte: String, variante: String, maison: Transform3D, piece: String) -> void:
+func _creer(sorte: String, variante: String, maison: Transform3D, piece: String, si: Callable = Callable()) -> Dictionary:
 	var o: Dictionary = {"id": "omm_%d" % liste.size(), "sorte": sorte, "variante": variante, "maison": maison, "etat": "pose",
-		"v": Vector3.ZERO, "w": Vector3.ZERO, "piece": piece, "t": 0.0}
+		"v": Vector3.ZERO, "w": Vector3.ZERO, "piece": piece, "t": 0.0, "bouchees": 0, "boisson": "jus" if sorte == "gobelet" else ""}
 	var n := Node3D.new()
 	n.name = "Objet_%s_%d" % [sorte, liste.size()]
 	var mi := MeshInstance3D.new()
-	mi.mesh = _maillage(sorte, variante)
+	mi.mesh = _maillage(sorte, variante, _etat_forme(o))
 	mi.name = "Maillage"
 	n.add_child(mi)
 	if sorte == "bougeoir":
@@ -125,8 +154,18 @@ func _creer(sorte: String, variante: String, maison: Transform3D, piece: String)
 	if objets != null and objets.has_method("ajouter"):
 		objets.ajouter({"id": o["id"], "a": _sol_de(maison.origin), "portee": PORTEE, "prio": -0.2,
 			"verbe": func(): return "prendre " + me.nom(o), "call": func(): me.prendre(o),
-			"si": func(): return str(o["etat"]) == "pose"})
+			"si": func(): return str(o["etat"]) == "pose" and (not si.is_valid() or bool(si.call()))})
 		o["ia"] = objets.objet(o["id"])
+	if si.is_valid():
+		o["si"] = si
+	return o
+
+
+## (v22) Un petit objet de plus (après ceux des intérieurs : leurs numéros ne changent pas). maison : repère
+## monde ; si : quand on peut le prendre (sinon toujours)
+func ajouter_portable(sorte_variante: String, maison: Transform3D, piece: String, si: Callable = Callable()) -> Dictionary:
+	var sv: Array = _sorte_variante(sorte_variante)
+	return _creer(sv[0], sv[1], maison, piece, si)
 
 
 ## Le point « au sol » de l'invite : un peu sous l'objet (on prend aussi ce qui est sur une table)
@@ -138,6 +177,9 @@ func nom(o: Dictionary) -> String:
 	var s: String = str(SORTES[str(o["sorte"])]["nom"])
 	if str(o["sorte"]) == "fiole":
 		s += " d'élixir"
+	# (v22) ce qu'il reste d'une pomme
+	if str(o["sorte"]) == "pomme" and int(o.get("bouchees", 0)) >= BOUCHEES:
+		s = "le trognon"
 	return s
 
 
@@ -147,8 +189,19 @@ func _un(o: Dictionary) -> String:
 
 # =================================================================== les maillages
 
-func _maillage(sorte: String, variante: String) -> Mesh:
-	var cle: String = sorte + "_" + variante
+## (v22) La forme du moment : une pomme croquée (« b1 », « b2 »), le trognon (« t ») ; un gobelet vide, d'eau
+static func _etat_forme(o: Dictionary) -> String:
+	match str(o.get("sorte", "")):
+		"pomme":
+			var b: int = int(o.get("bouchees", 0))
+			return "" if b <= 0 else ("t" if b >= BOUCHEES else "b%d" % b)
+		"gobelet":
+			return str(o.get("boisson", "jus"))
+	return ""
+
+
+func _maillage(sorte: String, variante: String, forme: String = "") -> Mesh:
+	var cle: String = sorte + "_" + variante + "_" + forme
 	if _maillages.has(cle):
 		return _maillages[cle]
 	var k := Kit.new()
@@ -168,14 +221,30 @@ func _maillage(sorte: String, variante: String) -> Mesh:
 			k.cyl("potion_rouge", Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 0.022, 0.018)), 0.012, 0.012, 0.008, 8)
 		"pomme":
 			var m: String = "pomme_verte" if variante == "verte" else "pomme_rouge"
-			_boule(k, m, Vector3(0, 0.039, 0), 0.042, 0.92)
-			k.cyl("bois", I.translated(Vector3(0, 0.072, 0)), 0.004, 0.003, 0.022, 4, false)
+			if forme == "t":
+				# (v22) le trognon : le cœur pâle, le haut et le bas de la peau, la queue
+				k.cyl("cire", I.translated(Vector3(0, 0.012, 0)), 0.013, 0.011, 0.054, 10, false)
+				k.cyl(m, I.translated(Vector3(0, 0.0, 0)), 0.026, 0.013, 0.014, 10)
+				k.cyl(m, I.translated(Vector3(0, 0.064, 0)), 0.013, 0.024, 0.012, 10)
+				k.cyl("bois", I.translated(Vector3(0, 0.076, 0)), 0.004, 0.003, 0.022, 4, false)
+			else:
+				_boule(k, m, Vector3(0, 0.039, 0), 0.042, 0.92)
+				k.cyl("bois", I.translated(Vector3(0, 0.072, 0)), 0.004, 0.003, 0.022, 4, false)
+				# (v22) les bouchées : la chair pâle, de côté (une, puis deux en face)
+				if forme == "b1" or forme == "b2":
+					for i in range(1 if forme == "b1" else 2):
+						var cote: Vector3 = Vector3.RIGHT if i == 0 else Vector3.LEFT
+						k.cyl("cire", Transform3D(Basis(Vector3.BACK, -PI * 0.5 * cote.x), Vector3(0, 0.039, 0) + cote * 0.03), 0.028, 0.028, 0.016, 10)
 		"gobelet":
 			k.cyl("or", I, 0.035, 0.03, 0.008, 12)
 			k.cyl("or", I.translated(Vector3(0, 0.008, 0)), 0.008, 0.008, 0.06, 6, false)
 			k.cyl("or", I.translated(Vector3(0, 0.068, 0)), 0.012, 0.042, 0.03, 12, false)
 			k.cyl("or", I.translated(Vector3(0, 0.098, 0)), 0.042, 0.046, 0.07, 12, false)
-			k.cyl("suie", I.translated(Vector3(0, 0.15, 0)), 0.04, 0.04, 0.002, 12)
+			# (v22) ce qu'il y a dedans : le jus de mûre du dîner, l'eau de la fontaine, rien (le fond doré)
+			if forme == "vide":
+				k.cyl("or", I.translated(Vector3(0, 0.1, 0)), 0.041, 0.041, 0.002, 12)
+			else:
+				k.cyl("eau_fontaine" if forme == "eau" else "suie", I.translated(Vector3(0, 0.15, 0)), 0.04, 0.04, 0.002, 12)
 		"fiole":
 			var liq: String = "potion_" + (variante if variante in ["vert", "bleu", "rouge", "violet", "ambre"] else "bleu")
 			_boule(k, liq, Vector3(0, 0.046, 0), 0.046, 1.0)
@@ -199,6 +268,13 @@ func _maillage(sorte: String, variante: String) -> Mesh:
 			for i in range(4):
 				var a3: float = TAU * i / 4.0 + 0.4
 				k.box("suie", Transform3D(Basis(Vector3.UP, -a3), Vector3(cos(a3) * 0.05, 0.0, sin(a3) * 0.05)), Vector3(0.03, 0.0145, 0.028))
+		"manivelle":
+			# (v22) la manivelle du treuil de la herse : le carré qui s'emmanche, le bras, la poignée de bois
+			k.box("fer", I, Vector3(0.09, 0.09, 0.09))
+			k.box("fer", I.translated(Vector3(0.2, 0.025, 0)), Vector3(0.34, 0.04, 0.05))
+			k.box("fer", I.translated(Vector3(0.36, 0.0, 0)), Vector3(0.05, 0.09, 0.06))
+			k.cyl("bois", Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(0.39, 0.035, 0)), 0.024, 0.024, 0.14, 8)
+			k.cyl("suie", Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(0.025, 0.045, 0)), 0.03, 0.03, 0.002, 8)
 		"bougeoir":
 			k.cyl("or", I, 0.07, 0.066, 0.012, 16)
 			k.cyl("or", I.translated(Vector3(0, 0.012, 0)), 0.03, 0.022, 0.03, 10)
@@ -318,6 +394,8 @@ func prendre(o: Dictionary, vr_main: bool = false) -> bool:
 	if sac != null and str(sac.get("equipped")) != "" and sac.has_method("equip_item"):
 		_arme = str(sac.equipped)
 		sac.equip_item("")
+	# (v22) « remettre à sa place » : seulement s'il n'y était pas, ou une fois qu'on s'en est éloigné
+	o["parti"] = (o["noeud"] as Node3D).global_position.distance_to((o["maison"] as Transform3D).origin) > 0.3
 	o["etat"] = "main"
 	tenu = o
 	_charge = -1.0
@@ -327,6 +405,8 @@ func prendre(o: Dictionary, vr_main: bool = false) -> bool:
 	if n == 1:
 		_dire(("Tu prends %s. Relâche la poignée pour le poser ; lance-le d'un geste pour le jeter." if _xr() else
 			"Tu prends %s. E : le poser devant toi. Tenir E puis lâcher : le lancer.") % nom(o), 6.0)
+	elif str(o["sorte"]) in ["pomme", "gobelet"] and _compte("miam") == 1:
+		_dire(("Porte-le à ta bouche pour y goûter." if _xr() else "Tu prends %s. E : y goûter (ou le poser, quand c'est fini). Tenir E puis lâcher : le lancer." % nom(o)), 6.0)
 	return true
 
 
@@ -464,6 +544,11 @@ func _physics_process(delta: float) -> void:
 				o["t"] = float(o["t"]) + delta
 				if float(o["t"]) > RETOUR_CASSE:
 					remettre(o)
+	if not tenu.is_empty() and not bool(tenu.get("parti", true)):
+		var mo: Vector3 = (tenu["maison"] as Transform3D).origin
+		var pj: Vector3 = _joueur()
+		if Vector2(pj.x - mo.x, pj.z - mo.z).length() > PLACE + 0.6 or absf(pj.y - mo.y) > 3.0:
+			tenu["parti"] = true
 	if not tenu.is_empty():
 		# emporté loin de l'île : il retourne à l'Académie
 		var p: Vector3 = (tenu["noeud"] as Node3D).global_position
@@ -674,10 +759,12 @@ func _aube() -> void:
 		return
 	_aube_jour = j
 	for o in liste:
-		if is_same(o, tenu) or str(o["etat"]) == "vol":
+		if is_same(o, tenu) or str(o["etat"]) in ["vol", "fixe"]:
 			continue
 		if (o["noeud"] as Node3D).global_position.distance_to((o["maison"] as Transform3D).origin) > 0.05 or str(o["etat"]) == "casse":
 			remettre(o)
+		# (v22) une pomme neuve, un gobelet plein
+		_renouveler(o)
 
 
 func _compte(cle: String) -> int:
@@ -701,19 +788,159 @@ func clavier(e: InputEventKey) -> bool:
 		var c: float = _charge
 		_charge = -1.0
 		if c < LANCER_MIN:
-			poser()
+			geste()
 		else:
 			lancer((c - LANCER_MIN) / (LANCER_MAX - LANCER_MIN))
 	return true
 
 
-## L'invite pendant qu'on tient quelque chose
+## L'invite pendant qu'on tient quelque chose (v22 : ce qu'on peut en faire d'abord)
 func invite_pc() -> String:
+	var a: Dictionary = action_courante()
+	if not a.is_empty():
+		return "E : %s (tenir E : lancer)" % str(a["verbe"])
 	return "E : poser %s (tenir E : lancer)" % nom(tenu)
 
 
 func invite_vr() -> String:
+	var a: Dictionary = action_courante()
+	if not a.is_empty():
+		return "Gâchette : %s · poignée relâchée : poser" % str(a["verbe"])
 	return "Poignée relâchée : poser %s (d'un geste : le lancer)" % nom(tenu)
+
+
+# =================================================================== (v22) se servir de ce qu'on tient
+
+## Ce que E tapé (la gâchette) fera de l'objet tenu : {verbe, call} ; {} : le poser
+func action_courante() -> Dictionary:
+	if tenu.is_empty():
+		return {}
+	var o: Dictionary = tenu
+	var me = self
+	# devant quelque chose qui sert avec (la fontaine, une bougie éteinte, le treuil…)
+	if objets != null and objets.has_method("cherche_avec"):
+		var av: Dictionary = objets.cherche_avec(_joueur(), o)
+		if not av.is_empty():
+			return {"verbe": objets.verbe_avec(av, o), "call": func(): (av["call_avec"] as Callable).call(o)}
+	# près de sa place
+	if pres_de_sa_place(o):
+		return {"verbe": "remettre %s à sa place" % nom(o), "call": func(): me.remettre_en_place(o)}
+	if str(o["sorte"]) == "pomme" and int(o.get("bouchees", 0)) < BOUCHEES:
+		return {"verbe": "croquer la pomme", "call": func(): me.croquer(o)}
+	if str(o["sorte"]) == "gobelet" and str(o.get("boisson", "")) in ["jus", "eau"]:
+		return {"verbe": "boire " + ("l'eau fraîche" if str(o["boisson"]) == "eau" else "le jus de mûre"), "call": func(): me.boire(o)}
+	return {}
+
+
+## E tapé, la gâchette : se servir de l'objet tenu, ou le poser
+func geste() -> void:
+	var a: Dictionary = action_courante()
+	if a.is_empty():
+		poser()
+	else:
+		(a["call"] as Callable).call()
+
+
+## Le joueur est près de la place de l'objet (et il n'y est pas déjà)
+func pres_de_sa_place(o: Dictionary) -> bool:
+	if bool(o.get("sans_place", false)) or not bool(o.get("parti", true)):
+		return false
+	var m: Vector3 = _sol_de((o["maison"] as Transform3D).origin)
+	var p: Vector3 = _joueur()
+	var dy: float = p.y - m.y
+	return dy > -0.6 and dy < 2.6 and Vector2(p.x - m.x, p.z - m.z).length() < PLACE
+
+
+## Le remettre à sa place, comme il était (E près de sa place)
+func remettre_en_place(o: Dictionary) -> void:
+	if not is_same(o, tenu):
+		return
+	var at: Vector3 = (o["maison"] as Transform3D).origin
+	remettre(o)
+	_sfx(str(SORTES[str(o["sorte"])]["son"]), at)
+	if _compte("ranges") == 1:
+		_dire("Tu remets %s exactement à sa place. Mère Fournil n'aura rien à ranger demain matin." % nom(o), 5.0)
+
+
+func _hero_soigne(n: int) -> bool:
+	var h: Node = _hero()
+	if h != null and h.has_method("heal"):
+		return bool(h.heal(n))
+	return false
+
+
+## Croquer la pomme qu'on tient : une bouchée (un demi-cœur) ; à la troisième, il reste le trognon
+func croquer(o: Dictionary) -> void:
+	if str(o["sorte"]) != "pomme" or int(o.get("bouchees", 0)) >= BOUCHEES:
+		return
+	o["bouchees"] = int(o.get("bouchees", 0)) + 1
+	_reforme(o)
+	_noter_conso(o)
+	_hero_soigne(SOIN_BOUCHEE)
+	_sfx("manger", (o["noeud"] as Node3D).global_position)
+	var n: int = _compte("bouchees")
+	if int(o["bouchees"]) >= BOUCHEES:
+		_dire("Croc ! Il ne reste que le trognon. (Les pommes des vergers d'Ombrelac : sucrées, un peu acides. Mère Fournil en remet chaque matin.)" if _compte("pommes") == 1 else "Croc ! Il ne reste que le trognon.", 5.0)
+	elif n == 1:
+		_dire("Croc ! Elle est croquante, juste ce qu'il faut. (Un demi-cœur par bouchée.)", 4.0)
+
+
+## Boire ce qu'il y a dans le gobelet qu'on tient (un cœur)
+func boire(o: Dictionary) -> void:
+	if str(o["sorte"]) != "gobelet" or not (str(o.get("boisson", "")) in ["jus", "eau"]):
+		return
+	var eau: bool = str(o["boisson"]) == "eau"
+	o["boisson"] = "vide"
+	_reforme(o)
+	_noter_conso(o)
+	_hero_soigne(SOIN_GORGEE)
+	_sfx("boire", (o["noeud"] as Node3D).global_position)
+	var n: int = _compte("gorgees")
+	if eau:
+		_dire("L'eau de la fontaine du cloître : glacée, et elle a un petit goût de pierre et de menthe. Ça réveille.", 4.0)
+	elif n == 1:
+		_dire("Du jus de mûre des falaises, épais et sucré. Tu as maintenant une moustache violette. (Un cœur.)", 5.0)
+	else:
+		_dire("Glou… Le gobelet est vide. (La fontaine du cloître peut le remplir.)", 3.5)
+
+
+## Remplir le gobelet tenu (à la fontaine) : « eau »
+func remplir(o: Dictionary, quoi: String = "eau") -> void:
+	if str(o["sorte"]) != "gobelet":
+		return
+	o["boisson"] = quoi
+	_reforme(o)
+	_noter_conso(o)
+	_sfx("plouf", (o["noeud"] as Node3D).global_position)
+	if _compte("remplis") == 1:
+		_dire("Tu plonges le gobelet dans le bassin : il ressort plein d'une eau claire et froide. (E : la boire.)", 4.0)
+
+
+## La forme de l'objet suit son état (la pomme croquée, le gobelet vide)
+func _reforme(o: Dictionary) -> void:
+	var mi: Variant = (o["noeud"] as Node3D).get_node_or_null("Maillage")
+	if mi is MeshInstance3D:
+		(mi as MeshInstance3D).mesh = _maillage(str(o["sorte"]), str(o["variante"]), _etat_forme(o))
+
+
+func _noter_conso(o: Dictionary) -> void:
+	var st: Dictionary = _st()
+	var c: Dictionary = st.get("_conso", {}) if st.get("_conso") is Dictionary else {}
+	if int(o.get("bouchees", 0)) == 0 and str(o.get("boisson", "")) in ["", "jus"]:
+		c.erase(str(o["id"]))
+	else:
+		c[str(o["id"])] = [int(o.get("bouchees", 0)), str(o.get("boisson", ""))]
+	st["_conso"] = c
+
+
+## Une pomme neuve, un gobelet plein (l'aube)
+func _renouveler(o: Dictionary) -> void:
+	if int(o.get("bouchees", 0)) == 0 and str(o.get("boisson", "")) in ["", "jus"]:
+		return
+	o["bouchees"] = 0
+	o["boisson"] = "jus" if str(o["sorte"]) == "gobelet" else ""
+	_reforme(o)
+	_noter_conso(o)
 
 
 # =================================================================== VR : la main droite
@@ -737,6 +964,20 @@ func _vr_tick(delta: float) -> void:
 	elif not serre and _poignee and not tenu.is_empty():
 		lacher_vr(vitesse_main())
 	_poignee = serre
+	# (v22) l'objet porté à la bouche : on croque la pomme, on boit le gobelet
+	_t_bouche += delta
+	if not tenu.is_empty() and _t_bouche > 0.9 and main.get("xr_camera") is Node3D:
+		var cam: Node3D = main.xr_camera
+		var bouche: Vector3 = cam.global_position - cam.global_basis.y * 0.09 - cam.global_basis.z * 0.05
+		var obj: Vector3 = (tenu["noeud"] as Node3D).global_position + Vector3(0, float(SORTES[str(tenu["sorte"])]["h"]) * 0.6, 0)
+		if obj.distance_to(bouche) < BOUCHE:
+			var o3: Dictionary = tenu
+			if str(o3["sorte"]) == "pomme" and int(o3.get("bouchees", 0)) < BOUCHEES:
+				_t_bouche = 0.0
+				croquer(o3)
+			elif str(o3["sorte"]) == "gobelet" and str(o3.get("boisson", "")) in ["jus", "eau"]:
+				_t_bouche = 0.0
+				boire(o3)
 	# (tant qu'on tient l'objet, la poignée droite n'ouvre pas la roue des armes)
 	if not tenu.is_empty() and serre:
 		var roue: Variant = main.get("roue_armes_v220")
@@ -791,6 +1032,31 @@ func apres_chargement() -> void:
 		else:
 			n.global_transform = o["maison"]
 		_inscrire(o)
+		# (v22) les pommes croquées, les gobelets bus ou remplis
+		var cs: Dictionary = st.get("_conso", {}) if st.get("_conso") is Dictionary else {}
+		var c: Variant = cs.get(str(o["id"]))
+		o["bouchees"] = int(c[0]) if c is Array and (c as Array).size() >= 2 else 0
+		o["boisson"] = str(c[1]) if c is Array and (c as Array).size() >= 2 else ("jus" if str(o["sorte"]) == "gobelet" else "")
+		_reforme(o)
+
+
+## (v22) L'objet n'est plus à prendre : il a trouvé sa place pour de bon (la manivelle, sur l'axe du treuil)
+func fixer(o: Dictionary) -> void:
+	if o.is_empty():
+		return
+	if is_same(tenu, o):
+		_decrocher(o)
+		tenu = {}
+		_charge = -1.0
+		_rendre_arme()
+	o["etat"] = "fixe"
+	var n: Node3D = o["noeud"]
+	n.visible = false
+	var ia: Variant = o.get("ia")
+	if ia is Dictionary:
+		(ia as Dictionary)["a"] = Vector3(0, -9999, 0)
+		(ia as Dictionary)["b"] = Vector3(0, -9999, 0)
+	_st().erase(str(o["id"]))
 
 
 ## Un objet par son identifiant (ou {})

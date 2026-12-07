@@ -20,6 +20,8 @@
 ## à pied), leurs pièces cachées, les indices, les sceaux, la Couronne, la sauvegarde. v20 : la quête
 ## d'Ombeline (la Lettre des Fondateurs, le carnet), les gravures sous les sceaux, l'énigme de l'ordre des
 ## sceaux au pied de la Couronne (le mauvais ordre, l'indice, le bon ordre), la sauvegarde.
+## v22 : croquer, boire, remplir à la fontaine, remettre à sa place, allumer au bougeoir, les flammes froides ;
+## les rideaux des lits ; la Chambre de la Herse et « La Berceuse de la Herse », d'un bout à l'autre ; la sauvegarde.
 ## v10 : les falaises, le jardin du cloître, la Cour d'Honneur. v11 : les matières du bois, des métaux et
 ## des étoffes ; les tables garnies, les lampes, les lits faits. v12 : les détails des tours.
 const NOM := "48_ombrelac"
@@ -488,6 +490,11 @@ func _serie() -> void:
 	await _mains_v21()
 	await _lumieres_v21()
 	await _coffres_v21()
+	# --- v22 : se servir de l'objet tenu (mains, lumieres, objets) ; les rideaux des lits (rideaux_ombrelac.gd) ;
+	# la Chambre de la Herse (herse_ombrelac.gd) et la quête de Lison (berceuse_ombrelac.gd)
+	await _usages_v22()
+	await _rideaux_v22()
+	await _herse_v22()
 
 
 ## (v14) Les dix-huit habitants : leurs lieux, leurs chemins, leurs corps, leur journée, la parole
@@ -2128,8 +2135,8 @@ func _lumieres_v21() -> void:
 func _coffres_v21() -> void:
 	var C: Node = ombrelac_ext.coffres
 	var O: Node = ombrelac_ext.objets
-	_ok(C != null and C.nombre("malle") == 12 and C.nombre("tiroir") == 9 and C.nombre("coffre") == 5,
-		"v21 : 12 malles, 9 tiroirs, 5 coffres qui s'ouvrent (%d, %d, %d)" % [C.nombre("malle"), C.nombre("tiroir"), C.nombre("coffre")] if C != null else "v21 : ce qui s'ouvre")
+	_ok(C != null and C.nombre("malle") == 12 and C.nombre("tiroir") == 9 and C.nombre("coffre") == 6,
+		"v21 : 12 malles, 9 tiroirs, 6 coffres (v22 : celui de Barthélemy) qui s'ouvrent (%d, %d, %d)" % [C.nombre("malle"), C.nombre("tiroir"), C.nombre("coffre")] if C != null else "v21 : ce qui s'ouvre")
 	if C == null:
 		return
 	# --- une malle, avec E
@@ -2186,3 +2193,280 @@ func _coffres_v21() -> void:
 	C.fermer(sc)
 	C.ouvrir(sc)
 	_ok(inventory_v28.count("piece_or") == or0, "et ce qui a été trouvé ne se retrouve pas")
+
+
+# =================================================================== v22 : se servir, les rideaux, la Chambre de la Herse
+
+## (v22) Le premier petit objet de cette sorte (ou {})
+func portable_v22(sorte: String) -> Dictionary:
+	for o in ombrelac_ext.mains.liste:
+		if str(o["sorte"]) == sorte and str(o["etat"]) == "pose":
+			return o
+	return {}
+
+
+## (v22) Croquer une pomme, boire un gobelet, le remplir à la fontaine ; remettre à sa place ; allumer au
+## bougeoir ; les flammes froides ; la sauvegarde ; l'aube
+func _usages_v22() -> void:
+	var M: Node = ombrelac_ext.mains
+	var O: Node = ombrelac_ext.objets
+	var L: Node = ombrelac_ext.lumieres
+	if M == null or L == null:
+		_ok(false, "v22 : les mains et les lumières")
+		return
+	temps_v56.set_hour(12.0)
+	await _att(0.4)
+	# --- la pomme : trois bouchées, le trognon
+	var po: Dictionary = portable_v22("pomme")
+	await devant_v21(str(po["id"]), 0.5)
+	M.prendre(po)
+	await _att(0.3)
+	O._suivre()
+	_ok(not M.pres_de_sa_place(po) and donjon_v35.prompt(_pos()).contains("croquer la pomme"), "v22 : une pomme dans la main : « %s »" % donjon_v35.prompt(_pos()))
+	hero_v28.hp = hero_v28.HP_MAX - 4
+	var hp0: int = hero_v28.hp
+	await _appui(KEY_E)
+	await _att(0.2)
+	_ok(int(po.get("bouchees", 0)) == 1 and hero_v28.hp == hp0 + 1 and M.tient(), "E : une bouchée (un demi-cœur : %d → %d), on la tient encore" % [hp0, hero_v28.hp])
+	M.croquer(po)
+	M.croquer(po)
+	_ok(int(po["bouchees"]) == 3 and M.nom(po) == "le trognon" and M._etat_forme(po) == "t", "trois bouchées : il reste le trognon")
+	O._suivre()
+	_ok(M.action_courante().is_empty() and donjon_v35.prompt(_pos()).contains("poser le trognon"), "le trognon : « %s »" % donjon_v35.prompt(_pos()))
+	# --- remettre à sa place : seulement quand on en revient
+	po["parti"] = true
+	_ok(M.pres_de_sa_place(po) and str(M.action_courante().get("verbe", "")).contains("à sa place"), "revenu près de sa place : « %s »" % str(M.action_courante().get("verbe", "")))
+	M.geste()
+	_ok(str(po["etat"]) == "pose" and (po["noeud"] as Node3D).global_position.distance_to((po["maison"] as Transform3D).origin) < 0.01 and not M._st().has(str(po["id"])),
+		"E : remis exactement à sa place (rien à ranger)")
+	var d0: Dictionary = ombrelac_ext.serialize()
+	_ok(((d0.get("mains", {}) as Dictionary).get("_conso", {}) as Dictionary).has(str(po["id"])), "le trognon est noté dans la sauvegarde")
+	# --- le gobelet : le jus de mûre, puis l'eau de la fontaine
+	var go: Dictionary = portable_v22("gobelet")
+	M.prendre(go)
+	_ok(str(go.get("boisson", "")) == "jus" and str(M.action_courante().get("verbe", "")).contains("boire"), "un gobelet plein : « %s »" % str(M.action_courante().get("verbe", "")))
+	hp0 = hero_v28.hp
+	M.geste()
+	_ok(str(go["boisson"]) == "vide" and hero_v28.hp == mini(hp0 + 2, hero_v28.HP_MAX) and M.tient(), "on le boit (un cœur), il est vide")
+	var fo: Dictionary = {}
+	for o in O.objets:
+		if str(o.get("sorte", "")) == "fontaine":
+			fo = o
+	var pf: Vector3 = (fo["a"] as Vector3) + Vector3(4.0, 0.9, 0.0) if not fo.is_empty() else Vector3.ZERO
+	var av: Dictionary = O.cherche_avec(pf, go) if not fo.is_empty() else {}
+	_ok(not av.is_empty() and O.verbe_avec(av, go).contains("remplir"), "au bord de la fontaine du cloître : « %s »" % (O.verbe_avec(av, go) if not av.is_empty() else "rien"))
+	if not av.is_empty():
+		(av["call_avec"] as Callable).call(go)
+	_ok(str(go["boisson"]) == "eau" and M._etat_forme(go) == "eau", "le gobelet se remplit d'eau")
+	_ok(O.cherche_avec(pf, go).is_empty(), "plein : la fontaine ne le propose plus")
+	M.boire(go)
+	_ok(str(go["boisson"]) == "vide", "l'eau se boit aussi")
+	M.remettre(go)
+	# --- le bougeoir : allumer à sa flamme ; les flammes froides de la Chambre de la Herse
+	var bo: Dictionary = portable_v22("bougeoir")
+	var gb: Dictionary = {}
+	for g in L.groupes:
+		if str(g["sorte"]) == "bougie" and not bool(g.get("froid", false)):
+			gb = g
+			break
+	L.eteindre(gb, false)
+	M.prendre(bo)
+	var pa: Vector3 = Vector3((gb["centre"] as Vector3).x + 0.4, float(gb["sol"]) + 0.9, (gb["centre"] as Vector3).z)
+	var ab: Dictionary = O.cherche_avec(pa, bo)
+	_ok(not ab.is_empty() and str(ab.get("id", "")) == "oml_%d" % int(gb["n"]) and O.verbe_avec(ab, bo).contains("au bougeoir"),
+		"un bougeoir à la main, devant une bougie soufflée : « %s »" % (O.verbe_avec(ab, bo) if not ab.is_empty() else "rien"))
+	if not ab.is_empty():
+		(ab["call_avec"] as Callable).call(bo)
+	_ok(L.allume(gb), "elle s'allume à sa flamme")
+	_ok(O.cherche_avec(pa, bo).is_empty() or str(O.cherche_avec(pa, bo).get("id", "")) != "oml_%d" % int(gb["n"]), "allumée, on ne la propose plus")
+	var froids: Array = L.groupes.filter(func(g): return bool(g.get("froid", false)))
+	_ok(froids.size() >= 3 and froids.all(func(g): return not L.allume(g)), "les flammes froides de la Chambre de la Herse : %d groupes, éteints" % froids.size())
+	var gf: Dictionary = froids[0] if not froids.is_empty() else {}
+	var et0: int = L.nb_eteints()
+	if not gf.is_empty():
+		message.text = ""
+		L.basculer(gf)
+		_ok(not L.allume(gf) and _message_v15().contains("vraie flamme"), "E sans rien : la mèche ne prend pas (« une vraie flamme »)")
+		L.allumer_au_bougeoir(gf)
+		_ok(L.allume(gf) and (ombrelac_ext.state.get("lumieres_froides", []) as Array).has(str(gf["cle"])), "au bougeoir, elle prend ; c'est noté")
+	_ok(L.nb_eteints() == et0, "les flammes froides ne comptent pas dans la ronde de Gaspard")
+	var d1: Dictionary = ombrelac_ext.serialize()
+	ombrelac_ext.load_data({})
+	_ok(gf.is_empty() or not L.allume(gf), "une nouvelle partie : la flamme froide est éteinte")
+	_ok(int(po.get("bouchees", 0)) == 0 and str(go.get("boisson", "")) == "jus", "une nouvelle partie : la pomme est entière, le gobelet plein")
+	ombrelac_ext.load_data(d1)
+	_ok(gf.is_empty() or L.allume(gf), "une partie chargée : la flamme froide brûle encore")
+	_ok(int(po.get("bouchees", 0)) == 3 and M._etat_forme(po) == "t" and str(go.get("boisson", "")) == "vide", "une partie chargée : le trognon, le gobelet vide")
+	# à l'aube, une pomme neuve, un gobelet plein
+	M._aube_jour = -1
+	temps_v56.set_hour(5.4)
+	await _att(2.6)
+	_ok(int(po.get("bouchees", 0)) == 0 and str(go.get("boisson", "")) == "jus", "à l'aube, une pomme neuve, un gobelet de jus")
+	temps_v56.set_hour(12.0)
+	await _att(0.4)
+
+
+## (v22) Les rideaux des lits à baldaquin : les tirer, les rouvrir ; la sauvegarde
+func _rideaux_v22() -> void:
+	var R: Node = ombrelac_ext.rideaux
+	var O: Node = ombrelac_ext.objets
+	_ok(R != null and R.liste.size() == 12, "v22 : les rideaux des douze lits à baldaquin (%d)" % (R.liste.size() if R != null else 0))
+	if R == null or R.liste.is_empty():
+		return
+	var r0: Dictionary = R.liste[1]          # (le lit du milieu)
+	_ok(R.nombre_tires() == 0 and (r0["noues"] as Node3D).visible and not (r0["fermes"] as Node3D).visible, "au début, ils sont noués aux colonnes")
+	await devant_v21("omr_1", 0.45)
+	O._suivre()
+	_ok(str(O.courant.get("id", "")) == "omr_1" and donjon_v35.prompt(_pos()).contains("tirer les rideaux"), "le long du lit : « %s »" % donjon_v35.prompt(_pos()))
+	await _appui(KEY_E)
+	await _att(0.3)
+	_ok(R.tire(1) and (r0["fermes"] as Node3D).visible and not (r0["noues"] as Node3D).visible, "E : les rideaux sont tirés tout autour du lit")
+	O._suivre()
+	_ok(donjon_v35.prompt(_pos()).contains("ouvrir les rideaux"), "l'invite : « %s »" % donjon_v35.prompt(_pos()))
+	var d: Dictionary = ombrelac_ext.serialize()
+	ombrelac_ext.load_data({})
+	_ok(not R.tire(1) and (r0["noues"] as Node3D).visible, "une nouvelle partie : ouverts")
+	ombrelac_ext.load_data(d)
+	_ok(R.tire(1) and (r0["fermes"] as Node3D).visible, "une partie chargée : toujours tirés")
+	R.basculer(r0)
+	_ok(not R.tire(1) and (r0["noues"] as Node3D).visible and not (r0["fermes"] as Node3D).visible, "E encore : rouverts et renoués")
+
+
+## (v22) La Chambre de la Herse et « La Berceuse de la Herse » : Lison ; la musique, la nuit, sous la porte ;
+## Gaspard ; la manivelle dans le coffre de Maître Rouage ; l'axe du treuil ; six tours ; la trappe et
+## l'échelle ; la chambre ; la boîte à musique, la lettre ; la récompense ; la sauvegarde
+func _herse_v22() -> void:
+	var H: Node = ombrelac_ext.herse
+	var B: Node = ombrelac_ext.berceuse
+	var M: Node = ombrelac_ext.mains
+	var C: Node = ombrelac_ext.coffres
+	var O: Node = ombrelac_ext.objets
+	_ok(H != null and B != null and journal_v56.services.has("lison_om") and not B.manivelle_o.is_empty(),
+		"v22 : la Chambre de la Herse, la quête de Lison, la manivelle (dans le coffre de l'horloge)")
+	if H == null or B == null or B.manivelle_o.is_empty():
+		return
+	var ids_ok: bool = true
+	for id in ["omh_axe", "omh_echelle_bas", "omh_echelle_haut", "omh_boite", "omh_berceau", "omh_treuil", "omh_lit_barthelemy", "omh_dessin", "omh_cles", "omh_manteau"]:
+		if O.objet(id).is_empty():
+			ids_ok = _note(false, "manque l'objet %s" % id)
+	_ok(ids_ok, "ses objets (E) : l'axe, l'échelle, la boîte, le berceau, le treuil, le lit, le dessin, les clés, le manteau")
+	ombrelac_ext.state.erase("herse")
+	ombrelac_ext.state.erase("berceuse")
+	ombrelac_ext.load_data(ombrelac_ext.state.duplicate(true))
+	_ok(not H.ouverte() and not H.echelle.visible and H.trappe.rotation.x < 0.01 and absf(H.herse.position.y) < 0.01, "au début : la herse à mi-hauteur, la trappe fermée, pas d'échelle")
+	# la chambre : on y tient debout, son nom ; le jour par les meurtrières
+	await _poser(H.monde(H.ARRIVEE + Vector3(0, H.CH_SOL + 0.2, 0)), Vector3.FORWARD)
+	await _att(0.8)
+	var sol_ch: float = H.monde(Vector3(0, H.CH_SOL, 0)).y
+	_ok(absf(_pos().y - sol_ch) < 0.35, "on tient debout dans la chambre (%.2f m du plancher)" % (_pos().y - sol_ch))
+	_ok(ombrelac_ext.zone_at(_pos()) == "ombrelac_chambre_herse" and ombrelac_ext.place_name(_pos()) == "la Chambre de la Herse", "son nom : « %s »" % ombrelac_ext.place_name(_pos()))
+	_ok(ombrelac_ext.zone_at(H.monde(Vector3(0, 1.0, H.PORTE_Z))) != "ombrelac_chambre_herse", "le passage, dessous, n'en est pas")
+	# --- Lison
+	temps_v56.set_hour(12.0)
+	var nl: Node = ombrelac_ext.vie.by_id.get("lison_om")
+	if nl != null:
+		nl.brain.memoire["visites"] = maxi(1, int(nl.brain.memoire.get("visites", 0)))
+	B._sync()
+	await _att(0.6)
+	_ok(B.etape() == -1 and sujets_v16("lison_om").has("q56:service:omb_offre"), "Lison : ★ « Tu as l'air rêveuse, Lison ? »")
+	var t: String = str(dire_v16("lison_om", "q56:service:omb_offre").get("texte", ""))
+	await _att(0.5)
+	var c0: Array = carnet_v16(B.TITRE)
+	_ok(B.etape() == 0 and t.contains("berceuse") and not c0.is_empty() and str(c0[0]) == "en_cours", "elle raconte la berceuse sous la porte ; le carnet : « %s »" % (str(c0[1]["objectif"]) if not c0.is_empty() else "absente"))
+	# --- le jour, sous la porte : rien ; la nuit : la berceuse
+	await _poser(H.monde(Vector3(0, 0.4, H.PORTE_Z + 1.0)), Vector3.FORWARD)
+	await _att(1.6)
+	_ok(B.etape() == 0, "le jour, sous la porte : rien")
+	temps_v56.set_hour(22.5)
+	var m0: int = B.musiques
+	B._t_musique = 0.0
+	await _att(1.8)
+	_ok(B.musiques > m0, "la nuit, la boîte à musique joue au-dessus de la porte")
+	_ok(B.etape() == 1, "au milieu du passage, on l'écoute : « %s »" % B.objectif())
+	temps_v56.set_hour(12.0)
+	# --- Gaspard, Maître Rouage
+	_ok(sujets_v16("herse_om").has("q56:service:omb_gaspard"), "Gaspard : ★ « Qu'y a-t-il au-dessus de la porte ? »")
+	t = str(dire_v16("herse_om", "q56:service:omb_gaspard").get("texte", ""))
+	_ok(B.etape() == 2 and t.contains("Barthélemy") and t.contains("manivelle"), "il parle de Barthélemy, de Lisette, de la manivelle")
+	_ok(sujets_v16("rouage_om").has("q56:service:omb_rouage") and str(dire_v16("rouage_om", "q56:service:omb_rouage").get("texte", "")).contains("coffre"), "Maître Rouage : au fond du coffre aux rechanges")
+	# --- la manivelle, dans le coffre de l'horloge
+	var mo: Dictionary = B.manivelle_o
+	var co: Dictionary = B._coffre
+	C.fermer(co)
+	await _att(0.8)
+	_ok(not (mo["noeud"] as Node3D).visible, "coffre fermé : on ne la voit pas")
+	C.ouvrir(co)
+	await _att(0.8)
+	_ok((mo["noeud"] as Node3D).visible, "coffre ouvert : elle est au fond")
+	var ray: Dictionary = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create((mo["noeud"] as Node3D).global_position + Vector3(0, 0.05, 0), (mo["noeud"] as Node3D).global_position - Vector3(0, 0.15, 0), 1))
+	_note(not ray.is_empty(), "posée sur le fond du coffre")
+	M.prendre(mo)
+	await _att(0.3)
+	_ok(M.tient() and B.etape() == 3, "on la prend : « %s »" % B.objectif())
+	# --- l'axe du treuil, dans le passage
+	await devant_v21("omh_axe", 0.45)
+	O._suivre()
+	_ok(str(O.avec.get("id", "")) == "omh_axe" and donjon_v35.prompt(_pos()).contains("emmancher"), "devant l'axe, la manivelle à la main : « %s »" % donjon_v35.prompt(_pos()))
+	await _appui(KEY_E)
+	await _att(0.3)
+	_ok(H.emmanchee() and str(mo["etat"]) == "fixe" and not M.tient() and H.manivelle.visible and B.etape() == 4, "E : elle s'emmanche sur l'axe")
+	O._suivre()
+	_ok(donjon_v35.prompt(_pos()).contains("tourner"), "l'invite : « %s »" % donjon_v35.prompt(_pos()))
+	# --- six tours
+	await _appui(KEY_E)
+	await _att(1.0)
+	_ok(H.tours() == 1, "E : un tour, la herse remonte d'un cran")
+	for i in range(5):
+		H.tourner()
+		await _att(1.0)
+	_ok(H.tours() == 6 and H.ouverte() and B.etape() == 5, "six tours : la herse est en haut, l'assommoir s'ouvre")
+	await _att(6.0)
+	_ok(absf(H.herse.position.y - H.LEVEE) < 0.05, "la herse est remontée de %.1f m" % H.herse.position.y)
+	_ok(H.trappe.rotation.x > 1.5 and H.echelle.visible and H.echelle.scale.y > 0.99, "la trappe s'est ouverte, l'échelle de corde se déroule")
+	# --- l'échelle, la chambre
+	await devant_v21("omh_echelle_bas", 0.3)
+	O._suivre()
+	_ok(donjon_v35.prompt(_pos()).contains("monter"), "au pied de l'échelle : « %s »" % donjon_v35.prompt(_pos()))
+	H.monter()
+	await _att(2.0)
+	_ok(ombrelac_ext.zone_at(_pos()) == "ombrelac_chambre_herse" and B.etape() == 6, "on monte : la Chambre de la Herse")
+	await _att(0.8)
+	_ok(absf(_pos().y - sol_ch) < 0.35, "on y tient debout")
+	# --- la boîte à musique, la lettre
+	H.actionner_boite()
+	_ok(H.jeu >= 0.0, "on remonte la boîte : la danseuse tourne, la berceuse joue")
+	H.jeu = 18.6
+	await _att(1.2)
+	_ok(H.boite_jouee() and bool(H.st().get("tiroir", false)), "la berceuse finie, un tiroir secret s'ouvre")
+	H.actionner_boite()
+	_ok(H.lettre_lue() and _message_v15().contains("lanterne") and B.etape() == 7, "on lit la lettre de Barthélemy : « %s… »" % _message_v15().left(40))
+	# la nuit, la boîte ne joue plus toute seule
+	temps_v56.set_hour(22.5)
+	await _poser(H.monde(Vector3(0, 0.4, H.PORTE_Z + 1.0)), Vector3.FORWARD)
+	m0 = B.musiques
+	B._t_musique = 0.0
+	await _att(1.5)
+	_ok(B.musiques == m0, "la lettre lue, la boîte se tait la nuit")
+	temps_v56.set_hour(12.0)
+	# --- Lison, la récompense ; Gaspard, le cousin
+	var or0: int = inventory_v28.count("piece_or")
+	var bi0: int = inventory_v28.count("biscuit_lunaire")
+	_ok(sujets_v16("lison_om").has("q56:service:omb_fin"), "Lison : ★ « J'ai trouvé la boîte à musique »")
+	t = str(dire_v16("lison_om", "q56:service:omb_fin").get("texte", ""))
+	await _att(0.5)
+	c0 = carnet_v16(B.TITRE)
+	_ok(B.etape() == 8 and t.contains("Lisette") and inventory_v28.count("piece_or") == or0 + 4 and inventory_v28.count("biscuit_lunaire") == bi0 + 2,
+		"quête accomplie : quatre pièces d'or, deux biscuits lunaires")
+	_ok(not c0.is_empty() and str(c0[0]) == "accomplies", "le carnet : accomplie")
+	_ok(sujets_v16("herse_om").has("q56:service:omb_cousin"), "Gaspard : ★ « Lison est de votre famille »")
+	# --- la sauvegarde
+	var d: Dictionary = ombrelac_ext.serialize()
+	ombrelac_ext.load_data({})
+	await _att(0.3)
+	_ok(not H.ouverte() and not H.emmanchee() and str(mo["etat"]) == "pose" and not H.echelle.visible and B.etape() == -1, "une nouvelle partie : tout est comme au Grand Hiver")
+	ombrelac_ext.load_data(d)
+	await _att(0.3)
+	_ok(H.ouverte() and H.emmanchee() and str(mo["etat"]) == "fixe" and H.manivelle.visible and H.echelle.visible and B.etape() == 8, "une partie chargée : la herse levée, la manivelle sur l'axe, la quête finie")
+	# (on referme le coffre de l'horloge, comme avant)
+	C.fermer(co)
+	await _att(0.6)

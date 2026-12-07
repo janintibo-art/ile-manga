@@ -17,6 +17,7 @@ extends Node3D
 
 const Kit = preload("res://scripts/ext_chateau/archi_ombrelac.gd")
 const Interieurs = preload("res://scripts/ext_chateau/interieurs_ombrelac.gd")
+const Herse = preload("res://scripts/ext_chateau/herse_ombrelac.gd")
 ## La Grande Salle : l'épaisseur des murs, la porte (largeur, hauteur), la hauteur du lambris
 const SALLE_T := 1.4
 const SALLE_PORTE := Vector2(4.4, 8.0)
@@ -419,7 +420,8 @@ func _porte() -> void:
 	var hh: float = 10.0
 	for s in [-1.0, 1.0]:
 		k.box("pierre", at(s * (w * 0.5 + 1.5), 0.0, z), Vector3(3.0, hh, 14.0), true)
-	k.box("pierre", at(0, hh, z), Vector3(w + 6.0, 12.0, 14.0), true)
+	# v22 : le bloc au-dessus du passage est creux (la Chambre de la Herse, herse_ombrelac.gd)
+	Herse.chatelet(k, z)
 	k.box("socle", at(0, -12.0, z + 3.0), Vector3(w + 6.0, 12.0, 8.0), true)
 	# l'arc d'entrée (côté viaduc et côté cour) : un encadrement en ogive, la herse à moitié levée
 	for e in [-1.0, 1.0]:
@@ -437,12 +439,7 @@ func _porte() -> void:
 			k.quad("pierre", fx, Vector3(a.x, a.y, 0.0), Vector3(b.x, b.y, 0.0), Vector3(b.x, hh + 0.1, 0.0), Vector3(a.x, hh + 0.1, 0.0), Vector3(0, 0, 1))
 		# le blason au-dessus de la porte : un écu doré
 		k.box("or", fx * Transform3D(Basis.IDENTITY, Vector3(0, hh + 4.2, 0.1)), Vector3(2.2, 2.6, 0.3))
-	# la herse (relevée : le bas des pointes à 6,5 m)
-	for i in range(7):
-		var x: float = -w * 0.5 + 0.5 + i * (w - 1.0) / 6.0
-		k.box("fer", at(x, 6.5, z - 3.0), Vector3(0.18, hh - 6.5, 0.18))
-	for j in range(3):
-		k.box("fer", at(0, 7.0 + j * 1.2, z - 3.0), Vector3(w, 0.16, 0.16))
+	# la herse : v22, elle bouge (herse_ombrelac.gd, son propre nœud)
 	# le sol du passage
 	k.box("dalles", at(0, -0.6, z), Vector3(w, 0.62, 14.0), true)
 	# les créneaux du châtelet

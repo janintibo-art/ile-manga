@@ -19,6 +19,10 @@ const PAS_ANGLE := 13.5                  # degrés par marche
 const PALIER_Z0 := 0.12                  # (v18) le bord du palier côté marches (les marches arrivent par z > 0)
 
 var xf_sol: Transform3D
+## (v22) Les rideaux des lits à baldaquin, qu'on tire et qu'on ouvre (rideaux_ombrelac.gd) :
+## {noues (les rideaux noués aux colonnes), fermes (les rideaux tirés, cachés au début), a, b (le long du lit,
+## au sol, repère château), face, velours, n}
+var rideaux: Array = []
 
 
 func _t0(x: float, y: float, z: float, yaw: float = 0.0) -> Transform3D:
@@ -195,13 +199,16 @@ func _lit(k: RefCounted, x: float, s: float, hw: float, velours: String) -> void
 	k.box(velours, _tr(x, 2.42, zc), Vector3(1.42, 0.05, 2.2))
 	k.box(velours, _tr(x, 2.12, zp), Vector3(1.42, 0.3, 0.03))
 	k.box("or", _tr(x, 2.1, zp - s * 0.015), Vector3(1.44, 0.03, 0.01))
+	# (v22) les rideaux noués au pied sont à part : on peut les dénouer et les tirer (rideaux_ombrelac.gd)
+	var kn := Kit.new()
 	for ex2 in [-1.0, 1.0]:
 		k.box(velours, _tr(x + ex2 * 0.7, 2.12, zc), Vector3(0.03, 0.3, 2.2))
 		k.box("or", _tr(x + ex2 * 0.715, 2.1, zc), Vector3(0.01, 0.03, 2.22))
-		_rideau_noue(k, velours, _p(x + ex2 * 0.56, 0.0, zp + s * 0.14), 0.06, 1.05, 2.12, 0.15, 0.12)
+		_rideau_noue(kn, velours, _p(x + ex2 * 0.56, 0.0, zp + s * 0.14), 0.06, 1.05, 2.12, 0.15, 0.12)
 		# les rideaux du côté de la tête, ouverts, plissés contre les colonnes
 		_tenture(k, velours, _p(x + ex2 * 0.7, 2.12, zt - s * 0.1), xf.basis.z * -s, 0.35, 2.0, xf.basis.x * ex2)
 	_tenture(k, velours, _p(x - 0.58, 2.12, zt - s * 0.1), xf.basis.x, 1.16, 0.9, xf.basis.z * -s)
+	_rideaux_tires(kn, x, s, zt, zp, zc, velours)
 	# la malle au pied du lit : le coffre, le couvercle, les cercles et les coins de fer, la serrure,
 	# les poignées, les petits pieds
 	var zm: float = zp - s * 0.32
@@ -232,6 +239,31 @@ func _lit(k: RefCounted, x: float, s: float, hw: float, velours: String) -> void
 		k.box("fer", _tr(x + ex9 * 0.475, 0.23, zm + 0.07), Vector3(0.02, 0.06, 0.02))
 	k.box("or", _tr(x, 0.3, zm - s * 0.26), Vector3(0.12, 0.14, 0.015))
 	k.box("suie", _tr(x, 0.33, zm - s * 0.268), Vector3(0.02, 0.05, 0.004))
+
+
+## (v22) Les rideaux d'un lit : ceux qui sont noués (kn, déjà dessinés), et les mêmes tirés tout autour du
+## lit, des colonnes de la tête jusqu'au pied (cachés au début) ; on les tire du côté de l'allée gauche
+func _rideaux_tires(kn: RefCounted, x: float, s: float, zt: float, zp: float, zc: float, velours: String) -> void:
+	var kf := Kit.new()
+	var long: float = absf(zt - zp) - 0.4
+	for ex in [-1.0, 1.0]:
+		# les côtés : du bout des rideaux de la tête jusqu'à la colonne du pied (un peu en dedans des colonnes)
+		_tenture(kf, velours, _p(x + ex * 0.66, 2.12, zt - s * 0.42), xf.basis.z * -s, long, 2.06, xf.basis.x * ex)
+		# l'embrasse dénouée pend à la colonne
+		kf.cyl("or", Transform3D(Basis.IDENTITY, _p(x + ex * 0.62, 1.0, zp + s * 0.05)), 0.012, 0.03, 0.18, 6)
+	# le pied : deux pans qui se rejoignent au milieu
+	for ex3 in [-1.0, 1.0]:
+		var d0: Vector3 = _p(x + ex3 * 0.66, 2.12, zp + s * 0.02)
+		_tenture(kf, velours, d0, xf.basis.x * -ex3, 0.66, 2.06, xf.basis.z * -s)
+	var noues: MeshInstance3D = kn.commit("Rideaux_noues_%d" % rideaux.size())
+	noues.visibility_range_end = 60.0
+	add_child(noues)
+	var fermes: MeshInstance3D = kf.commit("Rideaux_tires_%d" % rideaux.size())
+	fermes.visibility_range_end = 60.0
+	fermes.visible = false
+	add_child(fermes)
+	rideaux.append({"noues": noues, "fermes": fermes, "a": _p(x - 0.86, 0.0, zt - s * 0.6), "b": _p(x - 0.86, 0.0, zc - s * 0.3),
+		"face": xf.basis * Vector3(-1, 0, 0), "velours": velours, "n": rideaux.size(), "piece": piece})
 
 
 ## Le poêle de fonte : la plaque de pierre, les pieds, le corps, la porte rougeoyante, le tuyau

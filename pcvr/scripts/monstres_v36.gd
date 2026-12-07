@@ -18,6 +18,7 @@ const Monster75 = preload("res://scripts/monstre_v75.gd")
 const Monster90 = preload("res://scripts/monstre_v90.gd")
 const Monster121 = preload("res://scripts/monstre_v121.gd")   # V121 : les morts-vivants de Sombreval
 const Monster124 = preload("res://scripts/monstre_v124.gd")   # V124 : les vampires du château du comte
+const Monster253 = preload("res://scripts/monstre_v253.gd")   # V253 : les Grelottins de la Glacière (Pogo-les-Glaces, Ysmara)
 
 ## [espèce, x, y, z] dans le repère de la section « village » du temple.
 const SPAWNS := [
@@ -115,7 +116,8 @@ func spawn_extra(kind: String, at: Vector3) -> Node3D:
 	# V90 : les dinosaures de l'Île Pixelithique (raptors, tricératops, ankylosaures, ptéranodons, Grosse-Dent)
 	# V121 : les morts-vivants de Sombreval
 	# V124 : les vampires du château du comte
-	var m: CharacterBody3D = Monster124.new() if Monster124.SPECS124.has(kind) else (Monster121.new() if Monster121.SPECS121.has(kind) else (Monster90.new() if Monster90.SPECS90.has(kind) else (Monster75.new() if Monster75.SPECS75.has(kind) else (Monster71.new() if Monster71.SPECS71.has(kind) else (Monster70.new() if Monster70.SPECS70.has(kind) else (Monster69.new() if Monster69.SPECS69.has(kind) else (Monster68.new() if Monster68.SPECS68.has(kind) else (Monster63.new() if Monster63.SPECS63.has(kind) else MonsterScript.new()))))))))
+	# V253 : les Grelottins de la Glacière (sous Pogo-les-Glaces)
+	var m: CharacterBody3D = Monster253.new() if Monster253.SPECS253.has(kind) else Monster124.new() if Monster124.SPECS124.has(kind) else (Monster121.new() if Monster121.SPECS121.has(kind) else (Monster90.new() if Monster90.SPECS90.has(kind) else (Monster75.new() if Monster75.SPECS75.has(kind) else (Monster71.new() if Monster71.SPECS71.has(kind) else (Monster70.new() if Monster70.SPECS70.has(kind) else (Monster69.new() if Monster69.SPECS69.has(kind) else (Monster68.new() if Monster68.SPECS68.has(kind) else (Monster63.new() if Monster63.SPECS63.has(kind) else MonsterScript.new()))))))))
 	add_child(m)
 	m.setup(self, kind, at)
 	m.died.connect(_on_died)
@@ -245,9 +247,10 @@ func respawn_player() -> void:
 	var p: Vector3 = main._player_pos_v27()
 	# V237 : sur Ysmara (l'épreuve du nid de Vertige) : on se réveille à Vertige, ou au cratère des Arrivées
 	if main.get("planete_v222") != null and main.planete_v222 != null and str(main.planete_v222.lieu) == "ysmara":
-		# V238 : dans le Premier Palier du Gouffre : au point de reprise de la salle
-		if main.planete_v222.en_gouffre(p):
-			main.planete_v222.palier().respawn()
+		# V238 : dans le Premier Palier du Gouffre : au point de reprise de la salle (V253 : ou dans la Glacière)
+		var dj: Node3D = main.planete_v222.donjon_de(p)
+		if dj != null:
+			dj.respawn()
 			return
 		var ry: Array = main.planete_v222.point_de_reveil()
 		main.place_player_v35(ry[0], ry[1])

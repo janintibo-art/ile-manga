@@ -13,6 +13,10 @@ const MOUFLE := Color(0.35, 0.62, 0.95)
 
 var corps: Node3D                 # ce qui bouge (penché, écrasé, étiré)
 var _yeux: Array = []             # les pupilles (elles suivent le joueur)
+var _moufles: Array = []          # V253 : les deux moufles (on les croise pour bouder)
+var _sourcils: Array = []
+var _bouche: MeshInstance3D
+var _bonnet: Node3D
 var _xf: Transform3D              # le repère de la Glacière (u : de côté, n : vers la place)
 var _g: float = 0.0               # la grille (b)
 var _etat: String = "cache"       # cache, sort, regarde, rentre
@@ -48,8 +52,9 @@ func construire(bonnet: Color) -> void:
 		# un sourcil de travers : il prépare un mauvais coup
 		var sc: MeshInstance3D = _piece(_boite(Vector3(0.11, 0.022, 0.03)), _mat(Color(0.2, 0.32, 0.55), 0.8), o + Vector3(0, 0.13, 0.03), Vector3.ONE)
 		sc.rotation.z = s * -0.35
+		_sourcils.append(sc)
 	# le sourire, trop large ; deux crocs de glace ; des joues roses
-	_piece(_sphere(0.13), noir, Vector3(0, 0.22, 0.27), Vector3(1.0, 0.32, 0.3))
+	_bouche = _piece(_sphere(0.13), noir, Vector3(0, 0.22, 0.27), Vector3(1.0, 0.32, 0.3))
 	var croc: StandardMaterial3D = _mat(Color(0.88, 0.96, 1.0), 0.15, Color(0.6, 0.85, 1.0), 0.4)
 	for s2 in [-1.0, 1.0]:
 		var c: MeshInstance3D = _piece(_cone(0.022, 0.06), croc, Vector3(s2 * 0.055, 0.2, 0.3), Vector3.ONE)
@@ -58,7 +63,7 @@ func construire(bonnet: Color) -> void:
 	# les moufles, les pieds
 	var bleu: StandardMaterial3D = _mat(MOUFLE, 0.9)
 	for s3 in [-1.0, 1.0]:
-		_piece(_sphere(0.08), bleu, Vector3(s3 * 0.33, 0.26, 0.06), Vector3(0.9, 1.1, 0.9))
+		_moufles.append(_piece(_sphere(0.08), bleu, Vector3(s3 * 0.33, 0.26, 0.06), Vector3(0.9, 1.1, 0.9)))
 		_piece(_sphere(0.03), bleu, Vector3(s3 * 0.37, 0.32, 0.1), Vector3.ONE)
 		_piece(_sphere(0.09), bleu, Vector3(s3 * 0.13, 0.03, 0.06), Vector3(1.0, 0.45, 1.4))
 	# trois pointes de givre sur la tête, et le bonnet volé, de travers
@@ -68,6 +73,7 @@ func construire(bonnet: Color) -> void:
 		g.rotation.z = (k - 1) * -0.3
 	var b := Node3D.new()
 	corps.add_child(b)
+	_bonnet = b
 	b.position = Vector3(0.1, 0.55, 0.02)
 	b.rotation = Vector3(0.15, 0, -0.45)
 	var laine: StandardMaterial3D = _mat(bonnet, 0.95)
@@ -97,6 +103,32 @@ func construire(bonnet: Color) -> void:
 	b.add_child(pompon)
 	for mi in find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## V253 : il boude (après le « pouf ») : assis, les moufles croisées devant lui, les sourcils froncés, la
+## bouche en cul-de-poule, un petit nuage gris au-dessus de la tête.
+func bouder() -> void:
+	if corps == null:
+		return
+	corps.scale = Vector3(1.05, 0.86, 1.05)
+	for i in range(_moufles.size()):
+		var m: MeshInstance3D = _moufles[i]
+		m.position = Vector3(-0.07 + i * 0.14, 0.17, 0.29)
+	for k in range(_sourcils.size()):
+		(_sourcils[k] as MeshInstance3D).rotation.z = (-1.0 if k == 0 else 1.0) * -0.7
+		(_sourcils[k] as MeshInstance3D).position.y -= 0.02
+	if _bouche != null:
+		_bouche.scale = Vector3(0.32, 0.3, 0.3)
+		_bouche.position = Vector3(0, 0.2, 0.3)
+	var gris: StandardMaterial3D = _mat(Color(0.45, 0.47, 0.52), 1.0)
+	for k2 in range(4):
+		var nu := MeshInstance3D.new()
+		nu.mesh = _sphere(0.07 + 0.02 * (k2 % 2))
+		nu.material_override = gris
+		nu.position = Vector3(-0.1 + k2 * 0.07, 0.98 + 0.03 * (k2 % 2), -0.02)
+		nu.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		nu.name = "Nuage_bouderie"
+		corps.add_child(nu)
 
 
 func _mat(c: Color, rough: float, em: Color = Color(0, 0, 0), force: float = 0.0) -> StandardMaterial3D:

@@ -104,6 +104,8 @@ func _matieres() -> void:
 		"feu": Decor._mat(Color(1.0, 0.55, 0.15), 0.5, Color(1.0, 0.45, 0.1), 2.2),
 		"soleil": Decor._mat(Color(1.0, 0.8, 0.05), 0.45, Color(1.0, 0.72, 0.0), 1.1),
 	}
+	# V253 : la grille de la Glacière, à part (elle s'ouvre) : la même glace
+	_mats["grille"] = _mats["glace"]
 	_nuit_mats = [[_mats["lueur"], 1.3], [_mats["feu"], 2.2], [_mats["soleil"], 1.1]]
 
 
@@ -232,9 +234,11 @@ func construire_etape(s: Node) -> bool:
 				mi.name = "Pogo_" + str(cle)
 				mi.mesh = st.commit()
 				mi.material_override = _mats[cle]
-				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cle in ["neige", "glace", "sombre", "couleur"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cle in ["neige", "glace", "sombre", "couleur", "grille"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				mi.visibility_range_end = 1100.0
 				add_child(mi)
+				if cle == "grille":
+					glaciere["grille_mi"] = mi
 			_st.clear()
 			construite = true
 	_etape += 1

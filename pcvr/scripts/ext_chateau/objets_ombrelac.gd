@@ -47,6 +47,7 @@ var cours: Node                     # (v17) les cours de l'Académie (cours_ombr
 var secrets: Node                   # (v19) les passages secrets des Fondateurs (secrets_ombrelac.gd)
 var quetes: Node                    # (v16) les quêtes des habitants (quetes_ombrelac.gd) : elles passent avant
 var mains: Node                     # (v21) l'objet qu'on tient (mains_ombrelac.gd) : E le pose ou le lance
+var avec: Dictionary = {}           # (v22) ce sur quoi l'on peut se servir de l'objet tenu (voir cherche_avec)
 var _inscrit: bool = false
 var _t: float = 0.0
 var _rng := RandomNumberGenerator.new()
@@ -246,6 +247,43 @@ func cherche(p: Vector3, regard: Vector3 = Vector3.ZERO) -> Dictionary:
 	return best if not best.is_empty() else best2
 
 
+## (v22) Ce sur quoi l'on peut se servir de l'objet qu'on tient (ou {}) : les objets qui ont « avec »
+## (un Callable : l'objet tenu → vrai si l'on peut), « verbe_avec » (l'objet tenu → le verbe), « call_avec »
+## (l'objet tenu) : le plus proche, comme cherche()
+func cherche_avec(p: Vector3, tenu: Dictionary) -> Dictionary:
+	var best: Dictionary = {}
+	var bs: float = INF
+	if tenu.is_empty():
+		return best
+	for o in objets:
+		if not o.has("avec"):
+			continue
+		var a: Vector3 = o["a"]
+		var dy: float = p.y - a.y
+		if dy < -0.6 or dy > 2.6:
+			continue
+		var q: Vector3 = _proche(a, o["b"], p)
+		var off := Vector2(p.x - q.x, p.z - q.z)
+		var d: float = off.length()
+		if d > float(o.get("portee_avec", o["portee"])):
+			continue
+		var f: Vector3 = o["face"]
+		if f != Vector3.ZERO and off.dot(Vector2(f.x, f.z)) < -0.05:
+			continue
+		if not bool((o["avec"] as Callable).call(tenu)):
+			continue
+		var sc: float = d - float(o.get("prio", 0.0))
+		if sc < bs:
+			bs = sc
+			best = o
+	return best
+
+
+func verbe_avec(o: Dictionary, tenu: Dictionary) -> String:
+	var v: Variant = o.get("verbe_avec", "")
+	return str((v as Callable).call(tenu)) if v is Callable else str(v)
+
+
 func _verbe(o: Dictionary) -> String:
 	if o.has("verbe"):
 		var v: Variant = o["verbe"]
@@ -316,12 +354,15 @@ func _suivre() -> void:
 	var p: Vector3 = _joueur()
 	courant = {}
 	# (v21) un objet dans la main : E le pose (ou le lance)
+	# (v22) … ou s'en sert sur ce qui est devant (remplir le gobelet, allumer au bougeoir, la manivelle)
 	if mains != null and mains.tient():
+		avec = {} if mains.get("tenu") == null else cherche_avec(p, mains.tenu)
 		_ia["pos"] = p
 		_ia["radius"] = 1.0
 		_ia["text"] = mains.invite_pc()
 		_ia["vr"] = mains.invite_vr()
 		return
+	avec = {}
 	if not assis.is_empty():
 		_ia["pos"] = p
 		_ia["radius"] = 1.0
@@ -377,9 +418,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Faire ce que l'objet courant propose (E, la gâchette, ou les tests)
 func agir() -> void:
-	# (v21) un objet dans la main : on le pose
+	# (v21) un objet dans la main : on le pose (v22 : ou l'on s'en sert : voir mains.geste())
 	if mains != null and mains.tient():
-		mains.poser()
+		mains.geste()
 		return
 	if not assis.is_empty():
 		lever()

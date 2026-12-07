@@ -165,21 +165,47 @@ func palier() -> Node3D:
 	return pa if pa is Node3D and bool((pa as Node3D).get("built")) else null
 
 
-## V238 : vrai quand ce point (le joueur, par défaut) est dans le Premier Palier du Gouffre.
-func en_gouffre(p: Vector3 = Vector3.INF) -> bool:
+## V253 : la Glacière de Pogo, premier étage (glaciere_caves.gd, sous le quartier de la Glacière), si elle
+## est construite.
+func glaciere() -> Node3D:
+	if givres == null or givres.get("caves") == null:
+		return null
+	var c: Variant = givres.caves
+	return c if c is Node3D and bool((c as Node3D).get("built")) else null
+
+
+## V253 : le donjon d'Ysmara où se trouve ce point (le joueur, par défaut) : le Premier Palier du Gouffre, la
+## Glacière ; null dehors.
+func donjon_de(p: Vector3 = Vector3.INF) -> Node3D:
 	if lieu != "ysmara":
-		return false
-	var pa: Node3D = palier()
-	if pa == null:
-		return false
+		return null
 	var q: Vector3 = p
 	if q == Vector3.INF:
 		q = main._player_pos_v27() if main != null and main.has_method("_player_pos_v27") else Vector3.ZERO
-	return bool(pa.contains(q))
+	for d in [palier(), glaciere()]:
+		if d != null and bool((d as Node3D).contains(q)):
+			return d
+	return null
 
 
-## V238 : là où l'on se retrouve si l'on sauve la partie dans le Gouffre : au pied du Grand Treuil.
+## V238 : vrai quand ce point (le joueur, par défaut) est dans le Premier Palier du Gouffre. V253 : ou dans la
+## Glacière (un donjon d'Ysmara, loin sous le sol : Ysmara attend dehors, telle quelle).
+func en_gouffre(p: Vector3 = Vector3.INF) -> bool:
+	return donjon_de(p) != null
+
+
+## V253 : vrai quand ce point (le joueur, par défaut) est dans la Glacière.
+func en_glaciere(p: Vector3 = Vector3.INF) -> bool:
+	var d: Node3D = donjon_de(p)
+	return d != null and d == glaciere()
+
+
+## V238 : là où l'on se retrouve si l'on sauve la partie dans le Gouffre : au pied du Grand Treuil. V253 : dans
+## la Glacière, devant sa grille.
 func sortie_gouffre() -> Vector3:
+	var d: Node3D = donjon_de()
+	if d != null:
+		return (d.exit_point()[0] as Vector3)
 	var pa: Node3D = palier()
 	if pa != null:
 		return (pa.exit_point()[0] as Vector3)
@@ -491,6 +517,10 @@ func _reveiller_terre_corps_v240() -> void:
 		var pa: Node3D = palier()
 		if pa != null:
 			pa._reset_fight()
+	# V253 : ni ceux de la Glacière
+	var gc: Node3D = glaciere()
+	if gc != null:
+		gc._reset_fight()
 	for e in _endormis:
 		# (un morceau détruit pendant qu'on était sur Ysmara : on le saute, sinon tout le réveil s'arrête)
 		var v: Variant = e[0]

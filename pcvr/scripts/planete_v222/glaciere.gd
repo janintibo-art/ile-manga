@@ -686,15 +686,32 @@ static func _glaciere(V) -> void:
 	for s2 in [-1.0, 1.0]:
 		_bloc(V, "sombre", xf * Transform3D(Basis(), Vector3(s2 * 2.16, 2.0, -5.4)), Vector3(0.06, 4.0, 3.2), NUIT)
 	_bloc(V, "sombre", xf * Transform3D(Basis(), Vector3(0, 0.03, -5.4)), Vector3(4.4, 0.06, 3.2), Color(0.06, 0.08, 0.12))
-	# la grille : des barreaux de glace, pris dans un bloc de glace (elle ne s'ouvre pas)
+	# V253 : au fond de la salle noire, l'escalier des ancêtres plonge sous la terre : un trou noir, le bord
+	# des premières marches, du givre autour
+	_bloc(V, "sombre", xf * Transform3D(Basis(), Vector3(0, 0.07, -5.6)), Vector3(2.6, 0.02, 2.2), Color(0.0, 0.0, 0.01))
+	for k3 in range(3):
+		_bloc(V, "glace", xf * Transform3D(Basis(), Vector3(0, 0.075 + 0.005 * k3, -4.65 - k3 * 0.55)), Vector3(2.5 - k3 * 0.25, 0.02, 0.07), Color(0.5, 0.68, 0.85).darkened(0.25 * k3))
+	for s5 in [-1.0, 1.0]:
+		_bloc(V, "glace", xf * Transform3D(Basis(), Vector3(s5 * 1.42, 0.09, -5.6)), Vector3(0.22, 0.06, 2.3), Color(0.82, 0.92, 1.0))
+	# la grille : des barreaux de glace, pris dans un bloc de glace. V253 : à part (matière « grille ») : un
+	# chocolat chaud fait fondre le verrou, la grille s'ouvre (givres.gd la cache, sa collision s'éteint)
 	var g: float = -3.75
 	for i in range(9):
 		var a: float = -1.9 + i * 0.475
-		_bloc(V, "glace", xf * Transform3D(Basis(), Vector3(a, 1.6, g)), Vector3(0.13, 3.2, 0.13), Color(0.75, 0.9, 1.0))
+		_bloc(V, "grille", xf * Transform3D(Basis(), Vector3(a, 1.6, g)), Vector3(0.13, 3.2, 0.13), Color(0.75, 0.9, 1.0))
 	for y in [0.22, 1.3, 2.6]:
-		_bloc(V, "glace", xf * Transform3D(Basis(), Vector3(0, y, g)), Vector3(4.2, 0.12, 0.12), Color(0.75, 0.9, 1.0))
-	_bloc(V, "glace", xf * Transform3D(Basis(), Vector3(0.9, 0.9, g + 0.1)), Vector3(1.4, 1.5, 0.3), Color(0.82, 0.94, 1.0))
-	_col_xf(V, xf * Transform3D(Basis(), Vector3(0, 1.7, g)), Vector3(4.4, 3.4, 0.3))
+		_bloc(V, "grille", xf * Transform3D(Basis(), Vector3(0, y, g)), Vector3(4.2, 0.12, 0.12), Color(0.75, 0.9, 1.0))
+	_bloc(V, "grille", xf * Transform3D(Basis(), Vector3(0.9, 0.9, g + 0.1)), Vector3(1.4, 1.5, 0.3), Color(0.82, 0.94, 1.0))
+	var gb := StaticBody3D.new()
+	gb.name = "Grille_glaciere"
+	var gcs := CollisionShape3D.new()
+	var gbx := BoxShape3D.new()
+	gbx.size = Vector3(4.4, 3.4, 0.3)
+	gcs.shape = gbx
+	gb.add_child(gcs)
+	V.add_child(gb)
+	gb.transform = xf * Transform3D(Basis(), Vector3(0, 1.7, g))
+	V.glaciere["grille_corps"] = gb
 	# l'arche : deux jambages de gros blocs, un linteau, la clé de voûte au petit soleil, des glaçons
 	for s3 in [-1.0, 1.0]:
 		for j in range(5):
@@ -726,6 +743,7 @@ static func _glaciere(V) -> void:
 	V.objets["glaciere"] = xf * Vector3(0, 0.0, 0.0)
 	V.objets["glaciere_grille"] = xf * Vector3(0, 0.0, g + 0.6)
 	V.objets["glaciere_salle"] = xf * Vector3(0, 0.0, -5.4)
+	V.objets["glaciere_trou"] = xf * Vector3(0, 0.0, -4.9)
 	V.glaciere["glaciere_xf"] = xf
 	V.glaciere["grille_b"] = g
 	V._spot("gl_glaciere", xf * Vector3(3.4, 0.0, 5.2), n + Vector3(0, 0, 0.3), "bras_croises", pp)
