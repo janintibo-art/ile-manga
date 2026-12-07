@@ -12,6 +12,7 @@ extends Node3D
 ## chemins (points, graph), leurs places (spots) et leurs portes (doors), comme les autres villes du jeu.
 
 const Decor = preload("res://scripts/planete_v222/decor.gd")
+const Glaciere = preload("res://scripts/planete_v222/glaciere.gd")
 const LOCAL := Vector3(-120.0, 0.0, -820.0)      # par rapport au centre d'Ysmara
 const RAYON := 120.0
 const PROPRIETAIRES := ["verglas", "riff", "tonnerre", "blizzard", "rivette", "bise", "frimas", "stalac", "pogo"]
@@ -28,7 +29,9 @@ var objets: Dictionary = {}
 var maisons: Array = []
 var portes_v227: Array = []        # V227 : les boutiques et les réserves où l'on entre (pour maisons_v81)
 var decor_pose: int = 0            # combien de bonshommes, de luges, de tas… ont trouvé leur place
+var decor_places: Array = []       # V252 : où ils sont (monde) : le chemin du quartier de la Glacière les évite
 var cordes: Array = []                            # les cinq cordes de la quête (monde)
+var glaciere: Dictionary = {}                     # V252 : le quartier de la Glacière (glaciere.gd) : ce qu'il a posé
 var _st: Dictionary = {}
 var _mats: Dictionary = {}
 var _nuit_mats: Array = []
@@ -215,6 +218,12 @@ func construire_etape(s: Node) -> bool:
 			_chemins()
 		4:
 			_decor_v227()
+		5:
+			# V252 : le quartier de la Glacière, à l'ouest, hors du vieux rempart (après le décor de la
+			# V227 : il reste où il était)
+			Glaciere.etape(self, 0)
+		6, 7, 8, 9:
+			Glaciere.etape(self, _etape - 5)
 		_:
 			for cle in _st:
 				var st: SurfaceTool = _st[cle]
@@ -585,6 +594,9 @@ func _rempart() -> void:
 		var a: float = TAU * k / n
 		if absf(wrapf(a - PI * 0.5, -PI, PI)) < 0.085:
 			continue
+		# V252 : la Porte des Tailleurs, à l'ouest (le quartier de la Glacière)
+		if absf(wrapf(a - PI, -PI, PI)) < 0.09:
+			continue
 		var p: Vector3 = W(cos(a) * 99.0, sin(a) * 99.0)
 		var h: float = 1.5 + absf(sin(k * 1.7)) * 0.7
 		_boite("neige", p + Vector3(0, h * 0.5 - 0.2, 0), Vector3(1.6, h, 6.7), Color(0.88, 0.92, 0.98).darkened(float(k % 3) * 0.04), -a)
@@ -736,6 +748,7 @@ func _decor_v227() -> void:
 		if not _libre(q, 3.6):
 			continue
 		decor_pose += 1
+		decor_places.append(q)
 		match decor_pose % 6:
 			0:
 				_bonhomme(q, centre - q, CRETES[decor_pose % CRETES.size()])
@@ -769,11 +782,32 @@ func _quete() -> void:
 	for k in range(5):
 		var a: float = 0.9 + k * 1.27
 		var r: float = 150.0 + float(k % 2) * 35.0
+		# V252 : la troisième tombait sur le quartier de la Glacière : elle est un peu plus au nord
+		if k == 2:
+			a = 3.86
 		cordes.append(W(cos(a) * r, sin(a) * r))
+
+
+## V252 : où rien de sauvage ne pousse (ni glaçons, ni pierres, ni brins) : le quartier de la Glacière, en
+## quatre ronds qui le couvrent ([centre (monde, Vector2), rayon]).
+func zones_glaciere() -> Array:
+	var out: Array = []
+	for x in [-124.0, -160.0, -196.0, -226.0]:
+		out.append([Vector2(centre.x + x, centre.z), 50.0])
+	return out
+
+
+## V252 : dans le quartier de la Glacière (le rectangle de ses murs) ?
+func dans_glaciere(p: Vector3) -> bool:
+	var x: float = p.x - centre.x
+	var z: float = p.z - centre.z
+	return construite and x < -96.0 and x > Glaciere.MUR_O - 1.0 and z > Glaciere.MUR_N - 1.0 and z < Glaciere.bord_sud(x) + 1.0
 
 
 func zone_at(p: Vector3) -> String:
 	var d: float = Vector2(p.x - centre.x, p.z - centre.z).length()
+	if d > 99.5 and dans_glaciere(p):
+		return "po_glaciere"
 	if d > RAYON:
 		return ""
 	if Vector2(p.x - centre.x, p.z - (centre.z - 40.0)).length() < 14.0:
@@ -784,7 +818,7 @@ func zone_at(p: Vector3) -> String:
 
 
 func contains(p: Vector3) -> bool:
-	return construite and Vector2(p.x - centre.x, p.z - centre.z).length() < RAYON
+	return construite and (Vector2(p.x - centre.x, p.z - centre.z).length() < RAYON or dans_glaciere(p))
 
 
 ## La nuit, les hublots, les braseros et le Petit Soleil luisent plus fort ; les lampes s'allument.

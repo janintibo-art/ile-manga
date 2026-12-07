@@ -58,6 +58,57 @@ func _process(delta: float) -> void:
 	givre_mat.set_shader_parameter("sourcils", -1.0 if _g_colere > 0.0 else (_g_sourcils if h > -0.3 else minf(_g_sourcils, -0.6)))
 
 
+# =================================================================== V252 : patiner, sculpter
+
+var _pat_on: bool = false
+var _pat_t: float = 0.0             # où l'on en est sur l'ovale de la patinoire (un angle)
+
+
+func _activity(delta: float, dist: float, to_player: Vector3) -> void:
+	if pose == "patiner":
+		_patiner(delta, dist, to_player)
+		return
+	_pat_on = false
+	if pose == "sculpter":
+		# Névé à ses statues, Banquise à ses blocs : le geste du peintre, sans la bombe
+		_bo_props("")
+		if dist < 2.2:
+			_face(to_player, delta, 3.0)
+			_play("v28/idle", 0.4)
+		else:
+			_play("v56/peindre", 0.4)
+		return
+	super._activity(delta, dist, to_player)
+
+
+## V252 : à la Patinoire du Dégel, on glisse en rond sur l'ovale (la posture du skate, sans planche) ; on
+## s'arrête pour parler.
+func _patiner(delta: float, dist: float, to_player: Vector3) -> void:
+	_bo_props("")
+	var v: Node = azur.get("ville") if azur != null else null
+	if v == null or not (v.get("objets") as Dictionary).has("patinoire"):
+		_play("v28/idle", 0.4)
+		return
+	var c: Vector3 = v.objets["patinoire"]
+	var a: float = float((v.get("glaciere") as Dictionary).get("patin_a", 9.0))
+	var b: float = float((v.get("glaciere") as Dictionary).get("patin_b", 6.0))
+	if not _pat_on:
+		_pat_on = true
+		var rel: Vector3 = global_position - c
+		_pat_t = atan2(rel.z / b, rel.x / a)
+	if dist < 2.4:
+		_face(to_player, delta, 3.0)
+		_play("v28/idle", 0.4)
+		return
+	_pat_t = wrapf(_pat_t + delta * 0.3, -PI, PI)
+	global_position = Vector3(c.x + cos(_pat_t) * a, c.y + 0.12, c.z + sin(_pat_t) * b)
+	var tg := Vector3(-sin(_pat_t) * a, 0.0, cos(_pat_t) * b)
+	rotation.y = atan2(tg.x, tg.z)
+	_play("bo/skate", 0.3)
+	if _body != null:
+		_body.global_transform = Transform3D(Basis(Vector3.UP, rotation.y), global_position)
+
+
 func take_hit(damage: int, from_pos: Vector3) -> void:
 	super.take_hit(damage, from_pos)
 	_g_colere = 5.0

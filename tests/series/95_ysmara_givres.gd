@@ -26,12 +26,13 @@ func _serie() -> void:
 			hmin224 = minf(hmin224, h224)
 			hmax224 = maxf(hmax224, h224)
 	_ok(hmax224 - hmin224 < 0.6 and hmin224 > ys224.CENTRE.y + 0.8, "la mer gelée est plate sous la ville (de %.1f à %.1f m)" % [hmin224, hmax224])
-	_ok(v224.doors.size() == 9 and v224.maisons.size() == 9, "neuf igloos, neuf portes")
+	# (V252 : et les huit maisons du quartier de la Glacière, à l'ouest)
+	_ok(v224.doors.size() == 17 and v224.maisons.size() == 17, "neuf igloos et huit maisons de briques, dix-sept portes (%d)" % v224.doors.size())
 	for nom224 in ["petit_soleil", "scene", "bar", "bar_comptoir", "marche", "etal_1", "etal_3", "trou_1", "trou_2", "entree"]:
 		_ok(v224.objets.has(nom224), "la ville a : %s" % nom224)
 	var H224 = load("res://scripts/pnj/givres_habitants_v224.gd")
 	var manque224: Array = []
-	for s224 in H224.SPOTS:
+	for s224 in H224.SPOTS + load("res://scripts/pnj/glaciere_habitants_v252.gd").SPOTS:
 		if not v224.spots.has(s224):
 			manque224.append(s224)
 	_ok(manque224.is_empty(), "toutes les places que nomment les agendas existent (manque : %s)" % str(manque224))
@@ -62,7 +63,7 @@ func _serie() -> void:
 	# --- les habitants : le corps du héros, à leurs couleurs
 	place_player_v35(v224.objets["entree"], Vector3.FORWARD)
 	await _att(2.0)
-	_ok(gv224.habitants.size() == 9 and gv224.en_attente() == 0 and ys224.nyctals.habitants.size() == 9, "neuf Givrés (%d), et les neuf Nyctals sont toujours là" % gv224.habitants.size())
+	_ok(gv224.habitants.size() == 17 and gv224.en_attente() == 0 and ys224.nyctals.habitants.size() == 9, "dix-sept Givrés (%d : neuf, et huit au quartier de la Glacière), et les neuf Nyctals sont toujours là" % gv224.habitants.size())
 	var hors224: int = 0
 	var noms224: Array = []
 	for hb224 in gv224.habitants:
@@ -103,7 +104,7 @@ func _serie() -> void:
 			coiffes224 += 1
 		if float((hb224b.givre_mat as ShaderMaterial).get_shader_parameter("chauve")) > 0.5:
 			chauves224 += 1
-	_ok(mats224.size() == 9 and coiffes224 >= 6 and chauves224 >= 3, "chacun sa matière (%d), %d coiffes, %d crânes nus sous la coiffe" % [mats224.size(), coiffes224, chauves224])
+	_ok(mats224.size() == 17 and coiffes224 >= 10 and chauves224 >= 5, "chacun sa matière (%d), %d coiffes, %d crânes nus sous la coiffe" % [mats224.size(), coiffes224, chauves224])
 	_ok(load("res://scripts/givres_v224/corps.gd")._maillages.size() <= 2, "deux maillages partagés par toute la ville (avec la crête, sans)")
 	var ecart224: float = absf(meme224.global_position.y - ys224.hauteur(meme224.global_position.x, meme224.global_position.z))
 	_ok(ecart224 < 0.6 and meme224.visible and meme224.is_visible_in_tree(), "debout sur la glace, on la voit (à %.2f m du sol)" % ecart224)
@@ -140,7 +141,7 @@ func _serie() -> void:
 			for obj224b in (bq224.get("vend", {}) as Dictionary).keys() + (bq224.get("achete", {}) as Dictionary).keys():
 				if not inventory_v28.ITEMS.has(obj224b):
 					_ok(false, "%s vend ou achète un objet inconnu : %s" % [str(hb224c.display_name), str(obj224b)])
-	_ok(boutiques224 == 3, "trois tiennent boutique (le bar, la cloutière, le pêcheur)")
+	_ok(boutiques224 == 7, "sept tiennent boutique (le bar, la cloutière, le pêcheur ; au quartier de la Glacière : le four, le salon, les chansons, la taillerie) : %d" % boutiques224)
 
 	# --- la journée : chacun à sa place
 	temps_v56.set_hour(10.0)

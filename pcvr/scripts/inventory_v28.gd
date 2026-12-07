@@ -369,6 +369,15 @@ const ITEMS := {
 		"desc": "Une vieille puce vocale, grosse comme un timbre, avec des pattes dorées et une étiquette jaunie : « SÉRIE Z — VOIX N° 0 ». On n'en fabrique plus depuis trente ans. Cargo l'avait gardée, au cas où."},
 	"nouilles_neo": {"name": "Bol de néo-ramen", "art": "un bol de néo-ramen", "kind": "nourriture", "max": 10, "heal": 5,
 		"desc": "Le bol fumant du robot des nouilles du Marché de Nuit : des nouilles, un bouillon doré, un œuf, des légumes, et un smiley dessiné à la sauce. Rend deux cœurs et demi."},
+	# V252 : ce qu'on achète dans le quartier de la Glacière (Pogo-les-Glaces, sur Ysmara)
+	"beignet_degel": {"name": "Beignet du Dégel", "art": "un beignet du Dégel", "kind": "nourriture", "max": 10, "heal": 3,
+		"desc": "Un beignet tout rond, doré, roulé dans le sucre, du Four du Dégel de Fondue. À manger vite : au bout d'une minute dehors, c'est un beignet glacé. Rend un cœur et demi."},
+	"gel_crete": {"name": "Gel à crête", "art": "un pot de gel à crête", "kind": "curiosite", "sorte": "Curiosité de Pogo", "max": 3,
+		"desc": "Un petit pot de gel du Salon des Crêtes, qui sent la banquise et la menthe. Une noisette, un coup de peigne, et la crête tient droite par tous les vents.",
+		"effet": "Tu te passes un peu de gel sur la crête. Elle se dresse, raide et brillante. Quelque part, Givrette serait fière."},
+	"disque_glace": {"name": "Disque de glace gravé", "art": "un disque de glace gravé", "kind": "curiosite", "sorte": "Curiosité de Pogo", "max": 3,
+		"desc": "Un disque de glace claire, gravé d'un sillon en spirale : une chanson des Engelures, « Qui boude gèle ». On le fait tourner sur un caillou chaud, et la chanson sort pendant qu'il fond.",
+		"effet": "Tu fais tourner le disque sur ta paume. Une petite musique monte de la glace : trois accords et un refrain qu'on a envie de crier. Le disque tiédit ; tu le ranges avant qu'il ne fonde."},
 	# V250 : ce qu'on achète dans les boutiques de Néopolis
 	"onigiri": {"name": "Onigiri", "art": "un onigiri", "kind": "nourriture", "max": 10, "heal": 3,
 		"desc": "Un triangle de riz enveloppé d'une feuille d'algue qui craque, avec du saumon au milieu. Il s'ouvre en trois coups : un, deux, trois. Rend un cœur et demi."},
@@ -1394,6 +1403,7 @@ func _box_mesh(size: Vector3) -> BoxMesh:
 
 const Armes129 := preload("res://scripts/armes_v129.gd")
 const ObjetsNeo250 := preload("res://scripts/neo/objets_neo_v250.gd")
+const ObjetsGlaciere252 := preload("res://scripts/planete_v222/objets_glaciere_v252.gd")
 
 
 ## Maillage 3D d'un objet (au sol, dans la main ou à la ceinture). Taille réelle, en mètres.
@@ -2176,6 +2186,9 @@ func make_model(id: String) -> Node3D:
 	elif ObjetsNeo250.a(id):
 		# V250 : ce qu'on achète dans les boutiques de Néopolis
 		ObjetsNeo250.modele(self, m, id)
+	elif ObjetsGlaciere252.a(id):
+		# V252 : ce qu'on achète dans le quartier de la Glacière (Pogo-les-Glaces)
+		ObjetsGlaciere252.modele(self, m, id)
 	elif id == "parapluie_rainville":
 		var toile := _mat("parapluie_noir", Color(0.06, 0.06, 0.07), 0.5)
 		_part(m, _cyl(0.008, 0.008, 0.75, 6), _mat("parapluie_manche", Color(0.3, 0.18, 0.1), 0.6), Vector3(0, 0.375, 0))

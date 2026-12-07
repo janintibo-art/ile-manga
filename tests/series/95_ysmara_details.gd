@@ -31,7 +31,8 @@ func _serie() -> void:
 	_ok(jb226.distance_to(_pos()) < 3.0, "le shader sait où est le joueur (à %.1f m)" % jb226.distance_to(_pos()))
 	_ok(mb226.get_shader_parameter("hauteur") == ys226.sol.tex_hauteur and mb226.get_shader_parameter("regions") == ys226.sol.tex_regions, "elles lisent la même carte que le sol (posées sur le relief, par région)")
 	var vb226: Variant = mb226.get_shader_parameter("villes")
-	_ok(vb226 is PackedVector4Array and (vb226 as PackedVector4Array).size() == 5 and (vb226 as PackedVector4Array)[0].z > 50.0, "rien ne pousse sur les places des villes")
+	# (V252 : neuf ronds : les places des villes, et le quartier de la Glacière à Pogo)
+	_ok(vb226 is PackedVector4Array and (vb226 as PackedVector4Array).size() == 9 and (vb226 as PackedVector4Array)[0].z > 50.0, "rien ne pousse sur les places des villes (%d ronds)" % ((vb226 as PackedVector4Array).size() if vb226 is PackedVector4Array else -1))
 	var cast226: bool = false
 	for mi226 in br226.find_children("*", "MultiMeshInstance3D", true, false):
 		if (mi226 as MultiMeshInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:

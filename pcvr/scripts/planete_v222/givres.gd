@@ -8,6 +8,7 @@ extends Node3D
 ## Les habitants vivent sous ce nœud : quand on rentre chez nous, ils s'endorment avec Ysmara.
 
 const Ville = preload("res://scripts/planete_v222/pogo.gd")
+const Grelottin = preload("res://scripts/planete_v222/grelottin.gd")
 const HABITANTS := "res://scripts/pnj/givres_habitants_v224.gd"
 const PNJ := "res://scripts/pnj/pnj_givre_v224.gd"
 
@@ -24,6 +25,9 @@ var _claims: Dictionary = {}
 var _etincelles: Array = []          # [nœud, lumière]
 var _visite_t: float = 0.0
 var _horloge: float = 0.0
+var visite_glaciere: bool = false      # V252 : le quartier de la Glacière, la première fois
+var grelottin: Node3D                  # V252 : le guetteur, derrière la grille de la Glacière
+var grille_vue: int = 0                # combien de fois on a regardé la grille (E)
 
 
 func setup(m: Node, p: Node) -> void:
@@ -50,6 +54,8 @@ func construire(sol: Node, decor: Node) -> bool:
 		return false
 	# pas de glaçons sauvages dans la ville ni sur son allée
 	decor.zones_libres.append([Vector2(ville.centre.x, ville.centre.z), 103.0])
+	# V252 : ni dans le quartier de la Glacière
+	decor.zones_libres.append_array(ville.zones_glaciere())
 	for k in range(5):
 		var a: Vector3 = ville.points["allee_%d" % k]
 		decor.zones_libres.append([Vector2(a.x, a.z), 9.0])
@@ -57,6 +63,12 @@ func construire(sol: Node, decor: Node) -> bool:
 	# V227 : on entre partout (chez chacun, au bar, dans les boutiques, dans les réserves)
 	planete.noter_portes(ville, "boucan", ville.portes_v227)
 	_eclat_soleil()
+	# V252 : derrière la grille de la Glacière, un Grelottin guette
+	if ville.glaciere.has("glaciere_xf"):
+		grelottin = Grelottin.new()
+		add_child(grelottin)
+		grelottin.construire(Color(0.9, 0.15, 0.2))
+		grelottin.guetter(main, ville.glaciere["glaciere_xf"], float(ville.glaciere.get("grille_b", -3.75)))
 	if ResourceLoader.exists(HABITANTS) and ResourceLoader.exists(PNJ):
 		_a_naitre = load(HABITANTS).all_profiles()
 	print("ILE_MANGA_V224: Pogo-les-Glaces construite en %d ms" % (_ms + Time.get_ticks_msec() - t0))
@@ -146,6 +158,8 @@ func place_name(p: Vector3) -> String:
 		return "Pogo-les-Glaces, la Scène"
 	if z == "po_place":
 		return "Pogo-les-Glaces, la place du Petit Soleil"
+	if z == "po_glaciere":
+		return "Pogo-les-Glaces, le quartier de la Glacière"
 	return "Pogo-les-Glaces, la ville des Givrés"
 
 
@@ -253,10 +267,30 @@ func register_interactions(d: Node) -> void:
 		d._interactions.append({"id": "etincelle_pogo_%d" % i, "pos": (_etincelles[i][0] as Node3D).position, "radius": 3.2,
 			"text": "E : ramasser l'étincelle", "vr": "Gâchette : ramasser l'étincelle",
 			"call": func(): me.ramasser(idx), "when": func(): return me.planete.lieu == "ysmara" and not bool(me.ramassees[idx])})
+	# V252 : la grille de la Glacière (prise dans la glace : on regarde, on écoute)
+	if ville != null and (ville.objets as Dictionary).has("glaciere_grille"):
+		d._interactions.append({"id": "glaciere_grille", "pos": ville.objets["glaciere_grille"], "radius": 3.6,
+			"text": "E : la grille de la Glacière", "vr": "Gâchette : la grille de la Glacière",
+			"call": func(): me.regarder_grille(), "when": func(): return me.planete.lieu == "ysmara"})
+
+
+## V252 : la grille de la Glacière. Elle ne s'ouvre pas (Grêlon la dégèle, un peu chaque matin) ; derrière,
+## le Grelottin glousse.
+func regarder_grille() -> void:
+	grille_vue += 1
+	if main.has_method("sfx") and grelottin != null:
+		main.sfx("grelottin_rire", grelottin.global_position + Vector3(0, 0.4, 0))
+	var lignes: Array = [
+		"La grille de la Glacière est prise dans un bloc de glace. Elle ne bouge pas d'un cheveu. Derrière, dans le noir, quelque chose glousse.",
+		"Tu colles ton oreille aux barreaux. Des petits pas mous, des chuchotements, et un rire qui grelotte. On se moque de toi, là-dessous.",
+		"Deux grands yeux s'allument derrière le gros glaçon… et s'éteignent. Grêlon, le gardien, saura peut-être ce que c'est.",
+		"La glace autour du verrou est plus mince qu'hier. Quelqu'un la dégèle, un peu chaque matin.",
+	]
+	planete.dire(str(lignes[(grille_vue - 1) % lignes.size()]), 7.0)
 
 
 func trouvailles() -> Dictionary:
-	return {"etincelles_pogo": 1 if recompense else 0, "pogo": 1 if visite else 0}
+	return {"etincelles_pogo": 1 if recompense else 0, "pogo": 1 if visite else 0, "glaciere": 1 if visite_glaciere else 0}
 
 
 ## À chaque image sur Ysmara : la première visite de la ville, les étincelles qui dansent.
@@ -268,14 +302,20 @@ func tick(delta: float, joueur: Vector3) -> void:
 		var n: Node3D = _etincelles[i][0]
 		if n.visible:
 			n.position.y = (ville.cordes[i] as Vector3).y + 1.0 + sin(_horloge * 1.7 + i * 1.3) * 0.18
-	if visite:
+	# V252 : le guetteur de la Glacière ne bouge que si l'on est dans le quartier
+	if grelottin != null and ville.dans_glaciere(joueur):
+		grelottin.tick(delta, joueur)
+	if visite and visite_glaciere:
 		return
 	_visite_t += delta
 	if _visite_t > 0.5:
 		_visite_t = 0.0
-		if ville.contains(joueur) and Vector2(joueur.x - ville.centre.x, joueur.z - ville.centre.z).length() < 95.0:
+		if not visite and ville.contains(joueur) and Vector2(joueur.x - ville.centre.x, joueur.z - ville.centre.z).length() < 95.0:
 			visite = true
 			planete.dire("Pogo-les-Glaces, la ville des Givrés. Des têtes rondes et jaunes, des crêtes, du cuir clouté… Ils sont faits comme toi. Et ils te regardent tous.", 9.0)
+		elif not visite_glaciere and ville.zone_at(joueur) == "po_glaciere" and joueur.x < ville.centre.x - 104.0:
+			visite_glaciere = true
+			planete.dire("Le quartier de la Glacière : la ville a grandi hors de son rempart. Une rue de maisons en briques de glace, une patinoire, et tout au bout, sous une butte de neige, la vieille Glacière des ancêtres.", 10.0)
 
 
 func regler_nuit(n: float) -> void:
@@ -284,7 +324,7 @@ func regler_nuit(n: float) -> void:
 
 
 func serialize() -> Dictionary:
-	return {"ramassees": ramassees.duplicate(), "recompense": recompense, "visite": visite}
+	return {"ramassees": ramassees.duplicate(), "recompense": recompense, "visite": visite, "visite_glaciere": visite_glaciere, "grille_vue": grille_vue}
 
 
 func load_data(d: Dictionary) -> void:
@@ -295,6 +335,8 @@ func load_data(d: Dictionary) -> void:
 			ramassees[i] = bool(a[i])
 	recompense = bool(d.get("recompense", false))
 	visite = bool(d.get("visite", false))
+	visite_glaciere = bool(d.get("visite_glaciere", false))
+	grille_vue = int(d.get("grille_vue", 0))
 	if not _etincelles.is_empty():
 		_peindre()
 		_eclat_soleil()

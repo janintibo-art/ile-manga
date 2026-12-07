@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 7 décembre 2026 : V250 livrée (on entre dans les boutiques) ; V251 = les voitures flottantes de Néopolis (la circulation, les Néo-Auto en libre-service, le Boulevard piéton autour de Kira). Ensuite : ouvrir et fouiller les placards, s'asseoir partout (V252), le feu (V253), les gros objets (V254).*
+*Mis à jour le 7 décembre 2026 : V251 livrée (les voitures flottantes de Néopolis) ; V252 = le quartier de la Glacière à Pogo-les-Glaces (demande : agrandir la ville du héros, un donjon souterrain, des monstres drôles, des énigmes à la Sokoban). Ensuite : V253 la Glacière, premier étage (caisses, Grelottins) ; V254 le second étage (la glace qui glisse). Les placards, s'asseoir partout, le feu, les gros objets attendent derrière.*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -29,7 +29,25 @@
 | V248 | le grand check-up (`docs/V248_CHECKUP.md`, `tests/memoire/regles_fluidite.md`) : un outil qui passe tout le jeu en revue (`audit_regles.py`) et une série qui garde les règles (`31_regles`) ; le relief qui cache troué aussi par ce qui arrive sous terre après sa pose ; un objet sans forme revu une fois par minute tant qu'il vit ; les lampes enfermées (sous terre, sous la mer : 325) s'effacent avec la distance ; les 599 à l'air libre attendent le choix de l'auteur (Paramètres > Image > « Lampes lointaines : allumées / éteintes », allumées par défaut : À LUI DEMANDER après une balade de nuit), les particules ont une portée, les paliers de loin pour ce qui est posé après le chargement (les Racines), Forgefer n'est plus dessiné du dehors, 115 objets oubliés au point zéro du monde replacés, les géants visibles à 850 m au lieu de 250 ; trois défauts anciens trouvés et corrigés : la pelle sur Al Dente (la quête de la Râpe d'Or était bloquée), les cinq fleurs de braise (la quête des Jardins de Cendre aussi), les traces de Sombreval ; V247 : les meubles mobiles gardent leurs objets (la pièce en apesanteur), les pots de confiture des caves se prennent, « le plus proche gagne » entre prendre, ramasser et la porte ; la série `40_tresors` |
 | V249 | les boutiques de Néopolis en relief (`docs/V249_BOUTIQUES.md`) : 887 boutiques, 26 métiers, 90 enseignes ; la devanture en relief, ce qui dit le métier dehors, la boutique en profondeur derrière la vitre (`vitrine_v249`), ses heures ; les portes, les passants, les bancs respectés |
 | V250 | on entre dans les 887 boutiques de Néopolis (`docs/V250_BOUTIQUES_DEDANS.md`) : bâties à leur vraie place derrière la vitrine (la vraie rue au travers), 26 métiers meublés comme leur vitrine, le vendeur (parler, acheter, vendre, services), manger et boire assis, les clients qui entrent et sortent par la porte, les passants dehors qui entrent et sortent ; 17 objets neufs ; textes traduits |
+| V252 | le quartier de la Glacière à Pogo-les-Glaces (`docs/V252_GLACIERE.md`) : la Porte des Tailleurs dans le rempart, la Rue des Tailleurs et quinze maisons de briques de glace (on entre partout : huit maisons, quatre boutiques, trois réserves), la Patinoire du Dégel (on y patine), la Place de la Glacière, les sculptures de Névé, la cour de la Taillerie, la Glacière (grille prise dans la glace, un Grelottin qui guette), huit Givrés de plus, trois objets neufs, le rire des Grelottins |
 | V251 | les voitures flottantes de Néopolis (`docs/V251_VOITURES.md`) : six modèles sans roues sur leur coussin d'air, une vraie circulation (à droite, les feux qui comptent, sur la même horloge que les lentilles ; les piétons, le joueur, le klaxon), les Néo-Auto en libre-service (cinq stations, on conduit, on la laisse où l'on veut, elle rentre seule), le Boulevard piéton autour de Kira ; l'escalier de la Station du Quai adossé à la Tour Vertex |
+
+## Pogo-les-Glaces, la Glacière (demande du 7 décembre)
+« J'aimerais agrandir la ville du héros et mettre un donjon souterrain avec des monstres drôles et des énigmes
+genre Sokoban. » Ses choix (les quatre recommandés) : Pogo-les-Glaces ; un nouveau quartier ; des farceurs
+qu'on bat pour rire (ils tombent dans la neige, font « pouf », reviennent bouder ; pas de sang) ; d'abord des
+caisses qu'on pousse d'une case, puis des blocs de glace qui glissent jusqu'au mur, de plus en plus dur.
+1. **V252 — fait** : le quartier (`docs/V252_GLACIERE.md`, `planete_v222/glaciere.gd`), l'entrée de la
+   Glacière (grille fermée, Grêlon la dégèle), le Grelottin guetteur (`planete_v222/grelottin.gd`).
+2. **V253 — à faire** : la Glacière, premier étage. On y descend par la grille (Grêlon l'ouvre : une petite
+   quête ?) ; une salle sous le sol (y < -40, comme le Premier Palier : `palier1.gd`), fondu au noir ; des
+   salles à caisses qu'on pousse d'une case (une grille au sol, on pousse en marchant contre, pas de tirer ;
+   « recommencer la salle » si l'on se bloque, un levier ou Grêlon qui crie) ; les Grelottins farceurs
+   (on les tape : « pouf », ils reviennent bouder ; ils volent un bonnet, déplacent une caisse). Le modèle du
+   Grelottin est prêt (`grelottin.gd` : un seul ; pour beaucoup, fusionner les maillages).
+3. **V254 — à faire** : le second étage, les blocs de glace qui glissent jusqu'à l'obstacle ; le chef des
+   Grelottins ; la récompense (les blocs rangés, Grêlon, Banquise, Névé).
+Penser au casque : pousser en marchant (le joystick), une flèche ou une lueur sur la caisse qu'on va pousser.
 
 ## Néopolis (demande du 6 décembre)
 « Beaucoup d'immeubles ont des vitrines trop similaires en bas, et j'aimerais des voitures futuristes qu'on
@@ -208,6 +226,7 @@ Depuis la V248 : `31_regles` (après `31_cache`) et `40_tresors` (après `40_lie
 Depuis la V249 : `49_boutiques` (après `49_rue_vitrine`) dans le deuxième morceau.
 Depuis la V250 : `49_boutiques_dedans` (après `49_boutiques`) dans le deuxième morceau ; elle dure environ 8 min.
 Depuis la V251 : `49_circulation` (après `49_boutiques_dedans`) dans le deuxième morceau ; environ 2 min.
+Depuis la V252 : `95_ysmara_glaciere` (après `95_ysmara_palier`) dans le quatrième morceau ; environ 3 min.
 `36_parachute` passe maintenant en groupe (elle échouait depuis la V240, voir `pieges.md`).
 `41_chemins` « ne se terminait pas » en groupe depuis longtemps : le système arrêtait le jeu faute de
 mémoire (`dmesg` : 6 Go) vers le 46ᵉ détour, parce que la série gardait jusqu'à la fin les triangles de

@@ -15,6 +15,7 @@ extends RefCounted
 ## d'atelier (tests/outils/rendu_planete.gd).
 
 const Azur = preload("res://scripts/pnj/azur_habitants_v56.gd")
+const Glaciere252 = preload("res://scripts/pnj/glaciere_habitants_v252.gd")   # V252 : le quartier de la Glacière
 
 const COMMON := {
 	"au_revoir": [
@@ -86,7 +87,7 @@ static func complete(d: Dictionary) -> Dictionary:
 
 static func all_profiles() -> Array:
 	var out: Array = []
-	for d in _all():
+	for d in _all() + Glaciere252.fiches():
 		out.append(complete(d))
 	return out
 

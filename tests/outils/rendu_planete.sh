@@ -1,6 +1,6 @@
 #!/bin/bash
 # Des images d'atelier d'Ysmara, la nouvelle planète (V222) : son sol et son ciel, sans le reste du jeu.
-#     bash tests/outils/rendu_planete.sh DOSSIER [tout | cratere | jungle | jungle_nuit | desert | desert_canyon | banquise | banquise_nuit | recifs | bord | haut | espace | mycelia… | pogo | pogo_place | pogo_scene | pogo_haut | pogo_nuit | pogo_gens]
+#     bash tests/outils/rendu_planete.sh DOSSIER [tout | cratere | jungle | jungle_nuit | desert | desert_canyon | banquise | banquise_nuit | recifs | bord | haut | espace | mycelia… | pogo | pogo_place | pogo_scene | pogo_haut | pogo_nuit | pogo_gens | glaciere_haut | glaciere_rue | glaciere_place | glaciere_patinoire | glaciere_maisons | glaciere_nuit | glaciere_grille]
 # Il faut xvfb-run (un écran virtuel) : le rendu passe par OpenGL, pas par le moteur du jeu (Forward+).
 # SOURCE : le dossier où prendre les scripts, les shaders et la carte de la planète (par défaut : le dépôt).
 ICI="$(cd "$(dirname "$0")/../.." && pwd)"

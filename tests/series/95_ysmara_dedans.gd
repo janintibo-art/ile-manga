@@ -59,9 +59,10 @@ func _serie() -> void:
 			chez227 += 1
 			if e227.get("owner_node", null) == null:
 				sans227.append(str(e227.get("owner", "")))
-	_ok(chez227 == 42, "les 42 maisons des quatre villes ont leur porte (%d)" % chez227)
-	_ok(boutiques227 == 11, "onze boutiques, auberges et tavernes (%d)" % boutiques227)
-	_ok(remises227 == 10, "dix réserves et remises (%d)" % remises227)
+	# (V252 : et le quartier de la Glacière, à Pogo : huit maisons, quatre boutiques, trois réserves)
+	_ok(chez227 == 50, "les 50 maisons des quatre villes ont leur porte (%d)" % chez227)
+	_ok(boutiques227 == 15, "quinze boutiques, auberges et tavernes (%d)" % boutiques227)
+	_ok(remises227 == 13, "treize réserves et remises (%d)" % remises227)
 	_ok(sans227.is_empty(), "chaque maison, chaque boutique a son habitant (sans : %s)" % str(sans227))
 	_ok(not ys227.dedans(), "dehors : Ysmara vit")
 

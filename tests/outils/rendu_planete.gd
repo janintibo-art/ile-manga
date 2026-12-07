@@ -77,6 +77,15 @@ var VUES: Array = [
 	["pogo_scene", Vector3(-115.5, 2.3, -850.5), Vector3(-120.5, 2.3, -865), 20.3, 0.0],
 	["pogo_haut", Vector3(-85, 55, -745), Vector3(-120, 0, -825), 10.0, 0.0],
 	["pogo_nuit", Vector3(-104, 2.4, -790), Vector3(-121, 5.0, -824), 23.0, 0.0],
+	# V252 : le quartier de la Glacière (à l'ouest de Pogo)
+	["glaciere_haut", Vector3(-200, 70, -740), Vector3(-290, 0, -822), 10.0, 0.0],
+	["glaciere_rue", Vector3(-223, 1.8, -821.5), Vector3(-330, 3.5, -820), 15.0, 0.0],
+	["glaciere_place", Vector3(-322, 1.8, -814), Vector3(-357, 3.5, -820), 13.0, 0.0],
+	["glaciere_patinoire", Vector3(-268, 2.4, -817), Vector3(-276, 1.5, -797), 14.0, 0.0],
+	["glaciere_maisons", Vector3(-246, 1.8, -817), Vector3(-256, 3.5, -828), 11.0, 0.0],
+	["glaciere_nuit", Vector3(-226, 1.8, -818), Vector3(-330, 3.5, -820), 23.0, 0.0],
+	["glaciere_grille", Vector3(-350.5, 1.8, -820.5), Vector3(-357, 1.4, -820), 12.0, 0.0],
+	["glaciere_grelottin", Vector3(-358.2, 1.25, -819.9), Vector3(-360.4, 1.0, -819.6), 12.0, 0.0],
 	["grouille_gueule", Vector3(478, 3.0, 652), Vector3(550, 8, 750), 15.0, 0.0],
 	["grouille_place", Vector3(520, 3.0, 720), Vector3(556, 4.0, 760), 11.0, 0.0],
 	["grouille_haut", Vector3(470, 60, 660), Vector3(550, 0, 750), 10.0, 0.0],
@@ -138,6 +147,14 @@ func _initialize() -> void:
 	monde.add_child(pogo)
 	pogo.construire(sol)
 	decor.zones_libres.append([Vector2(pogo.centre.x, pogo.centre.z), 103.0])
+	decor.zones_libres.append_array(pogo.zones_glaciere())
+	# V252 : le Grelottin qui guette derrière la grille de la Glacière (sorti de sa cachette, pour l'image)
+	var grel: Node3D = load("res://scripts/planete_v222/grelottin.gd").new()
+	monde.add_child(grel)
+	grel.construire(Color(0.9, 0.15, 0.2))
+	grel.guetter(null, pogo.glaciere["glaciere_xf"], float(pogo.glaciere["grille_b"]))
+	grel.set("_etat", "regarde")
+	grel.tick(0.1, (pogo.glaciere["glaciere_xf"] as Transform3D) * Vector3(0.0, 1.5, 4.0))
 	grouille = load("res://scripts/planete_v222/grouillebourg.gd").new()
 	monde.add_child(grouille)
 	grouille.construire(sol)
@@ -152,7 +169,10 @@ func _initialize() -> void:
 	brins = load("res://scripts/planete_v222/brins.gd").new()
 	monde.add_child(brins)
 	brins.construire(sol)
-	brins.villes([Vector4(ville.centre.x, ville.centre.z, 74.0, 0.0), Vector4(pogo.centre.x, pogo.centre.z, 103.0, 0.0), Vector4(CENTRE.x, CENTRE.z, 9.0, 0.0), Vector4(grouille.centre.x, grouille.centre.z, 96.0, 0.0), Vector4(vertige.centre.x, vertige.centre.z, 100.0, 0.0)])
+	var zv: Array = [Vector4(ville.centre.x, ville.centre.z, 74.0, 0.0), Vector4(pogo.centre.x, pogo.centre.z, 103.0, 0.0), Vector4(CENTRE.x, CENTRE.z, 9.0, 0.0), Vector4(grouille.centre.x, grouille.centre.z, 96.0, 0.0), Vector4(vertige.centre.x, vertige.centre.z, 100.0, 0.0)]
+	for zg in pogo.zones_glaciere():
+		zv.append(Vector4((zg[0] as Vector2).x, (zg[0] as Vector2).y, float(zg[1]), 0.0))
+	brins.villes(zv)
 	print("RENDU Pogo-les-Glaces : %d points, %d places, %d portes" % [pogo.points.size(), pogo.spots.size(), pogo.doors.size()])
 	_givres(monde)
 	ciel = Ciel.new()

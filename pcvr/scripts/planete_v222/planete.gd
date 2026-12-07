@@ -622,10 +622,14 @@ func construire_une_etape() -> bool:
 		"vertige_gens":
 			eclats.register_interactions(main.get("donjon_v35"))
 			# (rien ne pousse sur les places des villes, ni sous le vaisseau)
-			brins.villes([Vector4(nyctals.ville.centre.x, nyctals.ville.centre.z, 74.0, 0.0),
+			var zv: Array = [Vector4(nyctals.ville.centre.x, nyctals.ville.centre.z, 74.0, 0.0),
 				Vector4(givres.ville.centre.x, givres.ville.centre.z, 103.0, 0.0), Vector4(AIRE.x, AIRE.z, 9.0, 0.0),
 				Vector4(trognes.ville.centre.x, trognes.ville.centre.z, 96.0, 0.0),
-				Vector4(eclats.ville.centre.x, eclats.ville.centre.z, 100.0, 0.0)])
+				Vector4(eclats.ville.centre.x, eclats.ville.centre.z, 100.0, 0.0)]
+			# V252 : le quartier de la Glacière, à l'ouest de Pogo
+			for zg in givres.ville.zones_glaciere():
+				zv.append(Vector4((zg[0] as Vector2).x, (zg[0] as Vector2).y, float(zg[1]), 0.0))
+			brins.villes(zv)
 		"rover":
 			# V225 : le Bourlingueur attend près du vaisseau (ou là où on l'a laissé)
 			rover = Rover.new()

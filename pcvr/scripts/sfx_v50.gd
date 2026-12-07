@@ -114,6 +114,8 @@ const DB := {
 	"voiture_volante": -6.0, "glisseur_passe": -9.0, "klaxon_neo": -8.0, "portiere_neo": -8.0, "monorail": -6.0, "ascenseur_tour": -6.0, "distributeur": -5.0, "robot_nouilles": -6.0, "arcade": -7.0, "hologramme": -7.0,
 	# V97 : l'Île Al Dente (l'éruption, les gouttes de sauce, le Couvercle Sacré, la louche)
 	"eruption": -2.0, "splotch": -6.0, "couvercle": -4.0, "louche": -6.0,
+	# V252 : les Grelottins (la Glacière, sous Pogo-les-Glaces)
+	"grelottin_rire": -9.0,
 }
 const STRIDE: float = 0.72          # un pas tous les 72 cm
 

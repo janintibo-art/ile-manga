@@ -193,7 +193,8 @@ func construire(s: Node3D) -> void:
 ## Rien ne pousse sur les places : [x, z, rayon] (au plus quatre).
 func villes(liste: Array) -> void:
 	var v := PackedVector4Array()
-	for i in range(5):
+	# (V252 : neuf ronds : les places des villes, et le quartier de la Glacière à Pogo)
+	for i in range(9):
 		v.append(liste[i] if i < liste.size() else Vector4(0.0, 0.0, 0.0, 0.0))
 	for m in _mats:
 		(m as ShaderMaterial).set_shader_parameter("villes", v)
