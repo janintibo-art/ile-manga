@@ -167,6 +167,15 @@ func build_town() -> void:
 	chalands_v250 = load("res://scripts/neo/chalands_v250.gd").new()
 	add_child(chalands_v250)
 	chalands_v250.setup(main, self)
+	# V251 : la circulation (les feux qui comptent, les voitures au ras des rues) et les Néo-Auto
+	var t251: int = preload("res://scripts/lourd_v240.gd").t0()
+	circulation_v251 = load("res://scripts/neo/circulation_v251.gd").new()
+	add_child(circulation_v251)
+	circulation_v251.setup(main, self)
+	neo_auto_v251 = load("res://scripts/neo/neo_auto_v251.gd").new()
+	add_child(neo_auto_v251)
+	neo_auto_v251.setup(main, self)
+	preload("res://scripts/lourd_v240.gd").note("circulation_v251", t251)
 	print("ILE_MANGA_V94: Néopolis est prête (%d tours, %d boîtes, %d ms)" % [batiments.size(), nb_boites, Time.get_ticks_msec() - t0])
 
 
@@ -182,6 +191,8 @@ const UNIQUES := [
 var uniques: Array = []                   # les nœuds des immeubles faits à la main
 var boutiques_v249: Node3D                # V249 : les boutiques en relief (neo/boutiques_v249.gd)
 var chalands_v250: Node3D                 # V250 : les passants qui entrent et sortent des boutiques (neo/chalands_v250.gd)
+var circulation_v251: Node3D             # V251 : les voitures flottantes dans les rues (neo/circulation_v251.gd)
+var neo_auto_v251: Node3D                # V251 : les Néo-Auto en libre-service, qu'on conduit (neo/neo_auto_v251.gd)
 var rue_v192: Dictionary = {}             # V192 : la rue vitrine (ce qui y est posé)
 
 
@@ -1144,14 +1155,18 @@ func _monorail() -> void:
 			_col(Transform3D(Basis(), gg + Vector3.UP * (pg.y - gg.y) * 0.5), Vector3(1.0, pg.y - gg.y, 1.0))
 		# l'escalier-tour (une cage de verre) et sa borne, au pied du quai
 		# (V190 : à la Station du Quai, la cage se dressait dans la Tour Vertex, dix mètres en retrait ; elle est au bout du quai)
-		var tq: Vector2 = p2 + out * (4.0 if k == 0 else 10.0) + d2 * (16.4 if k == 0 else 16.0)
+		# (V251 : là, elle mordait sur la chaussée du tour de ville, où roulent maintenant les voitures, et sur
+		# le chemin des passants le long du trottoir : plus mince, elle est adossée à la Tour Vertex ; on en
+		# sort à côté)
+		var tq: Vector2 = p2 + out * (6.15 if k == 0 else 10.0) + d2 * (16.4 if k == 0 else 16.0)
 		var tg: Vector3 = _ground(tq.x, tq.y)
-		b.box("verre_fume", Transform3D(bs, tg + Vector3.UP * (y - tg.y + 1.0) * 0.5), Vector3(3.2, y - tg.y + 1.0, 3.2))
-		b.box("neon_cyan", Transform3D(bs, tg + Vector3.UP * (y - tg.y + 1.05)), Vector3(3.3, 0.1, 3.3))
-		_col(Transform3D(bs, tg + Vector3.UP * (y - tg.y + 1.0) * 0.5), Vector3(3.2, y - tg.y + 1.0, 3.2))
-		var kio: Vector3 = tg - Vector3(out.x, 0, out.y) * 2.6
+		var cw: float = 1.6 if k == 0 else 3.2
+		b.box("verre_fume", Transform3D(bs, tg + Vector3.UP * (y - tg.y + 1.0) * 0.5), Vector3(cw, y - tg.y + 1.0, 3.2))
+		b.box("neon_cyan", Transform3D(bs, tg + Vector3.UP * (y - tg.y + 1.05)), Vector3(cw + 0.1, 0.1, 3.3))
+		_col(Transform3D(bs, tg + Vector3.UP * (y - tg.y + 1.0) * 0.5), Vector3(cw, y - tg.y + 1.0, 3.2))
+		var kio: Vector3 = tg - Vector3(out.x, 0, out.y) * 2.6 if k != 0 else tg + Vector3(d2.x, 0, d2.y) * 2.6
 		_kiosques.append([kio, -Vector3(out.x, 0, out.y)])
-		_sign_plat("monorail", tg + Vector3.UP * 3.4 - Vector3(out.x, 0, out.y) * 1.64, -Vector3(out.x, 0, out.y), 3.0)
+		_sign_plat("monorail", tg + Vector3.UP * 3.4 - Vector3(out.x, 0, out.y) * (cw * 0.5 + 0.04), -Vector3(out.x, 0, out.y), 3.0)
 		_light(kio + Vector3.UP * 2.6, Color(0.7, 0.9, 1.0), 1.6, 9.0)
 		_interactions.append({"id": "neo_monorail_%d" % k, "pos": kio, "radius": 2.4,
 			"text": "E : prendre le monorail (vers %s)" % str(STATIONS[(k + 1) % 4]), "vr": "Gâchette : prendre le monorail",

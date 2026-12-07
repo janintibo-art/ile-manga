@@ -35,6 +35,20 @@ static func _glow(col: Color, energy: float) -> StandardMaterial3D:
 	return s
 
 
+## V251 : l'horloge des feux tricolores (de 0 à 30 s), la même pour les lentilles et pour la circulation
+static func feux_horloge(t: float) -> void:
+	for k in _mcache:
+		if str(k).begins_with("feux_"):
+			(_mcache[k] as ShaderMaterial).set_shader_parameter("horloge", t)
+
+
+## V251 : la couleur d'un feu à l'instant t (0 à 30 s) : 2 vert, 1 orange, 0 rouge ; ns : les rues nord-sud
+## (les voitures qui roulent le long de z) ; comme shaders/feux_v161
+static func feu(ns: bool, t: float) -> int:
+	var u: float = fmod(t + (0.0 if ns else 15.0), 30.0)
+	return 2 if u < 12.0 else (1 if u < 15.0 else 0)
+
+
 static func mat(key: String) -> Material:
 	if _mcache.has(key):
 		return _mcache[key]

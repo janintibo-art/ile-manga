@@ -152,6 +152,11 @@ func _initialize() -> void:
 		await _dedans250(N, fm, str(OS.get_cmdline_user_args()[1]).trim_prefix("dedans").trim_prefix(":"))
 		quit()
 		return
+	if OS.get_cmdline_user_args().size() > 1 and str(OS.get_cmdline_user_args()[1]).begins_with("circulation"):
+		fm.neo_v94 = N
+		await _circulation251(N, fm, str(OS.get_cmdline_user_args()[1]).contains("nuit"))
+		quit()
+		return
 	if OS.get_cmdline_user_args().size() > 1 and str(OS.get_cmdline_user_args()[1]) == "rue":
 		await _rue(N, fm)
 		quit()
@@ -494,6 +499,67 @@ func _boutiques249(N: Node3D, fm: Node) -> void:
 			_vue(c + n * 6.0 - le * 2.2 + Vector3.UP * 0.2, c + Vector3.DOWN * 0.1 + le * 0.6)
 			await _photo("%s_%s" % [str(b["metier"]), j])
 			n_vues += 1
+
+
+## V251 : la circulation de Néopolis (neo/circulation_v251) : des rues, un carrefour vu d'en haut, le
+## Boulevard piéton et ses bornes ; « circulation:nuit » : le soir
+func _circulation251(N: Node3D, fm: Node, nuit: bool) -> void:
+	var IleS = load("res://scripts/ile_neo_v94.gd")
+	fm.temps_v56.hour = 21.5 if nuit else 15.0
+	var C: Node = N.get("circulation_v251")
+	var vues: Array = [
+		["carrefour_boulevard", Vector2(9.0, 13.0), 1.7, Vector2(-4.0, -22.0), 0.8],
+		["rue", Vector2(66.0, 34.0), 1.7, Vector2(59.0, 0.0), 0.6],
+		["d_en_haut", Vector2(64.5, 64.5), 22.0, Vector2(52.0, 52.0), 0.0],
+		["tour_de_ville", Vector2(24.0, -186.0), 1.7, Vector2(-30.0, -180.0), 0.6],
+		["boulevard_pieton", Vector2(3.5, 64.0), 1.7, Vector2(0.0, 92.0), 1.0],
+		["carrefour_ruelles", Vector2(-52.0, 128.0), 1.7, Vector2(-62.0, 112.0), 0.6]]
+	for v in vues:
+		var de: Vector2 = v[1]
+		var vers: Vector2 = v[3]
+		var p0: Vector3 = IleS.W(de.x, de.y) + Vector3(0.0, IleS.Y0 + float(v[2]), 0.0)
+		var p1: Vector3 = IleS.W(vers.x, vers.y) + Vector3(0.0, IleS.Y0 + float(v[4]), 0.0)
+		_vue(p0, p1)
+		for c in (C.voitures as Array).duplicate():
+			C._retirer(c)
+		C._remplir(true)
+		for k in range(240):
+			C.feux_t = fmod(C.feux_t + 0.1, 30.0)
+			C.avancer(0.1)
+			if k % 20 == 0:
+				C._remplir(true)
+		for k2 in range(4):
+			await process_frame
+		C._dessiner()
+		await _photo(("nuit_" if nuit else "") + str(v[0]))
+		print("RENDU %d voitures" % (C.voitures as Array).size())
+	# les Néo-Auto : la station du Quai, puis au volant sur le Boulevard (la vue du conducteur, la vue de derrière)
+	var A: Node = N.get("neo_auto_v251")
+	var cst: Vector2 = A.STATIONS[0]["c"]
+	_vue(IleS.W(cst.x - 8.0, cst.y - 9.5) + Vector3(0.0, IleS.Y0 + 1.8, 0.0), IleS.W(cst.x, cst.y) + Vector3(0.0, IleS.Y0 + 0.7, 0.0))
+	await _photo(("nuit_" if nuit else "") + "station_neo_auto")
+	A.prendre(1)
+	var eb: Dictionary = C.aretes[C.voies_pres(0.0, -100.0, 4.0)[0]]
+	A.auto.global_position = (eb["p0"] as Vector3) + (eb["d"] as Vector3) * 6.0
+	A.cap = atan2(-(eb["d"] as Vector3).x, -(eb["d"] as Vector3).z)
+	A._placer(0.0)
+	_vue(A.auto.global_position + Vector3.UP * 1.6, A.auto.global_position + A._avant() * 20.0)
+	for c2 in (C.voitures as Array).duplicate():
+		C._retirer(c2)
+	C._remplir(true)
+	for k3 in range(200):
+		C.feux_t = fmod(C.feux_t + 0.1, 30.0)
+		C._obstacles()
+		C.avancer(0.1)
+		if k3 % 20 == 0:
+			C._remplir(true)
+	C._dessiner()
+	var sg: Transform3D = A.siege()
+	var oeil: Vector3 = sg.origin + Vector3.UP * A.YEUX_SIEGE
+	_vue(oeil, oeil + A._avant() * 12.0 - Vector3.UP * 0.6)
+	await _photo(("nuit_" if nuit else "") + "au_volant")
+	_vue(A.auto.global_position - A._avant() * 8.5 + Vector3.UP * 3.2, A.auto.global_position + A._avant() * 6.0 + Vector3.UP * 0.8)
+	await _photo(("nuit_" if nuit else "") + "neo_auto_derriere")
 
 
 ## V250 : dans les boutiques de Néopolis (bâties sur place) : une par métier, depuis la porte et depuis le

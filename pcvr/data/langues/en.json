@@ -899,7 +899,9 @@
   "{n} h 30": "{n}:30",
   "Prendre ici : {} — {n} pièces": "Have it here: {} — {n} coins",
   "Manger ici : {} — {n} pièces": "Eat here: {} — {n} coins",
-  "{} — {n} pièces": "{} — {n} coins"
+  "{} — {n} pièces": "{} — {n} coins",
+  "{}. Libre-service, offert par la ville : prends une voiture, laisse-la où tu veux, elle rentre seule. {}": "{}. Self-service, courtesy of the city: take a car, leave it wherever you like, it drives itself home. {}",
+  "{n} voitures t'attendent.": "{n} cars are waiting for you."
  },
  "textes": {
   "\n\n(Il te regarde de travers. Ses doigts tapotent la table.)": "\n\n(He gives you a sideways look. His fingers drum on the table.)",
@@ -56921,6 +56923,23 @@
   "Erreur-404": "Error-404",
   "Papi Kumo": "Grandpa Kumo",
   "Maître Kaze": "Master Kaze",
-  "Maître Maru": "Master Maru"
+  "Maître Maru": "Master Maru",
+  "Néo-Auto — le Quai": "Néo-Auto — the Quay",
+  "Néo-Auto — la Place": "Néo-Auto — the Square",
+  "Néo-Auto — les Ruelles": "Néo-Auto — the Alleys",
+  "Néo-Auto — le Quai Sud": "Néo-Auto — the South Quay",
+  "Néo-Auto — le Quai Est": "Néo-Auto — the East Quay",
+  "E : la borne Néo-Auto": "E: the Néo-Auto terminal",
+  "Gâchette : la borne Néo-Auto": "Trigger: the Néo-Auto terminal",
+  "E : prendre la Néo-Auto": "E: take the Néo-Auto",
+  "Gâchette : prendre la Néo-Auto": "Trigger: take the Néo-Auto",
+  "E : reprendre la Néo-Auto": "E: get back in the Néo-Auto",
+  "Gâchette : reprendre la Néo-Auto": "Trigger: get back in the Néo-Auto",
+  "Plus de voiture ici : elles reviennent bientôt.": "No cars left here: they'll be back soon.",
+  "Une voiture t'attend.": "One car is waiting for you.",
+  "La Néo-Auto. Stick gauche : avancer, reculer, tourner ; gâchette droite : filer (sur le tour de ville). Bouton A : descendre.": "The Néo-Auto. Left stick: forward, back, steer; right trigger: speed up (on the ring road). A button: get out.",
+  "La Néo-Auto. Z, S : avancer, reculer ; Q, D : tourner ; Maj : filer (sur le tour de ville). E : descendre.": "The Néo-Auto. Z, S: forward, back; Q, D: steer; Shift: speed up (on the ring road). E: get out.",
+  "Le champ de sécurité de la Néo-Auto freine tout seul : un piéton devant.": "The Néo-Auto's safety field brakes by itself: a pedestrian ahead.",
+  "Le coussin d'air ne porte pas au-dessus de l'eau : la Néo-Auto reste sur la dalle de la ville.": "The air cushion doesn't hold above water: the Néo-Auto stays on the city's slab."
  }
 }

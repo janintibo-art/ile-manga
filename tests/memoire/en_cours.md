@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 6 décembre 2026 : V249 livrée (les boutiques de Néopolis en relief) ; V250 = on entre dans les boutiques (vendeurs, clients, acheter, vendre, manger, services) ; V251 = les voitures flottantes de Néopolis (décidé avec l'auteur : flottantes au ras de la route, une vraie circulation qui respecte les feux). Ensuite : ouvrir et fouiller les placards, s'asseoir partout (V252), le feu (V253), les gros objets (V254).*
+*Mis à jour le 7 décembre 2026 : V250 livrée (on entre dans les boutiques) ; V251 = les voitures flottantes de Néopolis (la circulation, les Néo-Auto en libre-service, le Boulevard piéton autour de Kira). Ensuite : ouvrir et fouiller les placards, s'asseoir partout (V252), le feu (V253), les gros objets (V254).*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -29,6 +29,7 @@
 | V248 | le grand check-up (`docs/V248_CHECKUP.md`, `tests/memoire/regles_fluidite.md`) : un outil qui passe tout le jeu en revue (`audit_regles.py`) et une série qui garde les règles (`31_regles`) ; le relief qui cache troué aussi par ce qui arrive sous terre après sa pose ; un objet sans forme revu une fois par minute tant qu'il vit ; les lampes enfermées (sous terre, sous la mer : 325) s'effacent avec la distance ; les 599 à l'air libre attendent le choix de l'auteur (Paramètres > Image > « Lampes lointaines : allumées / éteintes », allumées par défaut : À LUI DEMANDER après une balade de nuit), les particules ont une portée, les paliers de loin pour ce qui est posé après le chargement (les Racines), Forgefer n'est plus dessiné du dehors, 115 objets oubliés au point zéro du monde replacés, les géants visibles à 850 m au lieu de 250 ; trois défauts anciens trouvés et corrigés : la pelle sur Al Dente (la quête de la Râpe d'Or était bloquée), les cinq fleurs de braise (la quête des Jardins de Cendre aussi), les traces de Sombreval ; V247 : les meubles mobiles gardent leurs objets (la pièce en apesanteur), les pots de confiture des caves se prennent, « le plus proche gagne » entre prendre, ramasser et la porte ; la série `40_tresors` |
 | V249 | les boutiques de Néopolis en relief (`docs/V249_BOUTIQUES.md`) : 887 boutiques, 26 métiers, 90 enseignes ; la devanture en relief, ce qui dit le métier dehors, la boutique en profondeur derrière la vitre (`vitrine_v249`), ses heures ; les portes, les passants, les bancs respectés |
 | V250 | on entre dans les 887 boutiques de Néopolis (`docs/V250_BOUTIQUES_DEDANS.md`) : bâties à leur vraie place derrière la vitrine (la vraie rue au travers), 26 métiers meublés comme leur vitrine, le vendeur (parler, acheter, vendre, services), manger et boire assis, les clients qui entrent et sortent par la porte, les passants dehors qui entrent et sortent ; 17 objets neufs ; textes traduits |
+| V251 | les voitures flottantes de Néopolis (`docs/V251_VOITURES.md`) : six modèles sans roues sur leur coussin d'air, une vraie circulation (à droite, les feux qui comptent, sur la même horloge que les lentilles ; les piétons, le joueur, le klaxon), les Néo-Auto en libre-service (cinq stations, on conduit, on la laisse où l'on veut, elle rentre seule), le Boulevard piéton autour de Kira ; l'escalier de la Station du Quai adossé à la Tour Vertex |
 
 ## Néopolis (demande du 6 décembre)
 « Beaucoup d'immeubles ont des vitrines trop similaires en bas, et j'aimerais des voitures futuristes qu'on
@@ -40,7 +41,9 @@ d'abord.
 2. **V250 — fait** (demande du 6 décembre au soir : « qu'on puisse rentrer dans les boutiques, qu'il y ait des
    vendeurs et des allées et venues de clients » ; choix : un fondu, toutes les boutiques, parler, acheter,
    manger-boire-s'asseoir, services, vendre ; les boutiques avant les voitures) : `docs/V250_BOUTIQUES_DEDANS.md`.
-3. **V251 — à faire** : les voitures. Modèle de conduite : le Bourlingueur d'Ysmara (`planete_v222/rover.gd` :
+3. **V251 — fait** (le 7 décembre ; choix : des bornes en libre-service, un bout de rue piétonne autour de
+   Kira) : `docs/V251_VOITURES.md`. Restes possibles : les passants qui attendent le vert pour traverser (ils
+   traversent quand ils veulent ; les voitures freinent), un klaxon pour le joueur, des stations en plus. Modèle de conduite : le Bourlingueur d'Ysmara (`planete_v222/rover.gd` :
    ride_tick, siège, casque, sensations) et le bateau (`boat_v29.gd`). Les rues : `ile_neo_v94` (une rue tous
    les 60 m, ±180 m ; chaussée de 4 m de demi-largeur, 6 m pour le Boulevard et la rue z = 0) ; les feux qui
    marchent (`neo_rue_v161`, `shaders/feux_v161` : la phase). À régler : la piste de Kira au milieu du
@@ -70,6 +73,9 @@ V238 ; V239 : quatre vues d'Ysmara la nuit (l'outil photo sait y aller). Reste :
 à `films_pc.gd` à y aller), un film de la magie mieux cadré.
 
 ## À vérifier dans le casque (pas encore vu par l'auteur)
+- V251 : la Néo-Auto au casque (assis à la bonne hauteur ? la vue penche-t-elle trop ? le stick et la
+  gâchette), la circulation le soir (40 voitures au PC, 26 au casque : le journal dira « circulation_v251 »
+  et « neo_auto_v251 » dans les tâches lourdes), le ronron et le klaxon.
 - V250 : entrer dans une boutique au casque (le fondu, la gâchette sur la porte), s'asseoir au comptoir des
   nouilles et manger (la vue assise), la vraie rue par la vitre, le coût d'une boutique bâtie (le journal :
   « maisons » dans les tâches lourdes, c'est maisons_v81 qui la bâtit ; « chalands_v250 » dehors) ; les passants qui entrent et sortent dehors.
@@ -201,6 +207,7 @@ moitié entière dépasse la limite de deux heures d'une tâche de fond) : 01–
 Depuis la V248 : `31_regles` (après `31_cache`) et `40_tresors` (après `40_lieux_speciaux`) dans le premier morceau.
 Depuis la V249 : `49_boutiques` (après `49_rue_vitrine`) dans le deuxième morceau.
 Depuis la V250 : `49_boutiques_dedans` (après `49_boutiques`) dans le deuxième morceau ; elle dure environ 8 min.
+Depuis la V251 : `49_circulation` (après `49_boutiques_dedans`) dans le deuxième morceau ; environ 2 min.
 `36_parachute` passe maintenant en groupe (elle échouait depuis la V240, voir `pieges.md`).
 `41_chemins` « ne se terminait pas » en groupe depuis longtemps : le système arrêtait le jeu faute de
 mémoire (`dmesg` : 6 Go) vers le 46ᵉ détour, parce que la série gardait jusqu'à la fin les triangles de

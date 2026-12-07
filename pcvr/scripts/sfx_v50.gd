@@ -111,7 +111,7 @@ const DB := {
 	# V93 : le Festival du Larsen (le feu d'artifice)
 	"artifice_sifflet": -10.0, "artifice_boum": -4.0,
 	# V94 : Néopolis (les voitures volantes, le monorail, l'ascenseur, les distributeurs, le robot, l'arcade, les hologrammes)
-	"voiture_volante": -6.0, "monorail": -6.0, "ascenseur_tour": -6.0, "distributeur": -5.0, "robot_nouilles": -6.0, "arcade": -7.0, "hologramme": -7.0,
+	"voiture_volante": -6.0, "glisseur_passe": -9.0, "klaxon_neo": -8.0, "portiere_neo": -8.0, "monorail": -6.0, "ascenseur_tour": -6.0, "distributeur": -5.0, "robot_nouilles": -6.0, "arcade": -7.0, "hologramme": -7.0,
 	# V97 : l'Île Al Dente (l'éruption, les gouttes de sauce, le Couvercle Sacré, la louche)
 	"eruption": -2.0, "splotch": -6.0, "couvercle": -4.0, "louche": -6.0,
 }
@@ -167,6 +167,12 @@ func _variants(name: String) -> Array:
 	for k in range(1, 9):
 		var path: String = DIR + "%s_%d.ogg" % [name, k]
 		if not ResourceLoader.exists(path):
+			# V251 : un son tout neuf, pas encore importé (la copie de contrôle du casque) : lu directement
+			if FileAccess.file_exists(path):
+				var brut: AudioStreamOggVorbis = AudioStreamOggVorbis.load_from_file(ProjectSettings.globalize_path(path))
+				if brut != null:
+					list.append(brut)
+					continue
 			break
 		list.append(load(path))
 	variants[name] = list

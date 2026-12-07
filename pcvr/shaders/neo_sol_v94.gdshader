@@ -82,7 +82,23 @@ void fragment() {
 	vec2 tq = fract(wpos.xz / 1.5);
 	float joint = 1.0 - smoothstep(0.0, 0.035, min(min(tq.x, 1.0 - tq.x), min(tq.y, 1.0 - tq.y)));
 	float tvar = hash2(floor(wpos.xz / 1.5));
-	if (route_x || route_z) {
+	// V251 : le Boulevard piéton, autour de la piste de Kira (neo/circulation_v251 : PIETON_Z0, PIETON_Z1) : des
+	// pavés de granit gris, en arcs, et un liseré de diodes le long des anciennes bordures
+	bool pieton = route_x && !route_z && abs(kx) < 0.5 && l.y > 71.5 && l.y < 108.5;
+	if (pieton) {
+		vec2 pv = vec2(l.x * 3.6, l.y * 3.6 + sin(l.x * 0.9) * 0.9);
+		vec2 pc2 = floor(pv);
+		vec2 pf2 = fract(pv);
+		float pj = 1.0 - smoothstep(0.0, 0.07, min(min(pf2.x, 1.0 - pf2.x), min(pf2.y, 1.0 - pf2.y)));
+		float ph = hash2(pc2);
+		col = beton * mix(vec3(0.42, 0.42, 0.45), vec3(0.58, 0.57, 0.56), ph);
+		col *= 1.0 - pj * 0.45;
+		rough = 0.72 - ph * 0.12;
+		nmap = texture(beton_n, wpos.xz * 0.6).xyz;
+		float lis = step(abs(dx - (wx.x - 0.35)), 0.05);
+		col = mix(col, vec3(0.1, 0.12, 0.14), lis);
+		emit += vec3(0.1, 0.9, 1.0) * lis * step(0.5, fract(l.y / 0.8)) * nuit * 1.6;
+	} else if (route_x || route_z) {
 		sol_route = 1.0;
 		col = asph * vec3(0.78, 0.78, 0.82);
 		rough = 0.62;

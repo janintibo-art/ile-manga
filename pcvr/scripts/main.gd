@@ -1845,6 +1845,9 @@ func _physics_process(delta: float) -> void:
 		# V222 : à bord du Vaisseau des Lumens, entre notre monde et Ysmara (il nous porte) ; V225 : ou au
 		# volant du Bourlingueur, le 4x4 lunaire d'Ysmara
 		planete_v222.ride_tick(delta)
+	elif neo_v94 != null and neo_v94.get("neo_auto_v251") != null and neo_v94.neo_auto_v251.conduit:
+		# V251 : au volant d'une Néo-Auto, dans les rues de Néopolis
+		neo_v94.neo_auto_v251.ride_tick(delta)
 	elif aeronef_v76 != null and aeronef_v76.riding:
 		# V76 : à bord de son aéronef (de l'Alouette au Glisseur stellaire)
 		aeronef_v76.ride_tick(delta)
@@ -2773,6 +2776,10 @@ func _interact_v28() -> void:
 	if planete_v222 != null and planete_v222.en_rover():
 		planete_v222.descendre_rover()
 		return
+	# V251 : au volant d'une Néo-Auto, E : descendre (elle reste là)
+	if neo_v94 != null and neo_v94.get("neo_auto_v251") != null and neo_v94.neo_auto_v251.conduit:
+		neo_v94.neo_auto_v251.descendre()
+		return
 	# V76 : à bord de l'aéronef, E demande à se poser
 	if aeronef_v76 != null and aeronef_v76.riding:
 		aeronef_v76.request_landing()
@@ -3553,6 +3560,9 @@ func place_player_v35(at: Vector3, facing: Vector3) -> void:
 	# V225 : pareil au volant du Bourlingueur, sur Ysmara
 	if planete_v222 != null and planete_v222.en_rover():
 		planete_v222.lacher_rover()
+	# V251 : pareil au volant d'une Néo-Auto (elle reste où elle est, puis rentre seule)
+	if neo_v94 != null and neo_v94.get("neo_auto_v251") != null and neo_v94.neo_auto_v251.conduit:
+		neo_v94.neo_auto_v251.lacher()
 	if planete_v222 != null:
 		planete_v222.envoye_v229(at)
 	if xr_active:

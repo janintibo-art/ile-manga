@@ -1,14 +1,17 @@
-// V161 : les feux tricolores des carrefours de Néopolis. Un cycle de 30 s : vert 12 s, orange 3 s, rouge
+// V161 : les feux tricolores des carrefours de Néopolis (V251 : sur l'horloge de la circulation). Un cycle de 30 s : vert 12 s, orange 3 s, rouge
 // 15 s ; les rues est-ouest ont un demi-cycle d'écart sur les rues nord-sud (quand l'une est au vert,
 // l'autre est au rouge). Une lentille éteinte garde un reflet de sa couleur.
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
 uniform float phase = 0.0;      // 0 : les rues nord-sud ; 1 : les rues est-ouest
+// V251 : l'horloge des feux, tenue par la circulation (neo/circulation_v251 : les voitures s'arrêtent au même
+// rouge que celui qu'on voit) ; de 0 à 30 s
+uniform float horloge = 0.0;
 uniform int feu = 0;            // 0 : rouge ; 1 : orange ; 2 : vert ; 3 : le piéton (vert quand les voitures ont rouge)
 
 void fragment() {
-	float t = mod(TIME + phase * 15.0, 30.0);
+	float t = mod(horloge + phase * 15.0, 30.0);
 	float on;
 	if (feu == 2) {
 		on = step(t, 12.0);
