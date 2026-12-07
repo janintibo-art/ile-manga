@@ -2,9 +2,10 @@ extends RefCounted
 ## V252 : les modèles des objets neufs du quartier de la Glacière (inventory_v28.make_model) : le beignet du
 ## Dégel (chez Fondue), le gel à crête (chez Givrette), le disque de glace gravé (à la Boîte à Chansons).
 ## Petits : on les tient dans la main, on les pose sur un comptoir. I : l'inventaire (_part, _cyl, _sphere,
-## _box_mesh, _mat). V253 : le bonnet de Glagla (trouvé dans le nid des Grelottins, sous la Glacière).
+## _box_mesh, _mat). V253 : le bonnet de Glagla (trouvé dans le nid des Grelottins, sous la Glacière). V254 : le
+## pot de braise du Dégel (chez Fondue), la couronne de Gros-Grelot.
 
-const IDS := ["beignet_degel", "gel_crete", "disque_glace", "bonnet_glagla"]
+const IDS := ["beignet_degel", "gel_crete", "disque_glace", "bonnet_glagla", "braise_degel", "couronne_grelot"]
 
 
 static func a(id: String) -> bool:
@@ -46,3 +47,29 @@ static func modele(I, m: Node3D, id: String) -> void:
 				I._part(m, I._cyl(0.075 - (k3 + 1) * 0.012, 0.075 - k3 * 0.012, 0.028, 14), bleu if k3 % 2 == 0 else blanc, Vector3(0, 0.014 + k3 * 0.028, 0))
 			I._part(m, I._cyl(0.079, 0.079, 0.026, 14), blanc, Vector3(0, 0.01, 0))
 			I._part(m, I._sphere(0.03), blanc, Vector3(0, 0.155, 0))
+		"braise_degel":
+			var fer = I._mat("fer_pot254", Color(0.22, 0.22, 0.24), 0.5)
+			fer.metallic = 0.6
+			I._part(m, I._cyl(0.045, 0.04, 0.06, 14), fer, Vector3(0, 0.03, 0))
+			I._part(m, I._cyl(0.05, 0.05, 0.012, 14), fer, Vector3(0, 0.066, 0))
+			I._part(m, I._cyl(0.008, 0.008, 0.02, 6), fer, Vector3(0, 0.08, 0))
+			var braise = I._mat("braise254", Color(1.0, 0.4, 0.1), 0.6)
+			braise.emission_enabled = true
+			braise.emission = Color(1.0, 0.4, 0.08)
+			braise.emission_energy_multiplier = 2.0
+			for k4 in range(6):
+				var a4: float = TAU * k4 / 6.0
+				I._part(m, I._box_mesh(Vector3(0.012, 0.004, 0.006)), braise, Vector3(cos(a4) * 0.04, 0.066, sin(a4) * 0.04))
+		"couronne_grelot":
+			var argent = I._mat("argent254", Color(0.82, 0.84, 0.88), 0.25)
+			argent.metallic = 0.85
+			var t := TorusMesh.new()
+			t.inner_radius = 0.05
+			t.outer_radius = 0.06
+			t.rings = 16
+			t.ring_segments = 5
+			I._part(m, t, argent, Vector3(0, 0.006, 0))
+			for k5 in range(9):
+				var a5: float = TAU * k5 / 9.0
+				I._part(m, I._box_mesh(Vector3(0.006, 0.04, 0.003)), argent, Vector3(cos(a5) * 0.055, 0.026, sin(a5) * 0.055), Vector3(0, -rad_to_deg(a5), 0))
+				I._part(m, I._sphere(0.008), argent, Vector3(cos(a5) * 0.055, 0.05, sin(a5) * 0.055))

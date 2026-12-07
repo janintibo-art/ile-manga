@@ -107,7 +107,7 @@ func _serie() -> void:
 				for s in range(me.get_surface_count()):
 					sommets += (me as ArrayMesh).surface_get_array_len(s)
 	print("NOTE la Glacière : %d salles, %d maillages, %d sommets, %d lumières au plus par salle" % [cv.rooms.size(), mailles, sommets, pire_lum])
-	_ok(cv.rooms.size() == 7 and sommets < 500000 and pire_lum <= 6, "sept salles ; légère à dessiner (%d sommets, %d lumières au plus par salle)" % [sommets, pire_lum])
+	_ok(cv.rooms.size() == 12 and sommets < 800000 and pire_lum <= 7, "douze salles (sept au premier étage, cinq au deuxième) ; légère à dessiner (%d sommets, %d lumières au plus par salle)" % [sommets, pire_lum])
 	var vis: int = 0
 	for n2 in cv.rooms:
 		if (cv.rooms[n2]["root"] as Node3D).visible:

@@ -52,7 +52,10 @@ static func fiches() -> Array:
 					# V253 : la grille, le chocolat ; puis le premier étage
 					L("La grille ? Je la dégèle à l'eau tiède, mais l'eau tiède regèle avant d'arriver au verrou. Il faudrait quelque chose de bien plus chaud. Et de collant. Un chocolat de chez Fondue, tiens : rien ne résiste à son chocolat.", {"pas_trouve": "glaciere_ouverte"}),
 					L("Tu as ouvert ma grille avec un CHOCOLAT ? … Fondue va être insupportable. Descends, mais doucement : une caisse, ça se pousse, ça ne se tire jamais. Et si tu en coinces une, tire la chaînette de la cloche : les ancêtres avaient tout prévu.", {"a_trouve": "glaciere_ouverte", "pas_trouve": "glaciere_etage1"}),
-					L("Le premier étage est propre ! Mes blocs sont rangés ! … Le deuxième ? Je n'y suis pas descendu depuis trente hivers. L'escalier est bouché par un bouchon de glace, et derrière, ça ronfle. Le chef des Grelottins, paraît-il. Laisse-moi réfléchir à comment le faire fondre.", {"a_trouve": "glaciere_etage1"}),
+					L("Le premier étage est propre ! Mes blocs sont rangés ! … Le deuxième ? Je n'y suis pas descendu depuis trente hivers. L'escalier est bouché par un bouchon de glace, et derrière, ça ronfle. Pour le faire fondre, il faut une braise du Four du Dégel : Fondue en garde toujours une qui couve, dans un pot de fer. Pose-la contre le bouchon, et recule.", {"a_trouve": "glaciere_etage1", "pas_trouve": "glaciere_bouchon"}),
+					# V254 : le deuxième étage, Gros-Grelot ; puis le premier bloc rendu
+					L("Le bouchon a fondu ? Alors il est réveillé. Gros-Grelot. Le chef. Grand comme une armoire, un grelot d'or au cou. Quand il s'écrase et que son grelot sonne, il va sauter : écarte-toi, puis tape pendant qu'il a la tête qui tourne.", {"a_trouve": "glaciere_bouchon", "pas_trouve": "glaciere_chef"}),
+					L("Mon premier bloc ! Ils me l'ont rendu, gravé d'un G, carré comme au premier jour. … Ils l'avaient poli. Tous les jours, paraît-il. Ils l'aimaient bien, finalement. Les Grelottins.", {"a_trouve": "glaciere_chef"}, "rire"),
 				],
 				"interpelle": [L("Hé, toi ! Pas trop près de la grille : ils mordent. Pas fort, mais ils mordent.", {"visites_max": 0}), L("{surnom} ! Viens écouter : ils gloussent encore.", {"visites_min": 1})],
 			}},
@@ -77,7 +80,10 @@ static func fiches() -> Array:
 					L("La mer, sous Pogo, gèle sur trois mètres. On en prend un peu chaque jour, et chaque nuit elle regèle. C'est une carrière qui se remplit toute seule.", {}),
 					L("Les Lumens nous ont offert une machine à couper la glace. Elle faisait des blocs parfaits, et un bruit horrible. On l'a gardée : Tonnerre en a fait une grosse caisse.", {"sujet_min": ["ile", 1]}, "rire"),
 				],
-				"rumeur": [L("Glagla dit qu'il a froid. Tout le temps. Il porte trois écharpes, en plein soleil. On pense qu'il est né à l'envers.", {}, "rire")],
+				"rumeur": [
+					L("Glagla dit qu'il a froid. Tout le temps. Il porte trois écharpes, en plein soleil. On pense qu'il est né à l'envers.", {}, "rire"),
+					L("Les Grelottins nous ont rendu tous les blocs. Ils sont plus propres qu'avant : ils les ont léchés. Je ne veux pas savoir comment je le sais.", {"a_trouve": "glaciere_chef"}, "rire"),
+				],
 				"interpelle": [L("Attention, ça glisse ! … Pas toi. Le bloc.", {"visites_max": 0}), L("{surnom} ! Tu as vu ce bloc ? Clair jusqu'au cœur !", {"visites_min": 1})],
 				"boutique": [L("Éclats de givre, flocons, cristaux : tout ce que la glace garde dedans quand on la taille. J'achète le fer, les bûches et les cordes. Tu as {pieces} pièces.", {})],
 			}},
@@ -87,7 +93,7 @@ static func fiches() -> Array:
 			"rendu_jour": "gl_four", "rendu_soir": "fosse_7",
 			"humeur_base": 0.8, "traits": {"bavard": 0.9, "humour": 0.7, "curiosite": 0.6, "susceptible": 0.3, "rancunier": 0.05},
 			"aime": {"miel": 3.0, "baies": 2.0, "croissant": 1.5, "pomme": 1.5}, "deteste": {"glace": -1.0},
-			"boutique": {"vend": {"beignet_degel": 5, "pain_miel": 6, "croissant": 4, "gateau_miel": 9, "chocolat_chaud": 8}, "achete": {"miel": 5, "baies": 1, "pomme": 1}},
+			"boutique": {"vend": {"beignet_degel": 5, "pain_miel": 6, "croissant": 4, "gateau_miel": 9, "chocolat_chaud": 8, "braise_degel": 12}, "achete": {"miel": 5, "baies": 1, "pomme": 1}},
 			"repliques": {
 				"accueil": [
 					L("Approche, approche ! Fondue, boulangère. Mon four est le seul endroit de la banquise où l'on a chaud sans sauter. Les gens viennent pour le pain et restent pour la chaleur. Surtout Glagla.", {"visites_max": 0}, "salut"),
@@ -105,9 +111,10 @@ static func fiches() -> Array:
 				"rumeur": [
 					L("Sorbet, le crieur, annonce les nouvelles avant qu'elles arrivent. Hier, il a crié qu'il allait neiger. Il a neigé. Bon, ici, il neige tous les jours. Mais quand même.", {}, "rire"),
 					L("Grêlon dit que tu as ouvert la Glacière avec mon chocolat. MON chocolat. Je vais l'écrire sur l'ardoise : « Chocolat chaud : ouvre aussi les grilles. » Ça va se vendre.", {"a_trouve": "glaciere_ouverte"}, "rire"),
+					L("Une braise pour le bouchon de Grêlon ? J'en ai toujours une qui couve, dans un pot de fer. Douze pièces : c'est le prix du pot. La braise, je la donne.", {"a_trouve": "glaciere_etage1", "pas_trouve": "glaciere_bouchon"}),
 				],
 				"interpelle": [L("Ça sort du four ! Qui en veut ?", {"visites_max": 0}, "salut"), L("{surnom} ! Un beignet tant qu'il est chaud ?", {"visites_min": 1})],
-				"boutique": [L("Beignets du Dégel, pain au miel, croissants, gâteau de miel, chocolat chaud ! Le tout encore chaud. Pas pour longtemps. J'achète le miel et les fruits de l'autre monde. Tu as {pieces} pièces.", {}, "rire")],
+				"boutique": [L("Beignets du Dégel, pain au miel, croissants, gâteau de miel, chocolat chaud ! Le tout encore chaud. Pas pour longtemps. Et une braise du four, dans son pot de fer, pour qui en a besoin. J'achète le miel et les fruits de l'autre monde. Tu as {pieces} pièces.", {}, "rire")],
 			}},
 		{"id": "givrette", "nom": "Givrette", "titre": "coiffeuse de crêtes, au Salon des Crêtes", "maison": "porte_givrette", "village": "pogo",
 			"agenda": [[9, 12, "gl_salon"], [12, 13, "gl_four_client2"], [13, 20, "gl_salon"], [20, 21, "gl_banc_2"], [21, 1, "fosse_8"], [1, 9, "maison"]],
@@ -211,6 +218,7 @@ static func fiches() -> Array:
 					{"t": "Les Grelottins m'ont volé mon troisième bonnet. Celui de dessous. Si un jour tu descends dans la Glacière… tu me le rapportes ? Il est rayé bleu et blanc, avec un G brodé dedans. G comme Glagla. Ou comme Gelé.", "si": {"quete": ""}, "action": "quete_demande"},
 					L("Mon bonnet rayé doit être quelque part sous la Glacière. Les Grelottins entassent tout ce qu'ils volent, paraît-il. Dans un nid. Un nid de bonnets. Ça doit être bien chaud, un nid de bonnets.", {"quete": "demandee"}),
 					L("Mes oreilles ont chaud. Pour la première fois depuis trois hivers. Merci, {surnom}.", {"quete": "finie"}, "rire"),
+					L("Les Grelottins ont rendu tous les bonnets. J'en ai récupéré deux qui n'étaient même pas à moi. Je les garde. On ne sait jamais.", {"a_trouve": "glaciere_chef"}, "rire"),
 				],
 				"quete_manque": [L("Tu ne l'as pas ? Il est rayé bleu et blanc, avec un G brodé dedans. Les Grelottins l'ont sûrement caché sous la Glacière.", {})],
 				"quete_fin": [{"t": "MON BONNET ! Le troisième ! Celui de dessous ! (Il l'enfile sous les deux autres, sous la chapka.) … Oh. Oh, que c'est bon. Tiens : trente pièces et deux beignets du Dégel. Je les gardais pour l'hiver. Remarque, c'est toujours l'hiver.", "si": {}, "geste": "rire", "humeur": 0.4}],
@@ -239,7 +247,8 @@ static func fiches() -> Array:
 				"rumeur": [
 					L("OYEZ ! Une rumeur ! Grêlon dégèle la grille de la Glacière, un peu chaque matin, à l'eau tiède. Il dit qu'un jour il faudra bien y descendre. Qui ? Mystère ! Fin de la rumeur !", {"pas_trouve": "glaciere_ouverte"}),
 					L("OYEZ, OYEZ ! La grille de la Glacière est ouverte ! Au chocolat ! Les Grelottins sont furieux ! … Fin de l'annonce. Ah si : Fondue augmente ses prix.", {"a_trouve": "glaciere_ouverte", "pas_trouve": "glaciere_etage1"}, "rire"),
-					L("OYEZ ! Le premier étage de la Glacière est propre ! Les caisses rangées ! Les Grelottins qui boudent ! Et qui a fait ça ? {surnom} ! … Je crie ton nom depuis ce matin. Je n'ai plus de voix. JE N'AI PLUS DE VOIX !", {"a_trouve": "glaciere_etage1"}, "rire"),
+					L("OYEZ ! Le premier étage de la Glacière est propre ! Les caisses rangées ! Les Grelottins qui boudent ! Et qui a fait ça ? {surnom} ! … Je crie ton nom depuis ce matin. Je n'ai plus de voix. JE N'AI PLUS DE VOIX !", {"a_trouve": "glaciere_etage1", "pas_trouve": "glaciere_chef"}, "rire"),
+					L("OYEZ, OYEZ ! Gros-Grelot a rendu les bonnets ! TOUS les bonnets ! Glagla en porte cinq ! Les Grelottins promettent d'arrêter les farces ! … Presque. Fin de l'annonce !", {"a_trouve": "glaciere_chef"}, "rire"),
 				],
 				"interpelle": [L("OYEZ ! Toi, là ! Approche, j'ai une nouvelle !", {"visites_max": 0}, "salut"), L("OYEZ, {surnom} ! Une nouvelle toute fraîche !", {"visites_min": 1})],
 			}},

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Des images d'atelier de la Glacière de Pogo-les-Glaces, premier étage (V253), sans le reste du jeu.
-#     bash tests/outils/rendu_glaciere.sh DOSSIER [tout | caves_palier | caves_escalier | caves_sardines | caves_sardines_haut | caves_sardines_resolu | caves_couloir | caves_glaces | caves_nid | caves_bonnets | caves_grande | caves_fond | caves_bouchon]
+#     bash tests/outils/rendu_glaciere.sh DOSSIER [tout | caves_palier | caves_escalier | caves_sardines | caves_sardines_haut | caves_sardines_resolu | caves_couloir | caves_glaces | caves_nid | caves_bonnets | caves_grande | caves_fond | caves_bouchon | caves2_arrivee | caves2_lac | caves2_lac_haut | caves2_galerie | caves2_miroirs | caves2_trone | caves2_trone_haut]
 # Il faut xvfb-run (un écran virtuel) : le rendu passe par OpenGL, pas par le moteur du jeu (Forward+).
 # La copie de travail (TESTS_COPIE, /root/t38) doit être à jour (python3 tests/lancer.py la recopie).
 ICI="$(cd "$(dirname "$0")/../.." && pwd)"

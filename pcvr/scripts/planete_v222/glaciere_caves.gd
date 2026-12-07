@@ -18,8 +18,15 @@ extends "res://scripts/enigmes_v69.gd"
 ## cloche, près de l'entrée, remet tout en place. Coincé entre les caisses : on appelle les Grelottins (E).
 ## Repère : O, loin sous la Glacière (y = -360 : « sous terre » pour donjon_v35 : la pénombre bleue de la
 ## glace, les monstres éveillés). Le gestionnaire : givres.gd (setup(main, givres), placer(xf), enter()).
+## V254 : le deuxième étage, derrière le bouchon de glace (une braise du Four du Dégel le fait fondre) : seize
+## mètres plus bas, à côté (X2, Y2) ; on y descend par l'escalier du bouchon (fondu au noir). Cinq salles :
+## l'arrivée (la cascade gelée), le Lac Gelé et la Salle des Miroirs (des blocs de glace qui GLISSENT jusqu'à ce
+## qu'ils butent, ou qu'ils entrent dans un tas de neige : tests/outils/sokoban_v254.py), la galerie (quatre
+## Grelottins), la salle du trône de Gros-Grelot, leur chef (monstre_v254.gd) ; on remonte au jour par le passage
+## des Grelottins. Ce qu'on y bâtit : glaciere_etage2.gd.
 
 const Modele = preload("res://scripts/planete_v222/grelottin.gd")
+const Etage2 = preload("res://scripts/planete_v222/glaciere_etage2.gd")
 const TEX := "res://assets/textures/"
 const C := 1.25                       # une case
 const HAUT := 4.6                     # la hauteur des salles
@@ -30,6 +37,13 @@ const TITRE := "Dégeleur de la Glacière"
 const COUP_CAISSE := 0.28             # le temps qu'on appuie contre une caisse avant qu'elle bouge
 const COUP_BLOC := 0.45
 const ORDRE := ["sardines", "glaces", "grande"]
+const X2 := 40.0                      # V254 : le deuxième étage (à côté, seize mètres plus bas)
+const Y2 := -16.0
+const HAUT2 := 7.0                    # la salle du trône
+const ORDRE2 := ["lac", "miroirs"]
+const TITRE2 := "Ami des Grelottins"
+const PIECES2 := 80
+const TAS_RENFORTS := [Vector3(X2 - 6.0, Y2, 48.6), Vector3(X2 + 6.0, Y2, 48.6), Vector3(X2 - 6.2, Y2, 56.2), Vector3(X2 + 6.2, Y2, 56.2)]
 const NIVEAUX := {
 	"sardines": {"z0": 11.0, "sorte": "caisse", "carte": [
 		"###E###",
@@ -57,11 +71,33 @@ const NIVEAUX := {
 		"#.   $# #",
 		"##  @  .#",
 		"#########"]},
+	# V254 : la glace qui glisse (, : un tas de neige, où un bloc qui glisse s'arrête ; les flocons sont dessus)
+	"lac": {"z0": 11.0, "x0": X2, "y": Y2, "sorte": "glisse", "carte": [
+		"###E###",
+		"# #   #",
+		"# $ , #",
+		"# $ #.#",
+		"#    .#",
+		"##    #",
+		"#  @  #",
+		"#######"]},
+	"miroirs": {"z0": 33.0, "x0": X2, "y": Y2, "sorte": "glisse", "carte": [
+		"####E####",
+		"#     ###",
+		"#  #  , #",
+		"#     . #",
+		"# #   $ #",
+		"#   $$  #",
+		"# .  . ,#",
+		"#   @#  #",
+		"#########"]},
 }
 const RESOLU := {
 	"sardines": "Les deux caisses sont sur leurs flocons. Le givre gravé s'allume… et la herse de glace s'enfonce dans le sol. Devant, quelqu'un arrête de glousser.",
 	"glaces": "Trois caisses, trois flocons. Les piliers tintent comme du verre, et la herse s'enfonce. Devant : des petits pas mous qui détalent.",
 	"grande": "Les quatre blocs de Grêlon sont rangés, carrés comme des dés. La glace gronde… et la dernière herse s'enfonce. Le fond du premier étage est ouvert.",
+	"lac": "Les deux blocs sont sur leurs flocons, dans la neige. Le lac gelé craque d'un bout à l'autre… et la herse s'enfonce.",
+	"miroirs": "Trois blocs, trois flocons. Dans les murs de glace, mille reflets s'allument en même temps. La herse s'enfonce. Derrière, quelque chose d'énorme ronfle… et s'arrête net.",
 }
 
 var givres: Node                          # givres.gd
@@ -85,6 +121,14 @@ var _mat_cible: StandardMaterial3D
 var _mat_cible_ok: StandardMaterial3D
 var _mat_givre_ok: StandardMaterial3D
 var pousses: int = 0                      # (pour les essais)
+var _bouchon_mi: Array = []               # V254 : le bouchon de glace (et sa grosse tête gravée), à part
+var _bouchon_corps: StaticBody3D
+var _fonte_t: float = -1.0                # le bouchon fond (s), -1 : pas en ce moment
+var _chef: Node3D                         # Gros-Grelot, pendant le combat
+var _chef_decor: Node3D                   # Gros-Grelot sur son trône (endormi ; ou boudeur, après)
+var _chef_decor_boude: bool = false
+var _reveil_t: float = -1.0               # il se réveille (s), -1 : pas en ce moment
+var _appels: int = 0                      # les renforts déjà appelés (deux fois)
 var construit_ms: int = 0                 # (pour les essais)
 
 
@@ -92,7 +136,7 @@ func _init() -> void:
 	key = "glaciere1"
 	titre = "la Glacière (premier étage)"
 	O = Vector3(0.0, PROFOND, 0.0)
-	bbox = AABB(Vector3(-10.0, -30.0, -12.0), Vector3(20.0, 45.0, 95.0))
+	bbox = AABB(Vector3(-10.0, -40.0, -12.0), Vector3(65.0, 55.0, 95.0))
 	for n in NIVEAUX:
 		_preparer(str(n))
 
@@ -103,10 +147,13 @@ func setup(main_node: Node, manager: Node) -> void:
 	var me = self
 	var c1: Callable = func(): return not me.gate_open("couloir")
 	var c2: Callable = func(): return not me.gate_open("nid")
+	var c3: Callable = func(): return not me.gate_open("e2_galerie")
 	room_spawns = {
 		"couloir": [["grelottin", -1.3, 0.0, 24.6, c1], ["grelottin", 1.4, 0.0, 26.8, c1], ["grelottin", 0.0, 0.0, 29.4, c1]],
 		"nid": [["grelottin", -2.6, 0.0, 47.0, c2], ["grelottin", 2.8, 0.0, 48.6, c2], ["grelottin_lanceur", -3.4, 0.0, 53.2, c2],
 			["grelottin_lanceur", 3.6, 0.0, 52.8, c2]],
+		"e2_galerie": [["grelottin", X2 - 1.4, Y2, 25.4, c3], ["grelottin", X2 + 1.5, Y2, 27.6, c3], ["grelottin_lanceur", X2 - 1.8, Y2, 31.2, c3],
+			["grelottin", X2 + 0.6, Y2, 30.0, c3]],
 	}
 
 
@@ -118,7 +165,8 @@ func placer(xf: Transform3D) -> void:
 
 
 func _defaults() -> Dictionary:
-	return {"blocs": {}, "resolu": {"sardines": false, "glaces": false, "grande": false}, "bonnet": false, "pousses": 0, "rires": 0}
+	return {"blocs": {}, "resolu": {"sardines": false, "glaces": false, "grande": false, "lac": false, "miroirs": false}, "bonnet": false,
+		"pousses": 0, "rires": 0, "bouchon": false, "visite2": false}
 
 
 func ensure_built() -> void:
@@ -136,6 +184,18 @@ func ensure_built() -> void:
 	_hide_all(false)
 	construit_ms = Time.get_ticks_msec() - t0
 	print("ILE_MANGA_V253: %s construite en %d ms" % [titre, construit_ms])
+
+
+## V254 : la première descente : on passe au noir AVANT de bâtir (les deux étages, une centaine de
+## millisecondes : on ne doit pas voir l'image se figer, surtout au casque).
+func enter() -> void:
+	if not built:
+		var d: Node = main.get("donjon_v35")
+		if d != null and d.has_method("_fade_to"):
+			d._busy = true
+			await d._fade_to(1.0, 0.45)
+		ensure_built()
+	await super.enter()
 
 
 ## On arrive au pied de l'escalier des ancêtres ; on ressort devant la grille de la Glacière.
@@ -156,7 +216,8 @@ func exit_point() -> Array:
 
 func trouvailles() -> Dictionary:
 	return {"glaciere_visite": 1 if bool(state["visite"]) else 0, "glaciere_etage1": 1 if bool(state["fini"]) else 0,
-		"bonnet_glagla": 1 if bool(state["bonnet"]) else 0}
+		"bonnet_glagla": 1 if bool(state["bonnet"]) else 0, "glaciere_bouchon": 1 if bool(state["bouchon"]) else 0,
+		"glaciere_etage2": 1 if bool(state["visite2"]) else 0, "glaciere_chef": 1 if bool(state["boss"]) else 0}
 
 
 func fini() -> bool:
@@ -176,6 +237,7 @@ func _preparer(n: String) -> void:
 	var w: int = str(carte[0]).length()
 	var murs: Dictionary = {}
 	var cibles: Array = []
+	var neiges: Array = []
 	var depart: Array = []
 	var ce: int = 0
 	var sortie := Vector2i.ZERO
@@ -190,21 +252,25 @@ func _preparer(n: String) -> void:
 					sortie = cell
 			elif ch == "." or ch == "*":
 				cibles.append(cell)
+				neiges.append(cell)
+			elif ch == ",":
+				neiges.append(cell)
 			if ch == "$" or ch == "*":
 				depart.append(cell)
 			if ch == "@":
 				ce = c
-	_niv[n] = {"w": w, "h": h, "ce": ce, "z0": float(d["z0"]), "sorte": str(d["sorte"]), "murs": murs, "cibles": cibles,
-		"depart": depart, "sortie": sortie, "entree": Vector2i(ce, h - 1), "blocs": [], "anim": 0.0, "decals": []}
+	_niv[n] = {"w": w, "h": h, "ce": ce, "z0": float(d["z0"]), "x0": float(d.get("x0", 0.0)), "y": float(d.get("y", 0.0)), "sorte": str(d["sorte"]),
+		"murs": murs, "cibles": cibles, "neiges": neiges, "depart": depart, "sortie": sortie, "entree": Vector2i(ce, h - 1), "blocs": [], "anim": 0.0,
+		"decals": []}
 
 
 ## Le centre d'une case (local, au sol). La rangée 0 (la sortie) est au bout ; la dernière, à l'entrée.
 func _centre(N: Dictionary, cell: Vector2i) -> Vector3:
-	return Vector3(float(cell.x - int(N["ce"])) * C, 0.0, float(N["z0"]) + float(int(N["h"]) - 1 - cell.y) * C + C * 0.5)
+	return Vector3(float(N["x0"]) + float(cell.x - int(N["ce"])) * C, float(N["y"]), float(N["z0"]) + float(int(N["h"]) - 1 - cell.y) * C + C * 0.5)
 
 
 func _case_de(N: Dictionary, l: Vector3) -> Vector2i:
-	return Vector2i(roundi(l.x / C) + int(N["ce"]), int(N["h"]) - 1 - floori((l.z - float(N["z0"])) / C))
+	return Vector2i(roundi((l.x - float(N["x0"])) / C) + int(N["ce"]), int(N["h"]) - 1 - floori((l.z - float(N["z0"])) / C))
 
 
 func _dedans(N: Dictionary, cell: Vector2i) -> bool:
@@ -237,6 +303,20 @@ func cases(n: String) -> Array:
 
 func _bloque(N: Dictionary, cell: Vector2i) -> bool:
 	return not _dedans(N, cell) or (N["murs"] as Dictionary).has(cell) or _bloc_en(N, cell) >= 0
+
+
+## V254 : où s'arrête un bloc qui glisse de c dans le sens d (c s'il ne bouge pas) : contre un mur, un autre
+## bloc, ou dans un tas de neige.
+func _glisse_fin(N: Dictionary, c: Vector2i, d: Vector2i) -> Vector2i:
+	var p: Vector2i = c
+	while true:
+		var n: Vector2i = p + d
+		if _bloque(N, n):
+			return p
+		p = n
+		if (N["neiges"] as Array).has(p):
+			return p
+	return p
 
 
 func _sur_cible(N: Dictionary) -> int:
@@ -361,6 +441,28 @@ func _materiaux() -> void:
 	for l in [["r", Color(0.85, 0.14, 0.18)], ["b", Color(0.2, 0.45, 0.92)], ["j", Color(0.95, 0.78, 0.12)], ["v", Color(0.2, 0.66, 0.32)],
 			["rose", Color(0.95, 0.42, 0.72)], ["violet", Color(0.56, 0.3, 0.88)], ["orange", Color(1.0, 0.5, 0.1)], ["blanc", Color(0.94, 0.95, 0.97)]]:
 		kit.mats["laine_%s253" % str(l[0])] = _plat(l[1], 0.95)
+	# V254 : la glace polie (où les blocs glissent), ses bulles ; les blocs du trône, le premier bloc de Grêlon
+	# (une glace sombre et profonde, presque noire de près : les tas de neige blancs s'y voient de loin)
+	var pa: StandardMaterial3D = _surf("braise/glace", Color(0.26, 0.42, 0.64), 0.03, 0.4, 0.5)
+	pa.metallic_specular = 1.0
+	pa.rim_enabled = true
+	pa.rim = 0.3
+	kit.mats["patin254"] = pa
+	kit.mats["bulle254"] = _plat(Color(0.85, 0.95, 1.0), 0.1)
+	var bl: StandardMaterial3D = _surf("braise/glace", Color(0.84, 0.97, 1.0), 0.05, 1.0, 0.9)
+	bl.metallic_specular = 1.0
+	bl.emission_enabled = true
+	bl.emission = Color(0.35, 0.75, 0.95)
+	bl.emission_energy_multiplier = 0.3
+	kit.mats["bloc254"] = bl
+	var pr: StandardMaterial3D = _surf("braise/glace", Color(1.0, 0.92, 0.7), 0.05, 1.0, 0.9)
+	pr.metallic_specular = 1.0
+	pr.emission_enabled = true
+	pr.emission = Color(1.0, 0.8, 0.45)
+	pr.emission_energy_multiplier = 0.4
+	kit.mats["premier254"] = pr
+	kit.mats["argent254"] = _plat(Color(0.82, 0.84, 0.88), 0.25, 0.85)
+	kit.mats["bouchon_face253"] = _plat(Color(0.1, 0.13, 0.19), 0.85)
 	_mat_cible = _flocon(Color(0.5, 0.8, 1.0), 0.7, 0.75)
 	_mat_cible_ok = _flocon(Color(0.7, 0.95, 1.0), 2.6, 1.0)
 	_mat_givre_ok = StandardMaterial3D.new()
@@ -374,12 +476,12 @@ func _materiaux() -> void:
 
 # =================================================================== les outils
 
-func _sol(x0: float, x1: float, z0: float, z1: float, y: float = 0.0) -> void:
-	kit.solid(X(Vector3((x0 + x1) * 0.5, y - 0.3, (z0 + z1) * 0.5)), Vector3(x1 - x0, 0.6, z1 - z0), "sol253", 3.0, 4)
+func _sol(x0: float, x1: float, z0: float, z1: float, y: float = 0.0, k: String = "sol253") -> void:
+	kit.solid(X(Vector3((x0 + x1) * 0.5, y - 0.3, (z0 + z1) * 0.5)), Vector3(x1 - x0, 0.6, z1 - z0), k, 3.0, 4)
 
 
-func _plafond(x0: float, x1: float, z0: float, z1: float) -> void:
-	kit.box(X(Vector3((x0 + x1) * 0.5, HAUT + 0.3, (z0 + z1) * 0.5)), Vector3(x1 - x0, 0.6, z1 - z0), "roche253", 3.0, 8)
+func _plafond(x0: float, x1: float, z0: float, z1: float, y: float = 0.0, h: float = HAUT) -> void:
+	kit.box(X(Vector3((x0 + x1) * 0.5, y + h + 0.3, (z0 + z1) * 0.5)), Vector3(x1 - x0, 0.6, z1 - z0), "roche253", 3.0, 8)
 
 
 ## Un glaçon qui pend (de « l », local, vers le bas).
@@ -456,9 +558,9 @@ func _lumiere(salle: String, l: Vector3, col: Color, e: float, portee: float) ->
 
 
 ## Une lanterne des ancêtres qui pend du plafond (une chaîne, une cage de fer, une flamme).
-func _lanterne(salle: String, l: Vector3, chaine: float) -> void:
-	kit.cyl(Transform3D(Basis(), W(Vector3(l.x, HAUT - chaine, l.z))), 0.015, 0.015, chaine, "fer253", 4, false, 1.0)
-	var b: Vector3 = Vector3(l.x, HAUT - chaine - 0.42, l.z)
+func _lanterne(salle: String, l: Vector3, chaine: float, haut: float = HAUT) -> void:
+	kit.cyl(Transform3D(Basis(), W(Vector3(l.x, l.y + haut - chaine, l.z))), 0.015, 0.015, chaine, "fer253", 4, false, 1.0)
+	var b: Vector3 = Vector3(l.x, l.y + haut - chaine - 0.42, l.z)
 	kit.box(X(b + Vector3(0, 0.2, 0)), Vector3(0.22, 0.3, 0.22), "lanterne253", 1.0)
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
@@ -486,14 +588,31 @@ func _build() -> void:
 		add_room(n, Vector3(xa, 0.0, z0), Vector3(xb, HAUT, z0 + float(N["h"]) * C), Vector3(0.0, 0.1, z0 + 1.0), Vector3(0, 0, 1), voisins[n])
 	add_room("couloir", Vector3(-3.2, 0.0, 19.75), Vector3(3.2, HAUT, 31.75), Vector3(0.0, 0.1, 20.4), Vector3(0, 0, 1), ["sardines", "glaces"])
 	add_room("nid", Vector3(-6.0, 0.0, 41.75), Vector3(6.0, HAUT, 55.75), Vector3(0.0, 0.1, 42.4), Vector3(0, 0, 1), ["glaces", "grande"])
-	add_room("fond", Vector3(-4.5, -3.0, 65.75), Vector3(4.5, HAUT, 75.5), Vector3(0.0, 0.1, 66.4), Vector3(0, 0, 1), ["grande"])
+	add_room("fond", Vector3(-4.5, -3.0, 65.75), Vector3(4.5, HAUT, 77.5), Vector3(0.0, 0.1, 66.4), Vector3(0, 0, 1), ["grande"])
+	# V254 : le deuxième étage
+	add_room("e2_arrivee", Vector3(X2 - 4.5, Y2, -3.0), Vector3(X2 + 4.5, Y2 + HAUT, 11.0), Vector3(X2, Y2 + 0.1, 2.4), Vector3(0, 0, 1), ["lac"])
+	var voisins2: Dictionary = {"lac": ["e2_arrivee", "e2_galerie"], "miroirs": ["e2_galerie", "trone"]}
+	for n3 in ORDRE2:
+		var N3: Dictionary = _niv[n3]
+		var xa3: float = X2 + (-float(N3["ce"]) - 0.5) * C
+		var xb3: float = X2 + (float(N3["w"]) - float(N3["ce"]) - 0.5) * C
+		var z3: float = N3["z0"]
+		add_room(n3, Vector3(xa3, Y2, z3), Vector3(xb3, Y2 + HAUT, z3 + float(N3["h"]) * C), Vector3(X2, Y2 + 0.1, z3 + 1.0), Vector3(0, 0, 1), voisins2[n3])
+	add_room("e2_galerie", Vector3(X2 - 3.6, Y2, 21.0), Vector3(X2 + 3.6, Y2 + HAUT, 33.0), Vector3(X2, Y2 + 0.1, 21.7), Vector3(0, 0, 1), ["lac", "miroirs"])
+	add_room("trone", Vector3(X2 - 8.0, Y2, 44.25), Vector3(X2 + 11.2, Y2 + HAUT2, 62.0), Vector3(X2, Y2 + 0.1, 45.3), Vector3(0, 0, 1), ["miroirs"])
 	_b_palier()
-	for n2 in ORDRE:
+	for n2 in ORDRE + ORDRE2:
 		_b_grille(str(n2))
 	_b_couloir()
 	_b_nid()
 	_b_fond()
+	Etage2.batir(self)
 	kit.commit()
+	# le bouchon (et sa tête gravée) : leurs maillages à part, pour qu'il fonde
+	for nom in ["Ville_bouchon253", "Ville_bouchon_face253"]:
+		var mb: Node = (rooms["fond"]["root"] as Node3D).get_node_or_null(nom)
+		if mb is MeshInstance3D:
+			_bouchon_mi.append(mb)
 
 
 ## Le palier : le pied de l'escalier des ancêtres, de vieilles étagères, une luge, les traits gravés.
@@ -560,24 +679,36 @@ func _b_grille(n: String) -> void:
 	var w: int = N["w"]
 	var h: int = N["h"]
 	var z0: float = N["z0"]
-	var xa: float = (-float(N["ce"]) - 0.5) * C
-	var xb: float = (float(w) - float(N["ce"]) - 0.5) * C
+	var y0: float = N["y"]
+	var glisse: bool = str(N["sorte"]) == "glisse"
+	var xa: float = float(N["x0"]) + (-float(N["ce"]) - 0.5) * C
+	var xb: float = float(N["x0"]) + (float(w) - float(N["ce"]) - 0.5) * C
 	var zb: float = z0 + float(h) * C
 	var mx: float = (xa + xb) * 0.5
 	var mz: float = (z0 + zb) * 0.5
 	# le sol : une dalle par case, des joints sombres ; une seule collision ; le plafond
-	kit.box(X(Vector3(mx, -0.05, mz)), Vector3(xb - xa, 0.08, zb - z0), "joint253", 2.0, 4)
-	kit.col_box(X(Vector3(mx, -0.3, mz)), Vector3(xb - xa, 0.6, zb - z0))
-	_plafond(xa, xb, z0, zb)
+	kit.box(X(Vector3(mx, y0 - 0.05, mz)), Vector3(xb - xa, 0.08, zb - z0), "joint253", 2.0, 4)
+	kit.col_box(X(Vector3(mx, y0 - 0.3, mz)), Vector3(xb - xa, 0.6, zb - z0))
+	_plafond(xa, xb, z0, zb, y0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2540 + w * 13 + h
 	var murs: Dictionary = N["murs"]
+	var neiges: Array = N["neiges"]
 	for r in range(h):
 		for c in range(w):
 			var cell := Vector2i(c, r)
 			var p: Vector3 = _centre(N, cell)
 			if not murs.has(cell) or _porte_case(N, cell):
-				kit.box(X(p + Vector3(0, -0.04, 0)), Vector3(C - 0.035, 0.08, C - 0.035), "sol253", 1.25, 4 | 1 | 2 | 16 | 32)
+				# (V254 : de la glace polie, d'un seul tenant, là où les blocs glissent ; des tas de neige)
+				if glisse:
+					kit.box(X(p + Vector3(0, -0.04, 0)), Vector3(C, 0.08, C), "patin254", 2.5, 4)
+					if neiges.has(cell):
+						kit.box(X(p + Vector3(0, 0.02, 0)), Vector3(C - 0.12, 0.07, C - 0.12), "neige253", 1.0, 4 | 1 | 2 | 16 | 32)
+						for k3 in range(4):
+							var a3: float = TAU * k3 / 4.0 + rng.randf_range(-0.4, 0.4)
+							_ovale(p + Vector3(cos(a3) * 0.52, 0.0, sin(a3) * 0.52), Vector3(0.18, 0.08, 0.14), "neige253", 6, 2, true, Basis(Vector3.UP, -a3))
+				else:
+					kit.box(X(p + Vector3(0, -0.04, 0)), Vector3(C - 0.035, 0.08, C - 0.035), "sol253", 1.25, 4 | 1 | 2 | 16 | 32)
 				if _porte_case(N, cell):
 					# le linteau : dessous, et la face qui regarde la salle
 					var cote: int = 32 if r == 0 else 16
@@ -593,13 +724,13 @@ func _b_grille(n: String) -> void:
 				continue
 			# le fond sombre des joints, puis trois rangs de blocs de glace, chacun un peu en saillie ou en retrait
 			kit.box(X(p + Vector3(0, HAUT * 0.5, 0)), Vector3(C - 0.03, HAUT, C - 0.03), "joint253", 2.0, faces)
-			var y: float = 0.0
+			var yk: float = 0.0
 			for k in range(3):
 				var hk: float = [1.45, 1.6, 1.55][k]
 				var j: float = rng.randf_range(0.0, 0.045)
 				var cle: String = "glace253" if (c * 7 + r * 3 + k) % 3 != 0 else "glace253b"
-				kit.box(X(p + Vector3(0, y + hk * 0.5, 0)), Vector3(C - 0.022 + j, hk - 0.03, C - 0.022 + j), cle, 1.25, faces)
-				y += hk
+				kit.box(X(p + Vector3(0, yk + hk * 0.5, 0)), Vector3(C - 0.022 + j, hk - 0.03, C - 0.022 + j), cle, 1.25, faces)
+				yk += hk
 			# des glaçons au bord du plafond, au-dessus des cases ouvertes
 			for e2 in [[Vector2i(1, 0), Vector3(0.6, 0, 0)], [Vector2i(-1, 0), Vector3(-0.6, 0, 0)], [Vector2i(0, -1), Vector3(0, 0, 0.6)], [Vector2i(0, 1), Vector3(0, 0, -0.6)]]:
 				var nb2: Vector2i = cell + (e2[0] as Vector2i)
@@ -607,10 +738,10 @@ func _b_grille(n: String) -> void:
 					var bord: Vector3 = p + (e2[1] as Vector3) + Vector3(0, HAUT, 0)
 					var lat: Vector3 = Vector3(absf((e2[1] as Vector3).z), 0, absf((e2[1] as Vector3).x))
 					_glacon(bord + lat * rng.randf_range(-0.45, 0.45), rng.randf_range(0.2, 0.75), rng.randf_range(0.035, 0.07))
-	# les flocons gravés (on les allume quand une caisse est dessus)
+	# les flocons gravés (on les allume quand une caisse est dessus) ; V254 : sur leur tas de neige
 	var decals: Array = []
 	var qm := QuadMesh.new()
-	qm.size = Vector2(1.18, 1.18)
+	qm.size = Vector2(1.18, 1.18) if not glisse else Vector2(1.0, 1.0)
 	for t in N["cibles"]:
 		var mi := MeshInstance3D.new()
 		mi.name = "Flocon_%s_%d" % [n, decals.size()]
@@ -618,12 +749,12 @@ func _b_grille(n: String) -> void:
 		mi.material_override = _mat_cible
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		(rooms[n]["root"] as Node3D).add_child(mi)
-		mi.global_transform = Transform3D(Basis(Vector3.UP, 0.3) * Basis(Vector3.RIGHT, -PI * 0.5), W(_centre(N, t) + Vector3(0, 0.012, 0)))
+		mi.global_transform = Transform3D(Basis(Vector3.UP, 0.3) * Basis(Vector3.RIGHT, -PI * 0.5), W(_centre(N, t) + Vector3(0, 0.062 if glisse else 0.012, 0)))
 		decals.append(mi)
 	N["decals"] = decals
 	# les caisses (ou les blocs de glace)
 	var blocs: Array = []
-	var bloc: bool = str(N["sorte"]) == "bloc"
+	var bloc: bool = str(N["sorte"]) != "caisse"
 	for i in range(N["depart"].size()):
 		var nd := Node3D.new()
 		nd.name = "%s_%s_%d" % ["Bloc" if bloc else "Caisse", n, i]
@@ -649,14 +780,14 @@ func _b_grille(n: String) -> void:
 	# la herse de glace de la sortie
 	gate(n, n, _centre(N, N["sortie"]), C + 0.06, PORTE, 0.32, 0.0, "porte253", "flocon253")
 	# la cloche (près de l'entrée, à gauche) : on tire la chaînette, tout est remis en place
-	var cl: Vector3 = Vector3(-C, 0.0, z0 + C)
+	var cl: Vector3 = _cloche(N)
 	kit.box(X(cl + Vector3(0, 2.75, 0.12)), Vector3(0.06, 0.06, 0.26), "fer253", 1.0)
 	kit.cyl(Transform3D(Basis(), W(cl + Vector3(0, 2.45, 0.24))), 0.15, 0.06, 0.26, "bronze253", 12, true, 1.0)
 	kit.cyl(Transform3D(Basis(), W(cl + Vector3(0, 1.35, 0.24))), 0.008, 0.008, 1.1, "fer253", 4, false, 1.0)
 	kit.box(X(cl + Vector3(0, 1.3, 0.24)), Vector3(0.1, 0.1, 0.03), "bronze253", 1.0)
 	# la lumière : une lanterne au-dessus de la case ouverte la plus proche du milieu, deux touffes de cristaux
 	# sur les murs, dans les coins
-	var mil := Vector3(mx, 0.0, mz)
+	var mil := Vector3(mx, y0, mz)
 	var best: Vector3 = mil
 	var best_d: float = INF
 	for r2 in range(h):
@@ -668,11 +799,17 @@ func _b_grille(n: String) -> void:
 				best_d = q0.distance_to(mil)
 				best = q0
 	_lanterne(n, best, 0.8)
-	var coins: Array = [Vector3(xa + C, HAUT - 0.6, zb - C * 1.5), Vector3(xb - C, HAUT - 0.6, z0 + C * 1.5)]
+	var coins: Array = [Vector3(xa + C, y0 + HAUT - 0.6, zb - C * 1.5), Vector3(xb - C, y0 + HAUT - 0.6, z0 + C * 1.5)]
 	for k2 in range(coins.size()):
 		var q: Vector3 = coins[k2]
-		_cristaux(q, Vector3(-signf(q.x) * 0.6, -1.0, 0.0), 0.55, 3, 2550 + k2 + w)
-		_lumiere(n, q + Vector3(-signf(q.x) * 0.5, -0.4, 0), Color(0.45, 0.82, 1.0), 0.65, 6.0)
+		var vers: float = -signf(q.x - mx)
+		_cristaux(q, Vector3(vers * 0.6, -1.0, 0.0), 0.55, 3, 2550 + k2 + w)
+		_lumiere(n, q + Vector3(vers * 0.5, -0.4, 0), Color(0.45, 0.82, 1.0), 0.65, 6.0)
+
+
+## La cloche d'une salle d'énigme : contre le mur de l'entrée, à gauche de la porte (locale, au sol).
+func _cloche(N: Dictionary) -> Vector3:
+	return Vector3(float(N["x0"]) - C, float(N["y"]), float(N["z0"]) + C)
 
 
 ## Une caisse de sardines : des planches, un cadre sombre, une sardine peinte au pochoir sur deux faces.
@@ -848,27 +985,10 @@ func _b_nid() -> void:
 		_ovale(Vector3(cos(a) * 2.6, 0.0, 48.4 + sin(a) * 2.1), Vector3(0.75, 0.42 + rng.randf() * 0.15, 0.55), "neige253", 10, 4, true, Basis(Vector3.UP, -a))
 	# le tas des bonnets volés
 	var tas: Vector3 = Vector3(-3.6, 0.0, 52.6)
-	_ovale(tas, Vector3(1.6, 0.65, 1.25), "neige253", 14, 5, true)
+	_tas_bonnets(tas, 1.6, 1.25, 0.65, 26, 2570)
 	var laines: Array = ["r", "b", "j", "v", "rose", "violet", "orange"]
-	for k in range(26):
-		var a2: float = rng.randf() * TAU
-		var rr: float = sqrt(rng.randf()) * 0.92
-		var dx: float = cos(a2) * rr * 1.6
-		var dz: float = sin(a2) * rr * 1.25
-		var hy: float = 0.65 * sqrt(maxf(0.0, 1.0 - rr * rr)) - 0.04
-		var lc: String = "laine_%s253" % str(laines[k % laines.size()])
-		var bs: Basis = Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.7, 0.7))
-		var pb: Vector3 = W(tas + Vector3(dx, hy, dz))
-		kit.cyl(Transform3D(bs, pb), 0.15, 0.03, 0.27, lc, 9, true, 1.0)
-		kit.cyl(Transform3D(bs, pb), 0.155, 0.15, 0.05, "laine_blanc253", 9, false, 1.0)
-		_ovale(L(pb + bs * Vector3(0, 0.28, 0)), Vector3(0.05, 0.05, 0.05), "laine_blanc253" if k % 3 != 0 else lc, 6, 3, false)
-	# des écharpes qui pendent du tas, des moufles
-	for k2 in range(5):
-		var lc2: String = "laine_%s253" % str(laines[(k2 * 3 + 1) % laines.size()])
-		kit.box(Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.FORWARD, 0.5), W(tas + Vector3(rng.randf_range(-1.4, 1.4), 0.2, rng.randf_range(-1.1, 1.1)))), Vector3(0.16, 0.02, 1.1), lc2, 1.0)
 	for k3 in range(6):
 		_ovale(Vector3(rng.randf_range(-5.0, 5.0), 0.0, rng.randf_range(43.0, 54.5)), Vector3(0.09, 0.05, 0.13), "laine_%s253" % str(laines[k3 % laines.size()]), 6, 3, true)
-	kit.col_box(X(tas + Vector3(0, 0.3, 0)), Vector3(2.6, 0.6, 2.0))
 	_bonnet_glagla(tas + Vector3(0.25, 0.62, -0.05))
 	# la lumière : une lanterne volée (chaude), des cristaux (froids)
 	_lanterne("nid", Vector3(-3.6, 0.0, 51.0), 1.4)
@@ -881,6 +1001,30 @@ func _b_nid() -> void:
 	for s in [-1.0, 1.0]:
 		_glacons(Vector3(s * 5.8, HAUT, 42.5), Vector3(s * 5.8, HAUT, 55.0), 14, 2573 + int(s))
 	_glacons(Vector3(-2.0, HAUT, 48.0), Vector3(2.0, HAUT, 49.0), 7, 2575)
+
+
+## Un tas de neige couvert de bonnets volés (et d'écharpes qui pendent).
+func _tas_bonnets(tas: Vector3, rx: float, rz: float, hy0: float, n: int, seed_v: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_v
+	_ovale(tas, Vector3(rx, hy0, rz), "neige253", 14, 5, true)
+	var laines: Array = ["r", "b", "j", "v", "rose", "violet", "orange"]
+	for k in range(n):
+		var a2: float = rng.randf() * TAU
+		var rr: float = sqrt(rng.randf()) * 0.92
+		var dx: float = cos(a2) * rr * rx
+		var dz: float = sin(a2) * rr * rz
+		var hy: float = hy0 * sqrt(maxf(0.0, 1.0 - rr * rr)) - 0.04
+		var lc: String = "laine_%s253" % str(laines[k % laines.size()])
+		var bs: Basis = Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.7, 0.7))
+		var pb: Vector3 = W(tas + Vector3(dx, hy, dz))
+		kit.cyl(Transform3D(bs, pb), 0.15, 0.03, 0.27, lc, 9, true, 1.0)
+		kit.cyl(Transform3D(bs, pb), 0.155, 0.15, 0.05, "laine_blanc253", 9, false, 1.0)
+		_ovale(L(pb + bs * Vector3(0, 0.28, 0)), Vector3(0.05, 0.05, 0.05), "laine_blanc253" if k % 3 != 0 else lc, 6, 3, false)
+	for k2 in range(5):
+		var lc2: String = "laine_%s253" % str(laines[(k2 * 3 + 1) % laines.size()])
+		kit.box(Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.FORWARD, 0.5), W(tas + Vector3(rng.randf_range(-rx * 0.85, rx * 0.85), 0.2, rng.randf_range(-rz * 0.85, rz * 0.85)))), Vector3(0.16, 0.02, 1.1), lc2, 1.0)
+	kit.col_box(X(tas + Vector3(0, hy0 * 0.45, 0)), Vector3(rx * 1.6, hy0 * 0.9, rz * 1.6))
 
 
 ## Le troisième bonnet de Glagla (celui de dessous) : rayé bleu et blanc, un pompon, une petite étincelle.
@@ -962,18 +1106,34 @@ func _b_fond() -> void:
 	kit.solid(X(Vector3(0.0, -2.9, 75.0)), Vector3(2.6, 0.6, 1.0), "sol253", 2.0, 4)
 	for s in [-1.0, 1.0]:
 		kit.solid(X(Vector3(s * 1.7, -1.4, 73.5)), Vector3(0.8, 2.8, 4.0), "glace253b", 2.0, 1 | 2 | 16 | 32)
-	kit.solid(X(Vector3(0.0, -1.4, 75.9)), Vector3(4.2, 2.8, 0.8), "glace253b", 2.0, 32)
-	# le bouchon : un gros dôme de glace, une grosse tête de Grelottin endormie gravée dedans
+	# (V254 : au fond, l'escalier continue dans le noir, derrière le bouchon : deux jambages, un linteau)
+	for s5 in [-1.0, 1.0]:
+		kit.solid(X(Vector3(s5 * 1.55, -1.4, 75.9)), Vector3(1.1, 2.8, 0.8), "glace253b", 2.0, 32 | 1 | 2)
+	kit.solid(X(Vector3(0.0, -0.1, 75.9)), Vector3(2.0, 0.2, 0.8), "glace253b", 2.0, 32 | 8)
+	for s6 in [-1.0, 1.0]:
+		kit.box(X(Vector3(s6 * 1.05, -1.4, 76.9)), Vector3(0.1, 2.8, 1.2), "glace253b", 1.0, 1 | 2)
+	kit.box(X(Vector3(0.0, -1.4, 77.4)), Vector3(2.0, 2.8, 0.1), "noir253", 1.0, 32)
+	kit.box(X(Vector3(0.0, -2.75, 76.9)), Vector3(2.0, 0.3, 1.2), "glace253b", 1.0, 4)
+	kit.col_box(X(Vector3(0.0, -1.4, 76.6)), Vector3(2.0, 2.8, 0.3))
+	# le bouchon : un gros dôme de glace, une grosse tête de Grelottin endormie gravée dedans (à part : il fond)
 	_ovale(Vector3(0.0, -1.2, 75.5), Vector3(1.35, 0.75, 2.6), "bouchon253", 16, 7, true, Basis(Vector3.RIGHT, -PI * 0.5))
-	kit.col_box(X(Vector3(0.0, -1.2, 75.15)), Vector3(2.6, 3.4, 0.7))
 	for sx in [-1.0, 1.0]:
 		for t in range(5):
 			var a: float = PI * (0.15 + 0.7 * t / 4.0)
 			var q: Vector3 = Vector3(sx * 0.42 + cos(a) * 0.18, -0.35 - sin(a) * 0.08, 74.84)
-			kit.box(X(q), Vector3(0.08, 0.035, 0.02), "joint253", 1.0)
+			kit.box(X(q), Vector3(0.08, 0.035, 0.02), "bouchon_face253", 1.0)
 	for t2 in range(7):
 		var a2: float = PI * (0.1 + 0.8 * t2 / 6.0)
-		kit.box(X(Vector3(cos(a2) * 0.45, -1.05 - sin(a2) * 0.2, 74.8)), Vector3(0.1, 0.04, 0.02), "joint253", 1.0)
+		kit.box(X(Vector3(cos(a2) * 0.45, -1.05 - sin(a2) * 0.2, 74.8)), Vector3(0.1, 0.04, 0.02), "bouchon_face253", 1.0)
+	_bouchon_corps = StaticBody3D.new()
+	_bouchon_corps.name = "Bouchon_de_glace"
+	var bcs := CollisionShape3D.new()
+	var bbx := BoxShape3D.new()
+	bbx.size = Vector3(2.6, 3.4, 0.7)
+	bcs.shape = bbx
+	_bouchon_corps.add_child(bcs)
+	(rooms["fond"]["root"] as Node3D).add_child(_bouchon_corps)
+	_bouchon_corps.global_position = W(Vector3(0.0, -1.2, 75.15))
 	# le coffre des ancêtres
 	chest("tresor", "fond", Vector3(3.0, 0.0, 69.6), -PI * 0.5,
 		[["piece", PIECES], ["eclat_givre", 2], ["beignet_degel", 2]], "Le coffre des ancêtres : les Grelottins ne l'avaient pas trouvé.")
@@ -1003,13 +1163,13 @@ func _register() -> void:
 		func(): me.remonter("Tu remontes l'escalier des ancêtres. En haut, la lumière d'Ysmara te pique les yeux."))
 	ia("traits", Vector3(3.7, 0.0, 3.2), 1.4, "E : regarder les traits gravés", "Gâchette : regarder les traits gravés",
 		func(): me._say("Des centaines de petits traits gravés dans la glace, par paquets de cinq : les blocs rangés par les ancêtres, un par jour. Tout en bas, plus petit : « Grêlon, premier bloc. »", 7.0))
-	for n in ORDRE:
+	for n in ORDRE + ORDRE2:
 		var sn: String = n
 		var N: Dictionary = _niv[sn]
 		# (tout contre le mur : celui qui pousse une caisse depuis la case de la cloche ne la sonne pas)
-		ia("cloche_" + sn, Vector3(-C, 0.0, float(N["z0"]) + C + 0.15), 0.36, "E : tirer la chaînette de la cloche (tout remettre en place)",
+		ia("cloche_" + sn, _cloche(N) + Vector3(0.0, 0.0, 0.15), 0.36, "E : tirer la chaînette de la cloche (tout remettre en place)",
 			"Gâchette : tirer la chaînette de la cloche (tout remettre en place)", func(): me.remettre(sn), func(): return me.room == sn and not me.resolu(sn))
-		var bloc: bool = str(N["sorte"]) == "bloc"
+		var bloc: bool = str(N["sorte"]) != "caisse"
 		for i in range((N["blocs"] as Array).size()):
 			var k: int = i
 			var b: Dictionary = N["blocs"][k]
@@ -1021,17 +1181,63 @@ func _register() -> void:
 	ia("bonnet", Vector3(-2.3, 0.0, 51.6), 1.9, "E : ramasser le bonnet rayé", "Gâchette : ramasser le bonnet rayé",
 		func(): me.ramasser_bonnet(), func(): return not bool(me.state["bonnet"]) and me.gate_open("nid"))
 	ia("bouchon", Vector3(0.0, -2.6, 74.3), 1.6, "E : écouter le bouchon de glace", "Gâchette : écouter le bouchon de glace",
-		func(): me.ecouter_bouchon())
+		func(): me.ecouter_bouchon(), func(): return not bool(me.state["bouchon"]) and me._fonte_t < 0.0 and not me._a_braise())
+	# V254 : une braise du Four du Dégel fait fondre le bouchon ; derrière, on descend au deuxième étage
+	ia("bouchon_braise", Vector3(0.0, -2.6, 74.3), 1.6, "E : poser le pot de braise contre le bouchon", "Gâchette : poser le pot de braise contre le bouchon",
+		func(): me.fondre_bouchon(), func(): return not bool(me.state["bouchon"]) and me._fonte_t < 0.0 and me._a_braise())
+	ia("descendre2", Vector3(0.0, -2.6, 75.4), 1.6, "E : descendre au deuxième étage", "Gâchette : descendre au deuxième étage",
+		func(): me.descendre2(), func(): return bool(me.state["bouchon"]))
+	ia("remonter2", Vector3(X2, Y2, 0.5), 1.3, "E : remonter au premier étage", "Gâchette : remonter au premier étage",
+		func(): me.remonter2())
+	ia("passage", Vector3(X2 + 9.4, Y2, 52.0), 1.5, "E : remonter par le passage des Grelottins", "Gâchette : remonter par le passage des Grelottins",
+		func(): me.remonter("Tu grimpes l'escalier des Grelottins, tout tordu, tout étroit. Il débouche… derrière la grille de la Glacière. Évidemment."),
+		func(): return bool(me.state["boss"]))
 	ia("echelle", Vector3(-3.7, 0.0, 68.0), 1.4, "E : remonter par l'échelle des ancêtres", "Gâchette : remonter par l'échelle des ancêtres",
 		func(): me.remonter("Tu grimpes à l'échelle des ancêtres… et tu ressors derrière la grille de la Glacière."))
 
 
 func _apply_state() -> void:
 	super._apply_state()
-	for n in ORDRE:
+	for n in ORDRE + ORDRE2:
 		_placer_blocs(str(n))
 	if _bonnet != null:
 		_bonnet.visible = not bool(state["bonnet"])
+	_appliquer_bouchon()
+	_decor_chef()
+
+
+## V254 : le bouchon fondu (ou pas).
+func _appliquer_bouchon() -> void:
+	var fondu: bool = bool(state["bouchon"])
+	for mi in _bouchon_mi:
+		if is_instance_valid(mi):
+			(mi as MeshInstance3D).visible = not fondu
+			(mi as MeshInstance3D).material_override = null
+	if _bouchon_corps != null:
+		_bouchon_corps.collision_layer = 0 if fondu else 1
+
+
+## V254 : Gros-Grelot sur son trône : endormi (avant) ; après, assis dans la neige au pied du trône, qui boude.
+func _decor_chef() -> void:
+	var boude: bool = bool(state["boss"])
+	if _chef_decor != null and is_instance_valid(_chef_decor) and _chef_decor_boude == boude:
+		_chef_decor.visible = _chef == null
+		return
+	if _chef_decor != null and is_instance_valid(_chef_decor):
+		_chef_decor.queue_free()
+	_chef_decor = Modele.new()
+	_chef_decor.name = "Gros_Grelot_decor"
+	(rooms["trone"]["root"] as Node3D).add_child(_chef_decor)
+	_chef_decor.construire(Color(0.78, 0.1, 0.12))
+	_chef_decor.parer_chef()
+	if boude:
+		_chef_decor.bouder()
+		_chef_decor.global_transform = Transform3D(Basis(Vector3.UP, PI * 0.85).scaled(Vector3.ONE * 2.2), W(Vector3(X2 + 1.6, Y2, 56.6)))
+	else:
+		_chef_decor.endormir()
+		_chef_decor.global_transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3.ONE * 2.4), W(Vector3(X2, Y2 + 1.0, 59.75)))
+	_chef_decor_boude = boude
+	_chef_decor.visible = _chef == null
 
 
 ## Les caisses à leur place : sur les flocons si l'énigme est résolue, là où on les a laissées (sauvé), ou
@@ -1112,8 +1318,16 @@ func pousser(n: String, i: int, d: Vector2i, instant: bool = false) -> bool:
 	if float(N["anim"]) > 0.0 and not instant:
 		return false
 	var b: Dictionary = N["blocs"][i]
-	var de: Vector2i = (b["case"] as Vector2i) + d
-	if _bloque(N, de):
+	var glisse: bool = str(N["sorte"]) == "glisse"
+	var de0: Vector2i = b["case"]
+	var de: Vector2i = de0 + d
+	# V254 : sur la glace polie, il glisse jusqu'à ce qu'il bute, ou qu'il entre dans un tas de neige
+	if glisse:
+		de = _glisse_fin(N, de0, d)
+		if de == de0:
+			_buter(n, b)
+			return false
+	elif _bloque(N, de):
 		_buter(n, b)
 		return false
 	b["case"] = de
@@ -1128,11 +1342,22 @@ func pousser(n: String, i: int, d: Vector2i, instant: bool = false) -> bool:
 		nd.global_position = to
 		_apres(n)
 		return true
+	var me = self
+	if glisse:
+		var cases_n: int = absi(de.x - de0.x) + absi(de.y - de0.y)
+		var dur2: float = 0.12 + 0.11 * float(cases_n)
+		N["anim"] = dur2
+		var tw2 := create_tween()
+		tw2.tween_property(nd, "global_position", to, dur2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		var neige: bool = (N["neiges"] as Array).has(de)
+		tw2.tween_callback(func(): me._sfx("grelottin_pouf" if neige else "touche_pierre", to + Vector3.UP * 0.4))
+		tw2.tween_callback(func(): me._apres(n))
+		_sfx("bloc_glisse", nd.global_position + Vector3.UP * 0.5)
+		return true
 	var dur: float = 0.5 if lourd else 0.32
 	N["anim"] = dur
 	var tw := create_tween()
 	tw.tween_property(nd, "global_position", to, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	var me = self
 	tw.tween_callback(func(): me._apres(n))
 	_sfx("bloc_pousse" if lourd else "caisse_pousse", to + Vector3.UP * 0.5)
 	return true
@@ -1142,7 +1367,7 @@ func _buter(n: String, b: Dictionary) -> void:
 	if _bute_t > 0.0:
 		return
 	_bute_t = 0.8
-	_sfx("touche_pierre" if str(_niv[n]["sorte"]) == "bloc" else "touche_bois", (b["noeud"] as Node3D).global_position + Vector3.UP * 0.5)
+	_sfx("touche_pierre" if str(_niv[n]["sorte"]) != "caisse" else "touche_bois", (b["noeud"] as Node3D).global_position + Vector3.UP * 0.5)
 	_once("bute_" + n, "Ça coince : il y a quelque chose derrière. Une caisse ne pousse pas une autre caisse.", 4.0)
 
 
@@ -1184,7 +1409,7 @@ func remettre(n: String, texte: String = "Tu tires la chaînette. Une clochette 
 		avant.append((b["noeud"] as Node3D).global_position)
 	(state["blocs"] as Dictionary).erase(n)
 	_placer_blocs(n)
-	_sfx("clochette", W(Vector3(-C, 2.4, float(N["z0"]) + C)))
+	_sfx("clochette", W(_cloche(N) + Vector3(0, 2.4, 0)))
 	var cb: Node = main.get("combat_v28")
 	if cb != null and cb.has_method("puff"):
 		for p in avant:
@@ -1237,6 +1462,123 @@ func ecouter_bouchon() -> void:
 	_say("Tu colles ton oreille contre le bouchon de glace. Ça ronfle. Un ronflement énorme, qui fait trembler les glaçons. Le chef des Grelottins ? Pour descendre au deuxième étage, il faudra faire fondre ce bouchon. Grêlon saura peut-être comment.", 9.0)
 
 
+# =================================================================== V254 : le deuxième étage
+
+func _a_braise() -> bool:
+	var inv: Node = main.get("inventory_v28") if main != null else null
+	return inv != null and int(inv.count("braise_degel")) > 0
+
+
+## Le pot de braise du Four du Dégel, posé contre le bouchon : la glace fume, ruisselle, s'effondre (trois
+## secondes) ; derrière, l'escalier continue.
+func fondre_bouchon() -> void:
+	if bool(state["bouchon"]) or _fonte_t >= 0.0 or not _a_braise():
+		return
+	_inv().remove("braise_degel", 1)
+	_fonte_t = 0.0
+	for mi in _bouchon_mi:
+		if is_instance_valid(mi):
+			var m0: Material = kit.mat("bouchon253") if str((mi as Node).name).contains("bouchon253") else kit.mat("bouchon_face253")
+			var m: StandardMaterial3D = (m0 as StandardMaterial3D).duplicate()
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			(mi as MeshInstance3D).material_override = m
+	_sfx("vapeur", W(Vector3(0.0, -1.2, 74.8)))
+	_say("Tu poses le pot de braise contre le bouchon et tu recules. La glace fume, siffle, ruisselle… la grosse tête gravée fond en grimaçant. Derrière, l'escalier continue dans le noir.", 8.0)
+
+
+func _tick_fonte(delta: float) -> void:
+	if _fonte_t < 0.0:
+		return
+	_fonte_t += delta
+	var f: float = clampf(_fonte_t / 3.0, 0.0, 1.0)
+	for mi in _bouchon_mi:
+		if is_instance_valid(mi) and (mi as MeshInstance3D).material_override is StandardMaterial3D:
+			var m: StandardMaterial3D = (mi as MeshInstance3D).material_override
+			m.albedo_color.a = 1.0 - f
+			m.emission_energy_multiplier = 0.2 + 1.6 * sin(f * PI)
+	var cb: Node = main.get("combat_v28")
+	if cb != null and fmod(_fonte_t, 0.35) < delta:
+		cb.puff(W(Vector3(randf_range(-1.0, 1.0), randf_range(-2.4, 0.6), 74.7)), Color(0.9, 0.93, 0.97))
+	if fmod(_fonte_t, 1.1) < delta:
+		_sfx("glace_craque", W(Vector3(0.0, -1.0, 74.9)))
+	if f >= 1.0:
+		_fonte_t = -1.0
+		state["bouchon"] = true
+		_appliquer_bouchon()
+		_sfx("gros_plouf", W(Vector3(0.0, -2.4, 75.0)))
+
+
+func descendre2() -> void:
+	if not bool(state["bouchon"]) or main.donjon_v35.get("_busy") == true:
+		return
+	_reset_fight()
+	await main.donjon_v35._travel(W(Vector3(X2, Y2 + 0.1, 2.4)), Vector3(0, 0, 1))
+	if not bool(state["visite2"]):
+		state["visite2"] = true
+		_say("Tu descends, descends… l'escalier tourne sur lui-même. En bas, le deuxième étage : ici, le sol n'est plus de givre mais de glace polie, lisse comme un miroir. Au plafond, une cascade s'est figée en tombant.", 9.0)
+	else:
+		_say("Le deuxième étage de la Glacière.", 4.0)
+
+
+func remonter2() -> void:
+	if main.donjon_v35.get("_busy") == true:
+		return
+	_reset_fight()
+	await main.donjon_v35._travel(W(Vector3(0.0, -2.45, 74.9)), Vector3(0, 0, -1))
+	_say("Tu remontes au premier étage, au pied de l'escalier du bouchon.", 4.0)
+
+
+## Dans la salle du trône : Gros-Grelot se réveille, saute de son trône.
+func _reveiller_chef() -> void:
+	_reveil_t = -1.0
+	if bool(state["boss"]) or fight or room != "trone":
+		return
+	var me = self
+	_appels = 0
+	_chef = _start_boss("grelot_chef", Vector3(X2, Y2, 56.4), "Gros-Grelot, le chef des Grelottins", func(): me._chef_vaincu())
+	if _chef != null:
+		_chef.set("arene", Rect2(Vector2(O.x + X2 - 7.0, O.z + 45.6), Vector2(14.0, 11.9)))
+		_chef.set("facing", Vector3(0, 0, -1))
+	if _chef_decor != null and is_instance_valid(_chef_decor):
+		_chef_decor.visible = false
+	# (son conseil, après qu'il a parlé)
+	var mo: Node = main.get("monstres_v36")
+	if mo != null and _chef != null and mo.has_method("alert"):
+		var ch: Node3D = _chef
+		get_tree().create_timer(7.5).timeout.connect(func(): if is_instance_valid(ch) and str(ch.get("state")) != "mort": mo.alert(ch))
+	_sfx("grelot", W(Vector3(X2, Y2 + 2.0, 57.0)))
+	_say("« QUI… VIENT… DANS MON TRÔNE ? » Gros-Grelot ouvre un œil, puis l'autre, et saute de son trône dans un grand « POUF ». Son grelot d'or tinte. Les Grelottins gloussent tout autour.", 7.0)
+
+
+## À deux tiers, puis à un tiers de ses forces : il sonne son grelot, deux Grelottins sortent des tas de neige.
+func _tick_chef(_delta: float) -> void:
+	if not fight or _boss == null or not is_instance_valid(_boss) or str(_boss.get("state")) == "mort":
+		return
+	var f: float = float(_boss.get("hp")) / float((_boss.get("spec") as Dictionary)["pv"])
+	if (_appels == 0 and f <= 0.67) or (_appels == 1 and f <= 0.34):
+		_appels += 1
+		_sfx("grelot", (_boss as Node3D).global_position + Vector3.UP * 1.5)
+		var cb: Node = main.get("combat_v28")
+		for k in range(2):
+			var q: Vector3 = TAS_RENFORTS[(k + _appels * 2) % TAS_RENFORTS.size()]
+			var m: Node3D = spawn_in("trone", "grelottin", q + Vector3(0.0, 0.0, -1.1 if q.z > 52.0 else 1.1), true)
+			if cb != null and m != null:
+				cb.puff(m.global_position + Vector3.UP * 0.4, Color(0.95, 0.97, 1.0))
+		_say("« DRING DRING ! » Gros-Grelot secoue son grelot : deux Grelottins jaillissent des tas de neige !", 5.0)
+
+
+func _chef_vaincu() -> void:
+	state["boss"] = true
+	open_gate("passage")
+	var me = self
+	get_tree().create_timer(3.0).timeout.connect(func(): me._chef_parle())
+
+
+func _chef_parle() -> void:
+	_reward("couronne_grelot", TITRE2, PIECES2, W(Vector3(X2, Y2 + 0.5, 55.0)))
+	_say("Gros-Grelot boude, assis dans la neige. Puis il marmonne : « Bon. BON. On rend tout. Les bonnets, les blocs de Grêlon, les cuillères… Mais on garde le rire. Le rire, c'est à nous. » Il te tend sa couronne de cuillères tordues. (Un cœur de plus, et un titre : « Ami des Grelottins ».) Derrière le trône, la herse du passage des Grelottins s'est levée.", 12.0)
+
+
 func remonter(texte: String) -> void:
 	if main.donjon_v35.get("_busy") == true:
 		return
@@ -1283,6 +1625,20 @@ func _enter_room(_old: String, r: String) -> void:
 		"fond":
 			if not fini():
 				_once(r, "Le fond du premier étage. Un coffre, une échelle qui remonte… et un escalier qui descend, bouché par un énorme bouchon de glace. Derrière, quelque chose ronfle.", 8.0)
+		"lac":
+			if not resolu(r):
+				_once(r, "Le Lac Gelé : de la glace polie d'un mur à l'autre, et deux blocs. Ici, un bloc qu'on pousse GLISSE, jusqu'à ce qu'il bute… ou qu'il entre dans un tas de neige. Les flocons sont sur la neige.", 10.0)
+		"e2_galerie":
+			if not gate_open(r):
+				_once(r, "Une galerie de glace polie. Quatre Grelottins y font des glissades… et s'arrêtent net en te voyant.", 6.0)
+		"miroirs":
+			if not resolu(r):
+				_once(r, "La Salle des Miroirs : trois blocs, trois flocons, des piliers. Chaque bloc file jusqu'à ce qu'il bute : pense à ce qui l'arrêtera avant de pousser.", 9.0)
+		"trone":
+			if not bool(state["boss"]) and not fight and _reveil_t < 0.0:
+				_say("La salle du trône. Tout au fond, sur un trône de blocs volés, un Grelottin grand comme une armoire dort, une couronne de cuillères sur la tête. Il ronfle. Son grelot d'or se soulève à chaque ronflement.", 7.0)
+				_sfx("ronflement_geant", W(Vector3(X2, Y2 + 2.0, 59.0)))
+				_reveil_t = 0.0
 
 
 func _tick(delta: float, p: Vector3, r: String) -> void:
@@ -1293,10 +1649,18 @@ func _tick(delta: float, p: Vector3, r: String) -> void:
 	_tick_aide(delta, r)
 	if _eclat != null and _bonnet != null and _bonnet.visible:
 		_eclat.scale = Vector3.ONE * (0.75 + 0.35 * absf(sin(_horloge * 2.2)))
-	for fr in ["couloir", "nid"]:
+	_tick_fonte(delta)
+	if _reveil_t >= 0.0:
+		_reveil_t += delta
+		if _reveil_t > 7.0 or (r == "trone" and _reveil_t > 3.5):
+			_reveiller_chef()
+	_tick_chef(delta)
+	for fr in ["couloir", "nid", "e2_galerie"]:
 		if not gate_open(fr) and room_spawned(fr) and (_room_monsters.get(fr, []) as Array).size() > 0 and room_alive(fr) == 0:
 			if fr == "couloir":
 				open_gate(fr, "Pouf, pouf, pouf ! Trois Grelottins assis qui boudent, les moufles croisées. La herse de glace s'enfonce dans le sol.")
+			elif fr == "e2_galerie":
+				open_gate(fr, "Quatre « pouf », quatre boudeurs assis sur la glace. La herse s'enfonce.")
 			else:
 				open_gate(fr, "Le nid est calme : quatre boudeurs, les moufles croisées. La herse s'enfonce… et sur le tas de bonnets, un bonnet rayé bleu et blanc brille un peu plus que les autres.")
 	if not fini() and bool((state["coffres"] as Dictionary).get("tresor", false)):
@@ -1340,7 +1704,7 @@ func _tick_pousse(delta: float, r: String) -> void:
 	if cle != "" and cle == _contact_cle:
 		_contact_t += delta
 		_contact_oubli = 0.0
-		var seuil: float = COUP_BLOC if str(_niv[r]["sorte"]) == "bloc" else COUP_CAISSE
+		var seuil: float = COUP_BLOC if str(_niv[r]["sorte"]) != "caisse" else COUP_CAISSE
 		if _contact_t >= seuil:
 			_contact_t = -0.15
 			pousser(r, ib, sens)
@@ -1414,6 +1778,17 @@ func _faint_text() -> String:
 
 
 func _on_reset() -> void:
+	# (V254 : Gros-Grelot, s'il n'est pas vaincu, retourne dormir sur son trône)
+	if _chef != null and is_instance_valid(_chef):
+		var mo: Node = main.get("monstres_v36")
+		if mo != null:
+			mo.monsters.erase(_chef)
+		_chef.queue_free()
+	_chef = null
+	_reveil_t = -1.0
+	_appels = 0
+	if built:
+		_decor_chef()
 	_contact_cle = ""
 	_contact_t = 0.0
 	_enferme = false

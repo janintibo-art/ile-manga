@@ -379,6 +379,12 @@ const ITEMS := {
 		"desc": "Un disque de glace claire, gravé d'un sillon en spirale : une chanson des Engelures, « Qui boude gèle ». On le fait tourner sur un caillou chaud, et la chanson sort pendant qu'il fond.",
 		"effet": "Tu fais tourner le disque sur ta paume. Une petite musique monte de la glace : trois accords et un refrain qu'on a envie de crier. Le disque tiédit ; tu le ranges avant qu'il ne fonde."},
 	# V253 : ce qu'on trouve dans la Glacière (sous Pogo-les-Glaces)
+	# V254 : la Glacière, deuxième étage
+	"braise_degel": {"name": "Pot de braise du Dégel", "art": "un pot de braise du Dégel", "kind": "quete", "max": 3,
+		"desc": "Un petit pot de fer fermé, tout chaud, qui sent le pain grillé : une braise du Four du Dégel couve dedans. Fondue dit qu'elle tient des heures. Grêlon dit qu'elle fait fondre n'importe quoi."},
+	"couronne_grelot": {"name": "Couronne de Gros-Grelot", "art": "la couronne de Gros-Grelot", "kind": "curiosite", "sorte": "Curiosité de Pogo", "max": 1,
+		"desc": "Neuf cuillères tordues, soudées en rond par le gel, et un anneau d'argent. La couronne du chef des Grelottins, qu'il t'a donnée en boudant. Elle tinte quand on marche.",
+		"effet": "Tu poses la couronne de cuillères sur ta tête. Elle tinte. Quelque part sous Pogo, un Grelottin glousse."},
 	"bonnet_glagla": {"name": "Bonnet de Glagla", "art": "le bonnet de Glagla", "kind": "quete", "max": 1,
 		"desc": "Un bonnet de laine rayé bleu et blanc, un pompon, et un G brodé à l'intérieur. Le troisième bonnet de Glagla, celui de dessous, volé par les Grelottins. Il le cherche partout."},
 	# V250 : ce qu'on achète dans les boutiques de Néopolis

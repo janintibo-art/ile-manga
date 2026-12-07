@@ -28,6 +28,14 @@ var VUES: Array = [
 	["caves_grande", Vector3(0.0, 1.7, 56.4), Vector3(-0.4, 0.5, 62.0), false],
 	["caves_fond", Vector3(2.8, 1.7, 66.9), Vector3(-0.4, -0.4, 74.0), false],
 	["caves_bouchon", Vector3(0.6, -0.2, 73.4), Vector3(0.0, -1.1, 75.3), false],
+	# V254 : le deuxième étage (X2 = 40, Y2 = -16)
+	["caves2_arrivee", Vector3(38.5, -14.35, 1.5), Vector3(43.0, -14.5, 6.0), false],
+	["caves2_lac", Vector3(40.0, -14.3, 11.4), Vector3(40.4, -15.7, 17.0), false],
+	["caves2_lac_haut", Vector3(43.3, -11.9, 12.2), Vector3(39.0, -16.0, 16.5), false],
+	["caves2_galerie", Vector3(40.4, -14.4, 21.6), Vector3(39.8, -15.1, 31.0), false],
+	["caves2_miroirs", Vector3(40.0, -14.3, 33.4), Vector3(40.3, -15.7, 39.5), false],
+	["caves2_trone", Vector3(40.0, -14.2, 45.2), Vector3(40.0, -14.0, 59.0), false],
+	["caves2_trone_haut", Vector3(46.5, -10.5, 46.0), Vector3(39.0, -15.5, 56.0), false],
 ]
 
 
@@ -89,7 +97,8 @@ func _construire() -> void:
 	# des Grelottins posés : trois dans le couloir, quatre au nid (deux boudent déjà)
 	var poses: Array = [[Vector3(-1.1, 0.0, 24.6), Color(0.9, 0.15, 0.2), false], [Vector3(1.3, 0.0, 26.8), Color(0.2, 0.45, 0.95), false],
 		[Vector3(0.1, 0.0, 29.0), Color(0.95, 0.8, 0.1), false], [Vector3(-1.8, 0.0, 47.5), Color(0.2, 0.7, 0.35), false],
-		[Vector3(1.6, 0.0, 49.0), Color(0.95, 0.4, 0.75), true], [Vector3(-2.2, 0.0, 50.4), Color(0.6, 0.3, 0.9), true], [Vector3(2.8, 0.0, 52.6), Color(1.0, 0.5, 0.1), false]]
+		[Vector3(1.6, 0.0, 49.0), Color(0.95, 0.4, 0.75), true], [Vector3(-2.2, 0.0, 50.4), Color(0.6, 0.3, 0.9), true], [Vector3(2.8, 0.0, 52.6), Color(1.0, 0.5, 0.1), false],
+		[Vector3(38.7, -16.0, 25.4), Color(0.2, 0.45, 0.95), false], [Vector3(41.5, -16.0, 27.6), Color(0.95, 0.8, 0.1), false], [Vector3(40.6, -16.0, 30.0), Color(0.2, 0.7, 0.35), true]]
 	for p in poses:
 		var g: Node3D = Modele.new()
 		monde.add_child(g)

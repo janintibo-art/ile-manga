@@ -131,6 +131,53 @@ func bouder() -> void:
 		corps.add_child(nu)
 
 
+## V254 : Gros-Grelot, le chef des Grelottins : pas de bonnet volé (il a mieux) ; une couronne de cuillères
+## tordues, une écharpe rouge, et au cou, sur un ruban, un gros grelot d'or qui tinte quand il bouge.
+func parer_chef() -> void:
+	if corps == null:
+		return
+	if _bonnet != null:
+		_bonnet.visible = false
+	var argent: StandardMaterial3D = _mat(Color(0.82, 0.84, 0.88), 0.25)
+	argent.metallic = 0.85
+	for k in range(9):
+		var a: float = TAU * k / 9.0
+		var cu: MeshInstance3D = _piece(_boite(Vector3(0.025, 0.13, 0.012)), argent, Vector3(cos(a) * 0.15, 0.68, sin(a) * 0.15), Vector3.ONE)
+		cu.rotation = Vector3(0.0, -a, 0.2 * sin(k * 1.7))
+		_piece(_sphere(0.024), argent, Vector3(cos(a) * 0.15, 0.76, sin(a) * 0.15), Vector3(1.0, 1.4, 0.5))
+	var anneau := TorusMesh.new()
+	anneau.inner_radius = 0.13
+	anneau.outer_radius = 0.17
+	anneau.rings = 16
+	anneau.ring_segments = 5
+	_piece(anneau, argent, Vector3(0, 0.62, 0), Vector3(1.0, 0.5, 1.0))
+	var rouge: StandardMaterial3D = _mat(Color(0.78, 0.1, 0.12), 0.9)
+	var echarpe := TorusMesh.new()
+	echarpe.inner_radius = 0.26
+	echarpe.outer_radius = 0.33
+	echarpe.rings = 18
+	echarpe.ring_segments = 6
+	_piece(echarpe, rouge, Vector3(0, 0.14, 0), Vector3(1.0, 0.7, 1.0))
+	var pan: MeshInstance3D = _piece(_boite(Vector3(0.08, 0.2, 0.025)), rouge, Vector3(0.16, 0.04, 0.28), Vector3.ONE)
+	pan.rotation.z = 0.25
+	var or_: StandardMaterial3D = _mat(Color(1.0, 0.78, 0.25), 0.25, Color(1.0, 0.7, 0.2), 0.25)
+	or_.metallic = 0.9
+	_piece(_sphere(0.075), or_, Vector3(0, 0.07, 0.34), Vector3.ONE)
+	_piece(_boite(Vector3(0.08, 0.012, 0.02)), _mat(Color(0.1, 0.07, 0.03), 0.6), Vector3(0, 0.05, 0.41), Vector3.ONE)
+	_piece(_sphere(0.012), or_, Vector3(0, 0.15, 0.33), Vector3.ONE)
+
+
+## V254 : endormi (sur son trône, avant qu'on arrive) : les yeux fermés, deux petits traits.
+func endormir() -> void:
+	for e in _yeux:
+		(e[0] as MeshInstance3D).visible = false
+	for mi in corps.get_children():
+		if mi is MeshInstance3D and (mi as MeshInstance3D).mesh is SphereMesh and absf((mi as MeshInstance3D).position.z - 0.25) < 0.01 and (mi as MeshInstance3D).position.y > 0.35:
+			(mi as MeshInstance3D).scale = Vector3(1.0, 0.18, 0.7)
+	if _bouche != null:
+		_bouche.scale = Vector3(0.5, 0.18, 0.3)
+
+
 func _mat(c: Color, rough: float, em: Color = Color(0, 0, 0), force: float = 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = c
