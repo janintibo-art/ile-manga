@@ -1,6 +1,7 @@
 #!/bin/bash
 # Des images d'atelier d'Ysmara, la nouvelle planète (V222) : son sol et son ciel, sans le reste du jeu.
 #     bash tests/outils/rendu_planete.sh DOSSIER [tout | cratere | jungle | jungle_nuit | desert | desert_canyon | banquise | banquise_nuit | recifs | bord | haut | espace | mycelia… | pogo | pogo_place | pogo_scene | pogo_haut | pogo_nuit | pogo_gens | glaciere_haut | glaciere_rue | glaciere_place | glaciere_patinoire | glaciere_maisons | glaciere_nuit | glaciere_grille]
+# V256 : CALMES=0,0.5,1 : chaque vue une fois par réglage du grain du sol (la mousse, les récifs : `calme` de sol.gdshader).
 # Il faut xvfb-run (un écran virtuel) : le rendu passe par OpenGL, pas par le moteur du jeu (Forward+).
 # SOURCE : le dossier où prendre les scripts, les shaders et la carte de la planète (par défaut : le dépôt).
 ICI="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -23,7 +24,7 @@ cp "$SOURCE/pcvr/scripts/sensations_v225.gd" "$COPIE/pcvr/scripts/"
 cp "$SOURCE/tests/outils/rendu_planete.gd" "$COPIE/pcvr/rendu_planete.gd"
 cd "$COPIE" && flock /tmp/godot77.lock timeout "${DELAI:-900}" xvfb-run -a -s "-screen 0 1280x800x24" "$GODOT" --path pcvr \
   --rendering-method gl_compatibility --rendering-driver opengl3 --resolution "${TAILLE:-960x540}" --audio-driver Dummy --fixed-fps 30 \
-  --script res://rendu_planete.gd -- "$OUT" "$QUOI" > "$OUT/journal.txt" 2>&1
+  --script res://rendu_planete.gd -- "$OUT" "$QUOI" "${CALMES:-}" > "$OUT/journal.txt" 2>&1
 grep -E "SCRIPT ERROR|Parse Error|ERROR|SHADER|error|RENDU" "$OUT/journal.txt" | grep -v OpenXR | head -40
 rm -f "$COPIE/pcvr/rendu_planete.gd"
 python3 - "$OUT" <<'PY'

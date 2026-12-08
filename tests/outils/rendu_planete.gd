@@ -118,12 +118,16 @@ class FaussePlanete extends Node3D:
 
 
 var rover: Node3D
+var calmes: Array = []
 
 
 func _initialize() -> void:
 	var a: PackedStringArray = OS.get_cmdline_user_args()
 	out = a[0] if a.size() > 0 else "/tmp/rendu_planete"
 	quoi = a[1] if a.size() > 1 else "tout"
+	# V256 : « calmes » (0,0.5,1) : chaque vue une fois par réglage du grain du sol (la mousse, les récifs)
+	if a.size() > 2 and a[2] != "":
+		calmes = Array(a[2].split(","))
 	DirAccess.make_dir_recursive_absolute(out)
 	var monde := Node3D.new()
 	root.add_child(monde)
@@ -314,7 +318,14 @@ func _vues() -> void:
 		for k in 8:
 			ciel.avancer(1.0 / 30.0)
 			await process_frame
-		await _shot(str(v[0]))
+		if calmes.is_empty():
+			await _shot(str(v[0]))
+		for cv in calmes:
+			for m in sol.materiaux():
+				(m as ShaderMaterial).set_shader_parameter("calme", float(cv))
+			for k in 2:
+				await process_frame
+			await _shot("%s_calme%s" % [str(v[0]), str(cv).replace(".", "")])
 	quit()
 
 

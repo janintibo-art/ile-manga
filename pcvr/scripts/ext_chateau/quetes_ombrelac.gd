@@ -150,6 +150,7 @@ var creatures: Node                     # (v18) les créatures (creatures_ombrel
 var fondateurs: Node                    # (v20) la quête des Fondateurs (fondateurs_ombrelac.gd) : Ombeline
 var secrets: Node                       # (v19) les passages secrets (secrets_ombrelac.gd) : la rumeur de Dame Reliure
 var berceuse: Node                      # (v22) la quête de Lison (berceuse_ombrelac.gd) : Lison, Gaspard, Maître Rouage
+var enigmes: Node                       # (v23) les Sept Énigmes de l'Étoile (enigmes_ombrelac.gd) : Dame Sortelame
 var hortense: Node3D
 var chaussette_haut: Node3D
 var chaussette_sol: Node3D
@@ -635,6 +636,8 @@ func _sujets(npc: Node) -> Array:
 		out.append_array(fondateurs.sujets(npc))
 	if berceuse != null and berceuse.has_method("sujets"):
 		out.append_array(berceuse.sujets(npc))
+	if enigmes != null and enigmes.has_method("sujets"):
+		out.append_array(enigmes.sujets(npc))
 	return out
 
 
@@ -660,6 +663,8 @@ func _choisir(npc: Node, choice: String) -> Dictionary:
 		return fondateurs.choisir(npc, parts[2].substr(4))
 	if parts.size() >= 3 and parts[2].begins_with("omb_") and berceuse != null:
 		return berceuse.choisir(npc, parts[2].substr(4))
+	if parts.size() >= 3 and parts[2].begins_with("ome_") and enigmes != null:
+		return enigmes.choisir(npc, parts[2].substr(4))
 	if parts.size() < 3 or not parts[2].begins_with("om_"):
 		return {}
 	var rest: String = parts[2].substr(3)

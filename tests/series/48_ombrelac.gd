@@ -24,6 +24,8 @@
 ## les rideaux des lits ; la Chambre de la Herse et « La Berceuse de la Herse », d'un bout à l'autre ; la sauvegarde.
 ## v10 : les falaises, le jardin du cloître, la Cour d'Honneur. v11 : les matières du bois, des métaux et
 ## des étoffes ; les tables garnies, les lampes, les lits faits. v12 : les détails des tours.
+## v23 : les Sept Énigmes de l'Étoile (enigmes_ombrelac.gd) : lumière, feu, gel, lévitation, télékinésie,
+##       soin et foudre, chacun ouvre une énigme ; la récompense de la Sortelame ; la sauvegarde.
 const NOM := "48_ombrelac"
 const IleO := preload("res://scripts/ext_chateau/ile_ombrelac.gd")
 
@@ -495,6 +497,8 @@ func _serie() -> void:
 	await _usages_v22()
 	await _rideaux_v22()
 	await _herse_v22()
+	# --- v23 : les Sept Énigmes de l'Étoile, qui se résolvent avec les sorts du jeu (enigmes_ombrelac.gd)
+	await _enigmes_v23()
 
 
 ## (v14) Les dix-huit habitants : leurs lieux, leurs chemins, leurs corps, leur journée, la parole
@@ -2470,3 +2474,200 @@ func _herse_v22() -> void:
 	# (on referme le coffre de l'horloge, comme avant)
 	C.fermer(co)
 	await _att(0.6)
+
+
+
+
+# =================================================================== v23 : les Sept Énigmes de l'Étoile
+
+## (v23) Lancer un sort pour de vrai, de « o » vers « vers » (monde), avec de la magie et sans attente
+func lancer_v23(id: String, vers: Vector3) -> bool:
+	sorts_v67.mana = float(sorts_v67.mana_max())
+	sorts_v67._cd.clear()
+	pouvoirs_v63._cd.clear()
+	var o: Vector3 = _pos() + Vector3.UP * 1.2
+	return sorts_v67.cast_vers(id, o, vers - o)
+
+
+func _enigmes_v23() -> void:
+	var E: Node = ombrelac_ext.enigmes
+	var O: Node = ombrelac_ext.objets
+	_ok(E != null and E.pierres.size() == 7 and E.vasques.size() == 4, "v23 : les Sept Énigmes : sept branches à l'étoile, quatre vasques")
+	if E == null:
+		return
+	var ids_ok: bool = true
+	for id in ["ome_branche_lumiere", "ome_branche_feu", "ome_branche_gel", "ome_branche_levitation", "ome_branche_telekinesie", "ome_branche_soin", "ome_branche_foudre",
+			"ome_vasque_0", "ome_vasque_3", "ome_voliere", "ome_niche", "ome_colonne", "ome_nid", "ome_rose", "ome_sphere", "ome_table"]:
+		if O.objet(id).is_empty():
+			ids_ok = _note(false, "manque l'objet %s" % id)
+	_ok(ids_ok, "leurs objets (E) : les runes des branches, les vasques, la volière, la niche, la colonne, le nid, la rose, la sphère, la table")
+	var cibles: Array = []
+	for t in sorts_v67.targets:
+		if str(t.get("id", "")).begins_with("ome_"):
+			cibles.append(str(t["sort"]))
+	for t2 in pouvoirs_v63.targets:
+		if str(t2.get("id", "")).begins_with("ome_"):
+			cibles.append(str(t2["power"]))
+	_ok(cibles.has("lumiere") and cibles.has("gel") and cibles.has("soin") and cibles.has("foudre") and cibles.count("flamme") == 4 and cibles.has("lune"),
+		"les cibles des sorts et des pouvoirs sont inscrites (%s)" % str(cibles))
+	# tout est comme au début ; on connaît les sept sorts (on remet ensuite ce qu'on savait)
+	var connus: Dictionary = sorts_v67.known.duplicate()
+	var choisi0: String = sorts_v67.choisi
+	for sid in sorts_v67.ORDRE:
+		sorts_v67.known[sid] = true
+	ombrelac_ext.state.erase("enigmes")
+	ombrelac_ext.load_data(ombrelac_ext.state.duplicate(true))
+	await _att(0.3)
+	_ok(E.nombre() == 0 and not E.etoile_or.visible and not (E.vasques[0]["feu"] as Node3D).visible and E.plume.visible and E.eau.visible, "au début : aucune branche allumée, les vasques froides, la plume dans le nid, l'eau qui coule")
+	# --- une rune de l'étoile : son énigme
+	await e_devant_v18("ome_branche_feu", 0.3)
+	_ok(_message_v15().contains("coupes") or _message_v15().contains("soleil"), "E sur la rune de la branche de la flamme : son énigme")
+	# --- Dame Sortelame
+	temps_v56.set_hour(9.0)
+	var ns: Node = ombrelac_ext.vie.by_id.get("sortelame_om")
+	if ns != null:
+		ns.brain.memoire["visites"] = maxi(1, int(ns.brain.memoire.get("visites", 0)))
+	_ok(sujets_v16("sortelame_om").has("q56:service:ome_offre"), "Dame Sortelame : ★ « L'étoile de la Salle des Cercles… »")
+	var t: String = str(dire_v16("sortelame_om", "q56:service:ome_offre").get("texte", ""))
+	await _att(0.5)
+	var c0: Array = carnet_v16(E.TITRE)
+	_ok(E.etape() == 0 and t.contains("énigme") and not c0.is_empty() and str(c0[0]) == "en_cours", "elle explique ; le carnet : « %s »" % (str(c0[1]["objectif"]) if not c0.is_empty() else "absente"))
+	t = str(dire_v16("sortelame_om", "q56:service:ome_indice").get("texte", ""))
+	_ok(t.contains("Conseil") and t.contains("Lumière"), "un indice : la première énigme (la Lumière, la table du Conseil)")
+	# --- 1. la Lumière : la table du Conseil
+	var tc: Vector3 = E.monde(E.table_c)
+	await _poser(tc + Vector3(-2.6, -0.4, 0.4), Vector3(1, 0, 0))
+	await _att(0.4)
+	var ok: bool = lancer_v23("lumiere", tc)
+	await _att(1.2)
+	_ok(ok and E.resolue("lumiere") and E.lettres.visible and E.lettres.modulate.a > 0.2, "Lumière près de la table du Conseil : les lettres d'or montent du bois")
+	_ok((E.pierres[0]["flamme"] as Node3D).visible and (E.pierres[0]["signe"] as Node3D).visible and E.nombre() == 1, "la branche du soleil s'allume dans la Salle des Cercles (1 / 7)")
+	sorts_v67.light_t = 0.0
+	# --- 2. la Boule de feu : les vasques, d'abord dans le désordre
+	var vc: Vector3 = E.monde(E.VASQUES_C)
+	await _poser(E.monde(E.VASQUES_C + Vector3(0, 0, 1) * (E.VASQUES_R + 3.0)) + Vector3.UP * 0.3, Vector3(0, 0, -1))
+	ok = lancer_v23("feu", E.monde(E.vasques[1]["haut"]))
+	await _att(1.2)
+	_ok(ok and not E.resolue("feu"), "une Boule de feu dans la vasque de midi d'abord : ce n'est pas le bon ordre")
+	await _att(0.8)
+	var froides: bool = true
+	for v in E.vasques:
+		froides = froides and not (v["feu"] as Node3D).visible
+	_ok(froides and E.suite.is_empty(), "les vasques s'éteignent toutes")
+	var allumees: int = 0
+	for i in range(4):
+		var d: Vector3 = E.VASQUES[i][0]
+		await _poser(E.monde(E.VASQUES_C + d * (E.VASQUES_R + 3.0)) + Vector3.UP * 0.3, -d)
+		lancer_v23("feu", E.monde(E.vasques[i]["haut"]))
+		await _att(1.2)
+		if (E.vasques[i]["feu"] as Node3D).visible:
+			allumees += 1
+	_ok(allumees == 4 and E.resolue("feu"), "dans l'ordre du soleil (le levant, midi, le couchant, la nuit) : les quatre flambent, l'énigme est résolue")
+	# --- 3. le Gel : la gargouille
+	var fo: Vector3 = E.monde(E.FONTAINE)
+	await e_devant_v18("ome_niche", 1.5)
+	_ok(not E.resolue("gel") and _message_v15().contains("repousse"), "E à la niche quand l'eau coule : l'eau repousse la main")
+	ok = lancer_v23("gel", fo + Vector3(0.9, 1.2, 0))
+	await _att(0.5)
+	_ok(ok and E.gel_t > 30.0 and not E.eau.visible and E.glace.visible, "le Gel : le rideau d'eau se fige, la gueule est bouchée de glace")
+	E.gel_t = 0.2
+	await _att(0.8)
+	_ok(E.eau.visible and not E.glace.visible and not E.resolue("gel"), "quarante secondes plus tard, l'eau coule de nouveau")
+	lancer_v23("gel", fo + Vector3(0.9, 1.2, 0))
+	await _att(0.4)
+	O._suivre()
+	_ok(donjon_v35.prompt(_pos()).contains("niche"), "gelée : « %s »" % donjon_v35.prompt(_pos()))
+	await _appui(KEY_E)
+	await _att(0.3)
+	_ok(E.resolue("gel") and not E.plaque_niche.visible, "E : la plaque d'argent de la niche ; l'énigme du Gel est résolue")
+	# --- 4. la Lévitation : la colonne de la chouette
+	var co: Vector3 = E.monde(E.COLONNE)
+	await _poser(co + Vector3(1.45, 0.3, 0), Vector3(-1, 0, 0))
+	await _att(0.6)
+	var y0: float = _pos().y
+	ok = lancer_v23("levitation", co)
+	await _att(1.75)
+	_touche(KEY_Z, true)
+	_touche(KEY_W, true)
+	await _att(0.55)
+	_touche(KEY_Z, false)
+	_touche(KEY_W, false)
+	await _att(4.0)
+	var haut: float = _pos().y - y0
+	_ok(ok and haut > E.COLONNE_H - 0.4, "la Lévitation : on monte, on plane et l'on se pose sur la colonne (%.1f m)" % haut)
+	if haut < E.COLONNE_H - 0.4:
+		await _poser(co + Vector3(0.0, E.COLONNE_H + 0.3, 0.6), Vector3(0, 0, -1))
+		await _att(0.6)
+	O._suivre()
+	_ok(str(O.courant.get("id", "")) == "ome_nid", "en haut : « %s »" % donjon_v35.prompt(_pos()))
+	if str(O.courant.get("id", "")) == "ome_nid":
+		await _appui(KEY_E)
+	else:
+		O.agir_sur(O.objet("ome_nid"))
+	await _att(0.3)
+	_ok(E.resolue("levitation") and not E.plume.visible, "E : la plume d'or du nid ; l'énigme de la Lévitation est résolue")
+	await _poser(co + Vector3(3.0, 0.3, 0), Vector3(-1, 0, 0))
+	await _att(0.5)
+	# --- 5. la Télékinésie : le rubis de la volière
+	var vo: Vector3 = E.monde(E.VOLIERE)
+	await _poser(vo + Vector3(4.0, 0.3, 0), Vector3(-1, 0, 0))
+	await _att(1.2)
+	var dedans: bool = false
+	for p in inventory_v28.pickups:
+		if str(p["uid"]) == E.rubis_uid:
+			dedans = true
+	_ok(dedans and inventory_v28.nearest_pickup(_pos()) < 0, "le rubis est sur le perchoir, trop loin pour la main")
+	var ru0: int = inventory_v28.count("rubis")
+	ok = lancer_v23("telekinesie", vo + Vector3(0, E.PERCHOIR_H, 0))
+	await _att(2.2)
+	_ok(ok and inventory_v28.count("rubis") == ru0 + 1 and E.resolue("telekinesie"), "la Télékinésie : le rubis traverse les barreaux, il est dans le sac ; l'énigme est résolue")
+	# --- 6. le Soin : la rose de lune
+	await _poser(E.monde(E.SERRE_ROSE + Vector3(-1.6, 0.3, 0)), Vector3(1, 0, 0))
+	await _att(0.6)
+	ok = lancer_v23("soin", E.monde(E.SERRE_ROSE))
+	await _att(4.6)
+	_ok(ok and E.resolue("soin") and E.rose.rotation.z < 0.05 and E.mat_fleur.albedo_color.r > 0.8, "le Soin : la rose de lune se redresse et fleurit")
+	# --- 7. la Foudre : la sphère d'orage
+	await _poser(E.monde(ombrelac_ext.chateau.lieux["sortileges_balcon"]) + Vector3.UP * 0.3, Vector3(-1, 0, 0))
+	await _att(0.6)
+	ok = lancer_v23("foudre", E.monde(E.sphere_p))
+	await _att(0.6)
+	_ok(ok and E.resolue("foudre") and E.sphere_mat.emission_enabled, "la Foudre sur la sphère d'orage : elle se remplit d'orage")
+	# --- les sept : l'étoile d'or ; Dame Sortelame
+	_ok(E.nombre() == 7 and E.etoile_or.visible and E.etape() == 1, "les sept branches : toute l'étoile brille d'or ; « %s »" % E.objectif())
+	var or0: int = inventory_v28.count("piece_or")
+	var po0: int = inventory_v28.count("potion_mana")
+	_ok(sujets_v16("sortelame_om").has("q56:service:ome_fin"), "Dame Sortelame : ★ « Les sept branches de l'étoile brillent ! »")
+	t = str(dire_v16("sortelame_om", "q56:service:ome_fin").get("texte", ""))
+	await _att(0.5)
+	c0 = carnet_v16(E.TITRE)
+	_ok(E.etape() == 2 and inventory_v28.count("piece_or") == or0 + 7 and inventory_v28.count("potion_mana") == po0 + 2, "quête accomplie : sept pièces d'or, deux potions de magie")
+	_ok(not c0.is_empty() and str(c0[0]) == "accomplies", "le carnet : accomplie")
+	# --- la Lueur de lune vaut la Lumière (la table)
+	(E.st()["ok"] as Dictionary).erase("lumiere")
+	var lune: Dictionary = {}
+	for t3 in pouvoirs_v63.targets:
+		if str(t3.get("id", "")) == "ome_table_lune":
+			lune = t3
+	_ok(not lune.is_empty() and pouvoirs_v63._alive(lune), "la Lueur de lune vise aussi la table")
+	if not lune.is_empty():
+		(lune["call"] as Callable).call(true)
+	_ok(E.resolue("lumiere"), "sous la Lueur de lune, les lettres d'or apparaissent aussi")
+	# --- la sauvegarde
+	var dd: Dictionary = ombrelac_ext.serialize()
+	# une nouvelle partie oublie aussi le rubis ramassé (l'inventaire repart de zéro)
+	var pris: bool = inventory_v28.taken.has(E.rubis_uid)
+	inventory_v28.taken.erase(E.rubis_uid)
+	ombrelac_ext.load_data({})
+	await _att(0.3)
+	_ok(E.nombre() == 0 and E.etape() == -1 and not E.etoile_or.visible and E.plume.visible and not (E.vasques[2]["feu"] as Node3D).visible,
+		"une nouvelle partie : l'étoile éteinte, tout à refaire (%d / 7, étape %d)" % [E.nombre(), E.etape()])
+	if pris:
+		inventory_v28.taken[E.rubis_uid] = true
+	ombrelac_ext.load_data(dd)
+	await _att(0.3)
+	_ok(E.nombre() == 7 and E.etape() == 2 and E.etoile_or.visible and (E.vasques[3]["feu"] as Node3D).visible and not E.plume.visible and E.sphere_mat.emission_enabled,
+		"une partie chargée : les sept branches, les vasques qui brûlent, la rose, la sphère d'orage")
+	sorts_v67.known = connus
+	sorts_v67.choisi = choisi0
+	sorts_v67._refresh()

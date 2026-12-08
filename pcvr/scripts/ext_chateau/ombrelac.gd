@@ -23,6 +23,7 @@ const CoffresScript = preload("res://scripts/ext_chateau/coffres_ombrelac.gd")
 const HerseScript = preload("res://scripts/ext_chateau/herse_ombrelac.gd")
 const BerceuseScript = preload("res://scripts/ext_chateau/berceuse_ombrelac.gd")
 const RideauxScript = preload("res://scripts/ext_chateau/rideaux_ombrelac.gd")
+const EnigmesScript = preload("res://scripts/ext_chateau/enigmes_ombrelac.gd")
 
 const PLACES := {"ombrelac": "l'île d'Ombrelac", "ombrelac_debarcadere": "le débarcadère d'Ombrelac",
 	"ombrelac_guet": "la Colline du Guet", "ombrelac_viaduc": "le grand viaduc", "ombrelac_cour": "la Cour d'Honneur",
@@ -64,6 +65,7 @@ var coffres: Node3D                       # (v21) les malles, coffres et tiroirs
 var herse: Node3D                         # (v22) la Chambre de la Herse, au-dessus du passage de la Porte (herse_ombrelac.gd)
 var berceuse: Node3D                      # (v22) la quête « La Berceuse de la Herse » (berceuse_ombrelac.gd)
 var rideaux: Node3D                       # (v22) les rideaux des lits à baldaquin, qu'on tire et qu'on ouvre (rideaux_ombrelac.gd)
+var enigmes: Node3D                       # (v23) les Sept Énigmes de l'Étoile, qui se résolvent avec les sorts (enigmes_ombrelac.gd)
 var _attente_pnj: float = 0.0
 var pc: bool = true
 var state := {"visite": false}
@@ -175,6 +177,10 @@ func build_town() -> void:
 	rideaux = RideauxScript.new()
 	add_child(rideaux)
 	rideaux.build(main, self, chateau, objets)
+	# (v23) les Sept Énigmes de l'Étoile (la Salle des Cercles, la Cour des Épreuves…) : avec les sorts du jeu
+	enigmes = EnigmesScript.new()
+	chateau.add_child(enigmes)
+	enigmes.build(main, self, chateau, objets)
 
 
 func _eau_mat(deep: Color, shallow: Color, vif: float = 0.0) -> Material:
@@ -484,3 +490,6 @@ func load_data(d: Dictionary) -> void:
 	for m in [herse, berceuse, rideaux]:
 		if m != null and m.has_method("apres_chargement"):
 			m.apres_chargement()
+	# (v23) les branches allumées de l'étoile, les vasques, la rose, la sphère d'orage
+	if enigmes != null and enigmes.has_method("apres_chargement"):
+		enigmes.apres_chargement()

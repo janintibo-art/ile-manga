@@ -23,6 +23,12 @@ uniform vec3 teinte_essai = vec3(-1.0);    // (les outils d'atelier : chaque ann
 // de 3 m, de loin un carreau de 22 m (on ne voit pas la répétition). Chaque pixel ne lit que les matières
 // des régions qui le touchent.
 uniform float details = 1.0;               // 0 : comme avant
+// V256 : « la texture du sol fait un peu fouillis et casse le côté épuré de la planète » (la mousse violette, les
+// récifs) : leur grain fin (le petit bruit, les matières de la V226, leurs paillettes, leurs veines fines) se
+// calme. 0 : comme avant ; 1 : épuré (il reste les grandes taches et les grandes veines). Le cratère, le désert
+// et la banquise ne changent pas. L'auteur a choisi « épuré » (8 décembre 2026, photos 7, 8, 14, 15 en A/B/C ;
+// pour la mousse ; les récifs : C aussi, à revoir s'il le demande).
+uniform float calme = 1.0;
 uniform sampler2D t_sable : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_sable_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_mousse : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -106,9 +112,9 @@ void fragment() {
 	float d2 = texture(bruit, pm.xz * 0.063).r * bw.y + texture(bruit, pm.zy * 0.063).r * bw.x + texture(bruit, pm.xy * 0.063).r * bw.z;
 	float d3 = texture(bruit, pm.xz * 0.37).r * bw.y + texture(bruit, pm.zy * 0.37).r * bw.x + texture(bruit, pm.xy * 0.37).r * bw.z;
 	float d4 = texture(bruit, pm.xz * 1.9).r * bw.y + texture(bruit, pm.zy * 1.9).r * bw.x + texture(bruit, pm.xy * 1.9).r * bw.z;
-	// le détail de près : la normale frémit un peu
-	vec3 nd = normalize(n + vec3(d3 - 0.5, 0.0, d4 - 0.5) * 0.35);
 	vec4 r = texture(regions, uv);
+	// le détail de près : la normale frémit un peu (moins dans la mousse et les récifs calmés)
+	vec3 nd = normalize(n + vec3(d3 - 0.5, 0.0, d4 - 0.5) * 0.35 * (1.0 - 0.6 * calme * clamp(r.r + r.a, 0.0, 1.0)));
 	float cen = clamp(1.0 - r.r - r.g - r.b - r.a, 0.0, 1.0);
 	float pente = 1.0 - n.y;
 	float roche = smoothstep(0.22, 0.42, pente + (d2 - 0.5) * 0.16);
@@ -140,13 +146,13 @@ void fragment() {
 	// la jungle lumineuse
 	vec3 mousse = mix(vec3(0.10, 0.05, 0.17), vec3(0.22, 0.09, 0.30), d2);
 	mousse = mix(mousse, vec3(0.04, 0.16, 0.19), smoothstep(0.55, 0.75, d1));
-	mousse *= 0.8 + 0.4 * d4;
+	mousse *= mix(0.8 + 0.4 * d4, 1.0, calme);
 	if (r.r > 0.02 && garde > 0.0) {
 		vec3 tm = matiere(t_mousse, pm.xz, gx, gy, pres);
 		// (la mousse astrale : son grain, et ses paillettes qui prennent la lumière)
-		mousse = mix(mousse, mousse * clair(tm, 0.192) + tm * 0.22, garde * 0.85);
+		mousse = mix(mousse, mousse * clair(tm, 0.192) + tm * 0.22, garde * 0.85 * (1.0 - 0.8 * calme));
 		if (pres > 0.001) {
-			pn += bosse(t_mousse_n, pm.xz, gx, gy) * r.r * plat * pres;
+			pn += bosse(t_mousse_n, pm.xz, gx, gy) * r.r * plat * pres * (1.0 - 0.5 * calme);
 		}
 	}
 	vec3 jr = mix(vec3(0.13, 0.08, 0.17), vec3(0.22, 0.14, 0.26), d3) * fl;
@@ -189,16 +195,16 @@ void fragment() {
 	g = mix(g, mer_gelee, 1.0 - smoothstep(0.4, 1.5, h));
 
 	// les récifs du vide
-	vec3 basalte = mix(vec3(0.05, 0.045, 0.07), vec3(0.13, 0.11, 0.16), d3) * (0.8 + 0.4 * d4);
-	float rv = veine(d2, 0.01) + veine(d3, 0.012) * 0.4;
+	vec3 basalte = mix(vec3(0.05, 0.045, 0.07), vec3(0.13, 0.11, 0.16), d3) * mix(0.8 + 0.4 * d4, 1.0, calme);
+	float rv = veine(d2, 0.01) + veine(d3, 0.012) * 0.4 * (1.0 - calme);
 	vec3 re = vec3(0.12, 0.75, 1.0) * rv * (0.25 + nuit * 1.3);
 	if (r.a > 0.02 && garde > 0.0) {
 		// (la roche astrale : ses éclats, ses veines de lumière)
 		vec3 tr = matiere(t_roche, pm.xz, gx, gy, pres);
-		basalte = mix(basalte, basalte * clair(tr, 0.188) * 0.7 + tr * 0.45, garde);
-		re += textureGrad(t_roche_e, pm.xz * 0.31, gx * 0.31, gy * 0.31).rgb * pres * (0.22 + nuit * 3.0);
+		basalte = mix(basalte, basalte * clair(tr, 0.188) * 0.7 + tr * 0.45, garde * (1.0 - 0.75 * calme));
+		re += textureGrad(t_roche_e, pm.xz * 0.31, gx * 0.31, gy * 0.31).rgb * pres * (0.22 + nuit * 3.0) * (1.0 - 0.85 * calme);
 		if (pres > 0.001) {
-			pn += bosse(t_roche_n, pm.xz, gx, gy) * r.a * plat * pres;
+			pn += bosse(t_roche_n, pm.xz, gx, gy) * r.a * plat * pres * (1.0 - 0.5 * calme);
 		}
 	}
 

@@ -395,6 +395,7 @@ Nouveaux (tout le code de l'extension est rangé à part) :
 | `pcvr/scripts/ext_chateau/herse_ombrelac.gd` | (v22) la Chambre de la Herse, cachée au-dessus du passage de la Porte du Viaduc : le châtelet creux, la chambre de Barthélemy et de Lisette, le treuil, la herse qui remonte, l'axe et sa manivelle, l'assommoir (la trappe, l'échelle de corde), la boîte à musique et sa lettre, le berceau, les flammes froides |
 | `pcvr/scripts/ext_chateau/berceuse_ombrelac.gd` | (v22) la quête « La Berceuse de la Herse » (chez Lison) : la musique la nuit sous la porte, Gaspard, Maître Rouage, la manivelle du coffre de l'horloge, la récompense |
 | `pcvr/scripts/ext_chateau/rideaux_ombrelac.gd` | (v22) tirer et rouvrir les rideaux des douze lits à baldaquin |
+| `pcvr/scripts/ext_chateau/enigmes_ombrelac.gd` | (v23) les Sept Énigmes de l'Étoile, qui se résolvent avec les sorts du jeu : l'étoile de la Salle des Cercles, les vasques, la fontaine à la gargouille, la colonne de la chouette, la volière, la rose de lune, la sphère d'orage, les lettres de la table du Conseil ; la quête de Dame Sortelame |
 | `pcvr/tools/ext_chateau_textures.py` | fabrique les textures du château (à lancer une fois) |
 | `www/assets/textures/ext_chateau/*.png` | pierre de taille, pierre fine, dalles (et leur relief) |
 | `tests/series/48_ombrelac.gd` | la série de tests de l'extension |
@@ -546,3 +547,35 @@ veut, et on entre à pied dans chaque pièce.
 - Le dessin de la herse d'avant (les barreaux dans `chateau_ombrelac.gd`) est remplacé par la herse de
   `herse_ombrelac.gd`, dans son propre nœud (elle bouge). Les valeurs à garder ne bougent pas : le dallage
   de la cour (0,012), le tapis de l'astrolabe (0,03) et son cercle d'or (0,026).
+
+## Nouveau dans cette version (v23) : les Sept Énigmes de l'Étoile (des énigmes à sortilèges)
+
+Des énigmes qui ne se résolvent qu'avec les sorts qui existent déjà dans le jeu : les sept sorts d'Arcanelle
+(`sorts_v67.gd`) et, pour deux d'entre elles, la Flamme et la Lueur de lune des sceaux (`pouvoirs_v63.gd`).
+Aucun sort n'est changé : les énigmes s'inscrivent comme les autres cibles (`register`), et la Télékinésie
+attire un vrai objet de l'inventaire (`spawn_pickup`).
+
+- **L'étoile** : dans la Salle des Cercles, au pied de la Tour des Sortilèges, l'étoile à sept branches du
+  grand cercle porte une rune au bout de chaque branche. Debout dessus, E : elle dit son énigme, en vers.
+  Résolue, la branche s'allume (le signe du sort et une flamme de sa couleur) ; les sept : l'étoile devient
+  d'or et une colonne de lumière monte un instant.
+- **Les sept énigmes** :
+  1. **Lumière** (ou Lueur de lune) : la table ronde de la Salle du Conseil (Grosse Tour) ; sous la clarté
+     magique, des lettres d'or apparaissent dans son étoile ;
+  2. **Boule de feu** (ou Flamme) : quatre vasques dans la Cour des Épreuves, à allumer dans l'ordre du
+     soleil (le levant à l'est, midi au sud, le couchant à l'ouest, la nuit au nord ; le signe est gravé
+     sur chaque socle). Le mauvais ordre : tout s'éteint ;
+  3. **Gel** : la fontaine à la gargouille ; un rideau d'eau repousse la main devant une niche. Gelée, elle
+     se tait quarante secondes : le temps de prendre la plaque d'argent ;
+  4. **Lévitation** : la colonne de la chouette (5 m) ; on se pose dessus en planant, E : la plume d'or du nid ;
+  5. **Télékinésie** : la grande volière ; le rubis du perchoir, derrière les barreaux, vient tout seul ;
+  6. **Soin** : la rose de lune fanée de Firmin Buis, dans la première serre, refleurit ;
+  7. **Foudre** : la sphère d'orage, sur le balcon du Cabinet des Sortilèges, se remplit d'éclairs.
+- Un sort qu'on ne connaît pas encore : E sur l'endroit dit quel maître d'Arcanelle l'enseigne.
+- **La quête « Les Sept Énigmes de l'Étoile »**, chez Dame Sortelame (on peut aussi tout résoudre sans
+  elle) : elle explique, donne un indice par énigme, et à la fin sept pièces d'or et deux potions de mana.
+  Chaque énigme rapporte aussi de l'expérience. Le carnet suit la quête.
+- Enregistré : `state["enigmes"]`. Le module dort quand on est à plus de 500 m (règles de la série 31).
+- Fichiers existants modifiés : `ombrelac.gd` (créer le module, le recharger), `quetes_ombrelac.gd` (les
+  sujets de Dame Sortelame, préfixe `ome_`). Les valeurs à garder ne bougent pas : le dallage de la cour
+  (0,012), le tapis de l'astrolabe (0,03) et son cercle d'or (0,026).
