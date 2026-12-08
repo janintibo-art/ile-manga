@@ -158,7 +158,8 @@ static func _ajoute_motifs(mo: Dictionary) -> void:
 				holes += 1
 				i += 3
 			elif src.substr(i, 2) == "{}":
-				rx_s += "([^•·|\\n]+?)"
+				# V259 : un trou de texte peut être vide (« Quête accomplie : %s%s », le second vide)
+				rx_s += "([^•·|\\n]*?)"
 				holes += 1
 				i += 2
 			else:

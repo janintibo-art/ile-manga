@@ -118,7 +118,7 @@ static func _all() -> Array:
 					L("Le Petit Soleil est là depuis toujours. Les Lumens disent que c'est une étoile tombée. Nous, on dit que c'est le premier Givré, qui a tellement souri qu'il s'est mis à chauffer. Je préfère notre version.", {}),
 					L("Un Givré qui boude gèle sur place : ce n'est pas un proverbe, c'est de la plomberie. Le sourire fait circuler le chaud. Alors on sourit, on saute, et le soir on fait du bruit.", {"sujet_min": ["ile", 1]}),
 				],
-				"rumeur": [L("Stalac jure qu'il n'a jamais boudé. On l'a retrouvé raide devant la porte, un matin, la bouche à l'envers. Trois jours au pied du Petit Soleil pour le dégeler. Il dit qu'il réfléchissait.", {}, "rire")],
+				"rumeur": [L("Derrière le Petit Soleil, du côté où personne ne s'assoit, il y a une dalle avec un œil fermé. Elle était là avant le Petit Soleil. Je l'ai balayée toute ma vie, et jamais elle n'a cligné.", {"pas_trouve": "oeil_pogo"}), L("Elle a ouvert l'œil, ma dalle ! Après tout ce temps. Elle regarde l'île, là-haut, sans ciller. Moi qui croyais qu'elle dormait.", {"a_trouve": "oeil_pogo"}), L("Stalac jure qu'il n'a jamais boudé. On l'a retrouvé raide devant la porte, un matin, la bouche à l'envers. Trois jours au pied du Petit Soleil pour le dégeler. Il dit qu'il réfléchissait.", {}, "rire")],
 				"interpelle": [L("Toi ! La crête noire ! Viens ici tout de suite !", {"visites_max": 0}, "salut"), L("{surnom} ! Viens embrasser ta mémé !", {"visites_min": 1})],
 			}},
 		{"id": "riff", "nom": "Riff", "titre": "guitariste des Engelures", "maison": "porte_riff", "village": "pogo",
@@ -308,7 +308,7 @@ static func _all() -> Array:
 					L("La nuit, le ciel fait des rideaux verts et violets ! Les Lumens disent « aurores » ! Nous on dit « le public » : ça bouge quand on joue !", {}),
 					L("Si tu sautes sur la mer gelée, elle fait « dong » ! Pas partout ! J'ai fait une carte des « dong » ! Elle est dans ma tête ! Elle bouge un peu !", {"sujet_min": ["ile", 1]}, "rire"),
 				],
-				"rumeur": [L("Frimas saute, le soir ! Si si ! Tout doucement ! Une fois par chanson ! Mais il retombe pile sur le temps ! C'est le meilleur de la fosse !", {}, "rire")],
+				"rumeur": [L("Quand je saute très haut, je vois l'île qui flotte ! Mémé Verglas dit qu'un œil de pierre, derrière le Petit Soleil, connaît le chemin pour y monter. Moi je dis qu'il suffit de sauter plus haut !", {"pas_trouve": "oeil_pogo"}, "rire"), L("Frimas saute, le soir ! Si si ! Tout doucement ! Une fois par chanson ! Mais il retombe pile sur le temps ! C'est le meilleur de la fosse !", {}, "rire")],
 				"interpelle": [L("Hé ! Hé ! La Crête-Perdue ! Saute avec moi !", {"visites_max": 0}, "salut"), L("{surnom} ! Saute !", {"visites_min": 1})],
 			}},
 	]

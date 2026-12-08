@@ -135,6 +135,7 @@ static func _all() -> Array:
 					L("Le palais est fermé aux visiteurs. Ordre de Sa Majesté. Non, vous ne pouvez pas le voir. Non, personne ne peut. Enfin… presque personne.", {"sujet_min": ["ile", 1]}),
 				],
 				"rumeur": [
+					L("On me dit que vous passez désormais par les miroirs. Je vais devoir réécrire le protocole des portes. Toutes. Merci beaucoup.", {"a_trouve": "secret_blobs"}),
 					L("On dit que le roi ne sort jamais de sa salle du trône. On dit beaucoup de choses. Je ne confirme rien, je n'infirme rien : je chambellane.", {}),
 					L("Vous êtes entré au palais. Avec un plateau. C'est la seule faille de notre protocole : personne ne contrôle jamais le plateau. Je vais rédiger une note. Pour moi-même.", {"a_trouve": "palais_blobs"}),
 					L("Vous êtes descendu. Ne niez pas : vous avez l'air de quelqu'un qu'on a regardé longtemps. Moi, en quarante ans de service, je n'ai jamais eu le droit. Je ne suis pas jaloux. Je chambellane.", {"a_trouve": "salle_anciens"}),
@@ -300,6 +301,7 @@ static func _all() -> Array:
 					L("Les quatre peuples d'en bas croient qu'ils se sont choisi leurs coutumes. C'est touchant.", {"sujet_min": ["ile", 1]}),
 				],
 				"rumeur": [
+					L("Ma bulle « Ce que voient les Anciens » a éclaté ce matin. Toute seule. Dedans, il n'y avait qu'une page, avec un seul mot : votre nom. Je ne sais pas quoi en penser. Je l'ai classée.", {"a_trouve": "secret_blobs"}),
 					L("On dit que le roi Gloup XIV n'a jamais pris une décision lui-même. Je l'ai noté dans la colonne « rumeurs ». Puis je l'ai déplacé dans la colonne « probable ».", {}),
 					L("Vous avez vu les Anciens ?! … Non, ne me dites rien. Si vous me dites quelque chose, ma bulle « Ce que voient les Anciens » va éclater, je le sens. Elle tremble déjà.", {"a_trouve": "salle_anciens"}),
 				],
@@ -325,6 +327,7 @@ static func _all() -> Array:
 					L("Les Éclats ont ouvert une guilde, les Givrés ont une Glacière, les Trognes une soupe. Tout cela est très bien. Tout cela était prévu.", {"sujet_min": ["ile", 1]}),
 				],
 				"rumeur": [
+					L("Mes Affaires d'en Bas viennent de changer de ministre, on dirait. Vous. Ne vous inquiétez pas : je vous laisse le bureau du coin.", {"a_trouve": "secret_blobs"}),
 					L("Une rumeur ? J'en fabrique trois par jour, je n'en écoute aucune.", {}, "rire"),
 					L("Vous êtes descendu. Bien. Ils vous attendaient. Moi, je ne vous attendais pas. C'est très inhabituel, pour moi.", {"a_trouve": "salle_anciens"}),
 				],
@@ -347,6 +350,7 @@ static func _all() -> Array:
 					L("Le soir, Son Excellence Glucose entre au palais par la petite porte du jardin. Je ne l'ai pas dit. Vous ne l'avez pas entendu.", {"sujet_min": ["ile", 1]}),
 				],
 				"rumeur": [
+					L("On dit que des yeux de pierre se sont ouverts en bas, dans les quatre villes. Tout le monde le dit. Enfin, moi je le dis, et après tout le monde le dit.", {"a_trouve": "yeux_anciens"}, "rire"),
 					L("Il paraît que le roi a douze chapeaux et aucun avis. Ce n'est pas de moi. Enfin, si.", {}, "rire"),
 					L("Vous avez vu le roi ! Alors, quel chapeau portait-il ? … La couronne ? Quel manque d'imagination. Il fait ça pour recevoir, voyez-vous.", {"a_trouve": "palais_blobs"}, "rire"),
 				],
@@ -421,6 +425,7 @@ static func _all() -> Array:
 					L("Les treize rois avant nous ont tous régné sur ce trône. Aucun n'a jamais su ce qu'il y a sous le palais. Nous non plus. Nous préférons ne pas savoir. Savoir, c'est fatigant.", {"sujet_min": ["ile", 1]}),
 				],
 				"rumeur": [
+					L("Il paraît que vous savez quelque chose que nous ne savons pas. Gardez-le. Nous avons déjà douze chapeaux à porter : nous n'avons pas la place pour un secret.", {"a_trouve": "secret_blobs"}, "rire"),
 					L("Le chapeau de pierre, sur le portemanteau ? Nous ne le portons jamais. Il n'est pas à nous. Il était là avant nous, avant notre père, avant le palais. Personne n'ose y toucher.", {}),
 					L("Vous êtes descendu ?! Ne nous dites rien. Nous ne voulons pas savoir ce qu'ils pensent de nous. Ils nous regardent, c'est tout. Depuis quatorze règnes.", {"a_trouve": "passage_anciens"}),
 					L("Alors ? Ils vous ont parlé ? À nous, jamais. Pas un mot en quatorze règnes. Nous sommes un peu vexé. Royalement vexé.", {"a_trouve": "salle_anciens"}),

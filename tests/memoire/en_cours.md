@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 8 décembre 2026 : V257 livrée (Haute-Gelée) ; V258 = le palais du roi Gloup XIV et la salle des Anciens (deuxième morceau du chantier des Blobs). Reste V259 (la quête du secret). Les textes du château (v19 à v23) ne sont pas traduits en anglais et en espagnol : à proposer.*
+*Mis à jour le 8 décembre 2026 : V258 livrée (le palais, la salle des Anciens) ; V259 = la quête des quatre yeux de pierre et le secret des Blobs (dernier morceau du chantier des Blobs), et toute l'extension du château d'Ombrelac traduite en anglais et en espagnol.*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -35,6 +35,7 @@
 | V256 | le château d'Ombrelac v23 (`ext_chateau/enigmes_ombrelac.gd`, lignes ajoutées dans `ombrelac.gd`, `quetes_ombrelac.gd`, `48_ombrelac.gd`, `docs/EXT_CHATEAU_OMBRELAC.md`) : les Sept Énigmes de l'Étoile, résolues avec les sorts du jeu, quête de Dame Sortelame. Photos d'Ysmara envoyées à l'auteur, numérotées 1 à 25 : 1 cratere, 2 jungle, 3 desert, 4 desert_canyon, 5 banquise, 6 banquise_pres, 7 recifs, 8 bord, 9 haut, 10 vaisseau, 11 rover, 12 voyage_arrivee, 13 mycelia, 14 mycelia_place, 15 mycelia_haut, 16 pogo, 17 pogo_place, 18 pogo_nuit, 19 glaciere_haut, 20 glaciere_rue, 21 glaciere_place, 22 grouille_gueule, 23 grouille_place, 24 vertige_haut, 25 vertige_place (vues de `tests/outils/rendu_planete.gd`, 1280x720) Et le sol d'Ysmara plus calme (`sol.gdshader`, `calme = 1.0`) : l'auteur trouvait la mousse violette et les récifs « un peu fouillis » (photos 7, 8, 14, 15) ; montré en A/B/C (`CALMES=0,0.5,1 bash tests/outils/rendu_planete.sh DOSSIER vues`), il a choisi C pour la mousse ; pas de réponse pour les récifs : C aussi, dit à l'auteur. |
 | V257 | Haute-Gelée, l'île du royaume des Blobs (`docs/V257_HAUTE_GELEE.md`, `planete_v222/ile_blobs.gd`, `planete_v222/blobs.gd`, `pnj/pnj_blob_v257.gd`, `pnj/blobs_habitants_v257.gd`) : l'île à 430 m au-dessus du cratère, la place et la fontaine, trois cascades, douze maisons en goutte, quatre boutiques, le palais fermé, le cercle de lumière (au cratère, marche dès le début pour l'instant), douze Dignitaires sans squelette ; série `95_ysmara_blobs` |
 | V258 | le palais du roi Gloup XIV et la salle des Anciens (`docs/V258_PALAIS_ANCIENS.md`, `planete_v222/palais_v258.gd`, `planete_v222/ancien_v258.gd`, `blobs.gd`, `ile_blobs.gd`, fiche « gloup ») : la quête du plateau (Dame Pectine, la petite table devant sa porte ; la grille laisse passer le plateau ; le roi le mange : 40 pièces, deux gâteaux de lune), la grille et la grande porte s'ouvrent, la rotonde du trône, douze chapeaux (le chapeau de pierre ouvre la trappe derrière le trône), la salle des Anciens 30 m sous le palais (le Grand Œil, quatre miroirs qui montrent leur ville, cinq Anciens) ; corrigé : « repêché » hors d'une maison de l'île, « parler à Son » ; série `95_ysmara_palais` |
+| V259 | les quatre yeux de pierre et le secret des Blobs (`docs/V259_YEUX_SECRET.md`, `planete_v222/oeil_ancien_v259.gd`, `blobs.gd`, les habitants des quatre villes) : le cercle du cratère caché (une vieille partie le garde), un œil par ville (Mycélia : entre deux racines ; Pogo : derrière le Petit Soleil ; Grouillebourg : place du Grand Chaudron ; Vertige : au pied du Fanal), le rayon vers l'île, le compte ; l'Aïeul Agaragar dit le secret (200 pièces, trois perles) ; les miroirs deviennent des portes, les yeux des chemins ; le château d'Ombrelac traduit (1 454 textes) ; série `95_ysmara_yeux` |
 | V253 | la Glacière, premier étage (`docs/V253_GLACIERE_CAVES.md`, `planete_v222/glaciere_caves.gd`, `monstre_v253.gd`) : la grille s'ouvre avec un chocolat chaud ; sept salles sous le quartier (y = −360) ; trois grilles de Sokoban (2, 3, 4 caisses ou blocs ; on pousse en marchant contre ou avec E ; la cloche remet tout en place ; un Grelottin se moque d'une caisse coincée ; coincé, on appelle les Grelottins) ; les Grelottins (ouille, pouf, ils boudent ; les lanceurs) ; le bonnet de Glagla (sa quête) ; le coffre, le titre « Dégeleur de la Glacière » ; le bouchon du deuxième étage ; sons `caisse_pousse`, `bloc_pousse`, `grelottin_ouille/pouf/boude` ; et le château d'Ombrelac v22 (reçu de l'auteur, fait ailleurs sur la V251 : se servir de l'objet tenu, les rideaux des lits, la Chambre de la Herse, la quête « La Berceuse de la Herse » ; le patch s'appliquait tel quel) |
 | V251 | les voitures flottantes de Néopolis (`docs/V251_VOITURES.md`) : six modèles sans roues sur leur coussin d'air, une vraie circulation (à droite, les feux qui comptent, sur la même horloge que les lentilles ; les piétons, le joueur, le klaxon), les Néo-Auto en libre-service (cinq stations, on conduit, on la laisse où l'on veut, elle rentre seule), le Boulevard piéton autour de Kira ; l'escalier de la Station du Quai adossé à la Tour Vertex |
 
@@ -97,8 +98,8 @@ Choix suivant (8 décembre) : B et C en **deux castes** : les Dignitaires (B) da
    la V259 : « Dans chaque ville d'en bas, nous avons laissé un œil » (l'Aïeul Agaragar), la vieille carte du
    bicorne (quatre villes marquées d'un œil), le petit point qui brille au pied de l'Arbre-Mère (miroir de
    Mycélia), « nous y avons posé quelque chose » (le Gouffre, Xanthane).
-3. **V259 — à faire** : la quête du secret : des indices dans Mycélia, Pogo, Grouillebourg, Vertige ; le cercle
-   du cratère devient caché (aujourd'hui il marche dès le début : `blobs.gd`, `blobs_monter`).
+3. **V259 — fait** : les quatre yeux de pierre et le secret (`docs/V259_YEUX_SECRET.md`). Le chantier des Blobs
+   est fini.
 
 ## Le grand chantier en cours : les aventuriers d'Ysmara
 Demande de l'auteur : un peuple d'aventuriers explorateurs, des donjons, une guilde où l'on monte une
@@ -264,6 +265,7 @@ Depuis la V254 : `95_ysmara_caves2` (après `95_ysmara_caves`) dans le quatrièm
 Depuis la V255 : `95_ysmara_aiguilles` (après `95_ysmara_caves2`) dans le quatrième morceau ; environ 2 min.
 Depuis la V257 : `95_ysmara_blobs` (après `95_ysmara_aiguilles`) dans le quatrième morceau ; environ 2 min.
 Depuis la V258 : `95_ysmara_palais` (après `95_ysmara_blobs`) dans le quatrième morceau ; environ 3 min.
+Depuis la V259 : `95_ysmara_yeux` (après `95_ysmara_palais`) dans le quatrième morceau ; environ 3 min.
 `36_parachute` passe maintenant en groupe (elle échouait depuis la V240, voir `pieges.md`).
 `41_chemins` « ne se terminait pas » en groupe depuis longtemps : le système arrêtait le jeu faute de
 mémoire (`dmesg` : 6 Go) vers le 46ᵉ détour, parce que la série gardait jusqu'à la fin les triangles de

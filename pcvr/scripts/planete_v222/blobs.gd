@@ -11,9 +11,23 @@ extends Node3D
 ## vieux chapeau de pierre ouvre la trappe derrière le trône) ; l'escalier secret descend à la salle des
 ## Anciens (le Grand Œil, les quatre miroirs, les cinq Anciens). La salle compte comme « sur l'île » (on n'y
 ## est pas « tombé ») ; les soleils d'Ysmara ne l'éclairent pas (planete.gd).
+## V259 : la quête du secret. Le cercle de lumière du cratère est caché sous terre ; quatre yeux de pierre
+## (oeil_ancien_v259.gd), un dans chaque ville d'en bas, l'ouvrent quand on les a tous réveillés (des habitants
+## de chaque ville en parlent). Là-haut, l'Aïeul Agaragar dit le secret des Blobs ; ensuite, les miroirs de la
+## salle des Anciens sont des portes vers les quatre villes, et les yeux, des chemins jusqu'à l'île. (Une partie
+## où l'on est déjà monté garde son cercle ouvert.)
 
 const Ile = preload("res://scripts/planete_v222/ile_blobs.gd")
 const Palais = preload("res://scripts/planete_v222/palais_v258.gd")
+const Oeil = preload("res://scripts/planete_v222/oeil_ancien_v259.gd")
+## V259 : les quatre yeux : la ville, son chef (planete_v222), à quelle distance de son cœur, vers où (degrés ;
+## -1 : vers l'île), la pierre, le nom.
+const YEUX := [
+	["mycelia", "nyctals", 5.6, -1.0, Color(0.55, 0.4, 0.65), "Mycélia"],
+	["pogo", "givres", 3.6, 270.0, Color(0.75, 0.88, 1.0), "Pogo-les-Glaces"],
+	["grouillebourg", "trognes", 8.5, -1.0, Color(0.78, 0.58, 0.38), "Grouillebourg"],
+	["vertige", "eclats", 3.3, -1.0, Color(0.25, 0.25, 0.32), "Vertige"],
+]
 const HABITANTS := "res://scripts/pnj/blobs_habitants_v257.gd"
 const PNJ := "res://scripts/pnj/pnj_blob_v257.gd"
 const CERCLE_LOCAL := Vector3(-30.0, 0.0, -24.0)   # le cercle de lumière du cratère (par rapport au centre d'Ysmara)
@@ -45,6 +59,17 @@ var chapeaux_souleves: int = 0
 var _ancien_i: Dictionary = {}       # où l'on en est de ce que dit chaque Ancien
 var _oeil_i: int = 0
 var _roi_a_vu: bool = false
+# V259 : la quête du secret
+var yeux: Dictionary = {}            # ville -> vrai quand son œil est ouvert
+var cercle_ouvert: bool = false      # le cercle de lumière du cratère est sorti de terre
+var secret: bool = false             # l'Aïeul Agaragar a dit le secret
+var yeux_n: Dictionary = {}          # ville -> l'œil (nœud)
+var yeux_pos: Dictionary = {}        # ville -> où il est (monde)
+var _cercle_n: Node3D
+var _cercle_ouv: float = 0.0
+var _ancien_oeil_dit: Dictionary = {}
+var _agaragar_compte: int = 0
+var _sol: Node                       # (le sol d'Ysmara : planete.hauteur rend 0 tant qu'Ysmara se construit)
 
 const ANCIENS_DIT := {
 	"agaragar": [
@@ -80,6 +105,40 @@ const ECOUTER := {
 	"alginate": ["E : écouter Alginate", "Gâchette : écouter Alginate"],
 	"xanthane": ["E : écouter Xanthane", "Gâchette : écouter Xanthane"],
 	"guar": ["E : écouter Guar", "Gâchette : écouter Guar"],
+}
+const OUVRIR_DIT := {
+	"mycelia": "Tu poses la main sur la pierre, entre deux racines de l'Arbre-Mère. La paupière de pierre glisse : l'œil s'ouvre, et un rayon de lumière file jusqu'à l'île qui flotte dans le ciel.",
+	"pogo": "Tu balaies le givre de la dalle, derrière le Petit Soleil. L'œil de pierre s'ouvre, et un rayon de lumière file jusqu'à l'île qui flotte dans le ciel.",
+	"grouillebourg": "Tu poses la main sur la dalle, sur la place du Grand Chaudron. Personne n'entend le déclic, dans tout ce bruit : l'œil s'ouvre, et un rayon de lumière file jusqu'à l'île qui flotte.",
+	"vertige": "Tu touches la dalle grise, au pied du Fanal. L'œil de pierre s'ouvre, le Fanal scintille, et un rayon de lumière file jusqu'à l'île qui flotte dans le ciel.",
+}
+const COMPTE_DIT := ["", "Un œil sur quatre est ouvert.", "Deux yeux sur quatre sont ouverts.", "Trois yeux sur quatre sont ouverts. Plus qu'un."]
+const QUATRE_DIT := "Les quatre yeux sont ouverts ! Au cratère des Arrivées, près du vaisseau, la terre tremble : un cercle de pierres pâles sort du sol, ses runes s'allument. Le chemin de l'île est ouvert."
+const QUATRE_DIT_DEJA := "Les quatre yeux sont ouverts. Là-haut, dans la salle sous le palais, quelqu'un t'attend."
+const AGARAGAR_COMPTE := ["",
+	"L'Aïeul Agaragar : « Un œil s'est ouvert, en bas. Nous l'avons senti, comme un courant d'air frais. Encore trois. »",
+	"L'Aïeul Agaragar : « Deux yeux ouverts. La moitié du chemin. Les Dignitaires n'ont rien remarqué : c'est bien. »",
+	"L'Aïeul Agaragar : « Trois yeux. Il n'en manque qu'un. Ne te presse pas : nous avons attendu si longtemps, nous savons attendre encore un peu. »"]
+const SECRET_DIT := [
+	"L'Aïeul Agaragar ferme son grand œil, longtemps. Puis : « Les quatre yeux sont ouverts. Écoute donc le secret de Haute-Gelée. Nous ne gouvernons pas Ysmara pour la posséder : nous la regardons pour qu'elle ne s'efface pas. Un monde que personne ne regarde finit par s'oublier lui-même. Depuis toujours, nous regardons seuls. Et nous sommes fatigués. »",
+	"L'Aïeul Agaragar : « Il fallait un regard venu d'ailleurs. Le tien. C'est nous qui avons demandé aux Lumens de t'amener. Désormais, tu regardes avec nous : nos miroirs sont des portes pour toi, et nos yeux, des chemins jusqu'ici. » Les cinq Anciens s'inclinent. Sur la vasque du Grand Œil, tu trouves 200 pièces et trois perles.",
+]
+const APRES_SECRET_DIT := [
+	"L'Aïeul Agaragar : « Va, regarde, reviens. Un monde, ça se regarde comme une soupe sur le feu : souvent, et sans se presser. »",
+	"L'Aïeul Agaragar : « Le roi ne sait toujours rien. Laisse-le ainsi. Il dort si bien. »",
+	"L'Aïeul Agaragar : « Passe par les miroirs quand tu veux. Ils te reconnaissent, maintenant. Ils te trouvent un peu petit, mais ils te reconnaissent. »",
+]
+const ANCIEN_OEIL_DIT := {
+	"carraghene": ["pogo", "Carraghène se retourne enfin : « Tu as ouvert l'œil de Pogo. Je l'ai senti, comme une main fraîche sur le front. Le Petit Soleil brille un peu plus fort, depuis. »"],
+	"alginate": ["mycelia", "Alginate te regarde : « L'œil des racines est ouvert. Mycélia a rêvé de toi, cette nuit-là : je l'ai entendu. Un très beau rêve. Avec des lanternes. »"],
+	"xanthane": ["vertige", "Xanthane se tourne vers toi : « L'œil du Fanal est ouvert. Le Fanal et moi, nous nous regardons enfin dans les yeux. C'est plus facile, à deux yeux. »"],
+	"guar": ["grouillebourg", "Guar : « L'œil de la place est ouvert. Grouillebourg n'a rien remarqué : trop de bruit. C'est parfait. »"],
+}
+const PORTE_DIT := {
+	"pogo": ["E : traverser le miroir vers Pogo-les-Glaces", "Gâchette : traverser le miroir vers Pogo-les-Glaces"],
+	"mycelia": ["E : traverser le miroir vers Mycélia", "Gâchette : traverser le miroir vers Mycélia"],
+	"vertige": ["E : traverser le miroir vers Vertige", "Gâchette : traverser le miroir vers Vertige"],
+	"grouillebourg": ["E : traverser le miroir vers Grouillebourg", "Gâchette : traverser le miroir vers Grouillebourg"],
 }
 const OEIL_DIT := [
 	"Le Grand Œil te regarde. Rien que toi. Tu as l'impression qu'il te connaît depuis bien avant que le vaisseau des Lumens ne se pose sur Ysmara.",
@@ -134,6 +193,9 @@ func construire(sol: Node, decor: Node) -> bool:
 		_ms += float(Time.get_ticks_usec() - t0) / 1000.0
 		return false
 	_cercle_cratere(sol)
+	_sol = sol
+	_yeux_construire()
+	_poser_cercle()
 	if ville.palais_v258 != null:
 		ville.palais_v258.appliquer(palais_ouvert, passage, plateau)
 	# rien ne pousse sur le cercle du cratère
@@ -213,6 +275,55 @@ func _cercle_cratere(sol: Node) -> void:
 	mr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.add_child(mr)
 	n.position = cercle
+	_cercle_n = n
+
+
+## V259 : les quatre yeux de pierre, un par ville (les villes sont bâties avant l'île).
+func _yeux_construire() -> void:
+	if planete == null:
+		return
+	for y in YEUX:
+		var chef: Variant = planete.get(str(y[1]))
+		if chef == null or (chef as Node).get("ville") == null:
+			continue
+		var v: Node3D = (chef as Node).ville
+		var c: Vector3 = v.centre
+		var vers_ile := Vector3(ville.centre.x - c.x, 0, ville.centre.z - c.z).normalized()
+		var deg: float = float(y[3])
+		if deg < 0.0:
+			deg = rad_to_deg(atan2(vers_ile.z, vers_ile.x))
+		var interdits: Array = []
+		if str(y[0]) == "mycelia":
+			# (pas sur une racine de l'Arbre-Mère : sept racines, mycelia.gd)
+			for k in range(7):
+				interdits.append(rad_to_deg(TAU * k / 7.0 + 0.3))
+		var p: Vector3 = Oeil.placer(c, v.spots, float(y[2]), deg, interdits)
+		p.y = _sol.hauteur(p.x, p.z)
+		var o: Node3D = Oeil.new()
+		add_child(o)
+		o.position = p - global_position
+		o.construire(str(y[0]), y[4], vers_ile, ville.centre + Vector3(0, -60.0, 0))
+		if bool(yeux.get(str(y[0]), false)):
+			o.ouvrir(true)
+		yeux_n[str(y[0])] = o
+		yeux_pos[str(y[0])] = p
+
+
+func nb_yeux() -> int:
+	var n: int = 0
+	for k in yeux:
+		if bool(yeux[k]):
+			n += 1
+	return n
+
+
+## Le cercle du cratère : sous terre tant qu'il est caché.
+func _poser_cercle() -> void:
+	if _cercle_n == null:
+		return
+	var u: float = _cercle_ouv * _cercle_ouv * (3.0 - 2.0 * _cercle_ouv)
+	_cercle_n.position = cercle + Vector3(0, -2.9 * (1.0 - u), 0) - global_position
+	_cercle_n.visible = u > 0.001
 
 
 func _bille(st: SurfaceTool, c: Vector3, r: float) -> void:
@@ -314,7 +425,7 @@ func register_interactions(d: Node) -> void:
 	var me = self
 	d._interactions.append({"id": "blobs_monter", "pos": cercle + Vector3.UP * 0.6, "radius": 4.2,
 		"text": "E : entrer dans le cercle de lumière", "vr": "Gâchette : entrer dans le cercle de lumière",
-		"call": func(): me.monter(), "when": func(): return me.planete.lieu == "ysmara" and not me._occupe})
+		"call": func(): me.monter(), "when": func(): return me.planete.lieu == "ysmara" and not me._occupe and me.cercle_ouvert})
 	d._interactions.append({"id": "blobs_descendre", "pos": (ville.objets["teleporteur"] as Vector3) + Vector3.UP * 0.4, "radius": 4.6,
 		"text": "E : redescendre sur Ysmara (le cercle de lumière)", "vr": "Gâchette : redescendre sur Ysmara",
 		"call": func(): me.descendre(), "when": func(): return me.planete.lieu == "ysmara" and not me._occupe})
@@ -326,6 +437,7 @@ func register_interactions(d: Node) -> void:
 		"call": func(): me.planete.dire("« Sa Majesté Gloup XIV, qui règne sur Haute-Gelée. Et un peu au-delà. » Sous la plaque, en tout petit : « Et au-dessus de lui, ceux qui voient. »", 8.0),
 		"when": func(): return me.planete.lieu == "ysmara"})
 	_interactions_palais(d)
+	_interactions_yeux(d)
 	var vues: Array = [
 		"Dans la longue-vue : Pogo-les-Glaces, au nord, sur la banquise. On voit la place, le Petit Soleil, et même ce qu'on mange au Four du Dégel. Un peu trop bien.",
 		"Dans la longue-vue : Mycélia, à l'ouest, dans la jungle lumineuse. Les Nyctals dorment encore. Quelqu'un a noté l'heure de leur réveil au crayon, sur le bord de la lunette.",
@@ -441,12 +553,78 @@ func _interactions_palais(d: Node) -> void:
 		var vid: String = str(m["id"])
 		d._interactions.append({"id": "blobs_miroir_" + vid, "pos": m["devant"], "radius": 1.4,
 			"text": "E : regarder dans le miroir", "vr": "Gâchette : regarder dans le miroir",
-			"call": func(): me.planete.dire(MIROIR_DIT[vid], 9.0), "when": func(): return me.planete.lieu == "ysmara"})
+			"call": func(): me.planete.dire(MIROIR_DIT[vid], 9.0), "when": func(): return me.planete.lieu == "ysmara" and not me.secret})
 	for a in pal.anciens:
 		var aid: String = str(a.id)
 		d._interactions.append({"id": "blobs_ancien_" + aid, "pos": (a as Node3D).global_position, "radius": 2.2,
 			"text": ECOUTER[aid][0], "vr": ECOUTER[aid][1],
 			"call": func(): me.ancien(aid), "when": func(): return me.planete.lieu == "ysmara"})
+
+
+func _interactions_yeux(d: Node) -> void:
+	var me = self
+	for y in YEUX:
+		var vid: String = str(y[0])
+		if not yeux_pos.has(vid):
+			continue
+		d._interactions.append({"id": "blobs_oeil_" + vid, "pos": (yeux_pos[vid] as Vector3) + Vector3.UP * 0.2, "radius": 1.7,
+			"text": "E : toucher l'œil de pierre", "vr": "Gâchette : toucher l'œil de pierre",
+			"call": func(): me.toucher_oeil(vid), "when": func(): return me.planete.lieu == "ysmara" and not bool(me.yeux.get(vid, false))})
+		d._interactions.append({"id": "blobs_oeil_monter_" + vid, "pos": (yeux_pos[vid] as Vector3) + Vector3.UP * 0.2, "radius": 1.7,
+			"text": "E : monter à Haute-Gelée par l'œil", "vr": "Gâchette : monter à Haute-Gelée par l'œil",
+			"call": func(): me.monter(), "when": func(): return me.planete.lieu == "ysmara" and me.secret and not me._occupe})
+	var pal: Node3D = ville.palais_v258
+	if pal == null:
+		return
+	for m in pal.miroirs:
+		var mid: String = str(m["id"])
+		d._interactions.append({"id": "blobs_porte_" + mid, "pos": m["devant"], "radius": 1.4,
+			"text": PORTE_DIT[mid][0], "vr": PORTE_DIT[mid][1],
+			"call": func(): me.traverser(mid), "when": func(): return me.planete.lieu == "ysmara" and me.secret and not me._occupe})
+
+
+## V259 : on réveille l'œil de pierre d'une ville.
+func toucher_oeil(vid: String) -> void:
+	if bool(yeux.get(vid, false)) or not yeux_n.has(vid):
+		return
+	yeux[vid] = true
+	(yeux_n[vid] as Node3D).call("ouvrir", false)
+	if main != null and main.has_method("sfx"):
+		main.sfx("pierre_glisse", yeux_pos[vid], 0.0)
+		main.sfx("sceau_eveil", yeux_pos[vid], -3.0)
+	var n: int = nb_yeux()
+	if n < 4:
+		planete.dire(str(OUVRIR_DIT[vid]) + "\n" + str(COMPTE_DIT[n]), 10.0)
+		return
+	if cercle_ouvert:
+		planete.dire(str(OUVRIR_DIT[vid]) + "\n" + QUATRE_DIT_DEJA, 11.0)
+		return
+	cercle_ouvert = true
+	if main != null and main.has_method("sfx"):
+		main.sfx("rayon_montee", cercle, 0.0)
+	planete.dire(str(OUVRIR_DIT[vid]) + "\n" + QUATRE_DIT, 12.0)
+
+
+## V259 : par un miroir de la salle des Anciens, on descend à côté de l'œil d'une ville.
+func traverser(vid: String) -> void:
+	if _occupe or not yeux_pos.has(vid):
+		return
+	var p: Vector3 = yeux_pos[vid]
+	var chef: Variant = null
+	for y in YEUX:
+		if str(y[0]) == vid:
+			chef = planete.get(str(y[1]))
+	var c: Vector3 = (chef as Node).ville.centre if chef != null else p
+	var dehors := Vector3(p.x - c.x, 0, p.z - c.z)
+	dehors = dehors.normalized() if dehors.length() > 0.01 else Vector3(0, 0, 1)
+	var arrivee: Vector3 = p + dehors * 1.4
+	arrivee.y = _sol.hauteur(arrivee.x, arrivee.z) + 0.2
+	sur_ile = false
+	_sur = Vector3.INF
+	await _sauter(arrivee, -dehors)
+	sur_ile = false
+	_sur = Vector3.INF
+	planete.dire("Tu traverses le miroir comme on traverse de l'eau froide… et te voilà en bas, à côté de l'œil de pierre. Il te fait un clin d'œil.", 7.0)
 
 
 ## On prend le plateau du roi sur la petite table de la confiserie.
@@ -550,9 +728,49 @@ func ancien(id: String) -> void:
 	var dit: Array = ANCIENS_DIT.get(id, [])
 	if dit.is_empty():
 		return
+	# V259 : l'Aïeul compte les yeux ouverts, puis dit le secret ; les autres saluent l'œil de leur ville
+	if id == "agaragar":
+		var n: int = nb_yeux()
+		if secret:
+			var j: int = int(_ancien_i.get("agaragar_secret", 0))
+			planete.dire(str(APRES_SECRET_DIT[j % APRES_SECRET_DIT.size()]), 10.0)
+			_ancien_i["agaragar_secret"] = j + 1
+			return
+		if n >= 4:
+			await dire_secret()
+			return
+		if n > _agaragar_compte:
+			_agaragar_compte = n
+			planete.dire(str(AGARAGAR_COMPTE[n]), 9.0)
+			return
+	elif ANCIEN_OEIL_DIT.has(id):
+		var od: Array = ANCIEN_OEIL_DIT[id]
+		if bool(yeux.get(str(od[0]), false)) and not bool(_ancien_oeil_dit.get(id, false)):
+			_ancien_oeil_dit[id] = true
+			planete.dire(str(od[1]), 10.0)
+			return
 	var i: int = int(_ancien_i.get(id, 0))
 	planete.dire(str(dit[i % dit.size()]), 11.0)
 	_ancien_i[id] = i + 1
+
+
+## V259 : le secret des Blobs (en deux temps), la récompense ; les miroirs et les yeux deviennent des chemins.
+func dire_secret() -> void:
+	if secret:
+		return
+	secret = true
+	var inv: Node = main.get("inventory_v28") if main != null else null
+	if inv != null:
+		inv.add("piece", 200)
+		inv.add("perle", 3)
+	if main != null and main.has_method("sfx"):
+		main.sfx("murmures", main._player_pos_v27(), -2.0)
+	planete.dire(str(SECRET_DIT[0]), 14.0)
+	if is_inside_tree():
+		await get_tree().create_timer(13.0).timeout
+	if main != null and main.has_method("sfx"):
+		main.sfx("cristal_chante", main._player_pos_v27(), -4.0)
+	planete.dire(str(SECRET_DIT[1]), 14.0)
 
 
 # =================================================================== chaque image
@@ -563,8 +781,15 @@ func tick(delta: float, joueur: Vector3) -> void:
 		return
 	_t += delta
 	ville.tick(delta)
+	# V259 : les yeux de pierre ; le cercle du cratère sort de terre quand ils sont tous ouverts
+	for o in yeux_n.values():
+		(o as Node3D).call("tick", delta)
+	var c_cible: float = 1.0 if cercle_ouvert else 0.0
+	if absf(_cercle_ouv - c_cible) > 0.0001:
+		_cercle_ouv = move_toward(_cercle_ouv, c_cible, delta * 0.22)
+		_poser_cercle()
 	if _runes != null:
-		_runes.emission_energy_multiplier = 0.9 + sin(_t * 1.6) * 0.25
+		_runes.emission_energy_multiplier = (0.9 + sin(_t * 1.6) * 0.25) * _cercle_ouv
 	# V258 : dans une maison (la pièce est bâtie loin d'ici : « joueur » n'est pas là où il est vraiment), ou
 	# dans un donjon d'Ysmara : rien à vérifier (avant : on se faisait « repêcher » hors d'une maison de l'île)
 	if planete != null and (planete.dedans() or planete.en_gouffre()):
@@ -594,7 +819,10 @@ func tick(delta: float, joueur: Vector3) -> void:
 			sur_ile = false
 	if not vue and not dedans and Vector2(joueur.x - ville.centre.x, joueur.z - ville.centre.z).length() < 700.0 and joueur.y < ville.centre.y - 200.0:
 		vue = true
-		planete.dire("Lève les yeux : au-dessus du cratère, une île flotte dans le ciel, des cascades tombent de ses bords et se perdent en nuages. Personne, sur Ysmara, ne sait comment on y monte.", 9.0)
+		if cercle_ouvert:
+			planete.dire("Lève les yeux : au-dessus du cratère, une île flotte dans le ciel, des cascades tombent de ses bords et se perdent en nuages. Personne, sur Ysmara, ne sait comment on y monte.", 9.0)
+		else:
+			planete.dire("Lève les yeux : au-dessus du cratère, une île flotte dans le ciel, des cascades tombent de ses bords et se perdent en nuages. Personne, sur Ysmara, ne sait comment on y monte. Les conteurs parlent de quatre yeux de pierre, cachés dans les quatre villes.", 10.0)
 
 
 func regler_nuit(n: float) -> void:
@@ -604,12 +832,16 @@ func regler_nuit(n: float) -> void:
 
 func trouvailles() -> Dictionary:
 	return {"haute_gelee": 1 if visite else 0, "plateau_pris": 1 if plateau != "" else 0, "plateau_roi": 1 if plateau == "livre" else 0,
-		"palais_blobs": 1 if palais_ouvert else 0, "passage_anciens": 1 if passage else 0, "salle_anciens": 1 if salle_vue else 0}
+		"palais_blobs": 1 if palais_ouvert else 0, "passage_anciens": 1 if passage else 0, "salle_anciens": 1 if salle_vue else 0,
+		"oeil_mycelia": 1 if bool(yeux.get("mycelia", false)) else 0, "oeil_pogo": 1 if bool(yeux.get("pogo", false)) else 0,
+		"oeil_grouillebourg": 1 if bool(yeux.get("grouillebourg", false)) else 0, "oeil_vertige": 1 if bool(yeux.get("vertige", false)) else 0,
+		"yeux_anciens": 1 if nb_yeux() >= 4 else 0, "cercle_cratere": 1 if cercle_ouvert else 0, "secret_blobs": 1 if secret else 0}
 
 
 func serialize() -> Dictionary:
 	return {"visite": visite, "vue": vue, "montees": montees, "plateau": plateau, "palais": palais_ouvert, "passage": passage,
-		"salle": salle_vue, "chapeaux": chapeaux_souleves}
+		"salle": salle_vue, "chapeaux": chapeaux_souleves, "yeux": yeux.duplicate(), "cercle": cercle_ouvert, "secret": secret,
+		"agaragar_compte": _agaragar_compte}
 
 
 func load_data(d: Dictionary) -> void:
@@ -623,5 +855,21 @@ func load_data(d: Dictionary) -> void:
 	passage = bool(d.get("passage", false))
 	salle_vue = bool(d.get("salle", false))
 	chapeaux_souleves = int(d.get("chapeaux", 0))
+	# V259 : les yeux, le cercle (une partie d'avant la V259 où l'on est déjà monté le garde ouvert), le secret
+	yeux = {}
+	var yd: Variant = d.get("yeux", {})
+	if yd is Dictionary:
+		for k in yd:
+			yeux[str(k)] = bool(yd[k])
+	cercle_ouvert = bool(d.get("cercle", visite or nb_yeux() >= 4))
+	secret = bool(d.get("secret", false))
+	_agaragar_compte = int(d.get("agaragar_compte", 0))
+	_cercle_ouv = 1.0 if cercle_ouvert else 0.0
+	_poser_cercle()
+	for k2 in yeux_n:
+		if bool(yeux.get(k2, false)):
+			(yeux_n[k2] as Node3D).call("ouvrir", true)
+		else:
+			(yeux_n[k2] as Node3D).call("fermer")
 	if ville != null and ville.construite and ville.palais_v258 != null:
 		ville.palais_v258.appliquer(palais_ouvert, passage, plateau)

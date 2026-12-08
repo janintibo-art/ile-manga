@@ -482,7 +482,7 @@ func agir_sur(o: Dictionary) -> void:
 			_compte("sorts")
 			say(str(T.MANNEQUIN[_rng.randi() % T.MANNEQUIN.size()]), 6.0)
 		"table_cartes":
-			say(T.TABLE_CARTES + " (Dans ton carnet : %d constellation%s sur %d.)" % [_liste("constellations").size(), "s" if _liste("constellations").size() > 1 else "", T.CONSTELLATIONS.size()], 9.0)
+			say(T.TABLE_CARTES + " (Constellations dans ton carnet : %d sur %d.)" % [_liste("constellations").size(), T.CONSTELLATIONS.size()], 9.0)
 		"globe":
 			sfx("rouage", p)
 			var c: Array = T.CONSTELLATIONS[_rng.randi() % T.CONSTELLATIONS.size()]

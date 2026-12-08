@@ -124,6 +124,11 @@ var VUES: Array = [
 	["hg_miroir", Vector3(-74.2, 402.0, -232.5), Vector3(-81.6, 402.4, -233.0), 11.0, 0.0],
 	["hg_salle_haut", Vector3(-67, 408.0, -232), Vector3(-70, 400.5, -236), 11.0, 0.0],
 	["hg_salle_dessus", Vector3(-70, 410.5, -235.5), Vector3(-70, 400, -236), 11.0, 0.0],
+	# V259 : les yeux de pierre (Mycélia : ouvert ; Vertige : fermé) ; « oeil_ » : l'œil et la cible par rapport à l'œil
+	["oeil_mycelia", Vector3(2.6, 1.6, 0.9), Vector3(-0.4, 0, 0), 11.0, 0.0],
+	["oeil_mycelia_nuit", Vector3(3.0, 1.5, 1.7), Vector3(0, 0.2, 0), 22.5, 0.0],
+	["oeil_mycelia_rayon", Vector3(-1.0, 2.0, 10.0), Vector3(14, 7, -2), 18.5, 0.0],
+	["oeil_vertige", Vector3(1.4, 1.6, -1.6), Vector3(0, 0, 0), 10.0, 0.0],
 ]
 
 
@@ -139,6 +144,7 @@ class FaussePlanete extends Node3D:
 
 
 var rover: Node3D
+var yeux_rendu: Dictionary = {}
 var calmes: Array = []
 
 
@@ -204,6 +210,29 @@ func _initialize() -> void:
 	var bl: Node3D = load("res://scripts/planete_v222/blobs.gd").new()
 	monde.add_child(bl)
 	bl._cercle_cratere(sol)
+	# V259 : les yeux de pierre de Mycélia (ouvert, son rayon vers l'île) et de Vertige (fermé)
+	var Oeil = load("res://scripts/planete_v222/oeil_ancien_v259.gd")
+	for yv in [[ville, 5.6, true, Color(0.55, 0.4, 0.65)], [vertige, 3.3, false, Color(0.25, 0.25, 0.32)]]:
+		var vc: Node3D = yv[0]
+		var vi := Vector3(ile.centre.x - vc.centre.x, 0, ile.centre.z - vc.centre.z).normalized()
+		var interdits: Array = []
+		if vc == ville:
+			for k in range(7):
+				interdits.append(rad_to_deg(TAU * k / 7.0 + 0.3))
+		var po: Vector3 = Oeil.placer(vc.centre, vc.spots, float(yv[1]), rad_to_deg(atan2(vi.z, vi.x)), interdits)
+		po.y = sol.hauteur(po.x, po.z)
+		var oe: Node3D = Oeil.new()
+		monde.add_child(oe)
+		oe.position = po
+		oe.construire("essai", yv[3], vi, ile.centre + Vector3(0, -60.0, 0))
+		if bool(yv[2]):
+			oe.ouvrir(false)
+			oe._ouv = 1.0
+			oe._poser()
+			oe._rayon_t = 2.0
+			oe.tick(0.01)
+		yeux_rendu["mycelia" if vc == ville else "vertige"] = po
+		print("RENDU œil de pierre à %s" % str(po - CENTRE))
 	var fiches: Array = load("res://scripts/pnj/blobs_habitants_v257.gd").all_profiles()
 	var Pb = load("res://scripts/pnj/pnj_blob_v257.gd")
 	var poses: Array = ["fontaine_1", "fontaine_3", "fontaine_6", "place_banc_2", "garde_1", "garde_2", "garde_3", "palais_perron", "confiserie", "rue_spot_1", "teleporteur", "fontaine_8"]
@@ -312,6 +341,10 @@ func _vues() -> void:
 			# (on regarde depuis le dôme : le vaisseau est là, autour de l'œil)
 			voyage.vaisseau.global_transform = Transform3D(Basis(Vector3.UP, 0.3), p - Vector3(0, 2.4, 0))
 		var c: Vector3 = CENTRE + cible
+		if str(v[0]).begins_with("oeil_"):
+			var po2: Vector3 = yeux_rendu["vertige" if str(v[0]).begins_with("oeil_vertige") else "mycelia"]
+			p = po2 + oeil
+			c = po2 + cible
 		if str(v[0]) == "vaisseau":
 			voyage.vaisseau.global_transform = Transform3D(Basis(Vector3.UP, 0.6), CENTRE + Vector3(0, 8, 0))
 		var nom: String = str(v[0])

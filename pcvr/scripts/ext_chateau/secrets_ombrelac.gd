@@ -1229,7 +1229,7 @@ func prendre_sceau(id: String) -> void:
 	var n: int = nb_sceaux()
 	# (v20) sous le sceau, une phrase gravée (fondateurs_ombrelac.gd : l'énigme de l'ordre des sceaux)
 	var gr: String = (" " + str(fondateurs.gravure(id))) if fondateurs != null and fondateurs.has_method("gravure") else ""
-	_dire("Tu prends %s. (%d sceau%s sur 4%s) Deux pièces d'or l'accompagnent.%s" % [SCEAUX[id], n, "x" if n > 1 else "", " : il est temps d'aller voir la Couronne des Fondateurs, dans la Salle des Reliques." if n >= 4 else "", gr], 11.0)
+	_dire("Tu prends %s. (Sceaux : %d sur 4%s) Deux pièces d'or l'accompagnent.%s" % [SCEAUX[id], n, " : il est temps d'aller voir la Couronne des Fondateurs, dans la Salle des Reliques." if n >= 4 else "", gr], 11.0)
 
 
 ## Les quatre sceaux au pied de la Couronne : elle s'arrête, les fondateurs parlent, la récompense

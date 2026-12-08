@@ -953,6 +953,18 @@ func trouvailles() -> Dictionary:
 		t["palais_blobs"] = 1 if bool(_blobs_data.get("palais", false)) else 0
 		t["passage_anciens"] = 1 if bool(_blobs_data.get("passage", false)) else 0
 		t["salle_anciens"] = 1 if bool(_blobs_data.get("salle", false)) else 0
+	# V259 : les yeux de pierre, le cercle, le secret (même si l'on n'est jamais monté)
+	if blobs == null:
+		var yd: Variant = _blobs_data.get("yeux", {})
+		var n259: int = 0
+		if yd is Dictionary:
+			for k259 in ["mycelia", "pogo", "grouillebourg", "vertige"]:
+				var o259: int = 1 if bool((yd as Dictionary).get(k259, false)) else 0
+				t["oeil_" + k259] = o259
+				n259 += o259
+		t["yeux_anciens"] = 1 if n259 >= 4 else 0
+		t["cercle_cratere"] = 1 if bool(_blobs_data.get("cercle", false)) else 0
+		t["secret_blobs"] = 1 if bool(_blobs_data.get("secret", false)) else 0
 	if (rover != null and float(rover.parcouru) > 200.0) or float(_rover_data.get("parcouru", 0.0)) > 200.0:
 		t["bourlingueur"] = 1
 	return t
