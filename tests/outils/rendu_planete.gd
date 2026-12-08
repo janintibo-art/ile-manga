@@ -37,6 +37,7 @@ var ville: Node3D
 var pogo: Node3D
 var grouille: Node3D
 var vertige: Node3D
+var ile: Node3D
 var cam: Camera3D
 
 ## [nom, œil (par rapport au centre ; y : au-dessus du sol, ou absolu si > 900), cible, heure, espace]
@@ -103,6 +104,17 @@ var VUES: Array = [
 	# V255 : le Bourlingueur brise une aiguille de glace (quatre images : avant, le choc, les éclats, après)
 	["aiguille", Vector3(46, 2.2, -792), Vector3(70, 5, -840), 11.0, 0.0],
 	["anneaux_pres", Vector3(150, 25, 880), Vector3(380, 30, 1250), 12.0, 0.0],
+	# V257 : Haute-Gelée, l'île des Blobs (« hg_ » : l'œil et la cible tels quels, au-dessus du centre)
+	["hg_cratere", Vector3(25, 3.5, 40), Vector3(-70, 400, -150), 10.5, 0.0],
+	["hg_pogo", Vector3(-108, 3.0, -760), Vector3(-70, 330, -150), 15.0, 0.0],
+	["hg_haut", Vector3(170, 620, 110), Vector3(-70, 420, -150), 10.0, 0.0],
+	["hg_cascade", Vector3(150, 330, 40), Vector3(60, 330, -150), 16.0, 0.0],
+	["hg_place", Vector3(-55, 431.8, -128), Vector3(-72, 434.0, -152), 10.5, 0.0],
+	["hg_palais", Vector3(-70, 431.8, -203), Vector3(-70, 440, -250), 15.5, 0.0],
+	["hg_maisons", Vector3(-32, 431.8, -126), Vector3(-6, 433.5, -150), 9.5, 0.0],
+	["hg_tele", Vector3(-63, 432.2, -16), Vector3(-70, 434, -120), 17.5, 0.0],
+	["hg_nuit", Vector3(-62, 431.8, -106), Vector3(-70, 434.5, -170), 23.0, 0.0],
+	["hg_cercle", Vector3(-20, 2.2, -12), Vector3(-30, 0.6, -24), 11.0, 0.0],
 ]
 
 
@@ -173,6 +185,29 @@ func _initialize() -> void:
 	vertige.construire(sol)
 	decor.zones_libres.append([Vector2(vertige.centre.x, vertige.centre.z), 104.0])
 	print("RENDU Vertige : %d points, %d places, %d portes, bord à %.0f m, plaques %s, en %d ms" % [vertige.points.size(), vertige.spots.size(), vertige.doors.size(), vertige.bord_treuil, str(vertige.plaques_perdues), Time.get_ticks_msec() - tv])
+	# V257 : Haute-Gelée (et quelques Dignitaires posés sur la place, pour les images)
+	ile = load("res://scripts/planete_v222/ile_blobs.gd").new()
+	monde.add_child(ile)
+	var ti: int = Time.get_ticks_msec()
+	ile.construire(sol)
+	print("RENDU Haute-Gelée : %d points, %d places, %d maisons, %d boutiques, en %d ms" % [ile.points.size(), ile.spots.size(), ile.maisons.size(), ile.portes_v257.size(), Time.get_ticks_msec() - ti])
+	# (le cercle de lumière du cratère, que blobs.gd pose)
+	var bl: Node3D = load("res://scripts/planete_v222/blobs.gd").new()
+	monde.add_child(bl)
+	bl._cercle_cratere(sol)
+	var fiches: Array = load("res://scripts/pnj/blobs_habitants_v257.gd").all_profiles()
+	var Pb = load("res://scripts/pnj/pnj_blob_v257.gd")
+	var poses: Array = ["fontaine_1", "fontaine_3", "fontaine_6", "place_banc_2", "garde_1", "garde_2", "garde_3", "palais_perron", "confiserie", "rue_spot_1", "teleporteur", "fontaine_8"]
+	for i in range(fiches.size()):
+		var b: Node3D = Pb.new()
+		b.profile = fiches[i]
+		b.display_name = str(fiches[i]["nom"])
+		b._build_body()
+		monde.add_child(b)
+		var sp: Dictionary = ile.spots.get(poses[i % poses.size()], {})
+		if not sp.is_empty():
+			b.global_position = sp["pos"]
+			b.rotation.y = atan2((sp["face"] as Vector3).x, (sp["face"] as Vector3).z)
 	brins = load("res://scripts/planete_v222/brins.gd").new()
 	monde.add_child(brins)
 	brins.construire(sol)
@@ -261,7 +296,7 @@ func _vues() -> void:
 		var oeil: Vector3 = v[1]
 		var cible: Vector3 = v[2]
 		var p: Vector3 = CENTRE + oeil
-		if oeil.y < 900.0:
+		if oeil.y < 900.0 and not str(v[0]).begins_with("hg_") or str(v[0]) in ["hg_cratere", "hg_pogo", "hg_cercle"]:
 			p.y = maxf(sol.hauteur(p.x, p.z), 0.0) + oeil.y
 		if str(v[0]).begins_with("voyage"):
 			# (on regarde depuis le dôme : le vaisseau est là, autour de l'œil)
@@ -314,6 +349,7 @@ func _vues() -> void:
 		pogo.regler_nuit(1.0 - ciel.jour)
 		grouille.regler_nuit(1.0 - ciel.jour)
 		vertige.regler_nuit(1.0 - ciel.jour)
+		ile.regler_nuit(1.0 - ciel.jour)
 		print("RENDU décor : %d tuiles, %d choses, %d ms" % [decor.construites, decor.instances, Time.get_ticks_msec() - t1])
 		for k in 8:
 			ciel.avancer(1.0 / 30.0)

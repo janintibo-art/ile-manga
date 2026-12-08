@@ -108,7 +108,8 @@ func _serie() -> void:
 	_ok(mc226 != null and mc226.albedo_texture != null and mc226.normal_texture != null and mc226.uv1_triplanar, "la coque du vaisseau a sa matière (plaques, relief)")
 
 	# --- la fluidité : Ysmara se construit par étapes, les tuiles et les collisions aussi
-	_ok(ys226.ETAPES.size() == 15 and ys226.etapes_ms.size() == 15, "Ysmara s'est construite en %d étapes" % ys226.etapes_ms.size())
+	# (V257 : deux de plus, Haute-Gelée, l'île des Blobs, et ses Dignitaires)
+	_ok(ys226.ETAPES.size() == 17 and ys226.etapes_ms.size() == 17, "Ysmara s'est construite en %d étapes" % ys226.etapes_ms.size())
 	var dc226: Node3D = ys226.decor
 	var ou226: Vector3 = ys226.CENTRE + Vector3(-1100, 0, -300)
 	dc226._centre_vu = Vector2i(99999, 99999)

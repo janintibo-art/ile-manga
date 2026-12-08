@@ -24,6 +24,7 @@ const Nyctals = preload("res://scripts/planete_v222/nyctals.gd")
 const Givres = preload("res://scripts/planete_v222/givres.gd")
 const Trognes = preload("res://scripts/planete_v222/trognes.gd")
 const Eclats = preload("res://scripts/planete_v222/eclats.gd")
+const Blobs = preload("res://scripts/planete_v222/blobs.gd")
 const Rover = preload("res://scripts/planete_v222/rover.gd")
 const CENTRE := Vector3(0.0, 0.0, 8000.0)
 const AIRE := Vector3(0.0, 8.0, 8000.0)          # l'aire d'atterrissage, au cœur du cratère
@@ -52,6 +53,8 @@ var trognes: Node3D                 # V227 : Grouillebourg, la ville des monstre
 var _trognes_data: Dictionary = {}
 var eclats: Node3D                  # V236 : Vertige, la ville des Éclats (le peuple des aventuriers)
 var _eclats_data: Dictionary = {}
+var blobs: Node3D                   # V257 : Haute-Gelée, l'île des Blobs, qui flotte au-dessus du cratère
+var _blobs_data: Dictionary = {}
 var airs: Node3D                    # V226 : les spores, le sable, les flocons, les lucioles
 var brins: Node3D                   # V226 : les petites choses du sol, autour du joueur
 var rover: Node3D                   # V225 : le Bourlingueur, le 4x4 lunaire
@@ -403,6 +406,8 @@ func _process(_delta: float) -> void:
 				trognes.pas()
 			elif eclats != null and eclats.en_attente() > 0:
 				eclats.pas()
+			elif blobs != null and blobs.en_attente() > 0:
+				blobs.pas()
 			else:
 				_saut_etape = 5
 		_:
@@ -550,7 +555,7 @@ var etapes_faites: int = 0
 var etapes_ms: Array = []           # [nom, ms] de chaque étape (la dernière construction)
 var _etape_ms: float = 0.0          # le temps déjà passé sur une étape faite en plusieurs images
 var _etape_pire: float = 0.0        # sa plus longue image
-const ETAPES := ["sol_carte", "sol_grille", "decor", "brins", "airs", "mycelia_ville", "mycelia_gens", "pogo_ville", "pogo_gens", "grouille_ville", "grouille_gens", "vertige_ville", "vertige_gens", "rover", "ciel"]
+const ETAPES := ["sol_carte", "sol_grille", "decor", "brins", "airs", "mycelia_ville", "mycelia_gens", "pogo_ville", "pogo_gens", "grouille_ville", "grouille_gens", "vertige_ville", "vertige_gens", "blobs_ville", "blobs_gens", "rover", "ciel"]
 
 
 func construire() -> void:
@@ -660,6 +665,21 @@ func construire_une_etape() -> bool:
 			for zg in givres.ville.zones_glaciere():
 				zv.append(Vector4((zg[0] as Vector2).x, (zg[0] as Vector2).y, float(zg[1]), 0.0))
 			brins.villes(zv)
+		"blobs_ville":
+			# V257 : Haute-Gelée, l'île des Blobs, haut dans le ciel au-dessus du cratère (et le cercle de
+			# lumière du cratère qui y monte) ; en plusieurs images
+			if blobs == null:
+				blobs = Blobs.new()
+				add_child(blobs)
+				blobs.visible = false
+				blobs.setup(main, self)
+				blobs.load_data(_blobs_data)
+			if not blobs.construire(sol, decor):
+				_etape_ms += float(Time.get_ticks_usec() - t0) / 1000.0
+				_etape_pire = maxf(_etape_pire, float(Time.get_ticks_usec() - t0) / 1000.0)
+				return true
+		"blobs_gens":
+			blobs.register_interactions(main.get("donjon_v35"))
 		"rover":
 			# V225 : le Bourlingueur attend près du vaisseau (ou là où on l'a laissé)
 			rover = Rover.new()
@@ -712,6 +732,8 @@ func montrer_ysmara(oui: bool) -> void:
 	trognes.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
 	eclats.visible = oui
 	eclats.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
+	blobs.visible = oui
+	blobs.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
 	ciel.visible = oui
 	if _we != null:
 		if oui:
@@ -803,6 +825,7 @@ func _ciel_tick(delta: float) -> void:
 	givres.regler_nuit(1.0 - ciel.jour)
 	trognes.regler_nuit(1.0 - ciel.jour)
 	eclats.regler_nuit(1.0 - ciel.jour)
+	blobs.regler_nuit(1.0 - ciel.jour)
 
 
 func _physics_process(delta: float) -> void:
@@ -826,6 +849,7 @@ func _physics_process(delta: float) -> void:
 		givres.tick(delta, _sur)
 		trognes.tick(delta, _sur)
 		eclats.tick(delta, _sur)
+		blobs.tick(delta, _sur)
 		rover.tick(delta, 1.0 - ciel.jour)
 		return
 	var t240: int = preload("res://scripts/lourd_v240.gd").t0()
@@ -839,6 +863,7 @@ func _physics_process(delta: float) -> void:
 	givres.tick(delta, p)
 	trognes.tick(delta, p)
 	eclats.tick(delta, p)
+	blobs.tick(delta, p)
 	rover.tick(delta, 1.0 - ciel.jour)
 	_rover_inter["pos"] = rover.global_position + Vector3.UP * 0.9
 	ciel.espace = 0.0
@@ -871,8 +896,10 @@ func _naitre(delta: float) -> void:
 		givres.pas()
 	elif trognes.en_attente() > 0:
 		trognes.pas()
-	else:
+	elif eclats.en_attente() > 0:
 		eclats.pas()
+	else:
+		blobs.pas()
 
 
 ## Un retour à la vie, un chargement de partie… sur Ysmara : on y reste, au cratère.
@@ -909,6 +936,10 @@ func trouvailles() -> Dictionary:
 		t.merge(eclats.trouvailles())
 	elif bool(_eclats_data.get("recompense", false)):
 		t["plaques_vertige"] = 1
+	if blobs != null:
+		t.merge(blobs.trouvailles())
+	elif bool(_blobs_data.get("visite", false)):
+		t["haute_gelee"] = 1
 	if (rover != null and float(rover.parcouru) > 200.0) or float(_rover_data.get("parcouru", 0.0)) > 200.0:
 		t["bourlingueur"] = 1
 	return t
@@ -935,6 +966,7 @@ func serialize() -> Dictionary:
 		"givres": givres.serialize() if givres != null else _givres_data,
 		"trognes": trognes.serialize() if trognes != null else _trognes_data,
 		"eclats": eclats.serialize() if eclats != null else _eclats_data,
+		"blobs": blobs.serialize() if blobs != null else _blobs_data,
 		"rover": rover.serialize() if rover != null and construite else _rover_data}
 
 
@@ -957,6 +989,10 @@ func load_data(d: Dictionary) -> void:
 	_eclats_data = ed if ed is Dictionary else {}
 	if eclats != null:
 		eclats.load_data(_eclats_data)
+	var bd: Variant = d.get("blobs", {})
+	_blobs_data = bd if bd is Dictionary else {}
+	if blobs != null:
+		blobs.load_data(_blobs_data)
 	var rd: Variant = d.get("rover", {})
 	_rover_data = rd if rd is Dictionary else {}
 	if rover != null:
@@ -989,6 +1025,7 @@ func load_data(d: Dictionary) -> void:
 		givres.tous_nes()
 		trognes.tous_nes()
 		eclats.tous_nes()
+		blobs.tous_nes()
 		_sur = p
 		if voyage.terre != null:
 			voyage.terre.visible = false
