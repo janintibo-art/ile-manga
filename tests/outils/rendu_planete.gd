@@ -100,12 +100,15 @@ var VUES: Array = [
 	["vertige_nuit", Vector3(881.7, 2.2, 221.4), Vector3(904, 27, 232), 23.0, 0.0],
 	["pogo_gens", Vector3(-120.5, 1.5, -809.5), Vector3(-121.5, 1.25, -816), 13.0, 0.0],
 	["anneaux", Vector3(0, 950, 300), Vector3(0, 0, 0), 12.0, 0.0],
+	# V255 : le Bourlingueur brise une aiguille de glace (quatre images : avant, le choc, les éclats, après)
+	["aiguille", Vector3(46, 2.2, -792), Vector3(70, 5, -840), 11.0, 0.0],
 	["anneaux_pres", Vector3(150, 25, 880), Vector3(380, 30, 1250), 12.0, 0.0],
 ]
 
 
 class FaussePlanete extends Node3D:
 	var sol: Node3D
+	var decor: Node3D
 	var CENTRE: Vector3
 	var construite: bool = true
 	func hauteur(x: float, z: float) -> float:
@@ -189,6 +192,7 @@ func _initialize() -> void:
 	voyage.terre.visible = true
 	var fp := FaussePlanete.new()
 	fp.sol = sol
+	fp.decor = decor
 	fp.CENTRE = CENTRE
 	monde.add_child(fp)
 	rover = load("res://scripts/planete_v222/rover.gd").new()
@@ -245,7 +249,10 @@ func _vues() -> void:
 		if quoi != "tout" and not (str(v[0]) in quoi.split(",")):
 			continue
 		# (les vues « anneaux » : un diagnostic, chaque anneau du sol d'une couleur ; seulement sur demande)
-		if quoi == "tout" and str(v[0]).begins_with("anneaux"):
+		if quoi == "tout" and (str(v[0]).begins_with("anneaux") or str(v[0]) == "aiguille"):
+			continue
+		if str(v[0]) == "aiguille":
+			await _aiguille(CENTRE + (v[1] as Vector3), float(v[3]))
 			continue
 		var oeil: Vector3 = v[1]
 		var cible: Vector3 = v[2]
@@ -317,3 +324,92 @@ func _shot(nom: String) -> void:
 	var img: Image = root.get_texture().get_image()
 	img.save_png("%s/%02d_%s.png" % [out, n_img, nom])
 	print("RENDU ", nom, " ", sol.nom_region(cam.global_position.x, cam.global_position.z))
+
+
+## V255 : une aiguille de glace près de « p0 » (de taille moyenne, avec un chemin dégagé pour y foncer) ;
+## le Bourlingueur fonce dessus à 15 m/s ; quatre images, la caméra au bord du chemin.
+func _aiguille(p0: Vector3, heure: float) -> void:
+	ciel.espace = 0.0
+	ciel.regler(heure)
+	sol.regler_nuit(1.0 - ciel.jour)
+	sol.suivre(p0)
+	decor.tout_construire(p0)
+	var choix: Dictionary = {}
+	var dir := Vector3.ZERO
+	var meilleur: float = INF
+	for k in decor.aiguilles_v255:
+		for a in decor.aiguilles_v255[k]:
+			var e: float = float(a["ech"])
+			var ap: Vector3 = a["p"]
+			var d0: float = Vector2(ap.x - p0.x, ap.z - p0.z).length()
+			if e < 0.9 or e > 1.5 or d0 > meilleur:
+				continue
+			for j in range(8):
+				var dj := Vector3(cos(j * TAU / 8.0), 0.0, sin(j * TAU / 8.0))
+				var libre: bool = true
+				for u in range(-30, 16, 2):
+					var q: Vector3 = ap + dj * float(u)
+					if absf(sol.hauteur(q.x, q.z) - ap.y) > 3.0 or sol.dans_le_vide(q.x, q.z):
+						libre = false
+						break
+					var b: Dictionary = decor.aiguille_touchee(Vector3(q.x, ap.y, q.z), 3.0)
+					if not b.is_empty() and b != a:
+						libre = false
+						break
+				if libre:
+					choix = a
+					dir = dj
+					meilleur = d0
+					break
+	if choix.is_empty():
+		print("RENDU pas d'aiguille avec un chemin dégagé près de ", p0)
+		return
+	var ap2: Vector3 = choix["p"]
+	var e2: float = float(choix["ech"])
+	print("RENDU aiguille de taille %.2f à %.0f m de l'œil" % [e2, meilleur])
+	var depart: Vector3 = ap2 - dir * 34.0
+	rover.poser(depart.x, depart.z, atan2(-dir.x, -dir.z))
+	rover.vitesse = 15.0
+	var cote: Vector3 = dir.cross(Vector3.UP)
+	cam.global_position = ap2 + cote * 19.0 - dir * 6.0
+	cam.global_position.y = sol.hauteur(cam.global_position.x, cam.global_position.z) + 4.5
+	cam.look_at(ap2 + Vector3.UP * 3.0 * e2 - dir * 2.0, Vector3.UP)
+	var n0: int = int(decor.brisees_v255)
+	var pris: Array = []
+	var apres: int = -1
+	for i in range(400):
+		rover.gaz = 1.0 if apres < 0 or apres < 40 else 0.0
+		rover.avancer(1.0 / 30.0)
+		rover.tick(1.0 / 30.0, 0.0)
+		ciel.avancer(1.0 / 30.0)
+		var dd: float = Vector2(rover.global_position.x - ap2.x, rover.global_position.z - ap2.z).length()
+		if apres < 0 and int(decor.brisees_v255) > n0:
+			apres = 0
+			print("RENDU brisée à %.1f m/s, il roule à %.1f m/s" % [15.0, float(rover.vitesse)])
+		if apres < 0 and dd < 11.5 and not "avant" in pris:
+			pris.append("avant")
+			await _shot("aiguille_avant")
+			continue
+		if apres >= 0:
+			apres += 1
+			if apres == 4:
+				await _shot("aiguille_choc")
+				continue
+			if apres == 22:
+				await _shot("aiguille_eclats")
+				# (la suite sans images : cinq secondes d'un coup, le 4x4 freine)
+				var debs: Array = decor.find_children("Eclats_*", "", true, false)
+				for k in range(150):
+					rover.gaz = 0.0
+					rover.avancer(1.0 / 30.0)
+					for d in debs:
+						d.avancer_v255(1.0 / 30.0)
+				await _shot("aiguille_apres")
+				cam.global_position = ap2 + cote * 6.5 - dir * 4.0
+				cam.global_position.y = sol.hauteur(cam.global_position.x, cam.global_position.z) + 2.4
+				cam.look_at(ap2 + Vector3.UP * 0.6 + dir * 5.0, Vector3.UP)
+				await _shot("aiguille_souche")
+				break
+		await process_frame
+	if apres < 0:
+		print("RENDU le Bourlingueur n'a rien brisé (bloqué : %s)" % str(rover.bloque))

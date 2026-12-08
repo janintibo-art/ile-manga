@@ -10,6 +10,8 @@ extends Node3D
 ## Les places sont tirées d'un hasard fixe (la même tuile donne toujours les mêmes choses). Une tuile se
 ## construit en quelques millisecondes ; on n'en construit qu'une ou deux par image.
 
+const Aiguilles = preload("res://scripts/planete_v222/aiguilles_v255.gd")
+
 const TUILE := 128.0
 const PORTEE := 700.0               # les tuiles à moins de cette distance existent
 const LIBERE := 900.0               # au-delà, on les retire
@@ -23,6 +25,14 @@ var _centre_vu := Vector2i(99999, 99999)
 var construites: int = 0
 var instances: int = 0
 var zones_libres: Array = []         # [centre (Vector2), rayon] : là, pas de décor sauvage (les villes)
+## V255 : les aiguilles de glace qu'on peut briser (le Bourlingueur qui fonce dessus) : par tuile, leur place,
+## leur taille, leur dessin. Une aiguille brisée le reste pour toute la partie (elle repousse au chargement).
+const RAYON_AIGUILLE := 2.6          # le cœur du massif (× sa taille) : là, le 4x4 le touche
+const HAUT_AIGUILLE := 11.0          # sa hauteur (× sa taille) : au-dessus, un 4x4 qui saute passe
+var aiguilles_v255: Dictionary = {}  # Vector2i (la tuile) -> [{p, ech, i, mmi, xf, tuile, cle, cassee}]
+var cassees_v255: Dictionary = {}    # cle -> true
+var brisees_v255: int = 0
+var dessins_v255: Dictionary = {}    # aiguilles_v255.dessins : la souche, les morceaux, l'éclat, la poudre
 
 
 func setup(s: Node) -> void:
@@ -269,6 +279,8 @@ func _definir() -> void:
 		"menhir": {"mesh": menhir, "mat": _mat(Color(0.85, 0.82, 0.95), 0.3, Color(0.4, 0.95, 1.0), 0.6), "region": "centre", "n": 5, "ech": [0.8, 1.5], "pente": 0.3, "ombre": true, "portee": 600.0},
 	}
 	_ajouts_v226()
+	# V255 : la souche et les morceaux d'une aiguille brisée (dessinés une fois, au chargement)
+	dessins_v255 = Aiguilles.dessins(get_script())
 
 
 ## V226 : « ça manque de détail ». Dix sortes de plus, à la suite des premières (le hasard des premières ne
@@ -450,6 +462,7 @@ func suivre(joueur: Vector3, budget_ms: float = 2.0) -> void:
 			if c2.distance_to(j2) > LIBERE:
 				(_tuiles[k2] as Node).queue_free()
 				_tuiles.erase(k2)
+				aiguilles_v255.erase(k2)
 	var t0: int = Time.get_ticks_usec()
 	while (not _a_faire.is_empty() or not _job.is_empty()) and Time.get_ticks_usec() - t0 < int(budget_ms * 1000.0):
 		if _job.is_empty():
@@ -560,7 +573,9 @@ func _tuile_sorte(job: Dictionary) -> bool:
 			cols.append(Color(1, 1, 1).darkened(float(teinte_i % 7) * 0.035))
 	if xf.is_empty():
 		return fini
-	_multimesh(n, nom, so, xf, cols)
+	var mmi_v255: MultiMeshInstance3D = _multimesh(n, nom, so, xf, cols)
+	if nom == "aiguille":
+		_noter_aiguilles_v255(k, n, mmi_v255, xf)
 	for nom2 in _sortes:
 		if str((_sortes[nom2] as Dictionary).get("suit", "")) == nom:
 			_multimesh(n, nom2, _sortes[nom2], xf, cols)
@@ -574,7 +589,7 @@ func _tuile(k: Vector2i) -> Node3D:
 	return job["noeud"]
 
 
-func _multimesh(parent: Node3D, nom: String, so: Dictionary, xf: Array, cols: Array) -> void:
+func _multimesh(parent: Node3D, nom: String, so: Dictionary, xf: Array, cols: Array) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -618,6 +633,7 @@ func _multimesh(parent: Node3D, nom: String, so: Dictionary, xf: Array, cols: Ar
 	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	parent.add_child(mmi)
 	instances += xf.size()
+	return mmi
 
 
 ## La nuit, ce qui luit luit plus fort.
@@ -636,5 +652,87 @@ func vider() -> void:
 	for k in _tuiles:
 		(_tuiles[k] as Node).queue_free()
 	_tuiles.clear()
+	aiguilles_v255.clear()
 	_a_faire.clear()
 	_centre_vu = Vector2i(99999, 99999)
+
+
+# =================================================================== V255 : les aiguilles qu'on brise
+
+func _noter_aiguilles_v255(k: Vector2i, tuile: Node3D, mmi: MultiMeshInstance3D, xf: Array) -> void:
+	var l: Array = []
+	for i in range(xf.size()):
+		var t: Transform3D = xf[i]
+		var a: Dictionary = {"p": t.origin, "ech": t.basis.x.length(), "i": i, "mmi": mmi, "xf": t, "tuile": tuile, "cle": "%d_%d_%d" % [k.x, k.y, i], "cassee": false}
+		l.append(a)
+		if cassees_v255.has(str(a["cle"])):
+			_casser_v255(a)
+	aiguilles_v255[k] = l
+
+
+## L'aiguille de glace (pas encore brisée) dont le cœur touche un disque de rayon « r » autour de « p » (le
+## 4x4) : la plus proche, ou {}. Au-dessus de sa pointe (en plein saut), rien.
+func aiguille_touchee(p: Vector3, r: float) -> Dictionary:
+	var ci := Vector2i(floori(p.x / TUILE), floori(p.z / TUILE))
+	var mieux: Dictionary = {}
+	var md: float = INF
+	# (une aiguille touche au plus à 2,6 × 1,8 m de son cœur : les tuiles voisines seulement près du bord)
+	var marge: float = RAYON_AIGUILLE * 1.8 + r + 0.5
+	var fx: float = p.x - ci.x * TUILE
+	var fz: float = p.z - ci.y * TUILE
+	for dz in range(-1 if fz < marge else 0, 2 if fz > TUILE - marge else 1):
+		for dx in range(-1 if fx < marge else 0, 2 if fx > TUILE - marge else 1):
+			var l: Variant = aiguilles_v255.get(Vector2i(ci.x + dx, ci.y + dz))
+			if l == null:
+				continue
+			for a in l:
+				if bool(a["cassee"]):
+					continue
+				var ap: Vector3 = a["p"]
+				var e: float = float(a["ech"])
+				if p.y > ap.y + HAUT_AIGUILLE * e:
+					continue
+				var d: float = Vector2(ap.x - p.x, ap.z - p.z).length() - RAYON_AIGUILLE * e
+				if d < r and d < md:
+					md = d
+					mieux = a
+	return mieux
+
+
+## Brise l'aiguille « a » : son dessin s'efface, une souche reste, les morceaux volent dans le sens « dir », à
+## la vitesse du 4x4. Rend le nœud des morceaux (ou null).
+func briser_aiguille(a: Dictionary, dir: Vector3, vitesse: float, m: Node = null, rv: Node3D = null) -> Node3D:
+	if bool(a.get("cassee", true)):
+		return null
+	cassees_v255[str(a["cle"])] = true
+	brisees_v255 += 1
+	_casser_v255(a)
+	var tuile: Node3D = a["tuile"]
+	if not is_instance_valid(tuile) or dessins_v255.is_empty():
+		return null
+	var deb: Node3D = Aiguilles.new()
+	deb.name = "Eclats_" + str(a["cle"])
+	tuile.add_child(deb)
+	deb.lancer(dessins_v255, a["xf"], dir, vitesse, (_sortes["aiguille"] as Dictionary)["mat"], sol, m, rv)
+	return deb
+
+
+## Son dessin s'efface (rétréci sous la neige), la souche apparaît.
+func _casser_v255(a: Dictionary) -> void:
+	a["cassee"] = true
+	var t: Transform3D = a["xf"]
+	var mmi: MultiMeshInstance3D = a["mmi"]
+	# (rétréci à un millième, deux mètres sous la neige ; gardé aussi ici : sans écran, la carte graphique
+	# factice des essais ne retient pas les places d'un MultiMesh)
+	a["cache"] = Transform3D(Basis.from_scale(Vector3.ONE * 0.001), t.origin - Vector3(0, 2, 0))
+	if is_instance_valid(mmi):
+		mmi.multimesh.set_instance_transform(int(a["i"]), a["cache"])
+	var tuile: Node3D = a["tuile"]
+	if is_instance_valid(tuile) and not dessins_v255.is_empty():
+		var s := MeshInstance3D.new()
+		s.name = "Souche_" + str(a["cle"])
+		s.mesh = dessins_v255["souche"]
+		s.material_override = (_sortes["aiguille"] as Dictionary)["mat"]
+		s.visibility_range_end = 650.0
+		tuile.add_child(s)
+		s.transform = t

@@ -69,6 +69,7 @@ var _secoue: float = 0.0             # la secousse de l'atterrissage, qui s'éte
 var _secoue_t: float = 0.0
 var _mat_feu: StandardMaterial3D
 var _cam_y0_v242: float = 0.0        # V242 : la hauteur du casque dans la pièce, prise en montant
+var aiguilles_brisees: int = 0        # V255 : combien d'aiguilles de glace il a brisées (cette partie)
 
 
 func _init() -> void:
@@ -593,7 +594,12 @@ func avancer(delta: float) -> void:
 		# (en vol, seuls le vide et les murs l'arrêtent : il passe au-dessus du reste)
 		if en_l_air and bloque in ["eau", "pente"]:
 			bloque = ""
+		# V255 : une aiguille de glace : lancé assez vite, il la brise ; trop lent, elle l'arrête
+		if bloque == "":
+			bloque = _aiguilles_v255(nx, nz)
 	if bloque != "":
+		if bloque == "glace" and absf(vitesse) > 2.0:
+			_cogne_v255(absf(vitesse))
 		vitesse = 0.0
 		nx = global_position.x
 		nz = global_position.z
@@ -607,6 +613,8 @@ func avancer(delta: float) -> void:
 					planete.dire("Trop profond : le Bourlingueur ne nage pas.", 3.5)
 				"pente":
 					planete.dire("Trop raide pour le Bourlingueur : contourne.", 3.5)
+				"glace":
+					planete.dire("L'aiguille de glace tient bon : recule, prends de l'élan et fonce dessus !", 3.5)
 				_:
 					planete.dire("Quelque chose barre la route.", 3.0)
 	else:
@@ -625,6 +633,76 @@ func avancer(delta: float) -> void:
 	lampe.visible = conduit and _nuit > 0.5
 	if tourne != 0.0 and conduit and bool(main.xr_active):
 		_cap_vue += tourne
+
+
+
+# =================================================================== V255 : les aiguilles de glace
+
+## La vitesse qu'il faut pour briser une aiguille de glace de cette taille (m/s) : 24 km/h pour une petite,
+## 41 km/h pour la plus grande. Toutes cèdent sans le turbo.
+static func seuil_aiguille(ech: float) -> float:
+	return 5.0 + 3.5 * ech
+
+
+## Le nez (ou l'arrière, en marche arrière) et le milieu du 4x4 en (nx, nz) touchent-ils une aiguille de
+## glace ? Assez vite : elle vole en éclats et il passe (un peu ralenti) ; trop lent : « glace » (arrêté). Il
+## peut toujours s'en éloigner (un 4x4 laissé contre une aiguille ne reste pas coincé).
+func _aiguilles_v255(nx: float, nz: float) -> String:
+	var dec: Variant = planete.get("decor")
+	if dec == null or not (dec as Object).has_method("aiguille_touchee"):
+		return ""
+	var sens: float = signf(vitesse) if absf(vitesse) > 0.05 else signf(gaz)
+	var f: Vector3 = avant() * sens
+	var y: float = global_position.y
+	for c in [Vector3(nx, y, nz) + f * 1.5, Vector3(nx, y, nz)]:
+		var a: Dictionary = dec.aiguille_touchee(c, 1.45)
+		if a.is_empty():
+			continue
+		var ap: Vector3 = a["p"]
+		var d_avant: float = Vector2(ap.x - global_position.x, ap.z - global_position.z).length()
+		var d_apres: float = Vector2(ap.x - nx, ap.z - nz).length()
+		if d_apres >= d_avant:
+			continue
+		if absf(vitesse) >= seuil_aiguille(float(a["ech"])):
+			_briser_v255(dec, a, f)
+			continue
+		return "glace"
+	return ""
+
+
+func _briser_v255(dec: Object, a: Dictionary, f: Vector3) -> void:
+	var e: float = float(a["ech"])
+	var v0: float = absf(vitesse)
+	dec.briser_aiguille(a, f, v0, main, self)
+	# le choc : il perd de l'élan (plus l'aiguille est grosse, plus il en perd), la carrosserie encaisse
+	vitesse *= 1.0 - clampf(0.1 + 0.08 * e, 0.1, 0.3)
+	aiguilles_brisees += 1
+	_ecrase = maxf(_ecrase, 0.1 + 0.04 * e)
+	_secoue = clampf(0.3 + 0.25 * e, 0.3, 0.8) * Sensations.p("secousse")
+	_secoue_t = 0.0
+	if main != null and main.has_method("sfx"):
+		main.sfx("aiguille_brise", a["p"] + Vector3.UP * (1.0 + 0.4 * e), clampf(-5.0 + 3.0 * e, -4.0, 0.0))
+	_vibrer_v255(clampf(0.5 + 0.25 * e, 0.4, 1.0), 0.2)
+	if conduit and int(dec.get("brisees_v255")) == 1:
+		planete.dire("Craaac ! L'aiguille de glace vole en éclats.", 3.0)
+
+
+## Trop lent : il cogne l'aiguille, qui craque mais tient.
+func _cogne_v255(v: float) -> void:
+	_secoue = clampf(v / 12.0, 0.1, 0.4) * Sensations.p("secousse")
+	_secoue_t = 0.0
+	if main != null and main.has_method("sfx"):
+		main.sfx("glace_craque", global_position + avant() * signf(vitesse) * 2.2 + Vector3.UP, clampf(-10.0 + v, -10.0, -3.0))
+	_vibrer_v255(clampf(v / 10.0, 0.15, 0.5), 0.12)
+
+
+func _vibrer_v255(amp: float, duree: float) -> void:
+	if not conduit or main == null or not bool(main.get("xr_active")):
+		return
+	var force: float = amp * Sensations.p("vibre")
+	for main_h in [main.get("right_hand"), main.get("left_hand")]:
+		if main_h != null and (main_h as Object).has_method("trigger_haptic_pulse"):
+			main_h.trigger_haptic_pulse("haptic", 0.0, force, duree, 0.0)
 
 
 ## La hauteur : au sol il suit le terrain ; s'il file plus haut que le sol ne le porte (une bosse prise
