@@ -868,6 +868,13 @@ func _physics_process(delta: float) -> void:
 	_rover_inter["pos"] = rover.global_position + Vector3.UP * 0.9
 	ciel.espace = 0.0
 	_ciel_tick(delta)
+	# V258 : la salle des Anciens (creusée sous le palais de Haute-Gelée, dans la roche) : les deux soleils
+	# ne l'éclairent pas (la voûte ne fait pas d'ombre ; dans le noir, l'œil et les runes)
+	if blobs != null and blobs.dans_salle(p):
+		ciel.vespa.visible = false
+		ciel.ilo.visible = false
+		# (et la lumière du ciel n'y descend presque pas : ciel.regler la remet à chaque image)
+		ciel.env.ambient_light_energy *= 0.2
 	# tombé dans le vide : on revient au dernier endroit sûr
 	_sur_t += delta
 	if sol.dans_le_vide(p.x, p.z) or p.y < CENTRE.y - 60.0:
@@ -940,6 +947,12 @@ func trouvailles() -> Dictionary:
 		t.merge(blobs.trouvailles())
 	elif bool(_blobs_data.get("visite", false)):
 		t["haute_gelee"] = 1
+		# V258 : le plateau, le palais, la salle des Anciens
+		t["plateau_pris"] = 1 if str(_blobs_data.get("plateau", "")) != "" else 0
+		t["plateau_roi"] = 1 if str(_blobs_data.get("plateau", "")) == "livre" else 0
+		t["palais_blobs"] = 1 if bool(_blobs_data.get("palais", false)) else 0
+		t["passage_anciens"] = 1 if bool(_blobs_data.get("passage", false)) else 0
+		t["salle_anciens"] = 1 if bool(_blobs_data.get("salle", false)) else 0
 	if (rover != null and float(rover.parcouru) > 200.0) or float(_rover_data.get("parcouru", 0.0)) > 200.0:
 		t["bourlingueur"] = 1
 	return t

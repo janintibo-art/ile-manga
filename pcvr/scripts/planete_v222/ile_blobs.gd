@@ -8,7 +8,8 @@ extends Node3D
 ##  - autour, douze maisons en goutte (la forme des Blobs), quatre boutiques : la confiserie « À la Gelée
 ##    Royale », la chapellerie, la Poste des Nuages, la Bibliothèque des Bulles ;
 ##  - au nord, le palais du roi : un grand dôme bleu roi et or, ses deux petits dômes, ses flèches, sa
-##    grille fermée (V258 l'ouvrira), ses jardins ;
+##    grille, ses jardins (V258 : palais_v258.gd — le pavillon d'entrée, la grande porte, la salle du trône,
+##    et dessous, dans la roche, la salle des Anciens) ;
 ##  - au sud, le cercle de lumière du téléporteur, au bord de l'île : on arrive là, on repart de là ;
 ##  - trois belvédères au bord du vide, une balustrade blanche tout autour.
 ## Tout est construit ici, en quelques maillages (un par matière). Ce script donne aussi aux habitants leurs
@@ -17,6 +18,7 @@ extends Node3D
 const Decor = preload("res://scripts/planete_v222/decor.gd")
 const Outils = preload("res://scripts/planete_v222/rover.gd")
 const Blob = preload("res://scripts/pnj/pnj_blob_v257.gd")
+const Palais = preload("res://scripts/planete_v222/palais_v258.gd")
 const LOCAL := Vector3(-70.0, 0.0, -150.0)       # par rapport au centre d'Ysmara
 const ALT := 430.0                               # la hauteur de l'île (au-dessus du centre d'Ysmara)
 const RAYON := 150.0
@@ -55,6 +57,7 @@ var _corps: StaticBody3D                          # toutes les collisions de l'�
 var _arbres: Array = []                           # [pied, taille, couleur]
 var _fleurs: Array = []                           # [pied, couleur, taille]
 var etapes_ms: Array = []                         # ce que coûte chaque morceau de la construction (ms)
+var palais_v258: Node3D                           # V258 : le palais (dehors, dedans) et la salle des Anciens
 var _t: float = 0.0
 
 
@@ -140,7 +143,16 @@ func _matieres() -> void:
 		"vitre": Decor._mat(Color(1.0, 0.92, 0.7), 0.3, Color(1.0, 0.85, 0.55), 0.4),
 		"ampoule": Decor._mat(Color(1.0, 0.95, 0.8), 0.2, Color(1.0, 0.88, 0.6), 0.6),
 		"rune": Decor._mat(Color(0.6, 0.95, 1.0), 0.2, Color(0.45, 0.9, 1.0), 1.2),
+		# V258 : le marbre (le sol du palais, celui de la salle des Anciens), les murs de dedans, le noir
+		"marbre": Decor._mat(Color(1, 1, 1), 0.16),
+		"interieur": Decor._mat(Color(1, 1, 1), 0.55),
+		"noir": Decor._mat(Color(0, 0, 0), 1.0),
 	}
+	var marbre: StandardMaterial3D = _mats["marbre"]
+	marbre.metallic_specular = 0.7
+	marbre.clearcoat_enabled = true
+	marbre.clearcoat = 0.6
+	(_mats["noir"] as StandardMaterial3D).shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for k in ["maison"]:
 		var m: StandardMaterial3D = _mats[k]
 		m.metallic_specular = 0.8
@@ -456,6 +468,10 @@ func construire_etape(s: Node) -> bool:
 			_nuages()
 		11:
 			_ilots()
+		12:
+			palais_v258.dedans()
+		13:
+			palais_v258.salle_construire()
 		_:
 			# (un maillage par image : generate_normals coûte)
 			if not _st.is_empty():
@@ -789,69 +805,12 @@ func _proche_place_ou_rond(p: Vector3) -> String:
 	return best
 
 
-# =================================================================== le palais (fermé : V258 l'ouvrira)
+# =================================================================== le palais (V258 : palais_v258.gd)
 
 func _palais() -> void:
-	palais = W(0, -100)
-	var bleu := Color(0.2, 0.24, 0.72)
-	# la terrasse, l'escalier
-	_boite("pierre", palais + Vector3(0, 0.6, 2.0), Vector3(66, 1.2, 46), Color(0.95, 0.93, 0.98))
-	_collision_boite(palais + Vector3(0, 0.6, 2.0), Vector3(66, 1.2, 46), 0.0)
-	for k in range(5):
-		_boite("pierre", palais + Vector3(0, 0.12 + k * 0.24, 25.0 + 2.6 - k * 0.5), Vector3(14, 0.24, 0.55), Color(0.97, 0.96, 1.0))
-	# le grand dôme (une goutte, comme ceux qui l'habitent), les deux petits, les flèches d'or
-	var st: SurfaceTool = _outil("maison")
-	Blob.goutte_maille(19.0, 27.0, bleu, 48, 22, st, palais + Vector3(0, 1.2, 0))
-	for s in [-1.0, 1.0]:
-		Blob.goutte_maille(9.0, 15.0, Color(0.28, 0.3, 0.78), 32, 14, st, palais + Vector3(s * 26.0, 1.2, 6.0))
-		_tube("or", palais + Vector3(s * 26.0, 16.0, 6.0), palais + Vector3(s * 26.0, 22.0, 6.0), 0.4, 0.0, Color(1.0, 0.8, 0.3), 8)
-		_boule("or", palais + Vector3(s * 26.0, 16.2, 6.0), Vector3.ONE * 1.1, Color(1.0, 0.8, 0.3))
-		_collision_cylindre(palais + Vector3(s * 26.0, 1.2, 6.0), 8.6, 12.0)
-	_tube("or", palais + Vector3(0, 27.8, 0), palais + Vector3(0, 38.0, 0), 0.7, 0.0, Color(1.0, 0.8, 0.3), 10)
-	_boule("or", palais + Vector3(0, 28.2, 0), Vector3.ONE * 2.2, Color(1.0, 0.8, 0.3))
-	_collision_cylindre(palais + Vector3(0, 1.2, 0), 18.5, 22.0)
-	# la couronne de hublots dorés
-	for k in range(14):
-		var a: float = PI * 0.5 + (k - 6.5) * 0.2
-		var d := Vector3(cos(a), 0, sin(a))
-		_rond("vitre", palais + Vector3(0, 1.2 + 0.42 * 27.0, 0) + d * (Blob.rayon_goutte(0.42) * 19.0 + 0.05), d, 0.9, Color(1.0, 0.92, 0.7))
-	# la grande porte (fermée), le balcon
-	var porte: Vector3 = palais + Vector3(0, 1.2, Blob.rayon_goutte(0.08) * 19.0 + 0.1)
-	_rond("bois", porte + Vector3(0, 3.0, 0), Vector3(0, 0, 1), 2.4, Color(0.5, 0.12, 0.2), 1.3)
-	_rond("or", porte + Vector3(0, 3.0, -0.03), Vector3(0, 0, 1), 2.75, Color(1.0, 0.8, 0.3), 1.3)
-	_boite("pierre", porte + Vector3(0, 8.6, 1.4), Vector3(8.0, 0.4, 2.6), Color(0.97, 0.96, 1.0))
-	for k in range(9):
-		_tube("or", porte + Vector3(-3.8 + k * 0.95, 8.8, 2.6), porte + Vector3(-3.8 + k * 0.95, 9.8, 2.6), 0.06, 0.06, Color(1.0, 0.8, 0.3), 5)
-	_tube("or", porte + Vector3(-3.9, 9.8, 2.6), porte + Vector3(3.9, 9.8, 2.6), 0.08, 0.08, Color(1.0, 0.8, 0.3), 5)
-	# la grille de la cour : des barreaux d'or entre deux piliers, fermée
-	grille = W(0, -66)
-	for s in [-1.0, 1.0]:
-		_boite("pierre", grille + Vector3(s * 6.2, 2.0, 0), Vector3(1.4, 4.0, 1.4), Color(0.95, 0.93, 0.98))
-		_boule("or", grille + Vector3(s * 6.2, 4.4, 0), Vector3.ONE * 0.9, Color(1.0, 0.8, 0.3))
-		# le mur de la cour, de chaque côté
-		_boite("pierre", grille + Vector3(s * 20.0, 1.1, 0), Vector3(26.0, 2.2, 0.8), Color(0.95, 0.93, 0.98))
-		_collision_boite(grille + Vector3(s * 20.0, 1.5, 0), Vector3(26.0, 3.0, 0.8), 0.0)
-		_boite("pierre", grille + Vector3(s * 33.0, 1.1, -17.0), Vector3(0.8, 2.2, 34.0), Color(0.95, 0.93, 0.98))
-		_collision_boite(grille + Vector3(s * 33.0, 1.5, -17.0), Vector3(0.8, 3.0, 34.0), 0.0)
-	for k in range(17):
-		var x: float = -5.2 + k * 0.65
-		_tube("or", grille + Vector3(x, 0.0, 0), grille + Vector3(x, 3.6 + 0.4 * cos(x * 0.3), 0), 0.05, 0.05, Color(1.0, 0.8, 0.3), 5)
-	_tube("or", grille + Vector3(-5.4, 1.2, 0), grille + Vector3(5.4, 1.2, 0), 0.07, 0.07, Color(1.0, 0.8, 0.3), 5)
-	_tube("or", grille + Vector3(-5.4, 3.2, 0), grille + Vector3(5.4, 3.2, 0), 0.07, 0.07, Color(1.0, 0.8, 0.3), 5)
-	_collision_boite(grille + Vector3(0, 1.8, 0), Vector3(11.0, 3.6, 0.5), 0.0)
-	_lampe(grille + Vector3(0, 4.5, 2.0), Color(1.0, 0.85, 0.55), 14.0)
-	# la rue du palais, les gardes, le perron
-	_pt("av_n_0", W(0, -55, 0.05))
-	_pt("grille", grille + Vector3(0, 0.05, 3.0))
-	_link("rond_12", "av_n_0")
-	_link("av_n_0", "grille")
-	_spot("garde_1", grille + Vector3(-3.2, 0, 1.6), Vector3(0, 0, 1), "debout", "grille")
-	_spot("garde_2", grille + Vector3(3.2, 0, 1.6), Vector3(0, 0, 1), "debout", "grille")
-	_spot("garde_3", grille + Vector3(-8.5, 0, 2.6), Vector3(0.3, 0, 1), "debout", "grille")
-	_spot("palais_perron", grille + Vector3(8.5, 0, 3.0), Vector3(-0.4, 0, 1), "debout", "grille")
-	objets["grille"] = grille + Vector3(0, 1.2, 1.2)
-	for s in [-1.0, 1.0]:
-		_reverbere(W(s * 4.6, -58))
+	palais_v258 = Palais.new()
+	add_child(palais_v258)
+	palais_v258.exterieur(self)
 
 
 # =================================================================== le téléporteur, les belvédères, la balustrade
@@ -1137,6 +1096,12 @@ func _nuages() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var s: float = _rng.randf_range(45.0, 85.0)
 		mi.scale = Vector3(s * 1.6, s, 1.0)
+		# V258 : un nuage (qui se tourne toujours vers nous) ne doit pas traverser la salle des Anciens, creusée
+		# dans la roche sous le palais : on le voyait de dedans, comme une brume coupée net
+		var sal: Vector3 = W(Palais.SALLE_LOCAL.x, Palais.SALLE_LOCAL.z, Palais.SALLE_LOCAL.y)
+		var pn: Vector3 = A(a, r, y)
+		if Vector2(pn.x - sal.x, pn.z - sal.z).length() < s * 0.8 + Palais.SALLE_R + 2.0:
+			y = minf(y, Palais.SALLE_LOCAL.y - 2.0 - s * 0.5)
 		add_child(mi)
 		mi.position = A(a, r, y) - global_position
 		nuages.append(mi)
@@ -1202,6 +1167,10 @@ func tick(delta: float) -> void:
 
 
 func zone_at(p: Vector3) -> String:
+	if palais_v258 != null and palais_v258.dans_salle(p):
+		return "hg_salle"
+	if palais_v258 != null and palais_v258.dans_trone(p):
+		return "hg_trone"
 	var q := Vector2(p.x - centre.x, p.z - centre.z)
 	if q.length() < 28.0:
 		return "hg_place"
@@ -1212,9 +1181,12 @@ func zone_at(p: Vector3) -> String:
 	return "hg_ville"
 
 
-## Ce point est-il sur l'île (au-dessus de son herbe, pas en dessous) ?
+## Ce point est-il sur l'île (au-dessus de son herbe, pas en dessous) ? V258 : ou dans la salle des Anciens,
+## creusée dans la roche, sous le palais.
 func contains(p: Vector3) -> bool:
 	var q := Vector2(p.x - centre.x, p.z - centre.z)
+	if palais_v258 != null and palais_v258.dans_salle(p):
+		return true
 	return q.length() < bord(atan2(q.y, q.x)) + 4.0 and p.y > centre.y - 8.0 and p.y < centre.y + 60.0
 
 

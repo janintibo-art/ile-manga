@@ -50,7 +50,8 @@ func _serie() -> void:
 				elif not il257.spots.has(str(l257)):
 					manquantes257.append(str(l257))
 	_ok(manquantes257.is_empty(), "les agendas ne nomment que des places de l'île %s" % str(manquantes257))
-	_ok(bl257.habitants.size() == 12 and bl257.by_id.has("gelon") and bl257.by_id.has("pectine") and bl257.by_id.has("glucose"), "douze Dignitaires à Haute-Gelée (le Grand Chambellan, la confiseuse, le ministre…)")
+	# (V258 : et le roi Gloup XIV, sur son trône)
+	_ok(bl257.habitants.size() == 13 and bl257.by_id.has("gelon") and bl257.by_id.has("pectine") and bl257.by_id.has("glucose") and bl257.by_id.has("gloup"), "douze Dignitaires et le roi à Haute-Gelée (le Grand Chambellan, la confiseuse, le ministre…)")
 	var pe257: Node3D = bl257.by_id.get("pectine")
 	_ok(pe257 != null and pe257.skel == null and pe257.anim == null and pe257.get("_corps_mi") != null and (pe257._corps_mi as MeshInstance3D).mesh != null, "un Dignitaire : un corps en goutte, sans squelette")
 	# le cercle du cratère, l'interaction
@@ -76,9 +77,9 @@ func _serie() -> void:
 	await _att(2.0)
 	var sur257: int = 0
 	for h257 in bl257.habitants:
-		if absf((h257 as Node3D).global_position.y - c257.y) < 1.5:
+		if absf((h257 as Node3D).global_position.y - c257.y) < 1.5 or (str(h257.profile.get("id", "")) == "gloup" and il257.contains((h257 as Node3D).global_position)):
 			sur257 += 1
-	_ok(sur257 == 12, "les Dignitaires vivent sur l'île : %d / 12 à la hauteur de l'herbe" % sur257)
+	_ok(sur257 == 13, "les Dignitaires vivent sur l'île : %d / 13 à la hauteur de l'herbe (le roi, sur son trône)" % sur257)
 	# la balustrade arrête (un rayon tiré vers le vide la rencontre)
 	var esp257 := get_world_3d().direct_space_state
 	var bloque257: int = 0

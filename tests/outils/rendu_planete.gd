@@ -115,6 +115,15 @@ var VUES: Array = [
 	["hg_tele", Vector3(-63, 432.2, -16), Vector3(-70, 434, -120), 17.5, 0.0],
 	["hg_nuit", Vector3(-62, 431.8, -106), Vector3(-70, 434.5, -170), 23.0, 0.0],
 	["hg_cercle", Vector3(-20, 2.2, -12), Vector3(-30, 0.6, -24), 11.0, 0.0],
+	# V258 : le palais (ouvert), la salle du trône, le roi, ses chapeaux ; la salle des Anciens
+	["hg_portail", Vector3(-63, 432.9, -207), Vector3(-70, 436.2, -232), 10.5, 0.0],
+	["hg_trone", Vector3(-67.8, 432.9, -241), Vector3(-70, 434.2, -256), 11.0, 0.0],
+	["hg_roi", Vector3(-68.6, 433.8, -250.6), Vector3(-70, 433.6, -255.3), 11.0, 0.0],
+	["hg_chapeaux", Vector3(-68.5, 432.9, -250.5), Vector3(-61, 432.6, -253.5), 11.0, 0.0],
+	["hg_salle", Vector3(-71.4, 401.8, -228.1), Vector3(-70, 403.8, -236), 11.0, 0.0],
+	["hg_miroir", Vector3(-74.2, 402.0, -232.5), Vector3(-81.6, 402.4, -233.0), 11.0, 0.0],
+	["hg_salle_haut", Vector3(-67, 408.0, -232), Vector3(-70, 400.5, -236), 11.0, 0.0],
+	["hg_salle_dessus", Vector3(-70, 410.5, -235.5), Vector3(-70, 400, -236), 11.0, 0.0],
 ]
 
 
@@ -204,9 +213,10 @@ func _initialize() -> void:
 		b.display_name = str(fiches[i]["nom"])
 		b._build_body()
 		monde.add_child(b)
-		var sp: Dictionary = ile.spots.get(poses[i % poses.size()], {})
+		var sp: Dictionary = ile.spots.get("trone" if str(fiches[i]["id"]) == "gloup" else poses[i % poses.size()], {})
 		if not sp.is_empty():
 			b.global_position = sp["pos"]
+			b.set_process(false)
 			b.rotation.y = atan2((sp["face"] as Vector3).x, (sp["face"] as Vector3).z)
 	brins = load("res://scripts/planete_v222/brins.gd").new()
 	monde.add_child(brins)
@@ -340,6 +350,19 @@ func _vues() -> void:
 			for l in range(sol._anneaux.size()):
 				var cc: Color = tt[l]
 				(sol._anneaux[l][1] as ShaderMaterial).set_shader_parameter("teinte_essai", Vector3(cc.r, cc.g, cc.b))
+		# V258 : le palais ouvert (la grille, la porte, la trappe) ; la salle des Anciens : les miroirs
+		# prennent leur image au soleil, puis les soleils s'éteignent (comme dans le jeu)
+		var pal: Node3D = ile.palais_v258
+		if nom.begins_with("hg_") and pal != null:
+			pal.appliquer(true, true, "livre")
+			if pal.dans_salle(p):
+				for m in pal.miroirs:
+					var vc: Dictionary = {"pogo": pogo, "mycelia": ville, "vertige": vertige, "grouillebourg": grouille}
+					pal.viser(m, (vc[str(m["id"])] as Node3D).centre)
+					await process_frame
+					await process_frame
+				for k2 in 30:
+					pal.tick(0.1, p - Vector3(0, 1.6, 0))
 		var t1: int = Time.get_ticks_msec()
 		decor.tout_construire(p)
 		decor.regler_nuit(1.0 - ciel.jour)
@@ -354,6 +377,11 @@ func _vues() -> void:
 		for k in 8:
 			ciel.avancer(1.0 / 30.0)
 			await process_frame
+		var dans_salle: bool = ile.palais_v258 != null and ile.palais_v258.dans_salle(p)
+		ciel.vespa.visible = ciel.vespa.visible and not dans_salle
+		ciel.ilo.visible = ciel.ilo.visible and not dans_salle
+		if dans_salle:
+			ciel.env.ambient_light_energy *= 0.2
 		if calmes.is_empty():
 			await _shot(str(v[0]))
 		for cv in calmes:

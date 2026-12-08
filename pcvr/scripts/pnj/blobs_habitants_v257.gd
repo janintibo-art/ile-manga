@@ -4,6 +4,9 @@ extends RefCounted
 ## le reste de la planète ne sait pas. Ils appellent Ysmara « le Dessous » et ses peuples « nos amis d'en
 ## bas ». Ils ne le disent pas, mais ce sont eux qui gouvernent le monde, en secret (la quête viendra : V259).
 ## Même les Dignitaires ne savent pas tout : au-dessus d'eux, cachés dans la salle secrète, les Anciens (V258).
+## V258 : le roi Gloup XIV lui-même (il ne quitte jamais son trône), la quête du plateau (Dame Pectine), et ce
+## que chacun dit une fois le palais ouvert, une fois la salle des Anciens trouvée (les trouvailles de blobs.gd :
+## plateau_pris, plateau_roi, palais_blobs, passage_anciens, salle_anciens).
 ##  - le palais : le Grand Chambellan Gélon, le Capitaine Gelbert et les gardes Flan et Mousse (le palais est
 ##    fermé aux visiteurs : ordre du roi Gloup XIV, qu'on ne voit pas) ;
 ##  - la ville : Dame Pectine (la confiserie « À la Gelée Royale »), Maître Agar (la chapellerie), Gommette
@@ -77,7 +80,7 @@ const SPOTS := ["fontaine_1", "fontaine_2", "fontaine_3", "fontaine_4", "fontain
 	"place_banc_1", "place_banc_2", "place_banc_3", "place_banc_4", "confiserie", "confiserie_2", "chapellerie", "chapellerie_2",
 	"poste", "poste_2", "bibliotheque", "bibliotheque_2", "garde_1", "garde_2", "garde_3", "palais_perron", "palais_jardin",
 	"teleporteur", "belvedere_1", "belvedere_2", "belvedere_3", "jardin_1", "jardin_2", "jardin_3", "cascade_1", "cascade_2",
-	"cascade_3", "rue_spot_0", "rue_spot_1", "rue_spot_2", "rue_spot_3", "rue_spot_4", "rue_spot_5"]
+	"cascade_3", "rue_spot_0", "rue_spot_1", "rue_spot_2", "rue_spot_3", "rue_spot_4", "rue_spot_5", "trone"]
 
 
 static func L(t: String, si: Dictionary = {}, geste: String = "") -> Dictionary:
@@ -131,7 +134,11 @@ static func _all() -> Array:
 					L("Haute-Gelée flotte au-dessus d'Ysmara depuis toujours. D'en bas, on nous voit, mais personne ne sait comment monter. C'est très bien ainsi.", {}),
 					L("Le palais est fermé aux visiteurs. Ordre de Sa Majesté. Non, vous ne pouvez pas le voir. Non, personne ne peut. Enfin… presque personne.", {"sujet_min": ["ile", 1]}),
 				],
-				"rumeur": [L("On dit que le roi ne sort jamais de sa salle du trône. On dit beaucoup de choses. Je ne confirme rien, je n'infirme rien : je chambellane.", {})],
+				"rumeur": [
+					L("On dit que le roi ne sort jamais de sa salle du trône. On dit beaucoup de choses. Je ne confirme rien, je n'infirme rien : je chambellane.", {}),
+					L("Vous êtes entré au palais. Avec un plateau. C'est la seule faille de notre protocole : personne ne contrôle jamais le plateau. Je vais rédiger une note. Pour moi-même.", {"a_trouve": "palais_blobs"}),
+					L("Vous êtes descendu. Ne niez pas : vous avez l'air de quelqu'un qu'on a regardé longtemps. Moi, en quarante ans de service, je n'ai jamais eu le droit. Je ne suis pas jaloux. Je chambellane.", {"a_trouve": "salle_anciens"}),
+				],
 				"interpelle": [L("Vous, là ! Oui, vous, l'étranger ! On ne traverse pas la place sans saluer la fontaine.", {"visites_max": 0}, "salut"), L("{surnom} ! Un mot, je vous prie.", {"visites_min": 1})],
 			}},
 		{"id": "gelbert", "nom": "Capitaine Gelbert", "titre": "capitaine de la Garde royale",
@@ -153,7 +160,10 @@ static func _all() -> Array:
 					L("Le palais est fermé. Ordre du roi. Mes gardes ne vous laisseront pas passer, et moi non plus. Ce n'est pas personnel.", {}),
 					L("D'ici, on surveille le Dessous. Pour sa sécurité, bien sûr. Pour quoi d'autre ?", {"sujet_min": ["ile", 1]}),
 				],
-				"rumeur": [L("Les Trognes de Grouillebourg croient qu'ils ont inventé la soupe. Laissez-les croire. Croire, ça occupe.", {}, "rire")],
+				"rumeur": [
+					L("Les Trognes de Grouillebourg croient qu'ils ont inventé la soupe. Laissez-les croire. Croire, ça occupe.", {}, "rire"),
+					L("Le plateau passe toujours. C'est la règle. J'ai toujours trouvé que c'était une mauvaise règle. Maintenant, j'en suis sûr.", {"a_trouve": "palais_blobs"}),
+				],
 				"interpelle": [L("Visiteur ! Pas de course sur la place.", {"visites_max": 0}), L("{surnom}. Toujours au garde-à-vous ?", {"visites_min": 1})],
 			}},
 		{"id": "flan", "nom": "Flan", "titre": "garde du palais",
@@ -166,7 +176,10 @@ static func _all() -> Array:
 					L("On ne passe pas ! … Pardon, c'est la seule phrase qu'on m'a apprise. Bonjour, je suis Flan. Vous ne passez quand même pas.", {"visites_max": 0}, "rire"),
 					L("Toujours pas, {surnom}. Mais c'est gentil d'essayer.", {"visites_min": 1}, "rire"),
 				],
-				"humeur": [L("Je tremble un peu. C'est normal, c'est ma nature. Mais je ne recule pas. Enfin, presque pas.", {})],
+				"humeur": [
+					L("Je tremble un peu. C'est normal, c'est ma nature. Mais je ne recule pas. Enfin, presque pas.", {}),
+					L("Vous êtes passé ! Avec le plateau ! Ne le dites pas au Capitaine : il croit que c'est moi qui ai ouvert. … C'est moi qui ai ouvert.", {"a_trouve": "palais_blobs"}, "rire"),
+				],
 				"lui": [L("Garde au palais, c'est un beau métier : on est debout, on est beau, et on ne sait rien. Mousse dit que c'est exprès.", {})],
 				"ile": [
 					L("Derrière la grille, il y a la cour, le grand escalier, et la salle du trône. Et en dessous… non, rien. Il n'y a rien en dessous. Pourquoi y aurait-il quelque chose en dessous ?", {}),
@@ -187,7 +200,10 @@ static func _all() -> Array:
 				"humeur": [L("Ça va. Ça irait mieux si on me disait pourquoi certains ministres entrent au palais à minuit, mais ça va.", {})],
 				"lui": [L("Avant, j'étais à la Poste des Nuages. J'ai lu une lettre que je n'aurais pas dû lire. Depuis, je garde une grille. On ne m'a jamais dit pourquoi.", {})],
 				"ile": [L("Tout le monde ici a l'air de savoir quelque chose. Moi aussi, j'ai l'air. C'est ce qui compte, à Haute-Gelée : l'air.", {})],
-				"rumeur": [L("Il y a une salle sous le palais. Je ne l'ai jamais vue. Personne ne l'a jamais vue. C'est bien la preuve qu'elle existe.", {})],
+				"rumeur": [
+					L("Il y a une salle sous le palais. Je ne l'ai jamais vue. Personne ne l'a jamais vue. C'est bien la preuve qu'elle existe.", {}),
+					L("Vous l'avez vue, la salle. Je le sais. Vous avez le même air que les ministres, à minuit. Un air de quelqu'un qui a été regardé de très près.", {"a_trouve": "salle_anciens"}),
+				],
 				"interpelle": [L("Vous. Oui, vous. Vous n'avez rien vu, d'accord ?", {})],
 			}},
 		# ================================================================ la ville
@@ -201,9 +217,16 @@ static func _all() -> Array:
 					L("Oh ! Un visiteur ! Entrez, entrez, mon petit. Je suis Dame Pectine, de la confiserie « À la Gelée Royale ». Goûtez, goûtez, c'est la maison qui offre ! Enfin, la première fois.", {"visites_max": 0}, "rire"),
 					L("{surnom} ! J'ai fait des gelées aux nuages ce matin. Elles flottent un peu, il faut les attraper.", {"visites_min": 1}, "rire"),
 				],
-				"humeur": [L("La gelée a bien pris, le sucre a bien chanté. Une journée parfaite.", {})],
+				"humeur": [
+					L("La gelée a bien pris, le sucre a bien chanté. Une journée parfaite.", {}),
+					# V258 : la quête du plateau
+					L("Mon petit, vous tombez bien ! Le porteur du palais s'est fondu de trac ce matin. Le plateau du roi attend sur la petite table, devant ma porte : la gelée de lune, sous sa cloche d'argent. Portez-le au palais ! Les gardes laissent toujours passer le plateau.", {"pas_trouve": "plateau_pris"}),
+					L("Vous avez le plateau ? Alors au palais, vite, avant que la gelée ne fonde ! Les gardes ne vous arrêteront pas : le plateau passe toujours.", {"a_trouve": "plateau_pris", "pas_trouve": "plateau_roi"}),
+					L("Le roi a tout mangé ? Évidemment. Il mange toujours tout. Merci, mon petit. Le porteur s'est remis de son trac, mais je crois que je vous préfère.", {"a_trouve": "plateau_roi"}, "rire"),
+				],
 				"lui": [
 					L("Je fais les douceurs du palais depuis trois règnes. Le roi aime la gelée de lune. Il en commande tous les jours. Je ne le vois jamais, mais l'assiette revient vide.", {}),
+					L("Le porteur du palais s'est fondu de trac, ce matin. Le plateau du roi attend devant ma porte. Si quelqu'un d'aimable voulait bien le porter… Les gardes laissent toujours passer le plateau.", {"pas_trouve": "plateau_pris"}),
 					L("Ma toque ? Elle a été bénie par le Grand Chambellan. Il bénit tout ce qui sort du four. Il goûte, surtout.", {"sujet_min": ["lui", 1]}, "rire"),
 				],
 				"ile": [
@@ -228,7 +251,10 @@ static func _all() -> Array:
 					L("Un Blob n'a pas de tête, voyez-vous. Il a un haut. Mon métier, c'est d'habiller le haut. C'est le plus noble des métiers : on est au-dessus de tout.", {}),
 					L("Mon monocle ne sert à rien, je vois très bien. Mais sans lui, personne ne me croirait.", {"sujet_min": ["lui", 1]}, "rire"),
 				],
-				"ile": [L("Chaque Dignitaire a son chapeau, et chaque chapeau dit qui on est. Le roi en a douze. Personne ne sait lequel il porte aujourd'hui.", {})],
+				"ile": [
+					L("Chaque Dignitaire a son chapeau, et chaque chapeau dit qui on est. Le roi en a douze. Personne ne sait lequel il porte aujourd'hui.", {}),
+					L("Le roi a douze chapeaux. Onze sortent de mon atelier. Le douzième, je ne l'ai jamais fait : il est en pierre, il est plus vieux que l'île, et il a un œil. Je n'aime pas qu'un chapeau me regarde.", {"a_trouve": "palais_blobs"}),
+				],
 				"rumeur": [L("Les Éclats de Vertige se laissent pousser des cristaux sur le crâne. Aucun chapeau ne tient dessus. Un marché perdu, quel dommage.", {})],
 				"interpelle": [L("Vous ! Votre tête me fait de la peine. Entrez donc.", {})],
 			}},
@@ -248,7 +274,10 @@ static func _all() -> Array:
 					L("Ce que disent les lettres ? Je ne les lis pas. Mousse les lisait, avant. Maintenant il garde une grille.", {"sujet_min": ["lui", 1]}),
 				],
 				"ile": [L("Haute-Gelée écrit beaucoup au Dessous. Des conseils, surtout. Les gens d'en bas suivent très bien les conseils, quand ils ne savent pas qui les donne.", {})],
-				"rumeur": [L("Il y a une lettre qui revient toujours, sans destinataire, avec un œil dessiné sur le sceau. Je la pose devant la grille du palais. Le lendemain, elle n'est plus là.", {})],
+				"rumeur": [
+					L("Il y a une lettre qui revient toujours, sans destinataire, avec un œil dessiné sur le sceau. Je la pose devant la grille du palais. Le lendemain, elle n'est plus là.", {}),
+					L("La lettre à l'œil… elle venait d'en dessous du palais, alors ? Je ne la poserai plus devant la grille. Je crois que je la poserai devant vous.", {"a_trouve": "salle_anciens"}),
+				],
 				"interpelle": [L("Youhou ! Rien pour vous ! Mais bonjour quand même !", {}, "rire")],
 			}},
 		{"id": "colloide", "nom": "Professeur Colloïde", "titre": "bibliothécaire de la Bibliothèque des Bulles",
@@ -270,7 +299,10 @@ static func _all() -> Array:
 					L("D'après mes livres, Haute-Gelée flottait déjà quand les Nyctals ont planté le premier champignon. Nous les avons regardés pousser. Avec beaucoup d'attention.", {}),
 					L("Les quatre peuples d'en bas croient qu'ils se sont choisi leurs coutumes. C'est touchant.", {"sujet_min": ["ile", 1]}),
 				],
-				"rumeur": [L("On dit que le roi Gloup XIV n'a jamais pris une décision lui-même. Je l'ai noté dans la colonne « rumeurs ». Puis je l'ai déplacé dans la colonne « probable ».", {})],
+				"rumeur": [
+					L("On dit que le roi Gloup XIV n'a jamais pris une décision lui-même. Je l'ai noté dans la colonne « rumeurs ». Puis je l'ai déplacé dans la colonne « probable ».", {}),
+					L("Vous avez vu les Anciens ?! … Non, ne me dites rien. Si vous me dites quelque chose, ma bulle « Ce que voient les Anciens » va éclater, je le sens. Elle tremble déjà.", {"a_trouve": "salle_anciens"}),
+				],
 				"interpelle": [L("Vous ! Vous avez l'air d'un livre que je n'ai pas encore lu.", {})],
 			}},
 		{"id": "glucose", "nom": "Son Excellence Glucose", "titre": "ministre des Affaires d'en Bas",
@@ -292,7 +324,10 @@ static func _all() -> Array:
 					L("Le vaisseau des Lumens qui vous a amené ? Charmant engin. Il atterrit toujours au même endroit, au centre. Nous aimons que les choses arrivent au centre.", {}),
 					L("Les Éclats ont ouvert une guilde, les Givrés ont une Glacière, les Trognes une soupe. Tout cela est très bien. Tout cela était prévu.", {"sujet_min": ["ile", 1]}),
 				],
-				"rumeur": [L("Une rumeur ? J'en fabrique trois par jour, je n'en écoute aucune.", {}, "rire")],
+				"rumeur": [
+					L("Une rumeur ? J'en fabrique trois par jour, je n'en écoute aucune.", {}, "rire"),
+					L("Vous êtes descendu. Bien. Ils vous attendaient. Moi, je ne vous attendais pas. C'est très inhabituel, pour moi.", {"a_trouve": "salle_anciens"}),
+				],
 				"interpelle": [L("Approchez, visiteur. Je voudrais voir de près à quoi ressemble quelqu'un d'imprévu.", {})],
 			}},
 		{"id": "glycerine", "nom": "Lady Glycérine", "titre": "dame de la haute société",
@@ -311,7 +346,10 @@ static func _all() -> Array:
 					L("Tout le monde à Haute-Gelée a un secret. Le Chambellan cache ses clés, le ministre cache ses lettres, et le roi… le roi cache le roi.", {}),
 					L("Le soir, Son Excellence Glucose entre au palais par la petite porte du jardin. Je ne l'ai pas dit. Vous ne l'avez pas entendu.", {"sujet_min": ["ile", 1]}),
 				],
-				"rumeur": [L("Il paraît que le roi a douze chapeaux et aucun avis. Ce n'est pas de moi. Enfin, si.", {}, "rire")],
+				"rumeur": [
+					L("Il paraît que le roi a douze chapeaux et aucun avis. Ce n'est pas de moi. Enfin, si.", {}, "rire"),
+					L("Vous avez vu le roi ! Alors, quel chapeau portait-il ? … La couronne ? Quel manque d'imagination. Il fait ça pour recevoir, voyez-vous.", {"a_trouve": "palais_blobs"}, "rire"),
+				],
 				"interpelle": [L("Ohé, l'étranger ! Venez, venez, j'ai des choses à ne pas vous dire.", {}, "rire")],
 			}},
 		{"id": "nappage", "nom": "Nappage", "titre": "gardien des cascades",
@@ -327,7 +365,10 @@ static func _all() -> Array:
 				"humeur": [L("L'eau coule, les nuages se font, le Dessous reste à l'ombre quand il faut. Tout va bien.", {})],
 				"lui": [L("Je règle les cascades. Un peu plus d'eau, un nuage de plus sur Mycélia. Un peu moins, du soleil sur Pogo. On me dit quand. Je ne demande pas pourquoi.", {})],
 				"ile": [L("La fontaine ne s'arrête jamais. Le roi l'a dit. Enfin, c'est ce qu'on m'a dit que le roi avait dit.", {})],
-				"rumeur": [L("Au fond de la fontaine, il y a une grille, et sous la grille, une lumière qui ne s'éteint jamais. Je la nettoie tous les jours. Elle me regarde.", {})],
+				"rumeur": [
+					L("Au fond de la fontaine, il y a une grille, et sous la grille, une lumière qui ne s'éteint jamais. Je la nettoie tous les jours. Elle me regarde.", {}),
+					L("La lumière sous la fontaine… c'était eux, n'est-ce pas ? Je le savais. Demain, je la nettoierai avec plus d'égards.", {"a_trouve": "salle_anciens"}),
+				],
 				"interpelle": [L("Attention à l'eau, visiteur : elle est vieille et elle a mauvais caractère.", {}, "rire")],
 			}},
 		{"id": "bulle", "nom": "Bulle", "titre": "jardinier du palais",
@@ -343,7 +384,48 @@ static func _all() -> Array:
 				"humeur": [L("Tout pousse ! Même ce que je n'ai pas planté. Surtout ce que je n'ai pas planté.", {}, "rire")],
 				"lui": [L("Je suis le seul Dignitaire sans secret. Les autres disent que c'est mon secret. Je n'ai pas compris.", {}, "rire")],
 				"ile": [L("La terre de l'île vient d'en bas, un peu de chaque région. Mycélia, le désert, la banquise, les récifs. Ça pousse mieux quand on mélange tout le monde.", {})],
-				"rumeur": [L("Dans le jardin du palais, il y a une fleur qui se tourne toujours vers le bas. Vers le Dessous. Comme si elle surveillait quelque chose.", {})],
+				"rumeur": [
+					L("Dans le jardin du palais, il y a une fleur qui se tourne toujours vers le bas. Vers le Dessous. Comme si elle surveillait quelque chose.", {}),
+					L("Vous êtes entré au palais ? C'est beau, dedans ? Je n'y suis jamais allé. Je taille les haies de dehors. Ça me suffit : elles ne posent pas de questions.", {"a_trouve": "palais_blobs"}),
+				],
 				"interpelle": [L("Coucou ! Vous voulez voir un pompon tout neuf ?", {}, "rire")],
+			}},
+		# ================================================================ V258 : le roi
+		{"id": "gloup", "nom": "Sa Majesté Gloup XIV", "court": "Sa Majesté", "titre": "roi de Haute-Gelée", "maison": "s_trone",
+			"agenda": [[0, 24, "trone"]],
+			"blob": {"couleur": [0.46, 0.22, 0.8], "rayon": 1.0, "haut": 2.1, "chapeau": "couronne", "paupieres": 0.45, "cape": true, "hermine": true, "medaille": true, "sceptre": true, "accent": [0.62, 0.06, 0.14]},
+			"humeur_base": 0.5, "traits": {"bavard": 0.7, "humour": 0.6, "curiosite": 0.4, "susceptible": 0.7, "rancunier": 0.2},
+			"aime": {"gateau_lune": 3.0, "perle": 2.0, "fleur_lune": 1.5}, "deteste": {"caillou": -0.6, "vieille_botte": -0.8},
+			"prefixes": {
+				"joie": ["Gloup-gloup !", "Royal !", "Délicieux !", "Ma couronne en frémit !"],
+				"neutre": ["Hmm. Royalement.", "Voyons, voyons…", "Nous disions donc…", "Certes, certes."],
+				"triste": ["Ma gelée royale retombe…", "Hélas, trois fois hélas.", "Nous sommes tout fondu."],
+				"colere": ["Grumeau royal !", "Par ma couronne !", "Insolence !"],
+			},
+			"surnoms": [[0, "visiteur d'en bas"], [25, "cher porteur"], [50, "ami de la couronne"], [75, "presque noble"], [95, "Dignitaire d'honneur"]],
+			"repliques": {
+				"accueil": [
+					L("Hmm ? Qui… Ah ! Le plateau ! Posez, posez. Nous sommes Gloup XIV, roi de Haute-Gelée. Et d'un peu plus que ça, entre nous. Enfin, c'est ce qu'on nous dit.", {"visites_max": 0}),
+					L("{surnom} ! Vous revenez voir votre roi. C'est bien. Personne ne vient jamais. Ils ont tous peur de déranger. Nous ne faisons rien, pourtant.", {"visites_min": 1}),
+				],
+				"humeur": [
+					L("Nous allons bien. Nous allons toujours bien. C'est écrit dans le règlement, et Gélon a écrit le règlement.", {}),
+					L("La gelée de lune était parfaite. Pectine ne rate jamais rien. C'est peut-être elle qui devrait régner. Ne lui dites pas.", {"a_trouve": "plateau_roi"}, "rire"),
+				],
+				"lui": [
+					L("Régner, c'est surtout signer. Chaque matin, des décisions arrivent sous notre porte. Nous les signons. Elles sont toujours très bonnes. Nous ne savons pas qui les écrit.", {}),
+					L("Nous avons douze chapeaux. Un pour chaque humeur. Nous avons beaucoup d'humeurs. Mais pour recevoir, toujours la couronne : c'est l'usage.", {"sujet_min": ["lui", 1]}),
+				],
+				"ile": [
+					L("Haute-Gelée gouverne le Dessous. Gélon gouverne Haute-Gelée. Et nous, nous gouvernons Gélon. Du moins, il nous le laisse croire. C'est très aimable de sa part.", {}),
+					L("Les treize rois avant nous ont tous régné sur ce trône. Aucun n'a jamais su ce qu'il y a sous le palais. Nous non plus. Nous préférons ne pas savoir. Savoir, c'est fatigant.", {"sujet_min": ["ile", 1]}),
+				],
+				"rumeur": [
+					L("Le chapeau de pierre, sur le portemanteau ? Nous ne le portons jamais. Il n'est pas à nous. Il était là avant nous, avant notre père, avant le palais. Personne n'ose y toucher.", {}),
+					L("Vous êtes descendu ?! Ne nous dites rien. Nous ne voulons pas savoir ce qu'ils pensent de nous. Ils nous regardent, c'est tout. Depuis quatorze règnes.", {"a_trouve": "passage_anciens"}),
+					L("Alors ? Ils vous ont parlé ? À nous, jamais. Pas un mot en quatorze règnes. Nous sommes un peu vexé. Royalement vexé.", {"a_trouve": "salle_anciens"}),
+				],
+				"interpelle": [L("Vous, là ! Approchez du trône. Nous ne mordons pas. Nous n'avons pas de dents.", {}, "rire")],
+				"au_revoir": [L("Allez, allez. Et repassez : personne ne vient jamais nous voir. Les chapeaux, ce n'est pas une compagnie.", {}, "salut")],
 			}},
 	]

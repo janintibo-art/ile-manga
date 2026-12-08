@@ -5,11 +5,12 @@ extends "res://scripts/pnj/pnj_azur_v56.gd"
 ## entendu), un petit sourire en coin, et ce qu'il porte (fiche « blob ») :
 ##  - couleur [r, v, b] ; rayon, haut (m) : le gabarit ;
 ##  - chapeau : « melon », « haut_de_forme », « bonnet_poil » (les gardes), « perruque » (poudrée), « toque »,
-##    « casquette », « beret », « tiare », « aucun » ;
+##    « casquette », « beret », « tiare », « couronne » (V258 : le roi Gloup XIV), « aucun » ;
 ##  - paupieres : de 0 (grands ouverts) à 0,7 (l'air très entendu) ;
 ##  - monocle, noeud (un nœud papillon), fraise (une collerette en boules), medaille (une écharpe et sa
-##    médaille), cape, hallebarde, lunettes, tablier : vrai ou faux ; accent [r, v, b] : la couleur du nœud,
-##    du chapeau ou de la cape.
+##    médaille), cape, hermine (le col de la cape), hallebarde, lunettes, tablier, sceptre (V258) : vrai ou
+##    faux ; accent [r, v, b] : la couleur du nœud, du chapeau ou de la cape ; court : le nom qu'on lui donne
+##    pour lui parler (« Sa Majesté »), sinon le titre et le nom.
 ## Ils ne marchent pas : ils glissent en ondulant, et sautillent quand ils sont pressés. Debout, ils respirent
 ## (le corps se gonfle un peu) ; quand ils parlent, ils se dandinent. Tous sont des adultes.
 
@@ -224,9 +225,24 @@ func _build_body() -> void:
 	vr_label.outline_size = 10
 	vr_label.position = Vector3(0, _H + 0.4, 0)
 	vr_label.no_depth_test = true
-	vr_label.text = "Gâchette droite : parler à " + display_name.split(" ")[0]
+	vr_label.text = "Gâchette droite : parler à " + nom_court257()
 	vr_label.visible = false
 	add_child(vr_label)
+
+
+## V258 : « Sa Majesté », « Dame Pectine », « Gélon » : pas seulement le premier mot du nom (avant : « parler
+## à Son », « parler à Le »).
+func nom_court257() -> String:
+	if profile.has("court"):
+		return str(profile["court"])
+	var mots: PackedStringArray = display_name.split(" ", false)
+	if mots.is_empty():
+		return "?"
+	if mots[0] in ["Le", "La", "Les", "L'"]:
+		return mots[mots.size() - 1]
+	if mots.size() >= 2 and mots[0] in ["Dame", "Maître", "Capitaine", "Professeur", "Lady", "Son", "Sa"]:
+		return mots[0] + " " + mots[1]
+	return mots[0]
 
 
 ## Les yeux (blanc, pupille, reflet), les paupières (l'air entendu), le sourire en coin.
@@ -289,6 +305,21 @@ func _tenue257(c: Color, acc: Color) -> void:
 		"beret":
 			_piece(_ancre, boule(), accm, Vector3(0.05, sommet + 0.02, 0), Vector3(_R * 0.95, 0.12, _R * 0.9), Vector3(0, 0, -10))
 			_piece(_ancre, boule(), accm, Vector3(0.05, sommet + 0.09, 0), Vector3.ONE * 0.05)
+		"couronne":
+			# V258 : la couronne du roi (un bandeau d'or, six pointes, des pierres rouges et bleues, du velours)
+			var rubis := mat257(Color(0.85, 0.08, 0.2), 0.1, 0.6)
+			var saphir := mat257(Color(0.2, 0.4, 0.95), 0.1, 0.6)
+			var r: float = _R * 0.42
+			var y0: float = _H * 0.9
+			_piece(_ancre, demi_boule(), mat257(Color(0.62, 0.06, 0.14), 0.8), Vector3(0, y0, 0), Vector3(r * 1.8, r * 1.3, r * 1.8))
+			_cylindre(_ancre, Vector3(0, y0 + r * 0.15, 0), r * 0.32, r * 1.02, r * 0.98, or_m)
+			for k in range(6):
+				var ac: float = TAU * k / 6.0
+				var pc := Vector3(cos(ac) * r, y0 + r * 0.3, sin(ac) * r)
+				_cylindre(_ancre, pc + Vector3(0, r * 0.38, 0), r * 0.76, 0.0, r * 0.2, or_m)
+				_piece(_ancre, boule(), rubis if k % 2 == 0 else saphir, pc + Vector3(0, r * 0.82, 0), Vector3.ONE * r * 0.24)
+			_piece(_ancre, boule(), rubis, Vector3(0, y0 + r * 0.16, r * 1.0), Vector3.ONE * r * 0.3)
+			_piece(_ancre, boule(), or_m, Vector3(0, y0 + r * 1.25, 0), Vector3.ONE * r * 0.3)
 		"tiare":
 			var pierre := mat257(acc, 0.1, 0.4)
 			_cylindre(_ancre, Vector3(0, sommet - 0.02, 0), 0.06, _R * 0.42, _R * 0.44, or_m)
@@ -326,6 +357,11 @@ func _tenue257(c: Color, acc: Color) -> void:
 		_cylindre(_ancre, surface(_R, _H, 0.3, -0.12, 0.04), 0.03, 0.12 * _R / 0.55, 0.12 * _R / 0.55, or_m, Vector3(90, 0, 0))
 	if bool(_bl.get("cape", false)):
 		_cape257(accm)
+	if bool(_bl.get("sceptre", false)):
+		# V258 : le sceptre du roi (une boule de lumière au bout), tenu par un petit bras de gelée
+		_cylindre(_ancre, Vector3(_R * 1.0, _H * 0.62, 0.35), 1.5, 0.035, 0.035, or_m)
+		_piece(_ancre, boule(), mat257(Color(0.6, 0.9, 1.0), 0.05, 2.0), Vector3(_R * 1.0, _H * 0.62 + 0.82, 0.35), Vector3.ONE * 0.22)
+		_piece(_ancre, boule(), _peau, Vector3(_R * 0.92, _H * 0.4, 0.3), Vector3(0.22, 0.32, 0.22) * _R / 0.55)
 	if bool(_bl.get("hallebarde", false)):
 		var manche := mat257(Color(0.35, 0.25, 0.2), 0.7)
 		_cylindre(_ancre, Vector3(_R * 1.02, _H * 0.75, 0.1), 2.3, 0.02, 0.02, manche)

@@ -572,6 +572,13 @@ static func talk_label_v126(full: String) -> String:
 		return "parler à la " + n.substr(3)
 	if low.begins_with("l'") or low.begins_with("l’"):
 		return "parler à l'" + n.substr(2)
+	# V258 : un titre devant le nom : « parler au Capitaine Gelbert », « parler à Dame Pectine », « parler à
+	# Sa Majesté » (avant : « parler à Capitaine », « parler à Son »)
+	var mots: PackedStringArray = n.split(" ", false)
+	if mots.size() >= 2 and mots[0] in ["Capitaine", "Professeur", "Docteur", "Père", "Frère"]:
+		return "parler au " + mots[0] + " " + mots[1]
+	if mots.size() >= 2 and mots[0] in ["Dame", "Maître", "Lady", "Son", "Sa", "Madame", "Monsieur", "Mère", "Sœur", "Mamie", "Papi", "Oncle", "Tante"]:
+		return "parler à " + mots[0] + " " + mots[1]
 	var first: String = n.split(" ")[0] if n != "" else "?"
 	return "parler à " + first
 

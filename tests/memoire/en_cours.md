@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 8 décembre 2026 : V256 livrée (le château v23, le sol d'Ysmara plus calme) ; V257 = Haute-Gelée, l'île du royaume des Blobs (premier des trois morceaux du chantier des Blobs : l'île et la ville des Dignitaires). Les textes du château (v19 à v23) ne sont pas traduits en anglais et en espagnol : à proposer.*
+*Mis à jour le 8 décembre 2026 : V257 livrée (Haute-Gelée) ; V258 = le palais du roi Gloup XIV et la salle des Anciens (deuxième morceau du chantier des Blobs). Reste V259 (la quête du secret). Les textes du château (v19 à v23) ne sont pas traduits en anglais et en espagnol : à proposer.*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -34,6 +34,7 @@
 | V255 | les aiguilles de glace de la banquise d'Ysmara se brisent (`docs/V255_AIGUILLES.md`, `planete_v222/aiguilles_v255.gd`, `decor.gd`, `rover.gd`) : assez vite (24 à 41 km/h selon leur taille), le Bourlingueur les brise (une souche reste, 14 gros morceaux et 28 petits volent, retombent, fondent ; il ralentit un peu) ; trop lent, elles l'arrêtent (ça craque) ; brisées pour toute la partie ; sons `aiguille_brise`, `aiguille_chute` |
 | V256 | le château d'Ombrelac v23 (`ext_chateau/enigmes_ombrelac.gd`, lignes ajoutées dans `ombrelac.gd`, `quetes_ombrelac.gd`, `48_ombrelac.gd`, `docs/EXT_CHATEAU_OMBRELAC.md`) : les Sept Énigmes de l'Étoile, résolues avec les sorts du jeu, quête de Dame Sortelame. Photos d'Ysmara envoyées à l'auteur, numérotées 1 à 25 : 1 cratere, 2 jungle, 3 desert, 4 desert_canyon, 5 banquise, 6 banquise_pres, 7 recifs, 8 bord, 9 haut, 10 vaisseau, 11 rover, 12 voyage_arrivee, 13 mycelia, 14 mycelia_place, 15 mycelia_haut, 16 pogo, 17 pogo_place, 18 pogo_nuit, 19 glaciere_haut, 20 glaciere_rue, 21 glaciere_place, 22 grouille_gueule, 23 grouille_place, 24 vertige_haut, 25 vertige_place (vues de `tests/outils/rendu_planete.gd`, 1280x720) Et le sol d'Ysmara plus calme (`sol.gdshader`, `calme = 1.0`) : l'auteur trouvait la mousse violette et les récifs « un peu fouillis » (photos 7, 8, 14, 15) ; montré en A/B/C (`CALMES=0,0.5,1 bash tests/outils/rendu_planete.sh DOSSIER vues`), il a choisi C pour la mousse ; pas de réponse pour les récifs : C aussi, dit à l'auteur. |
 | V257 | Haute-Gelée, l'île du royaume des Blobs (`docs/V257_HAUTE_GELEE.md`, `planete_v222/ile_blobs.gd`, `planete_v222/blobs.gd`, `pnj/pnj_blob_v257.gd`, `pnj/blobs_habitants_v257.gd`) : l'île à 430 m au-dessus du cratère, la place et la fontaine, trois cascades, douze maisons en goutte, quatre boutiques, le palais fermé, le cercle de lumière (au cratère, marche dès le début pour l'instant), douze Dignitaires sans squelette ; série `95_ysmara_blobs` |
+| V258 | le palais du roi Gloup XIV et la salle des Anciens (`docs/V258_PALAIS_ANCIENS.md`, `planete_v222/palais_v258.gd`, `planete_v222/ancien_v258.gd`, `blobs.gd`, `ile_blobs.gd`, fiche « gloup ») : la quête du plateau (Dame Pectine, la petite table devant sa porte ; la grille laisse passer le plateau ; le roi le mange : 40 pièces, deux gâteaux de lune), la grille et la grande porte s'ouvrent, la rotonde du trône, douze chapeaux (le chapeau de pierre ouvre la trappe derrière le trône), la salle des Anciens 30 m sous le palais (le Grand Œil, quatre miroirs qui montrent leur ville, cinq Anciens) ; corrigé : « repêché » hors d'une maison de l'île, « parler à Son » ; série `95_ysmara_palais` |
 | V253 | la Glacière, premier étage (`docs/V253_GLACIERE_CAVES.md`, `planete_v222/glaciere_caves.gd`, `monstre_v253.gd`) : la grille s'ouvre avec un chocolat chaud ; sept salles sous le quartier (y = −360) ; trois grilles de Sokoban (2, 3, 4 caisses ou blocs ; on pousse en marchant contre ou avec E ; la cloche remet tout en place ; un Grelottin se moque d'une caisse coincée ; coincé, on appelle les Grelottins) ; les Grelottins (ouille, pouf, ils boudent ; les lanceurs) ; le bonnet de Glagla (sa quête) ; le coffre, le titre « Dégeleur de la Glacière » ; le bouchon du deuxième étage ; sons `caisse_pousse`, `bloc_pousse`, `grelottin_ouille/pouf/boude` ; et le château d'Ombrelac v22 (reçu de l'auteur, fait ailleurs sur la V251 : se servir de l'objet tenu, les rideaux des lits, la Chambre de la Herse, la quête « La Berceuse de la Herse » ; le patch s'appliquait tel quel) |
 | V251 | les voitures flottantes de Néopolis (`docs/V251_VOITURES.md`) : six modèles sans roues sur leur coussin d'air, une vraie circulation (à droite, les feux qui comptent, sur la même horloge que les lentilles ; les piétons, le joueur, le klaxon), les Néo-Auto en libre-service (cinq stations, on conduit, on la laisse où l'on veut, elle rentre seule), le Boulevard piéton autour de Kira ; l'escalier de la Station du Quai adossé à la Tour Vertex |
 
@@ -92,8 +93,10 @@ royaume des Blobs ; c'est eux qui gouvernent le monde secrètement ». Ses choix
 Choix suivant (8 décembre) : B et C en **deux castes** : les Dignitaires (B) dans la ville et au palais, les Anciens
 (C) cachés dans la salle secrète (ce sont eux qui gouvernent vraiment, même le roi ne le sait pas).
 1. **V257 — fait** : l'île et la ville des Dignitaires (`docs/V257_HAUTE_GELEE.md`).
-2. **V258 — à faire** : le palais royal (le roi Gloup XIV, sa cour) et la salle secrète des Anciens (le Grand
-   Œil, les miroirs tournés vers les quatre villes). Ouvrir la grille (`ile_blobs.gd`, `grille`).
+2. **V258 — fait** : le palais royal et la salle des Anciens (`docs/V258_PALAIS_ANCIENS.md`). Annoncé en jeu pour
+   la V259 : « Dans chaque ville d'en bas, nous avons laissé un œil » (l'Aïeul Agaragar), la vieille carte du
+   bicorne (quatre villes marquées d'un œil), le petit point qui brille au pied de l'Arbre-Mère (miroir de
+   Mycélia), « nous y avons posé quelque chose » (le Gouffre, Xanthane).
 3. **V259 — à faire** : la quête du secret : des indices dans Mycélia, Pogo, Grouillebourg, Vertige ; le cercle
    du cratère devient caché (aujourd'hui il marche dès le début : `blobs.gd`, `blobs_monter`).
 
@@ -260,6 +263,7 @@ Depuis la V253 : `95_ysmara_caves` (après `95_ysmara_glaciere`) dans le quatri�
 Depuis la V254 : `95_ysmara_caves2` (après `95_ysmara_caves`) dans le quatrième morceau ; environ 3 min.
 Depuis la V255 : `95_ysmara_aiguilles` (après `95_ysmara_caves2`) dans le quatrième morceau ; environ 2 min.
 Depuis la V257 : `95_ysmara_blobs` (après `95_ysmara_aiguilles`) dans le quatrième morceau ; environ 2 min.
+Depuis la V258 : `95_ysmara_palais` (après `95_ysmara_blobs`) dans le quatrième morceau ; environ 3 min.
 `36_parachute` passe maintenant en groupe (elle échouait depuis la V240, voir `pieges.md`).
 `41_chemins` « ne se terminait pas » en groupe depuis longtemps : le système arrêtait le jeu faute de
 mémoire (`dmesg` : 6 Go) vers le 46ᵉ détour, parce que la série gardait jusqu'à la fin les triangles de
