@@ -124,6 +124,15 @@ var VUES: Array = [
 	["hg_miroir", Vector3(-74.2, 402.0, -232.5), Vector3(-81.6, 402.4, -233.0), 11.0, 0.0],
 	["hg_salle_haut", Vector3(-67, 408.0, -232), Vector3(-70, 400.5, -236), 11.0, 0.0],
 	["hg_salle_dessus", Vector3(-70, 410.5, -235.5), Vector3(-70, 400, -236), 11.0, 0.0],
+	# V261 : la capitale des Blobs (les trois îles-quartiers, les ponts, la Halle, la Grande Louche)
+	["hg_capitale", Vector3(60, 700, 200), Vector3(-70, 415, -150), 10.0, 0.0],
+	["hg_capitale_nuit", Vector3(60, 560, 250), Vector3(-70, 425, -150), 22.0, 0.0],
+	["hg_pont_bulles", Vector3(32.3, 431.8, -212.7), Vector3(112.3, 431.0, -262.0), 10.0, 0.0],
+	["hg_bulles", Vector3(97.8, 428.8, -253.1), Vector3(112.3, 430.5, -262.0), 10.5, 0.0],
+	["hg_marche", Vector3(-182.7, 429.7, 35.4), Vector3(-194.7, 431.0, 55.0), 11.0, 0.0],
+	["hg_marche_dehors", Vector3(-166.5, 429.8, 9.0), Vector3(-189.5, 434.0, 46.5), 17.5, 0.0],
+	["hg_pont_marche", Vector3(-137.5, 431.8, -38.9), Vector3(-189.5, 433.0, 46.5), 18.0, 0.0],
+	["hg_artisans", Vector3(-217.4, 426.8, -300.9), Vector3(-240.7, 428.0, -324.3), 10.0, 0.0],
 	# V259 : les yeux de pierre (Mycélia : ouvert ; Vertige : fermé) ; « oeil_ » : l'œil et la cible par rapport à l'œil
 	["oeil_mycelia", Vector3(2.6, 1.6, 0.9), Vector3(-0.4, 0, 0), 11.0, 0.0],
 	["oeil_mycelia_nuit", Vector3(3.0, 1.5, 1.7), Vector3(0, 0.2, 0), 22.5, 0.0],
@@ -242,7 +251,13 @@ func _initialize() -> void:
 		b.display_name = str(fiches[i]["nom"])
 		b._build_body()
 		monde.add_child(b)
-		var sp: Dictionary = ile.spots.get("trone" if str(fiches[i]["id"]) == "gloup" else poses[i % poses.size()], {})
+		var nom_sp: String = "trone" if str(fiches[i]["id"]) == "gloup" else poses[i % poses.size()]
+		# (V261 : les habitants des quartiers, à leur place de onze heures)
+		if i >= 13:
+			for ag in fiches[i].get("agenda", []):
+				if float(ag[0]) <= 11.0 and 11.0 < float(ag[1]):
+					nom_sp = str(ag[2][0]) if ag[2] is Array else str(ag[2])
+		var sp: Dictionary = ile.spots.get(nom_sp, {})
 		if not sp.is_empty():
 			b.global_position = sp["pos"]
 			b.set_process(false)

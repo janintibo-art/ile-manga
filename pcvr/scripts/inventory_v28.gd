@@ -370,6 +370,14 @@ const ITEMS := {
 	"nouilles_neo": {"name": "Bol de néo-ramen", "art": "un bol de néo-ramen", "kind": "nourriture", "max": 10, "heal": 5,
 		"desc": "Le bol fumant du robot des nouilles du Marché de Nuit : des nouilles, un bouillon doré, un œuf, des légumes, et un smiley dessiné à la sauce. Rend deux cœurs et demi."},
 	# V252 : ce qu'on achète dans le quartier de la Glacière (Pogo-les-Glaces, sur Ysmara)
+	# V261 : à la Halle de la Gelée (Haute-Gelée, la capitale des Blobs)
+	"gelee_royale": {"name": "Pot de gelée royale", "art": "un pot de gelée royale", "kind": "nourriture", "max": 10, "heal": 8,
+		"desc": "Un pot de verre fermé d'un couvercle d'or, plein d'une gelée couleur de miel qui tremble au moindre geste. La recette de Chantilly : fleur de lune, miel des bords, une goutte de rosée. Rend quatre cœurs."},
+	"bonbon_nuage": {"name": "Bonbon de nuage", "art": "un bonbon de nuage", "kind": "nourriture", "max": 20, "heal": 2,
+		"desc": "Une boule rose et moelleuse sur un bâton, de chez Pistache. Elle fond sur la langue en faisant « pouf ». Rend un cœur."},
+	"bulle_souvenir": {"name": "Bulle-souvenir", "art": "une bulle-souvenir", "kind": "curiosite", "sorte": "Souvenir de Haute-Gelée", "max": 3,
+		"desc": "Une bulle de verre de sucre sur un socle d'or, soufflée à l'Atelier des Bulles. Dedans, Haute-Gelée en tout petit, peinte à la main par Tapioca : l'île, le palais, une cascade.",
+		"effet": "Tu secoues la bulle. Des paillettes de gelée tourbillonnent autour de la petite île, puis retombent doucement sur le palais. Quelque part, très haut, on t'a peut-être vu faire."},
 	"beignet_degel": {"name": "Beignet du Dégel", "art": "un beignet du Dégel", "kind": "nourriture", "max": 10, "heal": 3,
 		"desc": "Un beignet tout rond, doré, roulé dans le sucre, du Four du Dégel de Fondue. À manger vite : au bout d'une minute dehors, c'est un beignet glacé. Rend un cœur et demi."},
 	"gel_crete": {"name": "Gel à crête", "art": "un pot de gel à crête", "kind": "curiosite", "sorte": "Curiosité de Pogo", "max": 3,
@@ -1413,6 +1421,7 @@ func _box_mesh(size: Vector3) -> BoxMesh:
 const Armes129 := preload("res://scripts/armes_v129.gd")
 const ObjetsNeo250 := preload("res://scripts/neo/objets_neo_v250.gd")
 const ObjetsGlaciere252 := preload("res://scripts/planete_v222/objets_glaciere_v252.gd")
+const ObjetsCapitale261 := preload("res://scripts/planete_v222/objets_capitale_v261.gd")
 
 
 ## Maillage 3D d'un objet (au sol, dans la main ou à la ceinture). Taille réelle, en mètres.
@@ -2198,6 +2207,9 @@ func make_model(id: String) -> Node3D:
 	elif ObjetsGlaciere252.a(id):
 		# V252 : ce qu'on achète dans le quartier de la Glacière (Pogo-les-Glaces)
 		ObjetsGlaciere252.modele(self, m, id)
+	elif ObjetsCapitale261.a(id):
+		# V261 : ce qu'on achète à la Halle de la Gelée (Haute-Gelée)
+		ObjetsCapitale261.modele(self, m, id)
 	elif id == "parapluie_rainville":
 		var toile := _mat("parapluie_noir", Color(0.06, 0.06, 0.07), 0.5)
 		_part(m, _cyl(0.008, 0.008, 0.75, 6), _mat("parapluie_manche", Color(0.3, 0.18, 0.1), 0.6), Vector3(0, 0.375, 0))

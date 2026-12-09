@@ -20,10 +20,27 @@
 ## Les lanceurs du dossier de contrôle
 - `3_photos.bat` : déballe `maj.zip` s'il existe, lance le jeu en mode écran (1280×720), prend les
   photos de `photos_liste.json`, écrit `journaux\photos.txt` et `photos\<dossier>\mesures.csv`.
-- `8_vr.bat` : déballe `maj.zip`, lance le jeu pour le casque avec `--render-thread separate`, écrit
+- `8_vr.bat` (copie : `outils/8_vr.bat`) : déballe `maj.zip`, lance le jeu pour le casque avec `--render-thread separate`, écrit
   `journaux\vr.txt` (les précédents : `vr_1` à `vr_5`). L'auteur lance Quest Link d'abord.
 - `9_site.bat` : le site.
 - Un `maj.zip` déballé est rangé dans `journaux\maj_appliquee.zip`.
+
+## L'état du PC (relevé le 8 décembre au soir, V259, tout en lecture)
+- **La copie de contrôle** (`jeu`) est en **V241** : le dernier paquet déballé date du 3 décembre (19 h 18).
+  Le PC n'a pas répondu du 7 au 8 décembre (V255 à V258). Le 8 décembre au soir, il répond de nouveau :
+  le `maj.zip` de la **V259** est déposé (21 h 16) ; il sera déballé au prochain `8_vr.bat`.
+- **La dernière partie au casque** : le 3 décembre (`journaux\vr.txt`, 15,9 Mo, déjà lue : « Balade au casque
+  du 3 décembre » dans `fluidite.md`). Les cinq d'avant : 1er et 2 décembre (`vr_1` à `vr_5`).
+- **Les dernières photos** : le 2 décembre (21 h 06), la liste `photos_liste.json` du PC est celle de
+  `outils/photos_ysmara.json` (Ysmara la nuit, pour l'écran du saut V239). **Le site** : le 30 novembre.
+- **Le vrai jeu installé** (journaux en lecture seule) : lancé pour la dernière fois le 24 novembre (22 h 54,
+  marques de version jusqu'à V195) ; rien d'anormal dans ses deux derniers journaux.
+- **Les lanceurs** du dossier de contrôle sont recopiés dans `outils/` (les neuf `.bat` et
+  `LISEZMOI_du_PC.txt`) : de quoi refaire le dossier si on le perd. Aucun chemin personnel dedans (`%~dp0`).
+- `outils/faire_vr.py` est à jour (les images et les sons des V249 à V255) et ne dépend plus d'un dossier
+  d'une ancienne conversation : il fabrique le `project.godot` de la copie de contrôle depuis celui du dépôt
+  (nom « VR VNNN (controle) », sauvegardes `IleManga_controle`, la sonde en autoload). Vérifié : il donne
+  exactement le paquet V259 déposé.
 
 ## Fabriquer un paquet
 - Casque : `outils/faire_vr.py NNN` (le jeu à jour, plus la sonde `outils/sonde_vr_ecoute.gd`).

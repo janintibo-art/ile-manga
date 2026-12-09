@@ -14,7 +14,7 @@ après une longue pause ou dans une nouvelle conversation.
 | `regles_fluidite.md` | Les règles que tout ajout au jeu doit respecter (portée, lampes, particules, veille, paliers, ce qui est caché), leurs gardiens, comment on les vérifie (V248) |
 | `pieges.md` | Les erreurs déjà faites, avec leur cause et leur remède |
 | `en_cours.md` | Où on en est : la version en cours, ce qui attend, les idées en réserve |
-| `outils/` | Les outils qui vivaient hors du dépôt (paquets pour le PC, sonde, listes de photos) |
+| `outils/` | Les outils qui vivaient hors du dépôt (paquets pour le PC, sonde, listes de photos) ; les neuf lanceurs `.bat` du dossier de contrôle et son `LISEZMOI`, recopiés du PC |
 | `mesures_*.csv` | Les relevés bruts des séances de photos |
 
 **Tenue à jour :** à chaque version livrée, mettre à jour `en_cours.md` ; ajouter une ligne à

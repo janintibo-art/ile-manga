@@ -16,6 +16,7 @@ extends RefCounted
 ## Tous sont des adultes. Leur corps : pnj_blob_v257.gd (fiche « blob »). Les lieux : planete_v222/ile_blobs.gd.
 
 const Azur = preload("res://scripts/pnj/azur_habitants_v56.gd")
+const Capitale = preload("res://scripts/pnj/blobs_capitale_v261.gd")
 
 const COMMON := {
 	"au_revoir": [
@@ -80,7 +81,7 @@ const SPOTS := ["fontaine_1", "fontaine_2", "fontaine_3", "fontaine_4", "fontain
 	"place_banc_1", "place_banc_2", "place_banc_3", "place_banc_4", "confiserie", "confiserie_2", "chapellerie", "chapellerie_2",
 	"poste", "poste_2", "bibliotheque", "bibliotheque_2", "garde_1", "garde_2", "garde_3", "palais_perron", "palais_jardin",
 	"teleporteur", "belvedere_1", "belvedere_2", "belvedere_3", "jardin_1", "jardin_2", "jardin_3", "cascade_1", "cascade_2",
-	"cascade_3", "rue_spot_0", "rue_spot_1", "rue_spot_2", "rue_spot_3", "rue_spot_4", "rue_spot_5", "trone"]
+	"cascade_3", "rue_spot_0", "rue_spot_1", "rue_spot_2", "rue_spot_3", "rue_spot_4", "rue_spot_5", "trone"] + Capitale.SPOTS
 
 
 static func L(t: String, si: Dictionary = {}, geste: String = "") -> Dictionary:
@@ -109,6 +110,9 @@ static func all_profiles() -> Array:
 	var out: Array = []
 	for d in _all():
 		out.append(complete(d))
+	# V261 : les habitants des trois îles-quartiers de la capitale (pnj/blobs_capitale_v261.gd)
+	for d2 in Capitale._all():
+		out.append(complete(d2))
 	return out
 
 

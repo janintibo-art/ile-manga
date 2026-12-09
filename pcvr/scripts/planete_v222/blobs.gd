@@ -414,6 +414,18 @@ func place_name(p: Vector3) -> String:
 				return "Haute-Gelée, la salle du trône du roi Gloup XIV"
 			"hg_salle":
 				return "Haute-Gelée, sous le palais : la salle des Anciens"
+			"hg_bulles":
+				return "Haute-Gelée, le Quartier des Bulles"
+			"hg_marche":
+				return "Haute-Gelée, le Quartier du Marché"
+			"hg_artisans":
+				return "Haute-Gelée, le Quartier des Artisans"
+			"hg_pont_bulles":
+				return "Haute-Gelée, le Pont des Bulles"
+			"hg_pont_marche":
+				return "Haute-Gelée, le Pont du Marché"
+			"hg_pont_artisans":
+				return "Haute-Gelée, le Pont des Artisans"
 	return "Haute-Gelée, l'île des Blobs"
 
 
@@ -806,8 +818,8 @@ func tick(delta: float, joueur: Vector3) -> void:
 	var dedans: bool = ville.contains(joueur)
 	if dedans:
 		sur_ile = true
-		var q := Vector2(joueur.x - ville.centre.x, joueur.z - ville.centre.z)
-		if absf(joueur.y - ville.centre.y) < 1.6 and q.length() < Ile.bord(atan2(q.y, q.x)) - 6.0:
+		# (V261 : sur l'herbe, loin du bord ; ou sur un quartier, ou au milieu d'un pont)
+		if ville.sur_sol(joueur):
 			_sur = joueur
 	elif sur_ile and _sur != Vector3.INF:
 		# tombé de l'île (ou passé par-dessus la balustrade) : un nuage le rattrape

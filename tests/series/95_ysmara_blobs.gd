@@ -24,7 +24,8 @@ func _serie() -> void:
 		for r257 in [0.0, 40.0, 90.0, 150.0]:
 			sol_max257 = maxf(sol_max257, ys257.hauteur(c257.x + cos(a257) * r257, c257.z + sin(a257) * r257))
 	_ok(c257.y - il257.FOND - sol_max257 > 150.0, "elle flotte : %.0f m entre la pointe de la roche et le plus haut du sol dessous" % (c257.y - il257.FOND - sol_max257))
-	_ok(il257.maisons.size() == 12 and il257.portes_v257.size() == 4 and il257.cascades.size() == 3 and il257.ilots.size() == 6, "douze maisons, quatre boutiques, trois cascades, six îlots autour")
+	# (V261 : plus les trois quartiers : dix-huit maisons, trois ateliers ; trois îlots ont laissé leur place)
+	_ok(il257.maisons.size() == 30 and il257.portes_v257.size() == 7 and il257.cascades.size() == 3 and il257.ilots.size() == 3, "trente maisons, quatre boutiques et trois ateliers, trois cascades, trois îlots autour")
 	# les chemins : tout se rejoint depuis la place
 	var vu257: Dictionary = {"place_0": true}
 	var file257: Array = ["place_0"]
@@ -51,7 +52,8 @@ func _serie() -> void:
 					manquantes257.append(str(l257))
 	_ok(manquantes257.is_empty(), "les agendas ne nomment que des places de l'île %s" % str(manquantes257))
 	# (V258 : et le roi Gloup XIV, sur son trône)
-	_ok(bl257.habitants.size() == 13 and bl257.by_id.has("gelon") and bl257.by_id.has("pectine") and bl257.by_id.has("glucose") and bl257.by_id.has("gloup"), "douze Dignitaires et le roi à Haute-Gelée (le Grand Chambellan, la confiseuse, le ministre…)")
+	# (V261 : et les dix-huit habitants des trois quartiers)
+	_ok(bl257.habitants.size() == 31 and bl257.by_id.has("gelon") and bl257.by_id.has("pectine") and bl257.by_id.has("glucose") and bl257.by_id.has("gloup") and bl257.by_id.has("cassonade"), "trente Dignitaires et le roi à Haute-Gelée (le Grand Chambellan, la confiseuse, le ministre, la marchande de fruits…)")
 	var pe257: Node3D = bl257.by_id.get("pectine")
 	_ok(pe257 != null and pe257.skel == null and pe257.anim == null and pe257.get("_corps_mi") != null and (pe257._corps_mi as MeshInstance3D).mesh != null, "un Dignitaire : un corps en goutte, sans squelette")
 	# le cercle du cratère, l'interaction
@@ -77,9 +79,10 @@ func _serie() -> void:
 	await _att(2.0)
 	var sur257: int = 0
 	for h257 in bl257.habitants:
-		if absf((h257 as Node3D).global_position.y - c257.y) < 1.5 or (str(h257.profile.get("id", "")) == "gloup" and il257.contains((h257 as Node3D).global_position)):
+		# (V261 : sur la grande île ou sur un quartier, plus bas de quelques mètres)
+		if il257.contains((h257 as Node3D).global_position):
 			sur257 += 1
-	_ok(sur257 == 13, "les Dignitaires vivent sur l'île : %d / 13 à la hauteur de l'herbe (le roi, sur son trône)" % sur257)
+	_ok(sur257 == 31, "les Dignitaires vivent sur l'île ou ses quartiers : %d / 31 (le roi, sur son trône)" % sur257)
 	# la balustrade arrête (un rayon tiré vers le vide la rencontre)
 	var esp257 := get_world_3d().direct_space_state
 	var bloque257: int = 0

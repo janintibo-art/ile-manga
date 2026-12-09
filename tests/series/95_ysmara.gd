@@ -53,6 +53,9 @@ func _serie() -> void:
 	await _images(3)
 	_ok(ys.terre_endormie(), "au saut, notre monde s'endort (%d morceaux)" % ys._endormis.size())
 	_ok(v222.global_position.y > 3000.0, "c'était haut dans le ciel (%.0f m)" % v222.global_position.y)
+	# (V261 : la distance se prend au saut ; la prendre au sommet de la course, quand le saut a duré plus
+	# d'images parce qu'Ysmara a plus à construire, la faisait diminuer : le vaisseau redescend vers Ysmara)
+	var d_terre222: float = v222.global_position.distance_to(ys.voyage.TERRE_CENTRE)
 	if elfes222 != null:
 		_ok(not elfes222.visible and elfes222.process_mode == Node.PROCESS_MODE_DISABLED, "le pays des elfes : invisible, arrêté")
 	_ok(hero_v28.process_mode != Node.PROCESS_MODE_DISABLED and inventory_v28.process_mode != Node.PROCESS_MODE_DISABLED, "le héros et son sac restent éveillés")
@@ -64,10 +67,9 @@ func _serie() -> void:
 	await _att(6.0)
 	Engine.time_scale = 1.0
 	_ok(ys.ciel.espace > 0.9 and v222.global_position.y > 7000.0, "dans l'espace (%.0f m, espace %.2f)" % [v222.global_position.y, ys.ciel.espace])
-	var d_terre222: float = v222.global_position.distance_to(ys.voyage.TERRE_CENTRE)
 	Engine.time_scale = 3.0
 	await _att(3.0)
-	_ok(v222.global_position.distance_to(ys.voyage.TERRE_CENTRE) > d_terre222, "notre monde s'éloigne")
+	_ok(v222.global_position.distance_to(ys.voyage.TERRE_CENTRE) > d_terre222, "notre monde s'éloigne (%.0f m, puis %.0f m)" % [d_terre222, v222.global_position.distance_to(ys.voyage.TERRE_CENTRE)])
 	var arrive222: bool = await _attendre_lieu222("ysmara", 70.0)
 	Engine.time_scale = 1.0
 	_ok(arrive222, "le vaisseau se pose sur Ysmara")

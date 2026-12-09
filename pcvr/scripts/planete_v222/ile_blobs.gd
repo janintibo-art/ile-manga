@@ -19,6 +19,7 @@ const Decor = preload("res://scripts/planete_v222/decor.gd")
 const Outils = preload("res://scripts/planete_v222/rover.gd")
 const Blob = preload("res://scripts/pnj/pnj_blob_v257.gd")
 const Palais = preload("res://scripts/planete_v222/palais_v258.gd")
+const Quartiers = preload("res://scripts/planete_v222/quartiers_v261.gd")
 const LOCAL := Vector3(-70.0, 0.0, -150.0)       # par rapport au centre d'Ysmara
 const ALT := 430.0                               # la hauteur de l'île (au-dessus du centre d'Ysmara)
 const RAYON := 150.0
@@ -58,6 +59,7 @@ var _arbres: Array = []                           # [pied, taille, couleur]
 var _fleurs: Array = []                           # [pied, couleur, taille]
 var etapes_ms: Array = []                         # ce que coûte chaque morceau de la construction (ms)
 var palais_v258: Node3D                           # V258 : le palais (dehors, dedans) et la salle des Anciens
+var quartiers_v261: Node3D                        # V261 : les trois îles-quartiers, leurs ponts (quartiers_v261.gd)
 var _t: float = 0.0
 
 
@@ -147,7 +149,15 @@ func _matieres() -> void:
 		"marbre": Decor._mat(Color(1, 1, 1), 0.16),
 		"interieur": Decor._mat(Color(1, 1, 1), 0.55),
 		"noir": Decor._mat(Color(0, 0, 0), 1.0),
+		# V261 : la gelée (les parapets des ponts, la voûte de la Halle, les fontaines) : brillante, un peu
+		# transparente (l'alpha des sommets), elle luit doucement la nuit
+		"gelee": Decor._mat(Color(1, 1, 1), 0.06, Color(1.0, 0.85, 0.95), 0.12),
 	}
+	var gelee: StandardMaterial3D = _mats["gelee"]
+	gelee.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	gelee.metallic_specular = 0.9
+	gelee.rim_enabled = true
+	gelee.rim = 0.4
 	var marbre: StandardMaterial3D = _mats["marbre"]
 	marbre.metallic_specular = 0.7
 	marbre.clearcoat_enabled = true
@@ -161,7 +171,7 @@ func _matieres() -> void:
 		m.cull_mode = BaseMaterial3D.CULL_BACK
 	(_mats["cristal"] as StandardMaterial3D).rim_enabled = true
 	(_mats["cristal"] as StandardMaterial3D).rim = 0.5
-	_nuit_mats = [[_mats["cristal"], 0.5], [_mats["vitre"], 0.4], [_mats["ampoule"], 0.6], [_mats["rune"], 1.2]]
+	_nuit_mats = [[_mats["cristal"], 0.5], [_mats["vitre"], 0.4], [_mats["ampoule"], 0.6], [_mats["rune"], 1.2], [_mats["gelee"], 0.12]]
 	# l'eau qui coule (les rigoles, les cascades : le même dessin, qui descend le long de UV.y)
 	var sh := Shader.new()
 	sh.code = """shader_type spatial;
@@ -440,6 +450,10 @@ func construire_etape(s: Node) -> bool:
 			_corps.name = "Ile_collisions"
 			add_child(_corps)
 			_matieres()
+			# V261 : les quartiers sont connus dès le début (les avenues, les ouvertures des balustrades)
+			quartiers_v261 = Quartiers.new()
+			add_child(quartiers_v261)
+			quartiers_v261.preparer(self)
 			_ile()
 		1:
 			_cristaux_roche()
@@ -463,28 +477,40 @@ func construire_etape(s: Node) -> bool:
 		9:
 			_jardins()
 		10:
+			quartiers_v261.etape_iles()
+		11:
+			quartiers_v261.etape_ponts()
+		12:
+			quartiers_v261.etape_bulles()
+		13:
+			quartiers_v261.etape_marche()
+		14:
+			quartiers_v261.etape_artisans()
+		15:
 			_vegetation()
 			_cascades()
 			_nuages()
-		11:
+		16:
 			_ilots()
-		12:
+		17:
 			palais_v258.dedans()
-		13:
+		18:
 			palais_v258.salle_construire()
 		_:
 			# (un maillage par image : generate_normals coûte)
 			if not _st.is_empty():
 				var cle: String = str(_st.keys()[0])
+				# (V261 : « matière|quartier » : un maillage par quartier, la même matière)
+				var base: String = cle.get_slice("|", 0)
 				var st: SurfaceTool = _st[cle]
 				st.generate_normals()
 				var mi := MeshInstance3D.new()
-				mi.name = "HauteGelee_" + cle
+				mi.name = "HauteGelee_" + cle.replace("|", "_")
 				mi.mesh = st.commit()
-				mi.material_override = _mats[cle]
-				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cle in ["maison", "pierre", "or", "pompon", "haie", "bois", "toile"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				mi.material_override = _mats[base]
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if base in ["maison", "pierre", "or", "pompon", "haie", "bois", "toile", "marbre"] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				# (l'île elle-même se voit de partout ; la ville, de près)
-				mi.visibility_range_end = 0.0 if cle in ["roche", "herbe", "cristal"] else 1500.0
+				mi.visibility_range_end = 0.0 if base in ["roche", "herbe", "cristal"] else 1500.0
 				add_child(mi)
 				_st.erase(cle)
 				etapes_ms.append(["maillage_" + cle, float(Time.get_ticks_usec() - _t0_etape) / 1000.0])
@@ -559,8 +585,28 @@ func _ile() -> void:
 			for vc in [[p0, cols[0]], [p1, cols[0]], [q0, cols[1]], [q0, cols[1]], [p1, cols[0]], [q1, cols[1]]]:
 				roche.set_color(vc[1])
 				roche.add_vertex(vc[0])
-	# le sol où l'on marche (l'herbe est plate : un grand cylindre ; la balustrade empêche d'aller au-delà)
-	_collision_cylindre(centre - Vector3(0, 6.0, 0), RAYON + 16.0, 6.0)
+	# le sol où l'on marche (l'herbe est plate). V261 : des secteurs qui suivent le bord, au lieu d'un grand
+	# cylindre qui portait jusqu'à 16 m au-delà de la balustrade (là où partent maintenant les ponts)
+	_sol_secteurs(centre, func(a: float) -> float: return bord(a) + 1.0, 96, 6.0)
+
+
+## V261 : un sol plat (son dessus à la hauteur de « c ») fait de « n » secteurs en prisme, du milieu jusqu'à
+## « rayon_de(angle) » ; épais de « ep ». Ils se chevauchent un peu (un rayon pile dans un joint passerait).
+func _sol_secteurs(c: Vector3, rayon_de: Callable, n: int, ep: float) -> void:
+	for i in range(n):
+		var a0: float = TAU * i / n - 0.004
+		var a1: float = TAU * (i + 1) / n + 0.004
+		var r0: float = rayon_de.call(a0)
+		var r1: float = rayon_de.call(a1)
+		var pts := PackedVector3Array()
+		for q in [c, c + Vector3(cos(a0) * r0, 0, sin(a0) * r0), c + Vector3(cos(a1) * r1, 0, sin(a1) * r1)]:
+			pts.append(q)
+			pts.append(q - Vector3(0, ep, 0))
+		var cs := CollisionShape3D.new()
+		var sh := ConvexPolygonShape3D.new()
+		sh.points = pts
+		cs.shape = sh
+		_corps.add_child(cs)
 
 
 ## Des cristaux qui sortent de la roche, sous l'île (ils luisent la nuit).
@@ -872,12 +918,20 @@ func _belvederes() -> void:
 func _balustrade() -> void:
 	var n: int = 220
 	var prec: Vector3 = Vector3.INF
+	var prec_ouv: bool = true
 	for i in range(n + 1):
 		var a: float = TAU * float(i % n) / n
 		var r: float = bord(a) - 2.0
 		var p: Vector3 = A(a, r)
+		# V261 : ouverte au bout des trois ponts (une arche et deux bouts de mur la ferment : quartiers_v261)
+		var ouv: bool = quartiers_v261.ouverture(p)
+		var avant: bool = prec_ouv
+		prec_ouv = ouv
+		if ouv:
+			prec = p
+			continue
 		_tube("pierre", p, p + Vector3(0, 1.0, 0), 0.09, 0.07, Color(0.97, 0.96, 1.0), 6)
-		if prec != Vector3.INF:
+		if prec != Vector3.INF and not avant and not quartiers_v261.ouverture((prec + p) * 0.5):
 			_tube("pierre", prec + Vector3(0, 1.05, 0), p + Vector3(0, 1.05, 0), 0.08, 0.08, Color(0.99, 0.98, 1.0), 6)
 			_tube("pierre", prec + Vector3(0, 0.15, 0), p + Vector3(0, 0.15, 0), 0.06, 0.06, Color(0.95, 0.94, 0.98), 5)
 			var m: Vector3 = (prec + p) * 0.5
@@ -1043,6 +1097,9 @@ func _libre(p: Vector3, marge: float) -> bool:
 	for m3 in mares:
 		if Vector2(p.x - (m3[0] as Vector3).x, p.z - (m3[0] as Vector3).z).length() < float(m3[1]) + 1.0 + marge:
 			return false
+	# V261 : les avenues qui mènent aux ponts des quartiers
+	if quartiers_v261 != null and not quartiers_v261.libre_ile(p, marge):
+		return false
 	return r < bord(a) - 4.0
 
 
@@ -1102,6 +1159,12 @@ func _nuages() -> void:
 		var pn: Vector3 = A(a, r, y)
 		if Vector2(pn.x - sal.x, pn.z - sal.z).length() < s * 0.8 + Palais.SALLE_R + 2.0:
 			y = minf(y, Palais.SALLE_LOCAL.y - 2.0 - s * 0.5)
+		# V261 : ni à travers un quartier, ni à travers un pont : sous leur herbe, sous leur tablier
+		for qq in Quartiers.QUARTIERS:
+			var cq: Vector3 = quartiers_v261.centres[qq[0]]
+			var pt: Vector3 = quartiers_v261.tablier(qq[0], 0.5)
+			if Vector2(pn.x - cq.x, pn.z - cq.z).length() < s * 0.8 + float(qq[4]) + 6.0 or Vector2(pn.x - pt.x, pn.z - pt.z).length() < s * 0.8 + 22.0:
+				y = minf(y, float(qq[5]) - 14.0 - s * 0.5)
 		add_child(mi)
 		mi.position = A(a, r, y) - global_position
 		nuages.append(mi)
@@ -1115,6 +1178,13 @@ func _ilots() -> void:
 		var dist: float = _rng.randf_range(195.0, 260.0)
 		var R: float = _rng.randf_range(8.0, 17.0)
 		var c: Vector3 = A(a, dist, _rng.randf_range(-45.0, 25.0))
+		# V261 : pas d'îlot là où flotte un quartier
+		var gene: bool = false
+		for qq in Quartiers.QUARTIERS:
+			if absf(wrapf(a - float(qq[2]), -PI, PI)) < 0.55:
+				gene = true
+		if gene:
+			continue
 		var n := Node3D.new()
 		n.name = "Ilot_%d" % k
 		add_child(n)
@@ -1160,6 +1230,8 @@ func _ilots() -> void:
 
 func tick(delta: float) -> void:
 	_t += delta
+	if quartiers_v261 != null:
+		quartiers_v261.tick(delta)
 	for il in ilots:
 		var n: Node3D = il[0]
 		n.position.y = float(il[1]) + sin(_t * 0.25 + float(il[2])) * 2.5
@@ -1169,6 +1241,10 @@ func tick(delta: float) -> void:
 func zone_at(p: Vector3) -> String:
 	if palais_v258 != null and palais_v258.dans_salle(p):
 		return "hg_salle"
+	if quartiers_v261 != null:
+		var zq: String = quartiers_v261.zone_at(p)
+		if zq != "":
+			return zq
 	if palais_v258 != null and palais_v258.dans_trone(p):
 		return "hg_trone"
 	var q := Vector2(p.x - centre.x, p.z - centre.z)
@@ -1187,7 +1263,19 @@ func contains(p: Vector3) -> bool:
 	var q := Vector2(p.x - centre.x, p.z - centre.z)
 	if palais_v258 != null and palais_v258.dans_salle(p):
 		return true
+	# V261 : les trois quartiers et leurs ponts
+	if quartiers_v261 != null and quartiers_v261.contains(p):
+		return true
 	return q.length() < bord(atan2(q.y, q.x)) + 4.0 and p.y > centre.y - 8.0 and p.y < centre.y + 60.0
+
+
+## V261 : un endroit sûr où reposer quelqu'un qui est tombé (sur l'herbe, loin du bord ; ou sur un quartier,
+## ou au milieu d'un pont).
+func sur_sol(p: Vector3) -> bool:
+	var q := Vector2(p.x - centre.x, p.z - centre.z)
+	if absf(p.y - centre.y) < 1.6 and q.length() < bord(atan2(q.y, q.x)) - 6.0:
+		return true
+	return quartiers_v261 != null and quartiers_v261.sur_sol(p)
 
 
 func regler_nuit(n: float) -> void:
