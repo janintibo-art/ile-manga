@@ -418,6 +418,13 @@ func body_height() -> float:
 	return _H
 
 
+## V263 : un Blob « assis » se pose sur le siège (le banc, le fauteuil de l'Opéra), pas dans l'herbe dessous.
+func _arrive() -> void:
+	super._arrive()
+	if pose == "assis" and is_inside_tree():
+		_snap_to_floor()
+
+
 func face_height() -> float:
 	return _H * 0.6
 
@@ -459,10 +466,20 @@ func _process(delta: float) -> void:
 	elif state == "parle":
 		sy = 1.0 + sin(_t257 * 5.0) * 0.04
 		penche = sin(_t257 * 2.6) * 0.07
+	elif pose == "danse":
+		# V263 : le Grand Tremblement (la fête) : on tremble en mesure, on se balance, on tourne doucement
+		sy = 1.0 + sin(_t257 * 6.4) * 0.09
+		penche = sin(_t257 * 3.2) * 0.14
+		dy = absf(sin(_t257 * 3.2)) * 0.06 * _H
+	elif pose == "chanter":
+		# V263 : Dame Praline chante (l'Opéra) : elle se gonfle, se balance lentement
+		sy = 1.0 + sin(_t257 * 1.9) * 0.07
+		penche = sin(_t257 * 1.1) * 0.07
 	else:
 		sy = 1.0 + sin(_t257 * 1.7 + float(hash(name) % 7)) * 0.025
 	sx = 1.0 / sqrt(maxf(sy, 0.5))
 	_ancre.scale = Vector3(sx, sy, sx)
 	_ancre.position.y = dy
 	_ancre.rotation.x = -penche if _vitesse257 > 0.3 else 0.0
-	_ancre.rotation.z = penche if state == "parle" else 0.0
+	_ancre.rotation.z = penche if (state == "parle" or (_vitesse257 <= 0.3 and pose in ["danse", "chanter"])) else 0.0
+	_ancre.rotation.y = fmod(_t257 * 1.3, TAU) if (pose == "danse" and _vitesse257 <= 0.3 and state != "parle") else 0.0

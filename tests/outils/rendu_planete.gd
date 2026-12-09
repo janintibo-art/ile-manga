@@ -148,6 +148,13 @@ var VUES: Array = [
 	["hg_marche_dehors", Vector3(-166.5, 429.8, 9.0), Vector3(-189.5, 434.0, 46.5), 17.5, 0.0],
 	["hg_pont_marche", Vector3(-137.5, 431.8, -38.9), Vector3(-189.5, 433.0, 46.5), 18.0, 0.0],
 	["hg_artisans", Vector3(-217.4, 426.8, -300.9), Vector3(-240.7, 428.0, -324.3), 10.0, 0.0],
+	# V263 : la cour et les fêtes (la relève sur l'avenue, la fête et le kiosque la nuit, le Jardin des Jeux)
+	["hg_releve", Vector3(-65.5, 433.2, -101.0), Vector3(-70.5, 431.0, -76.0), 10.45, 0.0],
+	["hg_ceremonie", Vector3(-62.0, 434.0, -195.0), Vector3(-70.0, 431.5, -210.0), 10.0, 0.0],
+	["hg_fete", Vector3(-48.0, 444.0, -128.0), Vector3(-78.0, 431.0, -146.0), 22.5, 0.0],
+	["hg_kiosque", Vector3(-77.6, 433.4, -141.4), Vector3(-84.2, 431.8, -135.9), 22.5, 0.0],
+	["hg_jeux", Vector3(5.0, 439.0, -115.0), Vector3(24.1, 431.0, -105.7), 11.0, 0.0],
+	["hg_jeux_course", Vector3(14.0, 433.5, -103.0), Vector3(30.0, 432.5, -108.0), 11.0, 0.0],
 	# V259 : les yeux de pierre (Mycélia : ouvert ; Vertige : fermé) ; « oeil_ » : l'œil et la cible par rapport à l'œil
 	["oeil_mycelia", Vector3(2.6, 1.6, 0.9), Vector3(-0.4, 0, 0), 11.0, 0.0],
 	["oeil_mycelia_nuit", Vector3(3.0, 1.5, 1.7), Vector3(0, 0.2, 0), 22.5, 0.0],
@@ -272,7 +279,9 @@ func _initialize() -> void:
 		var h_pose: float = float(OS.get_environment("HEURE_BLOBS")) if OS.get_environment("HEURE_BLOBS") != "" else 11.0
 		if i >= 13:
 			for ag in fiches[i].get("agenda", []):
-				if float(ag[0]) <= h_pose and h_pose < float(ag[1]):
+				# (V263 : les tranches qui passent minuit, la fête de 22 h à 3 h)
+				var dans_h: bool = (float(ag[0]) <= h_pose and h_pose < float(ag[1])) if float(ag[0]) < float(ag[1]) else (h_pose >= float(ag[0]) or h_pose < float(ag[1]))
+				if dans_h:
 					nom_sp = str(ag[2][0]) if ag[2] is Array else str(ag[2])
 		var sp: Dictionary = ile.spots.get(nom_sp, {})
 		if not sp.is_empty():
@@ -439,6 +448,31 @@ func _vues() -> void:
 		vertige.regler_nuit(1.0 - ciel.jour)
 		ile.regler_nuit(1.0 - ciel.jour)
 		print("RENDU décor : %d tuiles, %d choses, %d ms" % [decor.construites, decor.instances, Time.get_ticks_msec() - t1])
+		# V263 : la cour à l'heure de la vue (la relève sur son trajet, la fanfare, les feux) : quelques secondes
+		var cour_v: Node3D = ile.get("cour_v263")
+		var cour_n: int = 60 if nom in ["hg_releve", "hg_ceremonie", "hg_fete", "hg_kiosque"] else 0
+		if cour_v != null and nom.begins_with("hg_"):
+			if nom == "hg_ceremonie":
+				cour_v.set("_t", 0.0)
+				# (devant la grille : la fin du trajet de la relève)
+				var fin_c: Vector3 = cour_v.chemin[cour_v.chemin.size() - 1]
+				cam.global_position = fin_c + Vector3(7.0, 3.2, 13.0)
+				cam.look_at(fin_c + Vector3(0, 1.2, -3.0), Vector3.UP)
+			for k3 in max(cour_n, 1):
+				var h_c: float = float(v[3])
+				if nom == "hg_ceremonie":
+					h_c = 10.0 + (float(cour_v.longueur) / 2.0 + 2.2 + k3 / 30.0) / 60.0
+				cour_v.tick(1.0 / 30.0, p, h_c)
+				if nom == "hg_releve" and not cour_v._defile.is_empty():
+					# (la caméra marche devant le détachement, un peu de côté)
+					var cap_n: Node3D = cour_v._defile[0][0]
+					var fw: Vector3 = Vector3(sin(cap_n.rotation.y), 0, cos(cap_n.rotation.y))
+					var dr: Vector3 = fw.cross(Vector3.UP)
+					cam.global_position = cap_n.global_position + fw * 6.5 + dr * 2.2 + Vector3(0, 1.7, 0)
+					cam.look_at(cap_n.global_position - fw * 3.5 + Vector3(0, 0.9, 0), Vector3.UP)
+				if cour_n > 0:
+					ciel.avancer(1.0 / 30.0)
+					await process_frame
 		for k in 8:
 			ciel.avancer(1.0 / 30.0)
 			await process_frame

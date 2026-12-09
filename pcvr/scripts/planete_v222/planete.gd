@@ -965,6 +965,9 @@ func trouvailles() -> Dictionary:
 		t["yeux_anciens"] = 1 if n259 >= 4 else 0
 		t["cercle_cratere"] = 1 if bool(_blobs_data.get("cercle", false)) else 0
 		t["secret_blobs"] = 1 if bool(_blobs_data.get("secret", false)) else 0
+		t["audience_roi"] = 1 if int(_blobs_data.get("audiences", 0)) > 0 else 0
+		var cd263: Variant = _blobs_data.get("cour", {})
+		t["course_rebonds"] = 1 if cd263 is Dictionary and int((cd263 as Dictionary).get("courses", 0)) > 0 else 0
 	if (rover != null and float(rover.parcouru) > 200.0) or float(_rover_data.get("parcouru", 0.0)) > 200.0:
 		t["bourlingueur"] = 1
 	return t
@@ -975,6 +978,9 @@ func trouvailles() -> Dictionary:
 func musique(prevue: String) -> String:
 	if lieu == "ysmara" and givres != null and givres.concert_entendu():
 		return "concert_1"
+	# V263 : à Haute-Gelée, la fête le soir sur la place ; les tambours de la relève
+	if lieu == "ysmara" and blobs != null:
+		return str(blobs.musique(prevue))
 	return prevue
 
 

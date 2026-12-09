@@ -6,7 +6,7 @@ extends RefCounted
 ##  - Maître Nonnette, le directeur de l'Opéra de la Gelée (il dirige l'orchestre, qu'on ne voit jamais) ;
 ##  - Anis, la cartographe de l'Académie.
 ## Tous sont des adultes. Ils parlent de ce qui vient d'ouvrir (l'Opéra, le musée, l'Académie et son
-## observatoire), de ce qui se prépare (la grande fête, la relève de la garde, le Port des Nuages, les
+## observatoire), de la relève et de la fête (V263), de ce qui se prépare (le Port des Nuages, les
 ## ambassades) et du petit œil peint sur tous les portraits des rois.
 
 const Azur = preload("res://scripts/pnj/azur_habitants_v56.gd")
@@ -35,7 +35,7 @@ static func L(t: String, si: Dictionary = {}, geste: String = "") -> Dictionary:
 static func _all() -> Array:
 	return [
 		{"id": "calisson", "nom": "Maître Calisson", "titre": "conservateur du musée de la dynastie",
-			"agenda": [[8, 12, "musee_accueil"], [12, 14, "avenue_2"], [14, 19, "musee_galerie"], [19, 21, "musee_statue"], [21, 8, "musee_bureau"]],
+			"agenda": [[8, 12, "musee_accueil"], [12, 14, "avenue_2"], [14, 19, "musee_galerie"], [19, 22, "musee_statue"], [22, 3, "fete_15"], [3, 8, "musee_bureau"]],
 			"blob": {"couleur": CREME, "rayon": 0.6, "haut": 1.16, "chapeau": "perruque", "paupieres": 0.5, "monocle": true, "noeud": true, "accent": BLEU_ROI},
 			"humeur_base": 0.6, "traits": {"bavard": 0.8, "humour": 0.4, "curiosite": 0.7, "susceptible": 0.6, "rancunier": 0.2},
 			"aime": {"perle": 2.0, "bulle_souvenir": 1.5, "catalogue_dynastie": 1.0}, "deteste": {"vieille_botte": -0.8, "caillou": -0.4},
@@ -56,14 +56,14 @@ static func _all() -> Array:
 				],
 				"rumeur": [
 					L("Gloup XII a arrêté la Flotte des Nuages. « Il avait ses raisons », dit la plaque. J'ai cherché ses raisons dans toutes nos archives. Il y a une page arrachée. Une seule.", {}),
-					L("La relève de la garde passera bientôt sur l'avenue, avec la fanfare. Le Capitaine Gelbert répète en secret. On l'entend quand même.", {}, "rire"),
+					L("La relève de la garde remonte l'avenue deux fois par jour, à dix heures et à seize heures, entre les quatorze rois. Ils ont l'air d'approuver. Ils ont toujours l'air d'approuver : ils sont en or.", {}, "rire"),
 					L("Vous êtes descendu sous le palais. Alors vous savez qui a peint le petit œil. Ne me le dites pas : un conservateur doit garder ses mystères. Ça fait venir les visiteurs.", {"a_trouve": "salle_anciens"}),
 				],
 				"boutique": [L("Le catalogue du musée : les quatorze rois, leurs portraits, leurs plaques, et quelques notes de ma main. Huit pièces. Vous en avez {pieces}.", {})],
 				"interpelle": [L("Parlez bas ! … Merci.", {"visites_max": 0}), L("{surnom} ! Gloup VII vous regarde. Enfin, d'un œil.", {"visites_min": 1}, "rire")],
 			}},
 		{"id": "bergamote", "nom": "Dame Bergamote", "titre": "doyenne de l'Académie royale",
-			"agenda": [[8, 10, "academie_vestibule"], [10, 13, "academie_classe"], [13, 15, "academie_parvis"], [15, 18, "academie_classe"], [18, 20, "avenue_1"], [20, 22, "opera_fauteuil_4"], [22, 8, "academie_vestibule"]],
+			"agenda": [[8, 10, "academie_vestibule"], [10, 13, "academie_classe"], [13, 15, "academie_parvis"], [15, 18, "academie_classe"], [18, 20, "avenue_1"], [20, 22, "opera_fauteuil_4"], [22, 3, "fete_16"], [3, 8, "academie_vestibule"]],
 			"blob": {"couleur": EMERAUDE, "rayon": 0.62, "haut": 1.18, "chapeau": "toque", "paupieres": 0.45, "lunettes": true, "cape": true, "hermine": true, "accent": BLEU_ROI},
 			"humeur_base": 0.6, "traits": {"bavard": 0.7, "humour": 0.5, "curiosite": 0.95, "susceptible": 0.5, "rancunier": 0.3},
 			"aime": {"eclat_cristal": 2.0, "champignon_lune": 1.5, "perle": 1.5, "carte_ciel": 1.0}, "deteste": {"vieille_botte": -0.6},
@@ -91,7 +91,7 @@ static func _all() -> Array:
 				"interpelle": [L("Vous ! Une question : combien pèse un nuage ? … Réfléchissez-y.", {"visites_max": 0}), L("{surnom} ! J'ai une nouvelle question pour vous.", {"visites_min": 1})],
 			}},
 		{"id": "nonnette", "nom": "Maître Nonnette", "titre": "directeur de l'Opéra de la Gelée",
-			"agenda": [[10, 14, "opera_fosse"], [14, 18, "opera_foyer"], [18, 20, "opera_parvis_1"], [20, 22, "opera_fosse"], [22, 10, "opera_foyer_2"]],
+			"agenda": [[10, 14, "opera_fosse"], [14, 18, "opera_foyer"], [18, 20, "opera_parvis_1"], [20, 22, "opera_fosse"], [22, 3, "kiosque_chef"], [3, 10, "opera_foyer_2"]],
 			"blob": {"couleur": NOIR, "rayon": 0.58, "haut": 1.2, "chapeau": "haut_de_forme", "paupieres": 0.4, "noeud": true, "fraise": true, "accent": OR},
 			"humeur_base": 0.65, "traits": {"bavard": 0.85, "humour": 0.6, "curiosite": 0.4, "susceptible": 0.8, "rancunier": 0.3},
 			"aime": {"gateau_lune": 2.0, "perle": 1.5, "bonbon_nuage": 1.5}, "deteste": {"caillou": -0.6, "vieille_botte": -0.6},
@@ -110,14 +110,14 @@ static func _all() -> Array:
 					L("Le décor peint, au fond de la scène, c'est le ciel de Haute-Gelée, deux soleils et une île rose. Fondant l'a peint en une semaine. Il dit que c'est l'œuvre dont il est le moins fier, et c'est celle que tout le monde regarde.", {"sujet_min": ["ile", 1]}),
 				],
 				"rumeur": [
-					L("Pour la grande fête, il y aura une fanfare sur l'avenue et des feux dans le ciel. Guimauve veut que le public tremble en cadence. Moi, je veux juste que le lustre tienne.", {}),
+					L("Chaque soir, après l'Opéra, je dirige la fanfare au kiosque, sur la place. Guimauve veut que tout le monde tremble en cadence. Moi, je veux juste que personne ne s'assoie sur le tuba.", {}, "rire"),
 					L("Le roi n'est pas venu à l'inauguration : il ne quitte pas son trône. Alors nous irons jouer au palais. La salle du trône a une bonne acoustique, paraît-il. Elle est ronde, comme la nôtre.", {}),
 					L("Le soir de la première, une loge du deuxième rang est restée vide, et pourtant les rideaux ont bougé pendant tout l'air de Dame Praline. Je n'ai rien dit. Un directeur ne dit rien.", {"a_trouve": "secret_blobs"}),
 				],
 				"interpelle": [L("Silence dans la salle ! … Ah, c'est vous. Pardon.", {"visites_max": 0}), L("{surnom} ! Ce soir, Dame Praline ! Vingt heures !", {"visites_min": 1})],
 			}},
 		{"id": "anis", "nom": "Anis", "titre": "cartographe de l'Académie royale",
-			"agenda": [[9, 13, "academie_carte"], [13, 15, "belvedere_2"], [15, 19, "academie_eleve_1"], [19, 21, "arche"], [21, 9, "academie_carte"]],
+			"agenda": [[9, 13, "academie_carte"], [13, 15, "belvedere_2"], [15, 19, "academie_eleve_1"], [19, 22, "arche"], [22, 3, "fete_17"], [3, 9, "academie_carte"]],
 			"blob": {"couleur": CITRON, "rayon": 0.55, "haut": 1.08, "chapeau": "beret", "paupieres": 0.3, "lunettes": true, "tablier": true, "accent": FRAMBOISE},
 			"humeur_base": 0.7, "traits": {"bavard": 0.75, "humour": 0.7, "curiosite": 0.9, "susceptible": 0.3, "rancunier": 0.1},
 			"aime": {"carte_postale": 2.0, "eclat_cristal": 1.5, "champignon_lune": 1.0}, "deteste": {"vieille_botte": -0.5},

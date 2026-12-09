@@ -13,7 +13,8 @@ extends Node3D
 ##  - au sud, le cercle de lumière du téléporteur, au bord de l'île : on arrive là, on repart de là ;
 ##  - trois belvédères au bord du vide, une balustrade blanche tout autour ;
 ##  - V261 : trois îles-quartiers et leurs ponts (quartiers_v261.gd) ; V262 : l'avenue des Processions,
-##    l'Opéra de la Gelée, le musée de la dynastie, l'Académie royale et son observatoire (monuments_v262.gd).
+##    l'Opéra de la Gelée, le musée de la dynastie, l'Académie royale et son observatoire (monuments_v262.gd) ;
+##    V263 : le Corps de garde (la relève), le kiosque et les lampions (la fête), le Jardin des Jeux (cour_v263.gd).
 ## Tout est construit ici, en quelques maillages (un par matière). Ce script donne aussi aux habitants leurs
 ## chemins (points, graph), leurs places (spots) et leurs portes (maisons), comme les autres villes.
 
@@ -23,6 +24,7 @@ const Blob = preload("res://scripts/pnj/pnj_blob_v257.gd")
 const Palais = preload("res://scripts/planete_v222/palais_v258.gd")
 const Quartiers = preload("res://scripts/planete_v222/quartiers_v261.gd")
 const Monuments = preload("res://scripts/planete_v222/monuments_v262.gd")
+const Cour = preload("res://scripts/planete_v222/cour_v263.gd")
 const LOCAL := Vector3(-70.0, 0.0, -150.0)       # par rapport au centre d'Ysmara
 const ALT := 430.0                               # la hauteur de l'île (au-dessus du centre d'Ysmara)
 const RAYON := 150.0
@@ -64,6 +66,7 @@ var etapes_ms: Array = []                         # ce que coûte chaque morceau
 var palais_v258: Node3D                           # V258 : le palais (dehors, dedans) et la salle des Anciens
 var quartiers_v261: Node3D                        # V261 : les trois îles-quartiers, leurs ponts (quartiers_v261.gd)
 var monuments_v262: Node3D                        # V262 : l'avenue des Processions, l'Opéra, le musée, l'Académie (monuments_v262.gd)
+var cour_v263: Node3D                             # V263 : le Corps de garde, la relève, la fête, le Jardin des Jeux (cour_v263.gd)
 var _t: float = 0.0
 
 
@@ -462,6 +465,10 @@ func construire_etape(s: Node) -> bool:
 			monuments_v262 = Monuments.new()
 			add_child(monuments_v262)
 			monuments_v262.preparer(self)
+			# V263 : le Corps de garde, le kiosque, le Jardin des Jeux
+			cour_v263 = Cour.new()
+			add_child(cour_v263)
+			cour_v263.preparer(self)
 			_ile()
 		1:
 			_cristaux_roche()
@@ -509,14 +516,18 @@ func construire_etape(s: Node) -> bool:
 		21:
 			monuments_v262.etape_observatoire()
 		22:
+			cour_v263.etape_cour()
+		23:
+			cour_v263.etape_jeux()
+		24:
 			_vegetation()
 			_cascades()
 			_nuages()
-		23:
-			_ilots()
-		24:
-			palais_v258.dedans()
 		25:
+			_ilots()
+		26:
+			palais_v258.dedans()
+		27:
 			palais_v258.salle_construire()
 		_:
 			# (un maillage par image : generate_normals coûte)
@@ -795,8 +806,11 @@ func _maisons() -> void:
 		_link(nom, _proche_rond(porte))
 		maisons.append({"nom": nom, "pos": p, "face": face})
 		doors[nom] = porte
-		# un pompon de chaque côté
-		_pompon(p + face.rotated(Vector3.UP, 1.1) * (R + 3.0), _rng.randf_range(0.8, 1.1), PASTELS[(i + 3) % PASTELS.size()])
+		# un pompon de chaque côté (V263 : sauf sur l'allée du Jardin des Jeux ; le tirage reste le même)
+		var pp: Vector3 = p + face.rotated(Vector3.UP, 1.1) * (R + 3.0)
+		var tp: float = _rng.randf_range(0.8, 1.1)
+		if cour_v263 == null or cour_v263.libre_ile(pp, 1.0):
+			_pompon(pp, tp, PASTELS[(i + 3) % PASTELS.size()])
 	# les places le long du rond
 	for k in range(6):
 		var a2: float = TAU * k / 6.0 + 0.26
@@ -1122,6 +1136,9 @@ func _libre(p: Vector3, marge: float) -> bool:
 	# V262 : les monuments, l'avenue des Processions
 	if monuments_v262 != null and not monuments_v262.libre_ile(p, marge):
 		return false
+	# V263 : le Corps de garde, le kiosque, le Jardin des Jeux
+	if cour_v263 != null and not cour_v263.libre_ile(p, marge):
+		return false
 	# V261 : les avenues qui mènent aux ponts des quartiers
 	if quartiers_v261 != null and not quartiers_v261.libre_ile(p, marge):
 		return false
@@ -1274,6 +1291,10 @@ func zone_at(p: Vector3) -> String:
 		var zm: String = monuments_v262.zone_at(p)
 		if zm != "":
 			return zm
+	if cour_v263 != null:
+		var zc: String = cour_v263.zone_at(p)
+		if zc != "":
+			return zc
 	if palais_v258 != null and palais_v258.dans_trone(p):
 		return "hg_trone"
 	var q := Vector2(p.x - centre.x, p.z - centre.z)

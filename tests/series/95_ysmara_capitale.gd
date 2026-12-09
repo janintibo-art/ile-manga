@@ -181,7 +181,7 @@ func _serie() -> void:
 	_ok(ia261 >= 0 and str(maisons_v81.portes[ia261].get("metier", "")) == "fabrique", "la Gelière royale : on y entre (une fabrique)")
 	# les habitants et ce qu'ils vendent
 	# (V262 : et les quatre habitants des monuments)
-	_ok(bl261.habitants.size() == 35, "trente-cinq Blobs dans la capitale (%d)" % bl261.habitants.size())
+	_ok(bl261.habitants.size() == 36, "trente-six Blobs dans la capitale (%d, V263 : le maître des jeux)" % bl261.habitants.size())
 	var inconnus261: Array = []
 	var Cap261 = load("res://scripts/pnj/blobs_capitale_v261.gd")
 	for f261 in Cap261._all():

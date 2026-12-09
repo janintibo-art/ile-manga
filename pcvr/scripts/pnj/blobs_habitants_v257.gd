@@ -18,6 +18,7 @@ extends RefCounted
 const Azur = preload("res://scripts/pnj/azur_habitants_v56.gd")
 const Capitale = preload("res://scripts/pnj/blobs_capitale_v261.gd")
 const Monuments = preload("res://scripts/pnj/blobs_monuments_v262.gd")
+const CourV263 = preload("res://scripts/pnj/blobs_cour_v263.gd")
 
 const COMMON := {
 	"au_revoir": [
@@ -82,7 +83,7 @@ const SPOTS := ["fontaine_1", "fontaine_2", "fontaine_3", "fontaine_4", "fontain
 	"place_banc_1", "place_banc_2", "place_banc_3", "place_banc_4", "confiserie", "confiserie_2", "chapellerie", "chapellerie_2",
 	"poste", "poste_2", "bibliotheque", "bibliotheque_2", "garde_1", "garde_2", "garde_3", "palais_perron", "palais_jardin",
 	"teleporteur", "belvedere_1", "belvedere_2", "belvedere_3", "jardin_1", "jardin_2", "jardin_3", "cascade_1", "cascade_2",
-	"cascade_3", "rue_spot_0", "rue_spot_1", "rue_spot_2", "rue_spot_3", "rue_spot_4", "rue_spot_5", "trone"] + Capitale.SPOTS + Monuments.SPOTS
+	"cascade_3", "rue_spot_0", "rue_spot_1", "rue_spot_2", "rue_spot_3", "rue_spot_4", "rue_spot_5", "trone"] + Capitale.SPOTS + Monuments.SPOTS + CourV263.SPOTS
 
 
 static func L(t: String, si: Dictionary = {}, geste: String = "") -> Dictionary:
@@ -117,6 +118,9 @@ static func all_profiles() -> Array:
 	# V262 : les habitants des monuments (pnj/blobs_monuments_v262.gd)
 	for d3 in Monuments._all():
 		out.append(complete(d3))
+	# V263 : le maître des jeux (pnj/blobs_cour_v263.gd)
+	for d4 in CourV263._all():
+		out.append(complete(d4))
 	return out
 
 
@@ -124,7 +128,7 @@ static func _all() -> Array:
 	return [
 		# ================================================================ le palais
 		{"id": "gelon", "nom": "Le Grand Chambellan Gélon", "titre": "Grand Chambellan du roi Gloup XIV",
-			"agenda": [[8, 12, "palais_perron"], [12, 14, "fontaine_1"], [14, 19, "palais_perron"], [19, 22, ["place_banc_1", "belvedere_1"]], [22, 8, "maison"]],
+			"agenda": [[8, 12, "palais_perron"], [12, 14, "fontaine_1"], [14, 15, "palais_perron"], [15, 17, "cour_1"], [17, 19, "palais_perron"], [19, 22, ["place_banc_1", "belvedere_1"]], [22, 8, "maison"]],
 			"blob": {"couleur": BLEU_ROI, "rayon": 0.62, "haut": 1.3, "chapeau": "perruque", "paupieres": 0.55, "monocle": true, "fraise": true, "accent": OR},
 			"humeur_base": 0.4, "traits": {"bavard": 0.6, "humour": 0.3, "curiosite": 0.7, "susceptible": 0.6, "rancunier": 0.3},
 			"aime": {"perle": 2.5, "gateau_lune": 2.0, "carte_postale": 1.5}, "deteste": {"vieille_botte": -0.6, "caillou": -0.3},
@@ -246,7 +250,7 @@ static func _all() -> Array:
 				"interpelle": [L("Youhou ! Mon petit ! Vous avez une mine de quelqu'un qui n'a pas goûté ma gelée.", {}, "rire")],
 			}},
 		{"id": "agar", "nom": "Maître Agar", "titre": "chapelier",
-			"agenda": [[9, 13, "chapellerie"], [13, 14, "fontaine_2"], [14, 19, "chapellerie"], [19, 22, ["place_banc_4", "belvedere_2"]], [22, 9, "maison"]],
+			"agenda": [[9, 13, "chapellerie"], [13, 14, "fontaine_2"], [14, 15, "chapellerie"], [15, 17, "cour_5"], [17, 19, "chapellerie"], [19, 22, ["place_banc_4", "belvedere_2"]], [22, 9, "maison"]],
 			"blob": {"couleur": EMERAUDE, "rayon": 0.55, "haut": 1.12, "chapeau": "haut_de_forme", "paupieres": 0.5, "monocle": true, "noeud": true, "accent": NOIR},
 			"humeur_base": 0.5, "traits": {"bavard": 0.6, "humour": 0.5, "curiosite": 0.5, "susceptible": 0.7, "rancunier": 0.2},
 			"aime": {"perle": 2.0, "fleur_lune": 1.5}, "deteste": {"vieille_botte": -0.7},
@@ -290,7 +294,7 @@ static func _all() -> Array:
 				"interpelle": [L("Youhou ! Rien pour vous ! Mais bonjour quand même !", {}, "rire")],
 			}},
 		{"id": "colloide", "nom": "Professeur Colloïde", "titre": "bibliothécaire de la Bibliothèque des Bulles",
-			"agenda": [[8, 12, "bibliotheque"], [12, 14, "jardin_2"], [14, 20, "bibliotheque"], [20, 23, "belvedere_1"], [23, 8, "maison"]],
+			"agenda": [[8, 12, "bibliotheque"], [12, 14, "jardin_2"], [14, 15, "bibliotheque"], [15, 17, "cour_4"], [17, 20, "bibliotheque"], [20, 23, "belvedere_1"], [23, 8, "maison"]],
 			"blob": {"couleur": PRUNE, "rayon": 0.6, "haut": 1.15, "chapeau": "aucun", "paupieres": 0.35, "lunettes": true, "noeud": true, "accent": MIEL},
 			"humeur_base": 0.5, "traits": {"bavard": 0.8, "humour": 0.3, "curiosite": 1.0, "susceptible": 0.4, "rancunier": 0.1},
 			"aime": {"carte_tresor": 2.5, "carte_postale": 1.5, "eclat_cristal": 1.5}, "deteste": {"vieille_botte": -0.4},
@@ -316,7 +320,7 @@ static func _all() -> Array:
 				"interpelle": [L("Vous ! Vous avez l'air d'un livre que je n'ai pas encore lu.", {})],
 			}},
 		{"id": "glucose", "nom": "Son Excellence Glucose", "titre": "ministre des Affaires d'en Bas",
-			"agenda": [[9, 12, "palais_perron"], [12, 14, "confiserie_2"], [14, 18, ["belvedere_2", "fontaine_7"]], [18, 23, "palais_jardin"], [23, 9, "maison"]],
+			"agenda": [[9, 12, "palais_perron"], [12, 14, "confiserie_2"], [14, 15, ["belvedere_2", "fontaine_7"]], [15, 17, "cour_2"], [17, 18, "fontaine_7"], [18, 23, "palais_jardin"], [23, 9, "maison"]],
 			"blob": {"couleur": TURQUOISE, "rayon": 0.65, "haut": 1.2, "chapeau": "haut_de_forme", "paupieres": 0.7, "medaille": true, "cape": true, "accent": PRUNE},
 			"humeur_base": 0.4, "traits": {"bavard": 0.5, "humour": 0.4, "curiosite": 0.6, "susceptible": 0.5, "rancunier": 0.6},
 			"aime": {"perle": 2.5, "eclat_cristal": 2.0}, "deteste": {"caillou": -0.6},
@@ -342,7 +346,7 @@ static func _all() -> Array:
 				"interpelle": [L("Approchez, visiteur. Je voudrais voir de près à quoi ressemble quelqu'un d'imprévu.", {})],
 			}},
 		{"id": "glycerine", "nom": "Lady Glycérine", "titre": "dame de la haute société",
-			"agenda": [[10, 13, "fontaine_8"], [13, 15, "confiserie_2"], [15, 18, ["jardin_3", "place_banc_1"]], [18, 22, "palais_jardin"], [22, 10, "maison"]],
+			"agenda": [[10, 13, "fontaine_8"], [13, 15, "confiserie_2"], [15, 17, "cour_3"], [17, 18, ["jardin_3", "place_banc_1"]], [18, 22, "palais_jardin"], [22, 10, "maison"]],
 			"blob": {"couleur": LILAS, "rayon": 0.58, "haut": 1.18, "chapeau": "tiare", "paupieres": 0.6, "fraise": true, "accent": TURQUOISE},
 			"humeur_base": 0.6, "traits": {"bavard": 1.0, "humour": 0.6, "curiosite": 0.9, "susceptible": 0.6, "rancunier": 0.4},
 			"aime": {"perle": 2.5, "fleur_lune": 2.0, "gateau_lune": 1.5}, "deteste": {"vieille_botte": -0.8, "caillou": -0.5},

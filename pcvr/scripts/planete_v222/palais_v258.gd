@@ -578,6 +578,15 @@ func dedans() -> void:
 	ile._pt("s_trone", trone + Vector3(0, 0.05, 0))
 	ile._link("salle_0", "s_trone")
 	ile.spots["trone"] = {"pos": trone, "face": Vector3(0, 0, 1), "pose": "debout", "node": "s_trone"}
+	# V263 : la cour (de 15 h à 17 h, l'heure des audiences) : cinq Dignitaires de part et d'autre du tapis rouge
+	var places_cour: Array = [Vector3(-3.0, 0, 3.0), Vector3(3.0, 0, 3.0), Vector3(-3.0, 0, 0.2), Vector3(3.0, 0, 0.2), Vector3(-3.0, 0, -2.4)]
+	for k in range(places_cour.size()):
+		var pc: Vector3 = places_cour[k]
+		var nom: String = "cour_%d" % (k + 1)
+		var pos: Vector3 = L(pc.x, 0.0, pc.z)
+		ile._pt("s_" + nom, pos + Vector3(0, 0.05, 0))
+		ile._link("s_" + nom, "salle_0")
+		ile.spots[nom] = {"pos": pos, "face": Vector3(-signf(pc.x), 0, 0), "pose": "debout", "node": "s_" + nom}
 
 
 ## Seize colonnes blanches et or en rond (sauf devant : la porte), l'entablement, la balustrade entre elles.

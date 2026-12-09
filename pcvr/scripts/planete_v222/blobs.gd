@@ -70,6 +70,14 @@ var _cercle_ouv: float = 0.0
 var _ancien_oeil_dit: Dictionary = {}
 var _agaragar_compte: int = 0
 var _sol: Node                       # (le sol d'Ysmara : planete.hauteur rend 0 tant qu'Ysmara se construit)
+# V263 : la cour et les fêtes (ville.cour_v263 : la relève, la fête, les rebonds)
+var audiences: int = 0               # combien de fois le roi nous a reçus (la première : l'Ordre de la Goutte)
+var _cour_data: Dictionary = {}      # (le record de la course, à rendre à la cour quand l'île est bâtie)
+var _cour_appliquee: bool = false
+var _releve_dite: String = ""        # la relève dont on a déjà parlé (« jour:heure ») ; le départ, la cérémonie
+var _releve_sortie: String = ""
+var _fete_dite: int = -1             # le jour (temps_v56.day_count) dont on a déjà annoncé la fête
+var _cour_dedans: Dictionary = {}    # les places de la cour dans la salle du trône (quand le palais est fermé : devant)
 
 const ANCIENS_DIT := {
 	"agaragar": [
@@ -436,6 +444,10 @@ func place_name(p: Vector3) -> String:
 				return "Haute-Gelée, l'observatoire de l'Académie"
 			"hg_avenue":
 				return "Haute-Gelée, l'avenue des Processions"
+			"hg_jeux":
+				return "Haute-Gelée, le Jardin des Jeux"
+			"hg_corps_garde":
+				return "Haute-Gelée, le Corps de garde"
 	return "Haute-Gelée, l'île des Blobs"
 
 
@@ -461,6 +473,7 @@ func register_interactions(d: Node) -> void:
 	_interactions_palais(d)
 	_interactions_yeux(d)
 	_interactions_monuments(d)
+	_interactions_cour(d)
 	var vues: Array = [
 		"Dans la longue-vue : Pogo-les-Glaces, au nord, sur la banquise. On voit la place, le Petit Soleil, et même ce qu'on mange au Four du Dégel. Un peu trop bien.",
 		"Dans la longue-vue : Mycélia, à l'ouest, dans la jungle lumineuse. Les Nyctals dorment encore. Quelqu'un a noté l'heure de leur réveil au crayon, sur le bord de la lunette.",
@@ -934,6 +947,8 @@ func tick(delta: float, joueur: Vector3) -> void:
 		return
 	if ville.palais_v258 != null:
 		ville.palais_v258.tick(delta, joueur)
+	# V263 : la relève de la garde, la fête, les rebonds du Jardin des Jeux
+	_tick_cour(delta, joueur)
 	_verif_t += delta
 	if _verif_t < 0.25 or _occupe:
 		return
@@ -963,6 +978,172 @@ func tick(delta: float, joueur: Vector3) -> void:
 			planete.dire("Lève les yeux : au-dessus du cratère, une île flotte dans le ciel, des cascades tombent de ses bords et se perdent en nuages. Personne, sur Ysmara, ne sait comment on y monte. Les conteurs parlent de quatre yeux de pierre, cachés dans les quatre villes.", 10.0)
 
 
+# =================================================================== V263 : la cour et les fêtes
+
+const CourV263 = preload("res://scripts/planete_v222/cour_v263.gd")
+const ROI_DIT := [
+	"« Gloup. » Gélon traduit : « Sa Majesté a entendu dire que la Flotte des Nuages pourrait revoler. Sa Majesté n'a rien contre. Sa Majesté n'a jamais rien contre. »",
+	"« Gloup, gloup. » Gélon traduit : « Sa Majesté souhaite que vous dansiez le Grand Tremblement ce soir, sur la place. Elle regardera par la fenêtre. Elle n'a pas de fenêtre. Elle regardera quand même. »",
+	"« Glouuup. » Gélon traduit : « Sa Majesté se demande à quoi ressemblent les gens d'en bas, ceux qui ne sont pas vous. Des ambassadeurs, peut-être. Un jour. »",
+	"« Gloup ? » Gélon traduit : « Sa Majesté demande si vous avez vu son portrait au musée. Elle le trouve très ressemblant, surtout là où il n'y a rien. »",
+	"Le roi ne dit rien. Il dort. Gélon chuchote : « C'est une audience très réussie. Sa Majesté vous fait confiance : elle dort devant vous. »",
+]
+
+
+func _tick_cour(delta: float, joueur: Vector3) -> void:
+	var cr: Node3D = ville.cour_v263
+	if cr == null or cr.chemin.is_empty():
+		return
+	if cr.blobs == null:
+		cr.blobs = self
+	if not _cour_appliquee:
+		cr.load_data(_cour_data)
+		_cour_appliquee = true
+	var h: float = hour()
+	cr.tick(delta, joueur, h)
+	var corps: CharacterBody3D = null
+	if main != null:
+		corps = main.vr_body if bool(main.get("xr_active")) else main.pc_body
+	var msg: String = cr.rebondir(corps)
+	if msg != "":
+		dire_court(msg)
+	_verif_cour_t += delta
+	if _verif_cour_t < 0.5:
+		return
+	_verif_cour_t = 0.0
+	_cour_places()
+	# la relève : la sortie du Corps de garde, la cérémonie devant la grille (une fois chaque) ; ces annonces
+	# attendent qu'aucun texte ne soit à l'écran (elles ne coupent pas une lecture, une réponse)
+	var libre: bool = main == null or main.get("message_clock_v28") == null or float(main.message_clock_v28) <= 0.3
+	var s: float = cr.releve_t(h)
+	var jour: int = int(main.temps_v56.day_count) if main != null and main.get("temps_v56") != null else 0
+	if s >= 0.0:
+		var cle: String = "%d:%d" % [jour, int(h - s / 60.0 + 0.5)]
+		var aller: float = cr.longueur / CourV263.PAS
+		if s < 25.0 and _releve_sortie != cle and joueur.distance_to(cr.porte_cg) < 45.0 and libre:
+			_releve_sortie = cle
+			planete.dire("Tambours ! Le détachement de la Garde royale sort du Corps de garde : le capitaine, le drapeau bleu roi, deux tambours, huit gardes à bonnet à poil. Ils remontent l'avenue des Processions, au pas. Enfin, au rebond.", 9.0)
+		elif s > aller and s < aller + CourV263.CEREMONIE and _releve_dite != cle and joueur.distance_to(ville.grille) < 40.0 and libre:
+			_releve_dite = cle
+			planete.dire("La relève de la garde. Les tambours roulent, le capitaine salue la grille du palais, et tout le détachement saute trois fois sur place, ensemble. Derrière la grille, Flan et Mousse sautent aussi, un peu en retard.", 9.0)
+	# la fête : annoncée une fois par soir, si l'on est sur l'île
+	if cr.fete_active(h) and sur_ile and ville.contains(joueur) and libre:
+		var nuit: int = jour if h >= 12.0 else jour - 1
+		if _fete_dite != nuit:
+			_fete_dite = nuit
+			planete.dire("Dix heures du soir : sur la place de la Grande Gelée, la fanfare s'installe au kiosque, les lampions s'allument, et toute la capitale vient danser le Grand Tremblement autour de la fontaine. Bientôt, des feux dans le ciel.", 10.0)
+
+
+var _verif_cour_t: float = 0.0
+
+
+func dire_court(msg: String) -> void:
+	planete.dire(msg, 6.0)
+
+
+## Les places de la cour : dans la salle du trône si le palais est ouvert ; sinon, devant la grille.
+func _cour_places() -> void:
+	if not ville.spots.has("cour_1"):
+		return
+	if _cour_dedans.is_empty():
+		for k in range(1, 6):
+			_cour_dedans["cour_%d" % k] = (ville.spots["cour_%d" % k] as Dictionary).duplicate()
+	var perron: Dictionary = ville.spots.get("palais_perron", {})
+	for k2 in range(1, 6):
+		var nom: String = "cour_%d" % k2
+		if palais_ouvert or perron.is_empty():
+			ville.spots[nom] = _cour_dedans[nom]
+		else:
+			var p: Vector3 = ville.grille + Vector3(-8.5 + k2 * 2.2, 0, 4.5)
+			ville.spots[nom] = {"pos": Vector3(p.x, ville.centre.y, p.z), "face": Vector3(0, 0, -1), "pose": "debout", "node": str(perron.get("node", "grille"))}
+
+
+func _interactions_cour(d: Node) -> void:
+	if ville == null or ville.cour_v263 == null:
+		return
+	var cr: Node3D = ville.cour_v263
+	var me = self
+	if ville.palais_v258 != null:
+		var pal: Node3D = ville.palais_v258
+		d._interactions.append({"id": "blobs_audience", "pos": pal.p0 + Vector3(0, 0.9, -0.6), "radius": 2.4,
+			"text": "E : demander audience au roi", "vr": "Gâchette : demander audience au roi",
+			"call": func(): me.audience(), "when": func(): return me.planete.lieu == "ysmara" and me.palais_ouvert and me.plateau != "porte" and not me._occupe})
+	var vers: Vector3 = Vector3(ville.centre.x - cr.kiosque.x, 0, ville.centre.z - cr.kiosque.z).normalized()
+	d._interactions.append({"id": "blobs_danse", "pos": cr.kiosque + vers * 5.0 + Vector3.UP, "radius": 3.6,
+		"text": "E : danser le Grand Tremblement", "vr": "Gâchette : danser le Grand Tremblement",
+		"call": func(): me.danser(), "when": func(): return me.planete.lieu == "ysmara" and cr.fete_active(me.hour())})
+	d._interactions.append({"id": "blobs_records", "pos": cr.tableau + Vector3.UP, "radius": 1.8,
+		"text": "E : lire le tableau des records", "vr": "Gâchette : lire le tableau des records",
+		"call": func(): me.tableau_records(), "when": func(): return me.planete.lieu == "ysmara"})
+
+
+## L'audience du roi (de 15 h à 17 h, la cour assemblée) : la première fois, l'Ordre de la Goutte.
+func audience() -> void:
+	if _occupe:
+		return
+	var h: float = hour()
+	if h < 15.0 or h >= 17.0:
+		planete.dire("Le roi ne reçoit qu'à l'heure des audiences, de 15 h à 17 h, quand la cour est là. Sur son trône, il fait semblant de ne pas t'avoir vu. Il est très bon à ce jeu-là.", 8.0)
+		return
+	_occupe = true
+	audiences += 1
+	var pal: Node3D = ville.palais_v258
+	if main != null and main.has_method("sfx"):
+		main.sfx("arene_gong", pal.trone + Vector3(0, 2.0, 0), -6.0)
+	planete.dire("Le Grand Chambellan Gélon frappe trois coups de sa canne sur le marbre : « Sa Majesté Gloup XIV reçoit le visiteur d'en bas ! » La cour s'écarte. Tout le monde se tait. Le lustre aussi.", 6.0)
+	await _attendre(6.0)
+	if audiences == 1:
+		planete.dire("Le roi te regarde longtemps, les yeux mi-clos. Puis il dit : « Gloup. » Gélon traduit : « Sa Majesté vous remercie. Pour tout ce que vous avez fait sur son île, et pour tout ce que vous ne lui avez pas dit, surtout. »", 8.0)
+		await _attendre(8.0)
+		var inv: Node = main.get("inventory_v28") if main != null else null
+		if inv != null:
+			inv.add("medaille_goutte", 1)
+		if main != null and main.has_method("jingle"):
+			main.jingle("victoire")
+		if main != null and main.has_method("sfx"):
+			main.sfx("foule_acclame", pal.trone + Vector3(0, 1.0, 6.0), -8.0)
+		planete.dire("« En conséquence, Sa Majesté vous fait Chevalier de l'Ordre de la Goutte. » Gélon t'accroche une petite goutte d'or au revers. La cour applaudit. Enfin, elle tremble. C'est pareil.", 9.0)
+	else:
+		planete.dire(ROI_DIT[(audiences - 2) % ROI_DIT.size()], 9.0)
+	_occupe = false
+
+
+func _attendre(s: float) -> void:
+	if is_inside_tree():
+		await get_tree().create_timer(s).timeout
+
+
+## Danser le Grand Tremblement, à la fête.
+func danser() -> void:
+	if main != null and main.has_method("sfx"):
+		main.sfx("foule_acclame", ville.cour_v263.kiosque + Vector3(0, 1.0, 0), -10.0)
+	planete.dire("Tu ondules, tu te balances, tu trembles en mesure avec toute la capitale. Guimauve passe en sautillant : « Pas mal, pour quelqu'un qui a des pieds ! » La fanfare accélère. Toi aussi.", 8.0)
+
+
+## Le tableau des records du Jardin des Jeux.
+func tableau_records() -> void:
+	var cr: Node3D = ville.cour_v263
+	if float(cr.record) > 0.0:
+		planete.dire("Le tableau des records du Jardin des Jeux. À la craie : « Course de rebonds. Guimauve : 14,2 s (il a dansé entre les colonnes). » Et dessous, ton nom, avec %d,%d s. Berlingot l'a souligné deux fois." % CourV263.dixiemes(float(cr.record)), 9.0)
+	else:
+		planete.dire("Le tableau des records du Jardin des Jeux. À la craie : « Course de rebonds : de la première colonne au podium, sans toucher le bassin. Record : Guimauve, 14,2 s (il a dansé entre les colonnes). » Il reste de la place dessous.", 9.0)
+
+
+## La musique (planete.musique la demande) : la fête, près de la place ; la relève, près du détachement (les
+## tambours, rien d'autre).
+func musique(prevue: String) -> String:
+	if ville == null or ville.cour_v263 == null or ville.cour_v263.chemin.is_empty() or main == null:
+		return prevue
+	var j: Vector3 = main._player_pos_v27()
+	var cr: Node3D = ville.cour_v263
+	var h: float = hour()
+	if cr.fete_active(h) and Vector2(j.x - ville.centre.x, j.z - ville.centre.z).length() < 85.0 and absf(j.y - ville.centre.y) < 40.0:
+		return "fete_lanternes"
+	if cr.releve_en_cours() and not cr._defile.is_empty() and j.distance_to((cr._defile[0][0] as Node3D).global_position) < 45.0:
+		return ""
+	return prevue
+
+
 func regler_nuit(n: float) -> void:
 	if ville != null:
 		ville.regler_nuit(n)
@@ -973,13 +1154,21 @@ func trouvailles() -> Dictionary:
 		"palais_blobs": 1 if palais_ouvert else 0, "passage_anciens": 1 if passage else 0, "salle_anciens": 1 if salle_vue else 0,
 		"oeil_mycelia": 1 if bool(yeux.get("mycelia", false)) else 0, "oeil_pogo": 1 if bool(yeux.get("pogo", false)) else 0,
 		"oeil_grouillebourg": 1 if bool(yeux.get("grouillebourg", false)) else 0, "oeil_vertige": 1 if bool(yeux.get("vertige", false)) else 0,
-		"yeux_anciens": 1 if nb_yeux() >= 4 else 0, "cercle_cratere": 1 if cercle_ouvert else 0, "secret_blobs": 1 if secret else 0}
+		"yeux_anciens": 1 if nb_yeux() >= 4 else 0, "cercle_cratere": 1 if cercle_ouvert else 0, "secret_blobs": 1 if secret else 0,
+		"audience_roi": 1 if audiences > 0 else 0, "course_rebonds": 1 if _courses_finies() > 0 else 0}
+
+
+func _courses_finies() -> int:
+	if ville != null and ville.cour_v263 != null and _cour_appliquee:
+		return int(ville.cour_v263.courses_finies)
+	return int(_cour_data.get("courses", 0))
 
 
 func serialize() -> Dictionary:
 	return {"visite": visite, "vue": vue, "montees": montees, "plateau": plateau, "palais": palais_ouvert, "passage": passage,
 		"salle": salle_vue, "chapeaux": chapeaux_souleves, "yeux": yeux.duplicate(), "cercle": cercle_ouvert, "secret": secret,
-		"agaragar_compte": _agaragar_compte}
+		"agaragar_compte": _agaragar_compte, "audiences": audiences,
+		"cour": ville.cour_v263.serialize() if ville != null and ville.cour_v263 != null and _cour_appliquee else _cour_data}
 
 
 func load_data(d: Dictionary) -> void:
@@ -1002,6 +1191,14 @@ func load_data(d: Dictionary) -> void:
 	cercle_ouvert = bool(d.get("cercle", visite or nb_yeux() >= 4))
 	secret = bool(d.get("secret", false))
 	_agaragar_compte = int(d.get("agaragar_compte", 0))
+	audiences = int(d.get("audiences", 0))
+	var cd: Variant = d.get("cour", {})
+	_cour_data = cd if cd is Dictionary else {}
+	_cour_appliquee = false
+	# (une partie chargée : la relève et la fête s'annoncent de nouveau)
+	_releve_sortie = ""
+	_releve_dite = ""
+	_fete_dite = -1
 	_cercle_ouv = 1.0 if cercle_ouvert else 0.0
 	_poser_cercle()
 	for k2 in yeux_n:

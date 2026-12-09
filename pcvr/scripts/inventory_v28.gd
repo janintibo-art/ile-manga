@@ -385,6 +385,13 @@ const ITEMS := {
 	"carte_ciel": {"name": "Carte du ciel d'Ysmara", "art": "une carte du ciel d'Ysmara", "kind": "curiosite", "sorte": "Souvenir de Haute-Gelée", "max": 3,
 		"desc": "Une carte roulée, nouée d'un ruban bleu, dessinée à l'observatoire de l'Académie royale : quatre mille douze étoiles, les deux soleils, et un petit point bleu entouré d'un cercle d'encre.",
 		"effet": "Tu déroules la carte du ciel. Près du petit point bleu, Dragée a écrit : « Le monde du visiteur d'en bas. Il a l'air sympathique. »"},
+	# V263 : la cour et les jeux de Haute-Gelée
+	"medaille_goutte": {"name": "Ordre de la Goutte", "art": "la médaille de l'Ordre de la Goutte", "kind": "curiosite", "sorte": "Souvenir de Haute-Gelée", "max": 1,
+		"desc": "Une goutte d'or sur un ruban bleu roi, de la main même de Sa Majesté Gloup XIV, à ta première audience. On ne la donne qu'aux amis de la couronne. Il y en a très peu. Il y en a une.",
+		"effet": "Tu accroches la médaille à ton revers. La petite goutte d'or brille. Quelque part dans la salle du trône, un roi fait un petit gloup content."},
+	"coupe_rebonds": {"name": "Coupe des rebonds", "art": "la coupe des rebonds", "kind": "curiosite", "sorte": "Souvenir de Haute-Gelée", "max": 1,
+		"desc": "Une petite coupe d'or sur un socle bleu, une boule de gelée rose dedans : le prix de ta première course de rebonds au Jardin des Jeux, des mains de Berlingot, le maître des jeux.",
+		"effet": "Tu lèves la coupe au-dessus de ta tête. La boule de gelée rebondit une fois, deux fois, et retombe dans la coupe. Elle aussi, elle a gagné."},
 	"beignet_degel": {"name": "Beignet du Dégel", "art": "un beignet du Dégel", "kind": "nourriture", "max": 10, "heal": 3,
 		"desc": "Un beignet tout rond, doré, roulé dans le sucre, du Four du Dégel de Fondue. À manger vite : au bout d'une minute dehors, c'est un beignet glacé. Rend un cœur et demi."},
 	"gel_crete": {"name": "Gel à crête", "art": "un pot de gel à crête", "kind": "curiosite", "sorte": "Curiosité de Pogo", "max": 3,
@@ -1430,6 +1437,7 @@ const ObjetsNeo250 := preload("res://scripts/neo/objets_neo_v250.gd")
 const ObjetsGlaciere252 := preload("res://scripts/planete_v222/objets_glaciere_v252.gd")
 const ObjetsCapitale261 := preload("res://scripts/planete_v222/objets_capitale_v261.gd")
 const ObjetsMonuments262 := preload("res://scripts/planete_v222/objets_monuments_v262.gd")
+const ObjetsCour263 := preload("res://scripts/planete_v222/objets_cour_v263.gd")
 
 
 ## Maillage 3D d'un objet (au sol, dans la main ou à la ceinture). Taille réelle, en mètres.
@@ -2221,6 +2229,9 @@ func make_model(id: String) -> Node3D:
 	elif ObjetsMonuments262.a(id):
 		# V262 : au musée de la dynastie, à l'Académie royale (Haute-Gelée)
 		ObjetsMonuments262.modele(self, m, id)
+	elif ObjetsCour263.a(id):
+		# V263 : la cour et les jeux de Haute-Gelée (l'audience du roi, la course de rebonds)
+		ObjetsCour263.modele(self, m, id)
 	elif id == "parapluie_rainville":
 		var toile := _mat("parapluie_noir", Color(0.06, 0.06, 0.07), 0.5)
 		_part(m, _cyl(0.008, 0.008, 0.75, 6), _mat("parapluie_manche", Color(0.3, 0.18, 0.1), 0.6), Vector3(0, 0.375, 0))

@@ -22,7 +22,7 @@ cp "$SOURCE"/pcvr/shaders/givres_v224/*.gdshader "$COPIE/pcvr/shaders/givres_v22
 [ -f "$SOURCE/pcvr/scripts/pnj/givres_habitants_v224.gd" ] && cp "$SOURCE/pcvr/scripts/pnj/givres_habitants_v224.gd" "$COPIE/pcvr/scripts/pnj/"
 cp "$SOURCE/pcvr/scripts/sensations_v225.gd" "$COPIE/pcvr/scripts/"
 # V257 : les Dignitaires de Haute-Gelée (leur corps, leurs fiches)
-for f in pnj_blob_v257.gd blobs_habitants_v257.gd blobs_capitale_v261.gd pnj_azur_v56.gd pnj_v31.gd; do cp "$SOURCE/pcvr/scripts/pnj/$f" "$COPIE/pcvr/scripts/pnj/"; done
+for f in pnj_blob_v257.gd blobs_habitants_v257.gd blobs_capitale_v261.gd blobs_monuments_v262.gd blobs_cour_v263.gd pnj_azur_v56.gd pnj_v31.gd; do cp "$SOURCE/pcvr/scripts/pnj/$f" "$COPIE/pcvr/scripts/pnj/"; done
 cp "$SOURCE/tests/outils/rendu_planete.gd" "$COPIE/pcvr/rendu_planete.gd"
 cd "$COPIE" && flock /tmp/godot77.lock timeout "${DELAI:-900}" xvfb-run -a -s "-screen 0 1280x800x24" "$GODOT" --path pcvr \
   --rendering-method gl_compatibility --rendering-driver opengl3 --resolution "${TAILLE:-960x540}" --audio-driver Dummy --fixed-fps 30 \

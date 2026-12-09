@@ -204,8 +204,8 @@ func _serie() -> void:
 	_ok("Praline chante" in str(message.text), "le soir, à l'Opéra : « %s »" % str(message.text).left(50))
 	temps_v56.set_hour(11.0)
 	# les habitants des monuments
-	_ok(bl262.habitants.size() == 35 and bl262.by_id.has("calisson") and bl262.by_id.has("bergamote") and bl262.by_id.has("nonnette") and bl262.by_id.has("anis"),
-		"trente-cinq Blobs : le conservateur, la doyenne, le directeur de l'Opéra, la cartographe (%d)" % bl262.habitants.size())
+	_ok(bl262.habitants.size() == 36 and bl262.by_id.has("calisson") and bl262.by_id.has("bergamote") and bl262.by_id.has("nonnette") and bl262.by_id.has("anis"),
+		"trente-six Blobs : le conservateur, la doyenne, le directeur de l'Opéra, la cartographe (%d)" % bl262.habitants.size())
 	var soir262: Array = []
 	for qui262 in [["praline", 21.0, "opera_scene"], ["guimauve", 21.0, "opera_scene_2"], ["dragee", 22.0, "observatoire"], ["fondant", 10.0, "musee_toile"], ["nonnette", 21.0, "opera_fosse"]]:
 		var f262: Dictionary = (bl262.by_id[qui262[0]] as Node).profile
