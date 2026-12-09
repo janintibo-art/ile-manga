@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 9 décembre 2026 : V263 livrée (la cour et les fêtes de Haute-Gelée : la relève de la garde, la grande fête de chaque nuit avec fanfare et feux, l'audience du roi, le Jardin des Jeux) ; V264 à faire (le royaume qui rayonne). La copie de contrôle du PC reçoit le paquet V263 (`8_vr.bat`).*
+*Mis à jour le 9 décembre 2026 : V264 livrée (le royaume qui rayonne : le Port des Nuages, la quête du pot sans étiquette, les bulles volantes vers les quatre villes et Lunegarde, le Grand Tour, les quatre ambassades et leurs ambassadeurs ; et Lunegarde v1 à v3, l'île des hommes-loups faite par l'auteur dans une autre conversation). Le chantier des Blobs est fini. La copie de contrôle du PC reçoit le paquet V264 (`8_vr.bat`).*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -40,6 +40,7 @@
 | V261 | la capitale des Blobs (`docs/V261_CAPITALE.md`, `planete_v222/quartiers_v261.gd`, `pnj/blobs_capitale_v261.gd`, `ile_blobs.gd`) : trois îles-quartiers (les Bulles et leur fontaine à bulles, le Marché et la Halle de la Gelée, les Artisans et la Grande Louche), trois ponts en arc avec arches et avenues, dix-huit maisons où l'on entre, trois ateliers, six étals ; dix-huit habitants (31 Blobs) ; le sol de l'île suit le bord (secteurs) ; trois objets (gelée royale, bonbon de nuage, bulle-souvenir) ; 262 textes traduits ; série `95_ysmara_capitale` |
 | V262 | les monuments de Haute-Gelée (`docs/V262_MONUMENTS.md`, `planete_v222/monuments_v262.gd`, `pnj/blobs_monuments_v262.gd`) : l'avenue des Processions (14 rois d'or, l'Arche des Quatorze), l'Opéra de la Gelée (loges, scène, lustre de gelée ; Dame Praline chante de 20 h à 22 h), le musée de la dynastie (14 portraits, 4 vitrines, la Grande Toile), l'Académie royale (bibliothèque, salle de cours) et son observatoire (une rampe en spirale qu'on monte à pied, la grande lunette) ; 4 habitants (35 Blobs) ; 2 curiosités ; 147 textes traduits ; série `95_ysmara_monuments` ; `95_ysmara` : la distance « notre monde s'éloigne » se prend au saut |
 | V263 | la cour et les fêtes de Haute-Gelée (`docs/V263_COUR_FETES.md`, `planete_v222/cour_v263.gd`, `pnj/blobs_cour_v263.gd`) : la relève de la garde à 10 h et 16 h (le Corps de garde, 12 gardes, la cérémonie devant la grille), la grande fête de 22 h à 3 h (le kiosque, la fanfare, les lampions, les feux, 18 danseurs), l'audience du roi de 15 h à 17 h (l'Ordre de la Goutte), le Jardin des Jeux (trampoline de gelée, course de rebonds, record gardé) ; Berlingot (36 Blobs) ; 2 curiosités ; 56 textes traduits ; série `95_ysmara_cour` |
+| V264 | le royaume qui rayonne (`docs/V264_ROYAUME.md`, `planete_v222/port_v264.gd`, `pnj/blobs_port_v264.gd`) : le Port des Nuages (six passerelles, la capitainerie et son phare, l'entrepôt, la grue, le tableau des départs ; fermé sous les ronces de nuage), la quête du pot sans étiquette (Chantilly → l'Aïeul Agaragar → la page arrachée → le roi à l'audience → le port rouvre), les bulles volantes (vers Pogo, Mycélia, Lunegarde, Grouillebourg, Vertige, et le Grand Tour), l'allée des Ambassades (quatre ambassadeurs, chacun de son peuple, qui vendent et achètent) ; **Lunegarde v1 à v3** intégrée (`docs/EXT_LUNEGARDE.md`, série `96_lunegarde` ; ses textes pas encore traduits) ; 121 textes traduits ; série `95_ysmara_port` |
 | V253 | la Glacière, premier étage (`docs/V253_GLACIERE_CAVES.md`, `planete_v222/glaciere_caves.gd`, `monstre_v253.gd`) : la grille s'ouvre avec un chocolat chaud ; sept salles sous le quartier (y = −360) ; trois grilles de Sokoban (2, 3, 4 caisses ou blocs ; on pousse en marchant contre ou avec E ; la cloche remet tout en place ; un Grelottin se moque d'une caisse coincée ; coincé, on appelle les Grelottins) ; les Grelottins (ouille, pouf, ils boudent ; les lanceurs) ; le bonnet de Glagla (sa quête) ; le coffre, le titre « Dégeleur de la Glacière » ; le bouchon du deuxième étage ; sons `caisse_pousse`, `bloc_pousse`, `grelottin_ouille/pouf/boude` ; et le château d'Ombrelac v22 (reçu de l'auteur, fait ailleurs sur la V251 : se servir de l'objet tenu, les rideaux des lits, la Chambre de la Herse, la quête « La Berceuse de la Herse » ; le patch s'appliquait tel quel) |
 | V251 | les voitures flottantes de Néopolis (`docs/V251_VOITURES.md`) : six modèles sans roues sur leur coussin d'air, une vraie circulation (à droite, les feux qui comptent, sur la même horloge que les lentilles ; les piétons, le joueur, le klaxon), les Néo-Auto en libre-service (cinq stations, on conduit, on la laisse où l'on veut, elle rentre seule), le Boulevard piéton autour de Kira ; l'escalier de la Station du Quai adossé à la Tour Vertex |
 
@@ -125,7 +126,17 @@ bleu roi ; les quartiers en gelée colorée).
 3. **V263 — fait** : la cour et les fêtes (`docs/V263_COUR_FETES.md`) : la relève (sur l'heure du jeu : on la
    croise où qu'elle en soit), la fête de chaque nuit, l'audience, le Jardin des Jeux. Le roi parle à
    l'audience de la Flotte des Nuages et « des gens d'en bas » (les ambassades) : la V264 s'y raccroche.
-4. **V264 — à faire** : le royaume qui rayonne.
+4. **V264 — fait** : le royaume qui rayonne (`docs/V264_ROYAUME.md`). Le mystère est dénoué : le pot sans
+   étiquette était pour les Anciens, les perles à l'œil sont leurs larmes, la loge vide de l'Opéra a un tube
+   d'écoute qui descend jusqu'à eux, la page arrachée (Gloup XII avait fermé le port à leur demande) ; le
+   quinzième cadre de la Grande Toile : le visiteur, dans une bulle. **Le chantier est fini.**
+
+## Lunegarde (l'île des hommes-loups, faite par l'auteur dans une autre conversation)
+Reçue le 9 décembre (v1 à v3, patchs sur V261/V262), intégrée en V264 (les patchs passent sans conflit sur la
+V263). À l'intégration : `pnj_loup_lunegarde.gd` donne une portée de vue aux pièces posées sur la tête après
+coup (`_portees_tete`, sinon `31_regles` échoue). **À dire à l'autre conversation** pour la v4 : reprendre cette
+retouche, partir de la V264. Les textes de Lunegarde (environ 470) ne sont pas traduits : à faire quand l'île
+sera finie. Au Port des Nuages, une bulle mène à Lunegarde (à côté de la gare de l'Ascenseur).
 
 ## Le grand chantier en cours : les aventuriers d'Ysmara
 Demande de l'auteur : un peuple d'aventuriers explorateurs, des donjons, une guilde où l'on monte une
@@ -152,6 +163,8 @@ V238 ; V239 : quatre vues d'Ysmara la nuit (l'outil photo sait y aller). Reste :
 ## À vérifier dans le casque (pas encore vu par l'auteur)
 **La copie de contrôle est restée en V241 du 3 au 8 décembre** : rien de ce qui suit n'a été vu au casque
 avec la sonde. Le `maj.zip` de la V259 attend sur le PC (relevé du 8 décembre, `essais_pc.md`).
+- V264 : une bulle volante au casque (assis dans la nacelle, l'horizon droit, le cap fixe : agréable ou pas ?
+  la descente vers une ville, le fondu à l'arrivée), le Grand Tour sous l'île ; Lunegarde (l'extension) au casque.
 - V263 : la cour au casque : la course de rebonds (sauter de colonne en colonne, le saut est-il agréable ou
   brutal ? 11 m/s sur le trampoline, 9,5 sur les colonnes), la fête la nuit (ce que coûtent les feux : 6 lumières
   qui s'éteignent vite, les 4 musiciens et les 12 gardes ajoutés quand on est près), la relève sur l'avenue.
@@ -312,6 +325,7 @@ Depuis la V259 : `95_ysmara_yeux` (après `95_ysmara_palais`) dans le quatrième
 Depuis la V261 : `95_ysmara_capitale` (après `95_ysmara_yeux`) dans le quatrième morceau ; environ 2 min.
 Depuis la V262 : `95_ysmara_monuments` (après `95_ysmara_capitale`) dans le quatrième morceau ; environ 3 min.
 Depuis la V263 : `95_ysmara_cour` (après `95_ysmara_monuments`) dans le quatrième morceau ; environ 3 min.
+Depuis la V264 : `95_ysmara_port` (après `95_ysmara_cour`) et `96_lunegarde` (après `96_chateau_sable`) dans le quatrième morceau ; environ 6 et 4 min.
 `36_parachute` passe maintenant en groupe (elle échouait depuis la V240, voir `pieges.md`).
 `41_chemins` « ne se terminait pas » en groupe depuis longtemps : le système arrêtait le jeu faute de
 mémoire (`dmesg` : 6 Go) vers le 46ᵉ détour, parce que la série gardait jusqu'à la fin les triangles de

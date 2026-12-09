@@ -2783,6 +2783,10 @@ func _interact_v28() -> void:
 	if planete_v222 != null and planete_v222.en_rover():
 		planete_v222.descendre_rover()
 		return
+	# Extension « Lunegarde » : sur une trottinette, un skate, E : descendre (dans la cabine de l'Ascenseur : rien)
+	if planete_v222 != null and planete_v222.get("lunegarde") != null and planete_v222.lunegarde.porte():
+		planete_v222.lunegarde.descendre()
+		return
 	# V251 : au volant d'une Néo-Auto, E : descendre (elle reste là)
 	if neo_v94 != null and neo_v94.get("neo_auto_v251") != null and neo_v94.neo_auto_v251.conduit:
 		neo_v94.neo_auto_v251.descendre()

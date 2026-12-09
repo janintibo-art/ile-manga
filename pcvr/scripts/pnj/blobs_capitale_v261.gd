@@ -143,10 +143,12 @@ static func _all() -> Array:
 				],
 				"ile": [
 					L("De mon pont, je vois les trois quartiers, le palais, le Dessous tout entier. Un amiral sans flotte, c'est un homme qui regarde très loin.", {}),
-					L("Le vieux Port des Nuages est au bord de l'île, sous les ronces de nuage. Un jour, on le rouvrira. Les bulles volantes reviendront. Je serai le premier à bord.", {"sujet_min": ["ile", 1]}),
+					L("Le vieux Port des Nuages est au bord de l'île, sous les ronces de nuage. Un jour, on le rouvrira. Les bulles volantes reviendront. Je serai le premier à bord.", {"sujet_min": ["ile", 1], "pas_trouve": "port_nuages"}),
+					L("Capitaine du Port des Nuages, à mon âge ! Je surveille les départs depuis la capitainerie. Les bulles partent à l'heure. Enfin, à l'heure des bulles : quand elles sont prêtes.", {"a_trouve": "port_nuages"}, "rire"),
 				],
 				"rumeur": [
-					L("On dit que le roi pense à rouvrir le Port des Nuages, et même à recevoir des ambassadeurs d'en bas. Des Givrés au palais ! Des Trognes à la Halle ! Ça va secouer la gelée.", {}),
+					L("On dit que le roi pense à rouvrir le Port des Nuages, et même à recevoir des ambassadeurs d'en bas. Des Givrés au palais ! Des Trognes à la Halle ! Ça va secouer la gelée.", {"pas_trouve": "port_nuages"}),
+					L("Les quatre ambassadeurs sont arrivés par les premières bulles. Le Givré a salué tout le monde. La Trogne a salué le buffet.", {"a_trouve": "port_nuages"}, "rire"),
 					L("Muscade vend des choses d'en bas, à la Halle. Comment les fait-elle monter, sans flotte ? Je pose la question. Personne ne répond. Ici, c'est souvent la réponse.", {}),
 					L("Vous passez par les miroirs, maintenant ? Pfff. De mon temps, on prenait la bulle, avec le vent dans la figure. C'était plus long, mais c'était un voyage.", {"a_trouve": "secret_blobs"}, "rire"),
 				],
@@ -276,7 +278,8 @@ static func _all() -> Array:
 				],
 				"rumeur": [
 					L("Muscade vend des champignons de Mycélia et des beignets de Pogo. Moi, je dis qu'il faut acheter ce qui pousse ici. Mais ses beignets sont bons. Je lui en achète. Ne le répétez pas.", {}, "rire"),
-					L("Si le Port des Nuages rouvre, je vendrai mes pommes jusqu'en bas. Des pommes de nuage à Grouillebourg ! Les Trognes en feraient une soupe, je les connais.", {}),
+					L("Si le Port des Nuages rouvre, je vendrai mes pommes jusqu'en bas. Des pommes de nuage à Grouillebourg ! Les Trognes en feraient une soupe, je les connais.", {"pas_trouve": "port_nuages"}),
+					L("Mes pommes de nuage partent par la bulle de Grouillebourg. Les Trognes en font une soupe. Je le savais.", {"a_trouve": "port_nuages"}, "rire"),
 				],
 				"boutique": [L("Des pommes, des baies, du miel, du jus de soleil. Tout est frais du matin. Vous avez {pieces} pièces : faites-vous plaisir.", {})],
 				"interpelle": [L("Des pommes ! Des pommes de nuage !", {}), L("{surnom} ! J'ai mis de côté les plus belles pour vous.", {"visites_min": 1})],
@@ -329,7 +332,9 @@ static func _all() -> Array:
 					L("La Halle de la Gelée est la plus belle halle du monde. C'est la seule halle du monde, d'après Tapioca. Il exagère toujours, Tapioca. Mais là, il a peut-être raison.", {"sujet_min": ["ile", 1]}),
 				],
 				"rumeur": [
-					L("Les Anciens mangent de la gelée, d'après vous ? Moi, je crois que oui. Quelqu'un vient chercher un pot sans étiquette, tous les premiers du mois, avant l'aube. Je ne vois jamais son visage. Il paie en perles.", {}),
+					L("Ce mois-ci, mon client du pot sans étiquette n'est pas venu. Vous connaissez le chemin sous le palais, vous, d'après ce qu'on dit. Passez à mon étal, entre sept heures et cinq heures. J'ai quelque chose à vous confier.", {"a_trouve": "passage_anciens", "pas_trouve": "pot_anciens"}),
+					L("Les Anciens mangent de la gelée, d'après vous ? Moi, je crois que oui. Quelqu'un vient chercher un pot sans étiquette, tous les premiers du mois, avant l'aube. Je ne vois jamais son visage. Il paie en perles.", {"pas_trouve": "pot_anciens"}),
+					L("Le pot sans étiquette, c'était pour les Anciens ! Ils mangent de la gelée : un pot par mois. J'avais raison. Je ne sais pas ce que je gagne à avoir raison, mais j'avais raison.", {"a_trouve": "pot_anciens"}, "rire"),
 					L("Pistache dit que ses bonbons sont plus populaires que ma gelée. Pistache dit beaucoup de choses. Pistache est sucré, ça lui monte à la tête.", {}, "rire"),
 				],
 				"boutique": [L("Gelée royale, gâteau de lune, tisane de lune. Le pot de gelée royale rend des forces à un géant. Vous avez {pieces} pièces.", {})],
@@ -349,14 +354,16 @@ static func _all() -> Array:
 				"humeur": [L("Excellent ! J'ai vendu une carte postale ce matin. À Gommette, de la Poste. Pour l'envoyer à moi. Elle dit que je n'en reçois jamais.", {})],
 				"lui": [
 					L("Mes bulles-souvenirs, c'est Sucre-d'Orge qui les souffle, à l'Atelier des Bulles. Moi, je mets l'île dedans. Une toute petite île, peinte à la main. Avec une loupe et beaucoup de patience.", {}),
-					L("Je rêve d'ouvrir une vraie boutique de souvenirs, près du Port des Nuages, le jour où les bulles volantes reviendront. Avec une enseigne : « Vous êtes monté ! ». Les gens adorent ce genre de chose.", {"sujet_min": ["lui", 1]}),
+					L("Je rêve d'ouvrir une vraie boutique de souvenirs, près du Port des Nuages, le jour où les bulles volantes reviendront. Avec une enseigne : « Vous êtes monté ! ». Les gens adorent ce genre de chose.", {"sujet_min": ["lui", 1], "pas_trouve": "port_nuages"}),
+					L("Mon étal du port est ouvert ! L'enseigne dit : « Vous êtes monté ! ». Les gens rient. Puis ils achètent. C'est exactement l'ordre que j'espérais.", {"a_trouve": "port_nuages"}, "rire"),
 				],
 				"ile": [
 					L("La Halle de la Gelée est la plus belle halle du monde. C'est aussi la seule. J'ai vérifié : à Pogo, ils ont un four ; à Grouillebourg, un chaudron ; à Vertige, un fanal. Pas de halle. Nous avons gagné.", {}, "rire"),
 					L("Le plus beau souvenir de Haute-Gelée ? Le coucher de soleil depuis le Pont du Marché. Je ne peux pas le vendre. J'ai essayé. Il ne tient pas dans une bulle.", {"sujet_min": ["ile", 1]}),
 				],
 				"rumeur": [
-					L("Si les ambassades d'en bas ouvrent, j'aurai des touristes givrés, des touristes trognes, des touristes nyctals. Il me faudra des bulles plus grandes. Les Trognes ont de grandes mains.", {}, "rire"),
+					L("Si les ambassades d'en bas ouvrent, j'aurai des touristes givrés, des touristes trognes, des touristes nyctals. Il me faudra des bulles plus grandes. Les Trognes ont de grandes mains.", {"pas_trouve": "port_nuages"}, "rire"),
+					L("Les touristes sont arrivés : un Givré, une Nyctal, une Trogne, une Éclat. Ce sont des ambassadeurs, pas des touristes. Ils achètent quand même.", {"a_trouve": "port_nuages"}, "rire"),
 					L("Le roi m'a acheté une bulle-souvenir, un jour. Enfin, Gélon est venu l'acheter pour lui. Le roi l'a regardée longtemps, paraît-il. Une île dans une bulle, regardée par un roi dans une île. C'est vertigineux.", {}),
 				],
 				"boutique": [L("Bulles-souvenirs et cartes postales de Haute-Gelée ! Vous avez {pieces} pièces. Pour un premier touriste, c'est très honorable.", {})],
@@ -384,7 +391,8 @@ static func _all() -> Array:
 				],
 				"rumeur": [
 					L("Le lustre de l'Opéra, c'est moi : quatre-vingts gouttes de gelée bleue, coulées en une nuit. Maintenant, on me demande des bulles assez grandes pour porter quelqu'un. Je ne dors plus beaucoup.", {}),
-					L("Un pot de gelée sans étiquette sort de chez moi tous les mois, pour Chantilly, qui le donne à quelqu'un qui paie en perles. Je ne pose pas de question. Une bonne gelée ne pose pas de question.", {}),
+					L("Un pot de gelée sans étiquette sort de chez moi tous les mois, pour Chantilly, qui le donne à quelqu'un qui paie en perles. Je ne pose pas de question. Une bonne gelée ne pose pas de question.", {"pas_trouve": "pot_anciens"}),
+					L("Les Anciens aiment ma gelée. Ils me l'ont fait savoir : une petite perle à l'œil, au fond du pot rendu. Je l'ai gardée. Elle me regarde travailler. Je travaille mieux.", {"a_trouve": "pot_anciens"}),
 					L("Vous connaissez le secret, vous. Alors vous savez qui a tourné la première gelée. Je l'ai toujours su, au fond. Une louche d'or, ça ne s'invente pas.", {"a_trouve": "secret_blobs"}),
 				],
 				"interpelle": [L("Pas trop près des cuves !", {}), L("{surnom}. Vous sentez ? C'est la gelée de fleur de lune. Elle est presque prête.", {"visites_min": 1})],
@@ -409,7 +417,8 @@ static func _all() -> Array:
 					L("La nuit, mes bulles de la vitrine attrapent la lumière des réverbères. On dirait que l'atelier rêve. Caramel dit que c'est son œuvre. C'est un peu vrai.", {"sujet_min": ["ile", 1]}),
 				],
 				"rumeur": [
-					L("Si le Port des Nuages rouvre, les bulles volantes devront être neuves. On ne les fera pas en verre, rassurez-vous. En gelée. Maître Gélatine et moi, on y pense déjà. On n'en dort plus.", {}),
+					L("Si le Port des Nuages rouvre, les bulles volantes devront être neuves. On ne les fera pas en verre, rassurez-vous. En gelée. Maître Gélatine et moi, on y pense déjà. On n'en dort plus.", {"pas_trouve": "port_nuages"}),
+					L("Les bulles volantes sont en gelée, comme promis. Elles rebondissent sur les nuages. Les passagers aussi, un peu.", {"a_trouve": "port_nuages"}, "rire"),
 					L("Pour la grande fête, Guimauve veut des bulles qui jouent de la musique quand elles éclatent. J'y travaille. Pour l'instant, elles font « pop ». C'est une note, mais c'est la seule.", {}, "rire"),
 				],
 				"interpelle": [L("Attention, c'est chaud !", {}), L("{surnom} ! Regardez celle-ci, elle a la couleur de vos yeux. Enfin, presque.", {"visites_min": 1})],
@@ -460,7 +469,8 @@ static func _all() -> Array:
 					L("Le roi porte une couronne sans pierre. Une couronne d'or tout simple. Les vrais trésors de Haute-Gelée ne se portent pas sur la tête, d'après lui. Je me demande où il les porte.", {"sujet_min": ["ile", 1]}),
 				],
 				"rumeur": [
-					L("Quelqu'un paie Chantilly en perles, tous les mois, pour un pot de gelée sans étiquette. Ces perles-là, je les ai vues. Elles n'ont pas un petit ciel dedans. Elles ont un petit œil.", {}),
+					L("Quelqu'un paie Chantilly en perles, tous les mois, pour un pot de gelée sans étiquette. Ces perles-là, je les ai vues. Elles n'ont pas un petit ciel dedans. Elles ont un petit œil.", {"pas_trouve": "pot_anciens"}),
+					L("Les perles à l'œil sont des larmes des Anciens. Je ne les sertis plus : on ne met pas en bague quelque chose qui vous regarde.", {"a_trouve": "pot_anciens"}),
 					L("Vous savez ce que regardent les Anciens, vous. Moi, je sais ce que regardent les perles. Nous devrions comparer nos notes, un jour.", {"a_trouve": "secret_blobs"}),
 				],
 				"boutique": [L("Perles et bagues. Je rachète aussi les rubis, les perles, les éclats de cristal et l'obsidienne. Vous avez {pieces} pièces.", {})],
@@ -479,7 +489,8 @@ static func _all() -> Array:
 				],
 				"humeur": [L("Épicée. Comme toujours. Le Dessous a du goût, voyez-vous. Ici, tout est sucré. Il faut un peu de Dessous dans le sucre, sinon on s'ennuie.", {})],
 				"lui": [
-					L("Comment je fais monter mes marchandises sans la Flotte des Nuages ? C'est une très bonne question. Prochaine question.", {}, "rire"),
+					L("Comment je fais monter mes marchandises sans la Flotte des Nuages ? C'est une très bonne question. Prochaine question.", {"pas_trouve": "port_nuages"}, "rire"),
+					L("Maintenant, mes caisses montent par la bulle de Grouillebourg et descendent par celle de Pogo. Je ne porte plus rien. Je m'ennuie. Je porte des bulles.", {"a_trouve": "port_nuages"}, "rire"),
 					L("Je n'ai jamais mis les pieds en bas. Je n'ai pas de pieds, d'ailleurs. Mais je connais chaque ville par ses épices. Pogo sent la braise, Mycélia la mousse, Grouillebourg la soupe, Vertige le vide. Le vide a une odeur. Froide.", {"sujet_min": ["lui", 1]}),
 				],
 				"ile": [
@@ -487,7 +498,8 @@ static func _all() -> Array:
 					L("Les Dignitaires disent « nos amis d'en bas ». Moi, je dis « mes fournisseurs ». C'est plus honnête.", {"sujet_min": ["ile", 1]}, "rire"),
 				],
 				"rumeur": [
-					L("On parle d'ambassades : un Givré, un Nyctal, une Trogne et un Éclat, logés à Haute-Gelée, avec leur drapeau. Ce jour-là, j'aurai de la concurrence. Ou des clients. Je n'ai pas encore décidé.", {}),
+					L("On parle d'ambassades : un Givré, un Nyctal, une Trogne et un Éclat, logés à Haute-Gelée, avec leur drapeau. Ce jour-là, j'aurai de la concurrence. Ou des clients. Je n'ai pas encore décidé.", {"pas_trouve": "port_nuages"}),
+					L("La Trogne de l'ambassade vend des gâteaux au miel ; moi, des gâteaux de gelée. Nous avons décidé que ce n'était pas de la concurrence. C'est un buffet.", {"a_trouve": "port_nuages"}, "rire"),
 					L("Les miroirs de sous le palais… On dit que vous les traversez. Si un jour vous pouviez m'y faire passer une caisse ou deux… Non, je plaisante. Presque.", {"a_trouve": "secret_blobs"}, "rire"),
 				],
 				"boutique": [L("Champignons de lune, beignets du Dégel, galettes des Rouages, éclats de cristal. Je rachète ce qui vient d'en bas. Vous avez {pieces} pièces.", {})],
@@ -515,7 +527,8 @@ static func _all() -> Array:
 				],
 				"rumeur": [
 					L("Je porte des caisses pour la fête de ce soir : des lampions, des fusées de gelée, des drapeaux. Tous les soirs, les mêmes caisses. Tous les matins, vides. Ils dansent beaucoup, à Haute-Gelée.", {}, "rire"),
-					L("Tous les premiers du mois, avant l'aube, je porte un pot sans étiquette de la Gelière à l'étal de Chantilly. Je ne vois jamais qui vient le chercher. Pourtant, je vois tout le monde. C'est vexant.", {}),
+					L("Tous les premiers du mois, avant l'aube, je porte un pot sans étiquette de la Gelière à l'étal de Chantilly. Je ne vois jamais qui vient le chercher. Pourtant, je vois tout le monde. C'est vexant.", {"pas_trouve": "pot_anciens"}),
+					L("Le client des premiers du mois ? Les Anciens. J'ai porté des pots aux Anciens pendant des années sans le savoir. Je suis une porteuse historique.", {"a_trouve": "pot_anciens"}, "rire"),
 					L("Vous avez parlé aux Anciens ! Tout le monde le sait. Enfin, moi je le sais, donc bientôt tout le monde le saura. Désolée, c'est plus fort que moi.", {"a_trouve": "secret_blobs"}, "rire"),
 				],
 				"interpelle": [L("Attention, chaud devant !", {}, "rire"), L("{surnom} ! Vous avez une minute ? Moi non !", {"visites_min": 1}, "rire")],

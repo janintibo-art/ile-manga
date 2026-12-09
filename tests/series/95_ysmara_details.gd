@@ -109,7 +109,8 @@ func _serie() -> void:
 
 	# --- la fluidité : Ysmara se construit par étapes, les tuiles et les collisions aussi
 	# (V257 : deux de plus, Haute-Gelée, l'île des Blobs, et ses Dignitaires)
-	_ok(ys226.ETAPES.size() == 17 and ys226.etapes_ms.size() == 17, "Ysmara s'est construite en %d étapes" % ys226.etapes_ms.size())
+	# (Extension Lunegarde : deux étapes de plus, la ville et ses habitants)
+	_ok(ys226.ETAPES.size() == 19 and ys226.etapes_ms.size() == 19, "Ysmara s'est construite en %d étapes" % ys226.etapes_ms.size())
 	var dc226: Node3D = ys226.decor
 	var ou226: Vector3 = ys226.CENTRE + Vector3(-1100, 0, -300)
 	dc226._centre_vu = Vector2i(99999, 99999)

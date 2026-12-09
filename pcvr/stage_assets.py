@@ -597,6 +597,14 @@ def main() -> int:
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(f, dest)
         print(f"Château d'Ombrelac: {len(list(ext_ch.glob('*.png')))} textures")
+    # Extension « Lunegarde » (Ysmara) : ses enseignes au néon, sa bannière, ses affiches, ses écrans.
+    ext_lg = source / "textures" / "ext_lunegarde"
+    if ext_lg.is_dir():
+        for f in sorted(ext_lg.glob("*.png")):
+            dest = target / f.relative_to(source)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(f, dest)
+        print(f"Lunegarde: {len(list(ext_lg.glob('*.png')))} textures")
     # V158 : toutes les autres textures du monde (importées par défaut sans perte et sans mipmaps :
     # scintillement et moiré au loin, mémoire vidéo pleine) : compressées, avec mipmaps. Les cartes
     # de relief (_n) en haute qualité (BPTC : les shaders du terrain lisent leurs trois canaux), les

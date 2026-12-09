@@ -69,6 +69,10 @@ static func spawn(parent: Node3D, main_node: Node, profile: Dictionary, pos: Vec
 			elif profile.has("monstre"):
 				npc.free()
 				npc = (load("res://scripts/pnj/pnj_trogne_v227.gd") as Script).new()
+			# Extension « Lunegarde » : les hommes-loups de la Meute (chez eux, dans leurs boutiques)
+			if profile.has("loup"):
+				npc.free()
+				npc = (load("res://scripts/pnj/pnj_loup_lunegarde.gd") as Script).new()
 	parent.add_child(npc)
 	npc.setup(main_node, profile, {"ici": pos}, {"ici": []}, "ici")
 	var stub := Node.new()

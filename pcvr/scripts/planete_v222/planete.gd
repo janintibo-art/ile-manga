@@ -25,6 +25,8 @@ const Givres = preload("res://scripts/planete_v222/givres.gd")
 const Trognes = preload("res://scripts/planete_v222/trognes.gd")
 const Eclats = preload("res://scripts/planete_v222/eclats.gd")
 const Blobs = preload("res://scripts/planete_v222/blobs.gd")
+## Extension « Lunegarde » : la cité flottante des hommes-loups (ext_lunegarde/)
+const Lunegarde = preload("res://scripts/ext_lunegarde/lunegarde.gd")
 const Rover = preload("res://scripts/planete_v222/rover.gd")
 const CENTRE := Vector3(0.0, 0.0, 8000.0)
 const AIRE := Vector3(0.0, 8.0, 8000.0)          # l'aire d'atterrissage, au cœur du cratère
@@ -35,7 +37,7 @@ const EVEILLES := ["Portee_v192", "Socle_VR_v205", "Joueur_ecran", "Heros_PC", "
 	"Heros_v28", "Dialogue_v31", "Trainee_v34", "Bruitages_v50", "Musique_v51", "Temps_v56", "Journal_v56",
 	"Teleportation_v58", "Progression_v63", "Pouvoirs_v63", "Bavardages_v65", "Sorts_v67", "Elements_v143",
 	"Cibles_v144", "Roue_v145", "Roue_armes_v220", "Testeur_v78", "Deblocage_v176", "Manette_v74", "Popularite_v120",
-	"Jeux_v147", "Chargement_v131", "Planete_v222", "Maisons_v81", "Monstres_v36"]
+	"Jeux_v147", "Chargement_v131", "Planete_v222", "Maisons_v81", "Monstres_v36", "Prises_v247"]
 ## Éveillés, mais leurs décors s'endorment (ils tiennent des choses dont tout le jeu se sert).
 const EVEILLES_VIDES := {"Temple_englouti_v35": ["_vr_hint"]}
 ## Ces systèmes-là travaillent sur les décors de notre monde : ils s'endorment avec lui.
@@ -55,6 +57,8 @@ var eclats: Node3D                  # V236 : Vertige, la ville des Éclats (le p
 var _eclats_data: Dictionary = {}
 var blobs: Node3D                   # V257 : Haute-Gelée, l'île des Blobs, qui flotte au-dessus du cratère
 var _blobs_data: Dictionary = {}
+var lunegarde: Node3D               # Extension : Lunegarde, la cité flottante des hommes-loups (au sud-ouest)
+var _lunegarde_data: Dictionary = {}
 var airs: Node3D                    # V226 : les spores, le sable, les flocons, les lucioles
 var brins: Node3D                   # V226 : les petites choses du sol, autour du joueur
 var rover: Node3D                   # V225 : le Bourlingueur, le 4x4 lunaire
@@ -249,7 +253,7 @@ func noter_portes(ville: Node3D, style: String, boutiques: Array = [], style_bou
 
 ## Quelque chose porte le joueur (le vaisseau, le 4x4) : main appelle ride_tick à la place de la marche.
 func nous_porte() -> bool:
-	return en_voyage() or en_rover()
+	return en_voyage() or en_rover() or (lunegarde != null and lieu == "ysmara" and lunegarde.porte()) or (blobs != null and lieu == "ysmara" and blobs.en_bulle())
 
 
 func garage() -> Vector3:
@@ -280,6 +284,12 @@ func lacher_rover() -> void:
 ## notre monde restait endormi et Ysmara affichée — les deux planètes se mélangeaient. On rentre pour de bon :
 ## Ysmara se range, notre monde se réveille, le vaisseau nous attend à Astralys.
 func envoye_v229(at: Vector3) -> void:
+	# Extension : envoyé ailleurs pendant qu'une trottinette, un skate ou la cabine de Lunegarde nous portait
+	if lunegarde != null and lunegarde.porte():
+		lunegarde.lacher()
+	# V264 : pareil dans une bulle volante (elle rentre seule à son quai)
+	if blobs != null and blobs.en_bulle():
+		blobs.bulle_lacher()
 	if lieu != "ysmara" or Vector2(at.x, at.z).length() > 5000.0 or at.y < -200.0:
 		return
 	lieu = "terre"
@@ -555,7 +565,7 @@ var etapes_faites: int = 0
 var etapes_ms: Array = []           # [nom, ms] de chaque étape (la dernière construction)
 var _etape_ms: float = 0.0          # le temps déjà passé sur une étape faite en plusieurs images
 var _etape_pire: float = 0.0        # sa plus longue image
-const ETAPES := ["sol_carte", "sol_grille", "decor", "brins", "airs", "mycelia_ville", "mycelia_gens", "pogo_ville", "pogo_gens", "grouille_ville", "grouille_gens", "vertige_ville", "vertige_gens", "blobs_ville", "blobs_gens", "rover", "ciel"]
+const ETAPES := ["sol_carte", "sol_grille", "decor", "brins", "airs", "mycelia_ville", "mycelia_gens", "pogo_ville", "pogo_gens", "grouille_ville", "grouille_gens", "vertige_ville", "vertige_gens", "blobs_ville", "blobs_gens", "lunegarde_ville", "lunegarde_gens", "rover", "ciel"]
 
 
 func construire() -> void:
@@ -680,6 +690,20 @@ func construire_une_etape() -> bool:
 				return true
 		"blobs_gens":
 			blobs.register_interactions(main.get("donjon_v35"))
+		"lunegarde_ville":
+			# Extension : Lunegarde, la cité des hommes-loups, sur son île flottante (en plusieurs images)
+			if lunegarde == null:
+				lunegarde = Lunegarde.new()
+				add_child(lunegarde)
+				lunegarde.visible = false
+				lunegarde.setup(main, self)
+				lunegarde.load_data(_lunegarde_data)
+			if not lunegarde.construire(sol, decor):
+				_etape_ms += float(Time.get_ticks_usec() - t0) / 1000.0
+				_etape_pire = maxf(_etape_pire, float(Time.get_ticks_usec() - t0) / 1000.0)
+				return true
+		"lunegarde_gens":
+			lunegarde.register_interactions(main.get("donjon_v35"))
 		"rover":
 			# V225 : le Bourlingueur attend près du vaisseau (ou là où on l'a laissé)
 			rover = Rover.new()
@@ -734,6 +758,8 @@ func montrer_ysmara(oui: bool) -> void:
 	eclats.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
 	blobs.visible = oui
 	blobs.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
+	lunegarde.visible = oui
+	lunegarde.process_mode = Node.PROCESS_MODE_INHERIT if oui else Node.PROCESS_MODE_DISABLED
 	ciel.visible = oui
 	if _we != null:
 		if oui:
@@ -763,6 +789,14 @@ func reprend_hauteur(x: float, z: float) -> bool:
 func ride_tick(delta: float) -> void:
 	if en_rover():
 		rover.ride_tick(delta)
+		return
+	# Extension : la cabine de l'Ascenseur de Lunegarde, une trottinette, un skate
+	if lunegarde != null and lunegarde.porte():
+		lunegarde.ride_tick(delta)
+		return
+	# V264 : dans la nacelle d'une bulle volante du Port des Nuages
+	if blobs != null and blobs.en_bulle():
+		blobs.bulle_tick(delta)
 		return
 	if not voyage.en_cours:
 		return
@@ -826,6 +860,7 @@ func _ciel_tick(delta: float) -> void:
 	trognes.regler_nuit(1.0 - ciel.jour)
 	eclats.regler_nuit(1.0 - ciel.jour)
 	blobs.regler_nuit(1.0 - ciel.jour)
+	lunegarde.regler_nuit(1.0 - ciel.jour)
 
 
 func _physics_process(delta: float) -> void:
@@ -850,6 +885,7 @@ func _physics_process(delta: float) -> void:
 		trognes.tick(delta, _sur)
 		eclats.tick(delta, _sur)
 		blobs.tick(delta, _sur)
+		lunegarde.tick(delta, _sur)
 		rover.tick(delta, 1.0 - ciel.jour)
 		return
 	var t240: int = preload("res://scripts/lourd_v240.gd").t0()
@@ -864,6 +900,7 @@ func _physics_process(delta: float) -> void:
 	trognes.tick(delta, p)
 	eclats.tick(delta, p)
 	blobs.tick(delta, p)
+	lunegarde.tick(delta, p)
 	rover.tick(delta, 1.0 - ciel.jour)
 	_rover_inter["pos"] = rover.global_position + Vector3.UP * 0.9
 	ciel.espace = 0.0
@@ -905,6 +942,8 @@ func _naitre(delta: float) -> void:
 		trognes.pas()
 	elif eclats.en_attente() > 0:
 		eclats.pas()
+	elif lunegarde != null and lunegarde.en_attente() > 0:
+		lunegarde.pas()
 	else:
 		blobs.pas()
 
@@ -953,6 +992,10 @@ func trouvailles() -> Dictionary:
 		t["palais_blobs"] = 1 if bool(_blobs_data.get("palais", false)) else 0
 		t["passage_anciens"] = 1 if bool(_blobs_data.get("passage", false)) else 0
 		t["salle_anciens"] = 1 if bool(_blobs_data.get("salle", false)) else 0
+	if lunegarde != null:
+		t.merge(lunegarde.trouvailles())
+	elif bool(_lunegarde_data.get("visite", false)):
+		t["lunegarde"] = 1
 	# V259 : les yeux de pierre, le cercle, le secret (même si l'on n'est jamais monté)
 	if blobs == null:
 		var yd: Variant = _blobs_data.get("yeux", {})
@@ -968,6 +1011,16 @@ func trouvailles() -> Dictionary:
 		t["audience_roi"] = 1 if int(_blobs_data.get("audiences", 0)) > 0 else 0
 		var cd263: Variant = _blobs_data.get("cour", {})
 		t["course_rebonds"] = 1 if cd263 is Dictionary and int((cd263 as Dictionary).get("courses", 0)) > 0 else 0
+		# V264 : le pot des Anciens, le Port des Nuages, une bulle volante
+		t["pot_anciens"] = 1 if str(_blobs_data.get("pot", "")) in ["page", "fait"] else 0
+		t["port_nuages"] = 1 if bool(_blobs_data.get("port", false)) else 0
+		var pd264: Variant = _blobs_data.get("port_data", {})
+		var nv264: int = 0
+		var vv264: Variant = (pd264 as Dictionary).get("vols", {}) if pd264 is Dictionary else {}
+		if vv264 is Dictionary:
+			for k264 in vv264:
+				nv264 += int(vv264[k264])
+		t["bulle_volante"] = 1 if nv264 > 0 else 0
 	if (rover != null and float(rover.parcouru) > 200.0) or float(_rover_data.get("parcouru", 0.0)) > 200.0:
 		t["bourlingueur"] = 1
 	return t
@@ -998,6 +1051,7 @@ func serialize() -> Dictionary:
 		"trognes": trognes.serialize() if trognes != null else _trognes_data,
 		"eclats": eclats.serialize() if eclats != null else _eclats_data,
 		"blobs": blobs.serialize() if blobs != null else _blobs_data,
+		"lunegarde": lunegarde.serialize() if lunegarde != null else _lunegarde_data,
 		"rover": rover.serialize() if rover != null and construite else _rover_data}
 
 
@@ -1024,6 +1078,11 @@ func load_data(d: Dictionary) -> void:
 	_blobs_data = bd if bd is Dictionary else {}
 	if blobs != null:
 		blobs.load_data(_blobs_data)
+	var lgd: Variant = d.get("lunegarde", {})
+	_lunegarde_data = lgd if lgd is Dictionary else {}
+	if lunegarde != null:
+		lunegarde.lacher()
+		lunegarde.load_data(_lunegarde_data)
 	var rd: Variant = d.get("rover", {})
 	_rover_data = rd if rd is Dictionary else {}
 	if rover != null:
@@ -1057,6 +1116,7 @@ func load_data(d: Dictionary) -> void:
 		trognes.tous_nes()
 		eclats.tous_nes()
 		blobs.tous_nes()
+		lunegarde.tous_nes()
 		_sur = p
 		if voyage.terre != null:
 			voyage.terre.visible = false

@@ -55,7 +55,8 @@ static func _all() -> Array:
 					L("Le musée, l'Opéra, l'Académie : tout a été inauguré la même semaine. Le roi a dit « Gloup » trois fois. Un record.", {"sujet_min": ["ile", 1]}, "rire"),
 				],
 				"rumeur": [
-					L("Gloup XII a arrêté la Flotte des Nuages. « Il avait ses raisons », dit la plaque. J'ai cherché ses raisons dans toutes nos archives. Il y a une page arrachée. Une seule.", {}),
+					L("Gloup XII a arrêté la Flotte des Nuages. « Il avait ses raisons », dit la plaque. J'ai cherché ses raisons dans toutes nos archives. Il y a une page arrachée. Une seule.", {"pas_trouve": "port_nuages"}),
+					L("La page arrachée est revenue ! Gloup XII avait fermé le port à la demande des Anciens. Je l'ai recollée dans le livre, avec une note : « Il avait ses raisons. Elles étaient bonnes. »", {"a_trouve": "port_nuages"}),
 					L("La relève de la garde remonte l'avenue deux fois par jour, à dix heures et à seize heures, entre les quatorze rois. Ils ont l'air d'approuver. Ils ont toujours l'air d'approuver : ils sont en or.", {}, "rire"),
 					L("Vous êtes descendu sous le palais. Alors vous savez qui a peint le petit œil. Ne me le dites pas : un conservateur doit garder ses mystères. Ça fait venir les visiteurs.", {"a_trouve": "salle_anciens"}),
 				],
@@ -84,7 +85,8 @@ static func _all() -> Array:
 				],
 				"rumeur": [
 					L("Sur le tableau de la salle de cours, quelqu'un a répondu à ma question : « Parce qu'on la tient. » Ce n'est pas l'écriture d'un élève. Ce n'est l'écriture de personne que je connaisse.", {}),
-					L("Si les ambassades d'en bas ouvrent, je voudrais un Givré à l'Académie, pour le cours sur le froid, et une Trogne, pour le cours sur la soupe.", {}, "rire"),
+					L("Si les ambassades d'en bas ouvrent, je voudrais un Givré à l'Académie, pour le cours sur le froid, et une Trogne, pour le cours sur la soupe.", {"pas_trouve": "port_nuages"}, "rire"),
+					L("Le Givré de l'ambassade a fait un cours sur le froid à l'Académie. Tous les élèves ont attrapé un rhume. C'est un cours très réussi.", {"a_trouve": "port_nuages"}, "rire"),
 					L("Vous avez vu les Anciens. Je le vois à votre façon de regarder le plafond. Alors je vous le demande, d'esprit curieux à esprit curieux : est-ce eux qui tiennent l'île ?", {"a_trouve": "salle_anciens"}),
 				],
 				"boutique": [L("La carte du ciel d'Ysmara, dessinée à l'observatoire : les étoiles, les deux soleils, et un petit point bleu. Douze pièces. Vous en avez {pieces}.", {})],
@@ -112,7 +114,8 @@ static func _all() -> Array:
 				"rumeur": [
 					L("Chaque soir, après l'Opéra, je dirige la fanfare au kiosque, sur la place. Guimauve veut que tout le monde tremble en cadence. Moi, je veux juste que personne ne s'assoie sur le tuba.", {}, "rire"),
 					L("Le roi n'est pas venu à l'inauguration : il ne quitte pas son trône. Alors nous irons jouer au palais. La salle du trône a une bonne acoustique, paraît-il. Elle est ronde, comme la nôtre.", {}),
-					L("Le soir de la première, une loge du deuxième rang est restée vide, et pourtant les rideaux ont bougé pendant tout l'air de Dame Praline. Je n'ai rien dit. Un directeur ne dit rien.", {"a_trouve": "secret_blobs"}),
+					L("Le soir de la première, une loge du deuxième rang est restée vide, et pourtant les rideaux ont bougé pendant tout l'air de Dame Praline. Je n'ai rien dit. Un directeur ne dit rien.", {"a_trouve": "secret_blobs", "pas_trouve": "pot_anciens"}),
+					L("Les rideaux de la loge vide bougent toujours pendant l'air de Dame Praline. Maintenant, je laisse une goutte de gelée sur l'appui. À l'entracte, elle a disparu.", {"a_trouve": "pot_anciens"}),
 				],
 				"interpelle": [L("Silence dans la salle ! … Ah, c'est vous. Pardon.", {"visites_max": 0}), L("{surnom} ! Ce soir, Dame Praline ! Vingt heures !", {"visites_min": 1})],
 			}},
@@ -136,7 +139,8 @@ static func _all() -> Array:
 					L("L'avenue des Processions va droit du nord au sud, du palais au cercle de lumière. C'est la seule ligne droite de toute l'île. Tout le reste est rond. C'est reposant, les ronds.", {"sujet_min": ["ile", 1]}),
 				],
 				"rumeur": [
-					L("Si le Port des Nuages rouvre, je partirai avec la première bulle volante. Une cartographe qui n'a jamais vu ce qu'elle dessine, c'est comme un poète qui n'a jamais rimé. Meringue me comprend.", {}),
+					L("Si le Port des Nuages rouvre, je partirai avec la première bulle volante. Une cartographe qui n'a jamais vu ce qu'elle dessine, c'est comme un poète qui n'a jamais rimé. Meringue me comprend.", {"pas_trouve": "port_nuages"}),
+					L("J'ai pris la bulle pour Vertige ! J'ai vu ce que je dessine depuis toujours. C'est plus grand que sur ma carte. Et ça penche moins.", {"a_trouve": "port_nuages"}, "rire"),
 					L("L'Amiral Nougat garde de vieilles cartes de la Flotte, avec des routes dans le ciel. Il ne veut pas me les prêter. Il dit qu'elles sont « confidentielles ». Pour qui ?", {}),
 					L("Vous connaissez le secret des Blobs. Alors, dites-moi juste une chose : sur ma carte, faut-il dessiner les yeux ? … Votre silence est une réponse.", {"a_trouve": "secret_blobs"}),
 				],

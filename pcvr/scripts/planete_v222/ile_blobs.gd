@@ -15,6 +15,7 @@ extends Node3D
 ##  - V261 : trois îles-quartiers et leurs ponts (quartiers_v261.gd) ; V262 : l'avenue des Processions,
 ##    l'Opéra de la Gelée, le musée de la dynastie, l'Académie royale et son observatoire (monuments_v262.gd) ;
 ##    V263 : le Corps de garde (la relève), le kiosque et les lampions (la fête), le Jardin des Jeux (cour_v263.gd).
+##    V264 : le Port des Nuages et l'allée des Ambassades, au bord ouest (port_v264.gd).
 ## Tout est construit ici, en quelques maillages (un par matière). Ce script donne aussi aux habitants leurs
 ## chemins (points, graph), leurs places (spots) et leurs portes (maisons), comme les autres villes.
 
@@ -25,6 +26,7 @@ const Palais = preload("res://scripts/planete_v222/palais_v258.gd")
 const Quartiers = preload("res://scripts/planete_v222/quartiers_v261.gd")
 const Monuments = preload("res://scripts/planete_v222/monuments_v262.gd")
 const Cour = preload("res://scripts/planete_v222/cour_v263.gd")
+const Port = preload("res://scripts/planete_v222/port_v264.gd")
 const LOCAL := Vector3(-70.0, 0.0, -150.0)       # par rapport au centre d'Ysmara
 const ALT := 430.0                               # la hauteur de l'île (au-dessus du centre d'Ysmara)
 const RAYON := 150.0
@@ -67,6 +69,7 @@ var palais_v258: Node3D                           # V258 : le palais (dehors, de
 var quartiers_v261: Node3D                        # V261 : les trois îles-quartiers, leurs ponts (quartiers_v261.gd)
 var monuments_v262: Node3D                        # V262 : l'avenue des Processions, l'Opéra, le musée, l'Académie (monuments_v262.gd)
 var cour_v263: Node3D                             # V263 : le Corps de garde, la relève, la fête, le Jardin des Jeux (cour_v263.gd)
+var port_v264: Node3D                             # V264 : le Port des Nuages, les bulles, les ambassades (port_v264.gd)
 var _t: float = 0.0
 
 
@@ -469,6 +472,10 @@ func construire_etape(s: Node) -> bool:
 			cour_v263 = Cour.new()
 			add_child(cour_v263)
 			cour_v263.preparer(self)
+			# V264 : le Port des Nuages et l'allée des Ambassades (la balustrade s'y ouvre)
+			port_v264 = Port.new()
+			add_child(port_v264)
+			port_v264.preparer(self)
 			_ile()
 		1:
 			_cristaux_roche()
@@ -520,14 +527,18 @@ func construire_etape(s: Node) -> bool:
 		23:
 			cour_v263.etape_jeux()
 		24:
+			port_v264.etape_port()
+		25:
+			port_v264.etape_ambassades()
+		26:
 			_vegetation()
 			_cascades()
 			_nuages()
-		25:
-			_ilots()
-		26:
-			palais_v258.dedans()
 		27:
+			_ilots()
+		28:
+			palais_v258.dedans()
+		29:
 			palais_v258.salle_construire()
 		_:
 			# (un maillage par image : generate_normals coûte)
@@ -809,7 +820,7 @@ func _maisons() -> void:
 		# un pompon de chaque côté (V263 : sauf sur l'allée du Jardin des Jeux ; le tirage reste le même)
 		var pp: Vector3 = p + face.rotated(Vector3.UP, 1.1) * (R + 3.0)
 		var tp: float = _rng.randf_range(0.8, 1.1)
-		if cour_v263 == null or cour_v263.libre_ile(pp, 1.0):
+		if (cour_v263 == null or cour_v263.libre_ile(pp, 1.0)) and (port_v264 == null or port_v264.libre_ile(pp, 1.0)):
 			_pompon(pp, tp, PASTELS[(i + 3) % PASTELS.size()])
 	# les places le long du rond
 	for k in range(6):
@@ -960,14 +971,14 @@ func _balustrade() -> void:
 		var r: float = bord(a) - 2.0
 		var p: Vector3 = A(a, r)
 		# V261 : ouverte au bout des trois ponts (une arche et deux bouts de mur la ferment : quartiers_v261)
-		var ouv: bool = quartiers_v261.ouverture(p)
+		var ouv: bool = quartiers_v261.ouverture(p) or (port_v264 != null and port_v264.ouverture(p))
 		var avant: bool = prec_ouv
 		prec_ouv = ouv
 		if ouv:
 			prec = p
 			continue
 		_tube("pierre", p, p + Vector3(0, 1.0, 0), 0.09, 0.07, Color(0.97, 0.96, 1.0), 6)
-		if prec != Vector3.INF and not avant and not quartiers_v261.ouverture((prec + p) * 0.5):
+		if prec != Vector3.INF and not avant and not quartiers_v261.ouverture((prec + p) * 0.5) and not (port_v264 != null and port_v264.ouverture((prec + p) * 0.5)):
 			_tube("pierre", prec + Vector3(0, 1.05, 0), p + Vector3(0, 1.05, 0), 0.08, 0.08, Color(0.99, 0.98, 1.0), 6)
 			_tube("pierre", prec + Vector3(0, 0.15, 0), p + Vector3(0, 0.15, 0), 0.06, 0.06, Color(0.95, 0.94, 0.98), 5)
 			var m: Vector3 = (prec + p) * 0.5
@@ -1139,6 +1150,9 @@ func _libre(p: Vector3, marge: float) -> bool:
 	# V263 : le Corps de garde, le kiosque, le Jardin des Jeux
 	if cour_v263 != null and not cour_v263.libre_ile(p, marge):
 		return false
+	# V264 : le Port des Nuages, l'allée des Ambassades
+	if port_v264 != null and not port_v264.libre_ile(p, marge):
+		return false
 	# V261 : les avenues qui mènent aux ponts des quartiers
 	if quartiers_v261 != null and not quartiers_v261.libre_ile(p, marge):
 		return false
@@ -1225,6 +1239,9 @@ func _ilots() -> void:
 		for qq in Quartiers.QUARTIERS:
 			if absf(wrapf(a - float(qq[2]), -PI, PI)) < 0.55:
 				gene = true
+		# V264 : ni devant le Port des Nuages (les bulles y passent)
+		if absf(wrapf(a - Port.AXE, -PI, PI)) < 0.45:
+			gene = true
 		if gene:
 			continue
 		var n := Node3D.new()
@@ -1295,6 +1312,10 @@ func zone_at(p: Vector3) -> String:
 		var zc: String = cour_v263.zone_at(p)
 		if zc != "":
 			return zc
+	if port_v264 != null:
+		var zp: String = port_v264.zone_at(p)
+		if zp != "":
+			return zp
 	if palais_v258 != null and palais_v258.dans_trone(p):
 		return "hg_trone"
 	var q := Vector2(p.x - centre.x, p.z - centre.z)
@@ -1315,6 +1336,9 @@ func contains(p: Vector3) -> bool:
 		return true
 	# V261 : les trois quartiers et leurs ponts
 	if quartiers_v261 != null and quartiers_v261.contains(p):
+		return true
+	# V264 : le quai et les passerelles du Port des Nuages (au-dessus du vide)
+	if port_v264 != null and port_v264.contains(p):
 		return true
 	return q.length() < bord(atan2(q.y, q.x)) + 4.0 and p.y > centre.y - 8.0 and p.y < centre.y + 60.0
 

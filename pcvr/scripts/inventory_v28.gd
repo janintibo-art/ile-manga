@@ -392,6 +392,11 @@ const ITEMS := {
 	"coupe_rebonds": {"name": "Coupe des rebonds", "art": "la coupe des rebonds", "kind": "curiosite", "sorte": "Souvenir de Haute-Gelée", "max": 1,
 		"desc": "Une petite coupe d'or sur un socle bleu, une boule de gelée rose dedans : le prix de ta première course de rebonds au Jardin des Jeux, des mains de Berlingot, le maître des jeux.",
 		"effet": "Tu lèves la coupe au-dessus de ta tête. La boule de gelée rebondit une fois, deux fois, et retombe dans la coupe. Elle aussi, elle a gagné."},
+	# V264 : le pot des Anciens et la page arrachée (Haute-Gelée)
+	"pot_sans_etiquette": {"name": "Pot sans étiquette", "art": "le pot sans étiquette", "kind": "quete", "max": 1,
+		"desc": "Un pot de gelée de la Halle, fermé d'un ruban, sans étiquette. Chantilly te l'a confié pour son client des premiers du mois, celui qui paie en perles qui ont un petit œil. Il attend quelque part sous le palais."},
+	"page_arrachee": {"name": "La page arrachée", "art": "la page arrachée", "kind": "quete", "max": 1,
+		"desc": "Une page jaunie, pliée en quatre : le chapitre arraché du livre de la Flotte des Nuages. « Dernière traversée, sous Gloup XII. » L'Aïeul Agaragar l'a gardée trois cents ans. Elle est pour le roi, à l'heure des audiences."},
 	"beignet_degel": {"name": "Beignet du Dégel", "art": "un beignet du Dégel", "kind": "nourriture", "max": 10, "heal": 3,
 		"desc": "Un beignet tout rond, doré, roulé dans le sucre, du Four du Dégel de Fondue. À manger vite : au bout d'une minute dehors, c'est un beignet glacé. Rend un cœur et demi."},
 	"gel_crete": {"name": "Gel à crête", "art": "un pot de gel à crête", "kind": "curiosite", "sorte": "Curiosité de Pogo", "max": 3,
@@ -1438,6 +1443,7 @@ const ObjetsGlaciere252 := preload("res://scripts/planete_v222/objets_glaciere_v
 const ObjetsCapitale261 := preload("res://scripts/planete_v222/objets_capitale_v261.gd")
 const ObjetsMonuments262 := preload("res://scripts/planete_v222/objets_monuments_v262.gd")
 const ObjetsCour263 := preload("res://scripts/planete_v222/objets_cour_v263.gd")
+const ObjetsPort264 := preload("res://scripts/planete_v222/objets_port_v264.gd")
 
 
 ## Maillage 3D d'un objet (au sol, dans la main ou à la ceinture). Taille réelle, en mètres.
@@ -2232,6 +2238,9 @@ func make_model(id: String) -> Node3D:
 	elif ObjetsCour263.a(id):
 		# V263 : la cour et les jeux de Haute-Gelée (l'audience du roi, la course de rebonds)
 		ObjetsCour263.modele(self, m, id)
+	elif ObjetsPort264.a(id):
+		# V264 : le pot des Anciens, la page arrachée (Haute-Gelée)
+		ObjetsPort264.modele(self, m, id)
 	elif id == "parapluie_rainville":
 		var toile := _mat("parapluie_noir", Color(0.06, 0.06, 0.07), 0.5)
 		_part(m, _cyl(0.008, 0.008, 0.75, 6), _mat("parapluie_manche", Color(0.3, 0.18, 0.1), 0.6), Vector3(0, 0.375, 0))

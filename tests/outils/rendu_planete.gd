@@ -155,6 +155,12 @@ var VUES: Array = [
 	["hg_kiosque", Vector3(-77.6, 433.4, -141.4), Vector3(-84.2, 431.8, -135.9), 22.5, 0.0],
 	["hg_jeux", Vector3(5.0, 439.0, -115.0), Vector3(24.1, 431.0, -105.7), 11.0, 0.0],
 	["hg_jeux_course", Vector3(14.0, 433.5, -103.0), Vector3(30.0, 432.5, -108.0), 11.0, 0.0],
+	# V264 : le Port des Nuages (ouvert ; fermé sous les ronces), l'allée des Ambassades, le port la nuit
+	["hg_port", Vector3(-173.5, 433.0, -197.7), Vector3(-204.4, 432.0, -211.9), 11.0, 0.0],
+	["hg_port_loin", Vector3(-237.5, 445.0, -254.7), Vector3(-193.5, 431.0, -206.9), 16.0, 0.0],
+	["hg_port_ronces", Vector3(-173.5, 433.0, -197.7), Vector3(-204.4, 432.0, -211.9), 11.0, 0.0],
+	["hg_ambassades", Vector3(-129.9, 432.6, -177.6), Vector3(-161.7, 431.5, -192.2), 10.0, 0.0],
+	["hg_port_nuit", Vector3(-237.5, 445.0, -254.7), Vector3(-193.5, 431.0, -206.9), 21.5, 0.0],
 	# V259 : les yeux de pierre (Mycélia : ouvert ; Vertige : fermé) ; « oeil_ » : l'œil et la cible par rapport à l'œil
 	["oeil_mycelia", Vector3(2.6, 1.6, 0.9), Vector3(-0.4, 0, 0), 11.0, 0.0],
 	["oeil_mycelia_nuit", Vector3(3.0, 1.5, 1.7), Vector3(0, 0.2, 0), 22.5, 0.0],
@@ -448,6 +454,12 @@ func _vues() -> void:
 		vertige.regler_nuit(1.0 - ciel.jour)
 		ile.regler_nuit(1.0 - ciel.jour)
 		print("RENDU décor : %d tuiles, %d choses, %d ms" % [decor.construites, decor.instances, Time.get_ticks_msec() - t1])
+		# V264 : le Port des Nuages ouvert (ses vues, sauf « ronces ») ou fermé ; ses bulles dans le ciel
+		var port_r: Node3D = ile.get("port_v264")
+		if port_r != null and nom.begins_with("hg_"):
+			port_r.appliquer((nom.begins_with("hg_port") or nom.begins_with("hg_amb")) and nom != "hg_port_ronces")
+			for k4 in 3:
+				port_r.tick(1.0 / 30.0, p)
 		# V263 : la cour à l'heure de la vue (la relève sur son trajet, la fanfare, les feux) : quelques secondes
 		var cour_v: Node3D = ile.get("cour_v263")
 		var cour_n: int = 60 if nom in ["hg_releve", "hg_ceremonie", "hg_fete", "hg_kiosque"] else 0

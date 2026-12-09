@@ -483,6 +483,9 @@ func _build() -> Array:
 	R.setup(room, main, (place250 as Transform3D).origin if place250 is Transform3D else STAGE, w, d, style, seed_v, hour)
 	if place250 is Transform3D:
 		R.xf0 = place250
+	# Extension Lunegarde (v3) : chez les hommes-loups, les murs, les sols, les tableaux et les tapis de leur quartier
+	if bool(cur.get("lunegarde", false)):
+		load("res://scripts/ext_lunegarde/interieurs_lunegarde.gd").palette(R, cur)
 	R.door_x = rng.randf_range(-w * 0.2, w * 0.2) if not Yourtes.is_yourte(style) and not Lieux116.is_lieu(style) and not Lieux117.is_lieu(style) and not Lieux118.is_lieu(style) and not Lieux119.is_lieu(style) and not Lieux147.is_lieu(style) and not Sud169.is_lieu(style) else 0.0
 	if B170.is_b170(cur):
 		R.door_x = float(cur.get("porte_x250", 0.0))
@@ -534,6 +537,9 @@ func _build() -> Array:
 	# (V116 : ni dans les grands lieux, qui ont tout leur décor)
 	if not Yourtes.is_yourte(style) and not Lieux116.is_lieu(style) and not Lieux117.is_lieu(style) and not Lieux118.is_lieu(style) and not Lieux119.is_lieu(style) and not Lieux147.is_lieu(style) and not Sud169.is_lieu(style) and not B170.is_b170(cur):
 		Deco.habiller(self)
+	# Extension Lunegarde (v3) : ce qui dit qu'ici vit un loup (néons, panier, terminal, griffoir…)
+	if bool(cur.get("lunegarde", false)):
+		load("res://scripts/ext_lunegarde/interieurs_lunegarde.gd").habiller(self)
 	R.commit()
 	# V250 : une pièce bâtie sur place (une boutique de Néopolis) est sous le vrai soleil : ses murs, son
 	# plafond et ses meubles font ombre des deux côtés (sinon le soleil passe au travers des murs, qui ne
@@ -616,7 +622,7 @@ func _person_ysmara(x: float, z: float, yaw: float, pose: String) -> Node:
 	for f0 in people:
 		if is_instance_valid(f0) and f0.get("npc") != null and is_instance_valid(f0.npc):
 			pris.append(str((f0.npc.get("profile") as Dictionary).get("id", "")))
-	for chef in [pl.get("nyctals"), pl.get("givres"), pl.get("trognes"), pl.get("eclats")]:
+	for chef in [pl.get("nyctals"), pl.get("givres"), pl.get("trognes"), pl.get("eclats"), pl.get("lunegarde")]:
 		if chef == null or not is_instance_valid(chef) or not chef.contains(cur["door"]):
 			continue
 		var libres: Array = []

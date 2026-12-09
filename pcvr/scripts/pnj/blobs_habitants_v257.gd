@@ -19,6 +19,7 @@ const Azur = preload("res://scripts/pnj/azur_habitants_v56.gd")
 const Capitale = preload("res://scripts/pnj/blobs_capitale_v261.gd")
 const Monuments = preload("res://scripts/pnj/blobs_monuments_v262.gd")
 const CourV263 = preload("res://scripts/pnj/blobs_cour_v263.gd")
+const PortV264 = preload("res://scripts/pnj/blobs_port_v264.gd")   # V264 : les places du port (les ambassadeurs naissent à part)
 
 const COMMON := {
 	"au_revoir": [
@@ -83,7 +84,7 @@ const SPOTS := ["fontaine_1", "fontaine_2", "fontaine_3", "fontaine_4", "fontain
 	"place_banc_1", "place_banc_2", "place_banc_3", "place_banc_4", "confiserie", "confiserie_2", "chapellerie", "chapellerie_2",
 	"poste", "poste_2", "bibliotheque", "bibliotheque_2", "garde_1", "garde_2", "garde_3", "palais_perron", "palais_jardin",
 	"teleporteur", "belvedere_1", "belvedere_2", "belvedere_3", "jardin_1", "jardin_2", "jardin_3", "cascade_1", "cascade_2",
-	"cascade_3", "rue_spot_0", "rue_spot_1", "rue_spot_2", "rue_spot_3", "rue_spot_4", "rue_spot_5", "trone"] + Capitale.SPOTS + Monuments.SPOTS + CourV263.SPOTS
+	"cascade_3", "rue_spot_0", "rue_spot_1", "rue_spot_2", "rue_spot_3", "rue_spot_4", "rue_spot_5", "trone"] + Capitale.SPOTS + Monuments.SPOTS + CourV263.SPOTS + PortV264.SPOTS
 
 
 static func L(t: String, si: Dictionary = {}, geste: String = "") -> Dictionary:

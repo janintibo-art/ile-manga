@@ -78,6 +78,15 @@ var _releve_dite: String = ""        # la relève dont on a déjà parlé (« jo
 var _releve_sortie: String = ""
 var _fete_dite: int = -1             # le jour (temps_v56.day_count) dont on a déjà annoncé la fête
 var _cour_dedans: Dictionary = {}    # les places de la cour dans la salle du trône (quand le palais est fermé : devant)
+# V264 : le royaume qui rayonne (le Port des Nuages, les bulles, les ambassades)
+var port_ouvert: bool = false
+var pot: String = ""                 # le pot sans étiquette : "" ; "porte" (Chantilly l'a confié) ; "page" (l'Aïeul a donné la page) ; "fait"
+var _port_data: Dictionary = {}
+var _port_applique: bool = false
+var _amb_nes: bool = false
+var _agendas_ok: int = -1
+var _agendas_avant: Dictionary = {}
+var _atterrit: bool = false
 
 const ANCIENS_DIT := {
 	"agaragar": [
@@ -343,7 +352,7 @@ func pas() -> void:
 	if _a_naitre.is_empty() or ville == null:
 		return
 	var data: Dictionary = _a_naitre.pop_front()
-	var P = load(PNJ)
+	var P = load(str(data.get("classe", PNJ)))
 	var home: String = str(data.get("maison", ""))
 	var start: String = home if ville.points.has(home) else "place_0"
 	var npc: Node3D = P.new()
@@ -446,6 +455,18 @@ func place_name(p: Vector3) -> String:
 				return "Haute-Gelée, l'avenue des Processions"
 			"hg_jeux":
 				return "Haute-Gelée, le Jardin des Jeux"
+			"hg_port":
+				return "Haute-Gelée, le Port des Nuages"
+			"hg_ambassades":
+				return "Haute-Gelée, l'allée des Ambassades"
+			"hg_amb_givres":
+				return "Haute-Gelée, l'ambassade des Givrés"
+			"hg_amb_nyctals":
+				return "Haute-Gelée, l'ambassade des Nyctals"
+			"hg_amb_trognes":
+				return "Haute-Gelée, l'ambassade de Grouillebourg"
+			"hg_amb_eclats":
+				return "Haute-Gelée, l'ambassade de Vertige"
 			"hg_corps_garde":
 				return "Haute-Gelée, le Corps de garde"
 	return "Haute-Gelée, l'île des Blobs"
@@ -474,6 +495,7 @@ func register_interactions(d: Node) -> void:
 	_interactions_yeux(d)
 	_interactions_monuments(d)
 	_interactions_cour(d)
+	_interactions_port(d)
 	var vues: Array = [
 		"Dans la longue-vue : Pogo-les-Glaces, au nord, sur la banquise. On voit la place, le Petit Soleil, et même ce qu'on mange au Four du Dégel. Un peu trop bien.",
 		"Dans la longue-vue : Mycélia, à l'ouest, dans la jungle lumineuse. Les Nyctals dorment encore. Quelqu'un a noté l'heure de leur réveil au crayon, sur le bord de la lunette.",
@@ -557,7 +579,7 @@ func _interactions_monuments(d: Node) -> void:
 		var idx: int = i
 		d._interactions.append({"id": "blobs_toile_%d" % i, "pos": (mon.toiles[i] as Vector3) + Vector3.UP * 0.8, "radius": 2.4,
 			"text": "E : regarder la Grande Toile", "vr": "Gâchette : regarder la Grande Toile",
-			"call": func(): me.planete.dire(toile_dit[idx], 9.0), "when": func(): return me.planete.lieu == "ysmara"})
+			"call": func(): me.planete.dire(TOILE_PORT_DIT if idx == 1 and me.port_ouvert else toile_dit[idx], 9.0), "when": func(): return me.planete.lieu == "ysmara"})
 	d._interactions.append({"id": "blobs_scene_opera", "pos": mon.scene + Vector3.UP * 0.8, "radius": 3.2,
 		"text": "E : regarder la scène", "vr": "Gâchette : regarder la scène",
 		"call": func(): me.scene_opera(), "when": func(): return me.planete.lieu == "ysmara"})
@@ -880,6 +902,9 @@ func ancien(id: String) -> void:
 	if dit.is_empty():
 		return
 	# V259 : l'Aïeul compte les yeux ouverts, puis dit le secret ; les autres saluent l'œil de leur ville
+	if id == "agaragar" and pot == "porte":
+		await donner_pot()
+		return
 	if id == "agaragar":
 		var n: int = nb_yeux()
 		if secret:
@@ -949,6 +974,10 @@ func tick(delta: float, joueur: Vector3) -> void:
 		ville.palais_v258.tick(delta, joueur)
 	# V263 : la relève de la garde, la fête, les rebonds du Jardin des Jeux
 	_tick_cour(delta, joueur)
+	# V264 : le Port des Nuages (ouvert ou fermé, les bulles, les ambassadeurs) ; en bulle, on n'est plus sur l'île
+	_tick_port(delta, joueur)
+	if en_bulle():
+		return
 	_verif_t += delta
 	if _verif_t < 0.25 or _occupe:
 		return
@@ -1103,8 +1132,12 @@ func audience() -> void:
 		if main != null and main.has_method("sfx"):
 			main.sfx("foule_acclame", pal.trone + Vector3(0, 1.0, 6.0), -8.0)
 		planete.dire("« En conséquence, Sa Majesté vous fait Chevalier de l'Ordre de la Goutte. » Gélon t'accroche une petite goutte d'or au revers. La cour applaudit. Enfin, elle tremble. C'est pareil.", 9.0)
-	else:
+		if pot == "page":
+			await _attendre(9.0)
+	elif pot != "page":
 		planete.dire(ROI_DIT[(audiences - 2) % ROI_DIT.size()], 9.0)
+	if pot == "page":
+		await _page_au_roi()
 	_occupe = false
 
 
@@ -1144,6 +1177,307 @@ func musique(prevue: String) -> String:
 	return prevue
 
 
+# =================================================================== V264 : le royaume qui rayonne
+
+const PortV264 = preload("res://scripts/planete_v222/port_v264.gd")
+const AmbV264 = preload("res://scripts/pnj/blobs_port_v264.gd")
+## Les rayons des villes d'en bas (là où la bulle s'arrête, au bord, avant de se poser).
+const RAYONS_VILLES := {"mycelia": 74.0, "pogo": 103.0, "grouillebourg": 96.0, "vertige": 100.0}
+const TOILE_PORT_DIT := "La Grande Toile, à droite de la porte : Gloup VIII est peint ; les six suivants sont encore au fusain. Dans le quinzième cadre, Fondant a commencé un portrait au fusain : quelqu'un qui a des pieds, debout dans une bulle volante. En haut à gauche, le petit œil a l'air content."
+const DEPART_DIT := {
+	"pogo": "La bulle se détache du quai avec un « plop » de gelée. Haute-Gelée s'éloigne, tourne lentement autour de toi… Au nord, sur la banquise, Pogo-les-Glaces et son Petit Soleil.",
+	"mycelia": "La bulle se détache du quai avec un « plop » de gelée. Haute-Gelée s'éloigne… À l'ouest, la jungle lumineuse : Mycélia, et l'Arbre-Mère.",
+	"lunegarde": "La bulle se détache du quai avec un « plop » de gelée. Au sud-ouest, une autre île flotte, plus bas : Lunegarde, la cité des hommes-loups, ses remparts et ses néons.",
+	"grouillebourg": "La bulle se détache du quai avec un « plop » de gelée. Haute-Gelée s'éloigne… Au sud-est, dans le désert, une fumée de soupe : Grouillebourg.",
+	"vertige": "La bulle se détache du quai avec un « plop » de gelée. Elle fait le tour de l'île par le large… À l'est, au bord du Grand Gouffre, le Fanal de Vertige.",
+	"tour": "Le Grand Tour : la bulle quitte le quai, file au large, et fait le tour de l'île. Les cascades, les trois quartiers, les îlots, et tout en bas, Ysmara.",
+}
+const ARRIVEE_DIT := "La bulle descend au bord de %s et se pose dans un « plop » de gelée. Tu descends par l'échelle de corde, à côté de l'œil de pierre. Pour remonter : l'œil, ou le cercle du cratère."
+const ARRIVEE_LUNEGARDE_DIT := "La bulle se pose au bord de Lunegarde, à côté de la gare de l'Ascenseur. Deux loups de la Garde la regardent passer, les oreilles droites. Tu descends par l'échelle de corde. Pour redescendre : l'Ascenseur."
+const ARRIVEE_TOUR_DIT := "La bulle revient se poser au quai, toute tremblante. Pistache t'attend au bout de la passerelle avec un tampon : « Vous êtes monté ! » Elle te tamponne la main. C'est gratuit. Le tampon, non : il est à vendre."
+const PLAQUES_DIT := {
+	"givres": "Sur la plaque : « Ambassade des Givrés de Pogo-les-Glaces. Ici, on sourit : c'est le chauffage. »",
+	"nyctals": "Sur la plaque : « Ambassade des Nyctals de Mycélia. Ouverte la nuit. Le jour aussi, mais on dort. »",
+	"trognes": "Sur la plaque : « Ambassade de Grouillebourg. Soupe à toute heure. Ne pas toucher au chaudron (il mord). »",
+	"eclats": "Sur la plaque : « Ambassade de Vertige et de la Guilde des Sondeurs. Corde de secours devant la porte. Ne pas en avoir besoin. »",
+}
+
+
+func _tick_port(delta: float, joueur: Vector3) -> void:
+	var pt: Node3D = ville.port_v264 if ville != null else null
+	if pt == null:
+		return
+	if pt.blobs == null:
+		pt.blobs = self
+	if not _port_applique and ville.construite:
+		pt.load_data(_port_data)
+		pt.appliquer(port_ouvert)
+		_port_applique = true
+	if port_ouvert and not _amb_nes and ville.construite:
+		_amb_nes = true
+		for f in AmbV264.all_profiles():
+			if not by_id.has(str(f["id"])):
+				_a_naitre.append(f)
+	if by_id.has("nougat") and _agendas_ok != int(port_ouvert):
+		_agendas_ok = int(port_ouvert)
+		_agendas_port(port_ouvert)
+	pt.tick(delta, joueur)
+
+
+## Les journées de l'Amiral Nougat et de Pistache, port ouvert (le port) ou fermé (celles d'avant).
+func _agendas_port(ouvert: bool) -> void:
+	for id in AmbV264.AGENDAS_PORT:
+		var n: Node = by_id.get(id, null)
+		if n == null:
+			continue
+		if not _agendas_avant.has(id):
+			_agendas_avant[id] = (n.profile["agenda"] as Array).duplicate(true)
+		n.profile["agenda"] = (AmbV264.AGENDAS_PORT[id] as Array).duplicate(true) if ouvert else (_agendas_avant[id] as Array).duplicate(true)
+
+
+## Le port refermé (une autre partie) : les ambassadeurs repartent.
+func _amb_retirer() -> void:
+	for id in AmbV264.IDS:
+		var n: Node = by_id.get(id, null)
+		if n == null:
+			continue
+		habitants.erase(n)
+		by_id.erase(id)
+		if main != null and main.get("npcs_v31") != null:
+			(main.npcs_v31 as Array).erase(n)
+		n.queue_free()
+	var reste: Array = []
+	for f in _a_naitre:
+		if not AmbV264.IDS.has(str(f.get("id", ""))):
+			reste.append(f)
+	_a_naitre = reste
+	_amb_nes = false
+
+
+func _interactions_port(d: Node) -> void:
+	if ville == null or ville.port_v264 == null:
+		return
+	var pt: Node3D = ville.port_v264
+	var me = self
+	# le pot sans étiquette, à l'étal de Chantilly (la Halle), de 7 h à 17 h, quand on connaît le Dessous
+	var etal: Dictionary = ville.spots.get("marche_etal_3", {})
+	if not etal.is_empty():
+		d._interactions.append({"id": "blobs_pot", "pos": (etal["pos"] as Vector3) + (etal["face"] as Vector3) * 1.1 + Vector3.UP * 0.8, "radius": 2.0,
+			"text": "E : demander à Chantilly le pot sans étiquette", "vr": "Gâchette : demander à Chantilly le pot sans étiquette",
+			"call": func(): me.prendre_pot(), "when": func(): return me.planete.lieu == "ysmara" and me.passage and me.pot == "" and me.hour() >= 7.0 and me.hour() < 17.0})
+	for p in pt.postes:
+		var id: String = p["id"]
+		var t: String = "E : monter dans la bulle du Grand Tour" if id == "tour" else "E : monter dans la bulle pour %s" % str(PortV264.VILLES[id])
+		var tv: String = "Gâchette : monter dans la bulle du Grand Tour" if id == "tour" else "Gâchette : monter dans la bulle pour %s" % str(PortV264.VILLES[id])
+		d._interactions.append({"id": "blobs_bulle_" + id, "pos": (p["quai"] as Vector3) + Vector3.UP * 0.6, "radius": 1.6,
+			"text": t, "vr": tv,
+			"call": func(): me.partir_bulle(id), "when": func(): return me.planete.lieu == "ysmara" and me.port_ouvert and not me.en_bulle() and not me._occupe})
+	d._interactions.append({"id": "blobs_port_tableau", "pos": pt.tableau + Vector3.UP, "radius": 2.0,
+		"text": "E : lire le tableau des départs", "vr": "Gâchette : lire le tableau des départs",
+		"call": func(): me.tableau_departs(), "when": func(): return me.planete.lieu == "ysmara" and not me.en_bulle()})
+	d._interactions.append({"id": "blobs_capitainerie", "pos": pt.capitainerie + Vector3.UP, "radius": 1.8,
+		"text": "E : lire le registre de la capitainerie", "vr": "Gâchette : lire le registre de la capitainerie",
+		"call": func(): me.registre(), "when": func(): return me.planete.lieu == "ysmara" and not me.en_bulle()})
+	d._interactions.append({"id": "blobs_ronces", "pos": pt.M(0, 1.0, PortV264.QUAI_Z - 1.0), "radius": 3.0,
+		"text": "E : regarder les ronces de nuage", "vr": "Gâchette : regarder les ronces de nuage",
+		"call": func(): me.planete.dire("Les ronces de nuage piquent comme du sucre gelé. Dessous, on devine les passerelles, les mâts d'amarrage… et une bulle dégonflée. Le Port des Nuages dort depuis Gloup XII.", 8.0),
+		"when": func(): return me.planete.lieu == "ysmara" and not me.port_ouvert})
+	for k in pt.ambassades:
+		var aid: String = str(k)
+		d._interactions.append({"id": "blobs_ambassade_" + aid, "pos": (pt.ambassades[aid]["plaque"] as Vector3) + Vector3.UP * 0.9, "radius": 1.4,
+			"text": "E : lire la plaque de l'ambassade", "vr": "Gâchette : lire la plaque de l'ambassade",
+			"call": func(): me.plaque_ambassade(aid), "when": func(): return me.planete.lieu == "ysmara"})
+
+
+## Chantilly confie le pot sans étiquette (on connaît le chemin du Dessous).
+func prendre_pot() -> void:
+	if pot != "" or not passage:
+		return
+	pot = "porte"
+	var inv: Node = main.get("inventory_v28") if main != null else null
+	if inv != null:
+		inv.add("pot_sans_etiquette", 1)
+	if main != null and main.has_method("sfx"):
+		main.sfx("clochette", main._player_pos_v27(), -4.0)
+	planete.dire("Chantilly regarde à droite, à gauche, puis sort de sous son comptoir un pot de gelée sans étiquette, fermé d'un ruban : « Mon client des premiers du mois n'est pas venu. Il paie en perles, des perles qui ont un petit œil. Vous connaissez le chemin sous le palais, vous. Portez-le-lui. Je ne veux pas savoir. Enfin si. Racontez-moi après. »", 11.0)
+
+
+## L'Aïeul Agaragar reçoit le pot ; il dit les perles, la loge de l'Opéra, et donne la page arrachée.
+func donner_pot() -> void:
+	if pot != "porte":
+		return
+	pot = "page"
+	var inv: Node = main.get("inventory_v28") if main != null else null
+	if inv != null:
+		inv.remove("pot_sans_etiquette", 1)
+	if main != null and main.has_method("sfx"):
+		main.sfx("murmures", main._player_pos_v27(), -4.0)
+	planete.dire("L'Aïeul Agaragar soulève le pot, et son grand œil se plisse : « Notre gelée du mois. Chantilly ne sait pas pour qui elle est ; elle le devine, et elle a raison. Nous mangeons peu : un pot par mois, depuis trois cents ans. Les perles qui ont un petit œil, ce sont les nôtres : quand nous regardons trop longtemps, nos yeux pleurent des perles. Nous regardons beaucoup. »", 13.0)
+	await _attendre(12.0)
+	if inv != null:
+		inv.add("page_arrachee", 1)
+	planete.dire("« Et la loge vide de l'Opéra, au deuxième rang ? Un vieux tube d'écoute descend jusqu'ici : nous écoutons Dame Praline. Les rideaux bougent quand nous applaudissons. » Puis il te tend une page jaunie, pliée en quatre : « C'est moi qui l'ai arrachée. Gloup XII nous avait demandé conseil. Porte-la au roi, à l'heure des audiences. Il est temps que les bulles revolent. »", 13.0)
+
+
+## À l'audience, la page arrachée : le roi rouvre le Port des Nuages.
+func _page_au_roi() -> void:
+	planete.dire("Tu tends la page jaunie. Gélon la lit à voix haute : « Dernière traversée, sous Gloup XII. Les Anciens demandent le calme : chaque bulle qui descend, il faut la regarder, et ils sont fatigués. Le Port des Nuages restera fermé jusqu'à ce que quelqu'un d'en bas monte de lui-même. » Gélon se tait. Le roi te regarde. Quelqu'un d'en bas est monté.", 12.0)
+	await _attendre(12.0)
+	ouvrir_port()
+	planete.dire("« Gloup ! » Pour une fois, Gélon n'a pas besoin de traduire. Sa Majesté rouvre le Port des Nuages : les ronces de nuage s'en vont, les bulles volantes reviennent à quai, et les quatre peuples d'en bas sont invités à envoyer leurs ambassadeurs. Le port est au bord ouest de l'île, au bout de l'allée des Ambassades.", 12.0)
+
+
+func ouvrir_port() -> void:
+	if port_ouvert:
+		return
+	port_ouvert = true
+	pot = "fait"
+	var inv: Node = main.get("inventory_v28") if main != null else null
+	if inv != null:
+		inv.remove("page_arrachee", 1)
+	if main != null and main.has_method("jingle"):
+		main.jingle("victoire")
+	if main != null and main.has_method("sfx") and ville != null and ville.palais_v258 != null:
+		main.sfx("foule_acclame", ville.palais_v258.trone + Vector3(0, 1.0, 6.0), -6.0)
+	if ville != null and ville.port_v264 != null and _port_applique:
+		ville.port_v264.appliquer(true)
+
+
+func _vols_faits() -> int:
+	var vd: Dictionary = ville.port_v264.vols if ville != null and ville.port_v264 != null and _port_applique else _port_data.get("vols", {})
+	var n: int = 0
+	for k in vd:
+		n += int(vd[k])
+	return n
+
+
+func en_bulle() -> bool:
+	return ville != null and ville.port_v264 != null and ville.port_v264.en_vol()
+
+
+## Où la bulle « id » s'arrête : au-dessus du bord de la ville (Vector3.INF : la ville n'est pas là).
+func _but_bulle(id: String) -> Vector3:
+	if id == "tour":
+		return Vector3.ZERO
+	if id == "lunegarde":
+		var lg: Variant = planete.get("lunegarde")
+		if lg == null or (lg as Node).get("ville") == null:
+			return Vector3.INF
+		var c: Vector3 = (lg as Node).ville.centre
+		return PortV264.survol(c, 118.0, ville.centre, c.y - 25.0)
+	for y in YEUX:
+		if str(y[0]) == id:
+			var chef: Variant = planete.get(str(y[1]))
+			if chef == null or (chef as Node).get("ville") == null:
+				return Vector3.INF
+			var c2: Vector3 = (chef as Node).ville.centre
+			return PortV264.survol(c2, float(RAYONS_VILLES.get(id, 100.0)), ville.centre, _sol.hauteur(c2.x, c2.z) if _sol != null else c2.y)
+	return Vector3.INF
+
+
+## On monte dans la bulle « id » (au bout de sa passerelle).
+func partir_bulle(id: String) -> void:
+	if _occupe or not port_ouvert or en_bulle() or ville == null or ville.port_v264 == null:
+		return
+	var but: Vector3 = _but_bulle(id)
+	if but == Vector3.INF:
+		planete.dire("Le capitaine de la bulle secoue la tête : la route n'est pas encore tracée. Reviens plus tard.", 5.0)
+		return
+	var inv: Node = main.get("inventory_v28") if main != null else null
+	if inv != null and bool(inv.get("opened")):
+		inv.close()
+	if not ville.port_v264.partir(id, but, main):
+		return
+	sur_ile = false
+	_sur = Vector3.INF
+	_atterrit = false
+	if main != null and main.has_method("sfx"):
+		main.sfx("cloche_bateau", main._player_pos_v27(), -2.0)
+		main.sfx("bulles", main._player_pos_v27(), 0.0)
+	planete.dire(str(DEPART_DIT.get(id, "")), 9.0)
+
+
+## planete.ride_tick : un pas du voyage ; à l'arrivée, on se pose.
+func bulle_tick(delta: float) -> void:
+	var pt: Node3D = ville.port_v264
+	if pt.vol_tick(delta, main) and not _atterrit:
+		_atterrit = true
+		_atterrir()
+
+
+func _atterrir() -> void:
+	var pt: Node3D = ville.port_v264
+	var id: String = str(pt.vol.get("id", ""))
+	var d: Node = main.get("donjon_v35") if main != null else null
+	var fondu: bool = d != null and d.has_method("_fade_to") and is_inside_tree()
+	if fondu:
+		await d._fade_to(1.0, 0.5)
+	pt.finir(main)
+	var ou: Vector3
+	var face := Vector3(0, 0, -1)
+	var dit: String
+	if id == "tour":
+		ou = (pt.poste(id)["quai"] as Vector3) - pt.f * 1.2
+		face = -pt.f
+		sur_ile = true
+		_sur = ou
+		dit = ARRIVEE_TOUR_DIT
+	elif id == "lunegarde":
+		var lg: Node = planete.get("lunegarde")
+		ou = (lg.ville.objets["gare"] as Vector3) + Vector3(0, 0.1, -3.0)
+		lg.set("_sur", ou)
+		dit = ARRIVEE_LUNEGARDE_DIT
+	else:
+		var p: Vector3 = yeux_pos.get(id, Vector3.ZERO)
+		var c: Vector3 = p
+		for y in YEUX:
+			if str(y[0]) == id:
+				var chef: Variant = planete.get(str(y[1]))
+				if chef != null:
+					c = (chef as Node).ville.centre
+		var dehors := Vector3(p.x - c.x, 0, p.z - c.z)
+		dehors = dehors.normalized() if dehors.length() > 0.01 else Vector3(0, 0, 1)
+		ou = p + dehors * 1.4
+		ou.y = _sol.hauteur(ou.x, ou.z) + 0.2
+		face = -dehors
+		dit = ARRIVEE_DIT % str(PortV264.VILLES.get(id, ""))
+	main.place_player_v35(ou, face)
+	if main.has_method("sfx"):
+		main.sfx("atterrissage", ou, -8.0)
+	if fondu:
+		await d._fade_to(0.0, 0.6)
+	_atterrit = false
+	planete.dire(dit, 9.0)
+
+
+## Envoyé ailleurs pendant un voyage (une téléportation, un réveil, un chargement) : la bulle rentre seule.
+func bulle_lacher() -> void:
+	if ville != null and ville.port_v264 != null:
+		ville.port_v264.finir(main)
+	_atterrit = false
+
+
+func tableau_departs() -> void:
+	if port_ouvert:
+		planete.dire("Le tableau des départs : « Pogo-les-Glaces, Mycélia, Lunegarde, Grouillebourg, Vertige : une bulle à chaque passerelle, départ quand vous montez. Le Grand Tour : le tour de l'île, retour au quai. » En bas, à la craie : « Les bulles sont offertes par Sa Majesté. Ne pas taquiner l'hélice. »", 10.0)
+	else:
+		planete.dire("Le tableau des départs est couvert de givre de nuage. On lit encore, en lettres d'or écaillées : « Pogo-les-Glaces, Mycélia, Grouillebourg, Vertige… » Et, cloué dessous : « Port fermé par ordre de Sa Majesté Gloup XII. Il avait ses raisons. »", 10.0)
+
+
+func registre() -> void:
+	if port_ouvert:
+		planete.dire("Le registre de la capitainerie. De la main de l'Amiral Nougat : « Réouverture du port, par ordre de Sa Majesté Gloup XIV. Premières bulles : les ambassadeurs. » Et dessous : « Le visiteur d'en bas, voyages : %d. »" % _vols_faits(), 9.0)
+	else:
+		planete.dire("Le registre de la capitainerie, ouvert à la dernière page : « Dernière traversée, sous Gloup XII. » La suite a été arrachée. Une seule page.", 8.0)
+
+
+func plaque_ambassade(id: String) -> void:
+	if port_ouvert:
+		planete.dire(str(PLAQUES_DIT.get(id, "")), 8.0)
+	else:
+		planete.dire("Une plaque neuve, encore sous un voile. On devine : « Ambassade des… ». La porte est fermée. On attend quelqu'un.", 7.0)
+
+
 func regler_nuit(n: float) -> void:
 	if ville != null:
 		ville.regler_nuit(n)
@@ -1155,7 +1489,8 @@ func trouvailles() -> Dictionary:
 		"oeil_mycelia": 1 if bool(yeux.get("mycelia", false)) else 0, "oeil_pogo": 1 if bool(yeux.get("pogo", false)) else 0,
 		"oeil_grouillebourg": 1 if bool(yeux.get("grouillebourg", false)) else 0, "oeil_vertige": 1 if bool(yeux.get("vertige", false)) else 0,
 		"yeux_anciens": 1 if nb_yeux() >= 4 else 0, "cercle_cratere": 1 if cercle_ouvert else 0, "secret_blobs": 1 if secret else 0,
-		"audience_roi": 1 if audiences > 0 else 0, "course_rebonds": 1 if _courses_finies() > 0 else 0}
+		"audience_roi": 1 if audiences > 0 else 0, "course_rebonds": 1 if _courses_finies() > 0 else 0,
+		"pot_anciens": 1 if pot in ["page", "fait"] else 0, "port_nuages": 1 if port_ouvert else 0, "bulle_volante": 1 if _vols_faits() > 0 else 0}
 
 
 func _courses_finies() -> int:
@@ -1168,7 +1503,8 @@ func serialize() -> Dictionary:
 	return {"visite": visite, "vue": vue, "montees": montees, "plateau": plateau, "palais": palais_ouvert, "passage": passage,
 		"salle": salle_vue, "chapeaux": chapeaux_souleves, "yeux": yeux.duplicate(), "cercle": cercle_ouvert, "secret": secret,
 		"agaragar_compte": _agaragar_compte, "audiences": audiences,
-		"cour": ville.cour_v263.serialize() if ville != null and ville.cour_v263 != null and _cour_appliquee else _cour_data}
+		"cour": ville.cour_v263.serialize() if ville != null and ville.cour_v263 != null and _cour_appliquee else _cour_data,
+		"port": port_ouvert, "pot": pot, "port_data": ville.port_v264.serialize() if ville != null and ville.port_v264 != null and _port_applique else _port_data}
 
 
 func load_data(d: Dictionary) -> void:
@@ -1199,6 +1535,19 @@ func load_data(d: Dictionary) -> void:
 	_releve_sortie = ""
 	_releve_dite = ""
 	_fete_dite = -1
+	# V264 : le port, le pot, les voyages ; port fermé : pas d'ambassadeurs
+	if en_bulle():
+		bulle_lacher()
+	port_ouvert = bool(d.get("port", false))
+	pot = str(d.get("pot", ""))
+	if not pot in ["", "porte", "page", "fait"]:
+		pot = ""
+	var pd: Variant = d.get("port_data", {})
+	_port_data = pd if pd is Dictionary else {}
+	_port_applique = false
+	_agendas_ok = -1
+	if not port_ouvert:
+		_amb_retirer()
 	_cercle_ouv = 1.0 if cercle_ouvert else 0.0
 	_poser_cercle()
 	for k2 in yeux_n:

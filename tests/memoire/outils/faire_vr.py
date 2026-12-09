@@ -41,8 +41,12 @@ os.makedirs(dst + "/assets/textures/items", exist_ok=True)
 for ic in ("bague_jade", "bento", "bouquet_neo", "cafe_latte", "foulard_neo", "gateau_matcha", "gyoza", "jus_mangue", "manga_neo",
            "onigiri", "pain_melon", "pastilles_miel", "plateau_sushi", "robot_poche", "sirop_toux", "the_perles", "the_vert",
            "beignet_degel", "gel_crete", "disque_glace", "bonnet_glagla", "braise_degel", "couronne_grelot",
-           "gelee_royale", "bonbon_nuage", "bulle_souvenir", "catalogue_dynastie", "carte_ciel", "medaille_goutte", "coupe_rebonds"):
+           "gelee_royale", "bonbon_nuage", "bulle_souvenir", "catalogue_dynastie", "carte_ciel", "medaille_goutte", "coupe_rebonds", "pot_sans_etiquette", "page_arrachee"):
     shutil.copy(f"/root/ile-manga/www/assets/textures/items/{ic}.png", dst + f"/assets/textures/items/{ic}.png")
+# V264 : les images de l'extension Lunegarde (la cité des hommes-loups)
+os.makedirs(dst + "/assets/textures/ext_lunegarde", exist_ok=True)
+for f in glob.glob("/root/ile-manga/www/assets/textures/ext_lunegarde/*.png"):
+    shutil.copy(f, dst + "/assets/textures/ext_lunegarde/" + os.path.basename(f))
 # V251 : les sons des voitures flottantes (lus directement par sfx_v50 et neo_auto_v251 s'ils ne sont pas importés)
 os.makedirs(dst + "/assets/sons/sfx", exist_ok=True)
 for f in glob.glob("/root/ile-manga/www/assets/sons/sfx/*.ogg"):
