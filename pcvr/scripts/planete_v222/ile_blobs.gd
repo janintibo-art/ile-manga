@@ -11,7 +11,9 @@ extends Node3D
 ##    grille, ses jardins (V258 : palais_v258.gd — le pavillon d'entrée, la grande porte, la salle du trône,
 ##    et dessous, dans la roche, la salle des Anciens) ;
 ##  - au sud, le cercle de lumière du téléporteur, au bord de l'île : on arrive là, on repart de là ;
-##  - trois belvédères au bord du vide, une balustrade blanche tout autour.
+##  - trois belvédères au bord du vide, une balustrade blanche tout autour ;
+##  - V261 : trois îles-quartiers et leurs ponts (quartiers_v261.gd) ; V262 : l'avenue des Processions,
+##    l'Opéra de la Gelée, le musée de la dynastie, l'Académie royale et son observatoire (monuments_v262.gd).
 ## Tout est construit ici, en quelques maillages (un par matière). Ce script donne aussi aux habitants leurs
 ## chemins (points, graph), leurs places (spots) et leurs portes (maisons), comme les autres villes.
 
@@ -20,6 +22,7 @@ const Outils = preload("res://scripts/planete_v222/rover.gd")
 const Blob = preload("res://scripts/pnj/pnj_blob_v257.gd")
 const Palais = preload("res://scripts/planete_v222/palais_v258.gd")
 const Quartiers = preload("res://scripts/planete_v222/quartiers_v261.gd")
+const Monuments = preload("res://scripts/planete_v222/monuments_v262.gd")
 const LOCAL := Vector3(-70.0, 0.0, -150.0)       # par rapport au centre d'Ysmara
 const ALT := 430.0                               # la hauteur de l'île (au-dessus du centre d'Ysmara)
 const RAYON := 150.0
@@ -60,6 +63,7 @@ var _fleurs: Array = []                           # [pied, couleur, taille]
 var etapes_ms: Array = []                         # ce que coûte chaque morceau de la construction (ms)
 var palais_v258: Node3D                           # V258 : le palais (dehors, dedans) et la salle des Anciens
 var quartiers_v261: Node3D                        # V261 : les trois îles-quartiers, leurs ponts (quartiers_v261.gd)
+var monuments_v262: Node3D                        # V262 : l'avenue des Processions, l'Opéra, le musée, l'Académie (monuments_v262.gd)
 var _t: float = 0.0
 
 
@@ -454,6 +458,10 @@ func construire_etape(s: Node) -> bool:
 			quartiers_v261 = Quartiers.new()
 			add_child(quartiers_v261)
 			quartiers_v261.preparer(self)
+			# V262 : les monuments aussi (les arbres et les mares les évitent)
+			monuments_v262 = Monuments.new()
+			add_child(monuments_v262)
+			monuments_v262.preparer(self)
 			_ile()
 		1:
 			_cristaux_roche()
@@ -487,14 +495,28 @@ func construire_etape(s: Node) -> bool:
 		14:
 			quartiers_v261.etape_artisans()
 		15:
+			monuments_v262.etape_avenue()
+		16:
+			monuments_v262.etape_opera_dehors()
+		17:
+			monuments_v262.etape_opera_dedans()
+		18:
+			monuments_v262.etape_musee_dehors()
+		19:
+			monuments_v262.etape_musee_dedans()
+		20:
+			monuments_v262.etape_academie()
+		21:
+			monuments_v262.etape_observatoire()
+		22:
 			_vegetation()
 			_cascades()
 			_nuages()
-		16:
+		23:
 			_ilots()
-		17:
+		24:
 			palais_v258.dedans()
-		18:
+		25:
 			palais_v258.salle_construire()
 		_:
 			# (un maillage par image : generate_normals coûte)
@@ -1097,6 +1119,9 @@ func _libre(p: Vector3, marge: float) -> bool:
 	for m3 in mares:
 		if Vector2(p.x - (m3[0] as Vector3).x, p.z - (m3[0] as Vector3).z).length() < float(m3[1]) + 1.0 + marge:
 			return false
+	# V262 : les monuments, l'avenue des Processions
+	if monuments_v262 != null and not monuments_v262.libre_ile(p, marge):
+		return false
 	# V261 : les avenues qui mènent aux ponts des quartiers
 	if quartiers_v261 != null and not quartiers_v261.libre_ile(p, marge):
 		return false
@@ -1245,6 +1270,10 @@ func zone_at(p: Vector3) -> String:
 		var zq: String = quartiers_v261.zone_at(p)
 		if zq != "":
 			return zq
+	if monuments_v262 != null:
+		var zm: String = monuments_v262.zone_at(p)
+		if zm != "":
+			return zm
 	if palais_v258 != null and palais_v258.dans_trone(p):
 		return "hg_trone"
 	var q := Vector2(p.x - centre.x, p.z - centre.z)

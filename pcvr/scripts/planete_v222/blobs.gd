@@ -426,6 +426,16 @@ func place_name(p: Vector3) -> String:
 				return "Haute-Gelée, le Pont du Marché"
 			"hg_pont_artisans":
 				return "Haute-Gelée, le Pont des Artisans"
+			"hg_opera":
+				return "Haute-Gelée, l'Opéra de la Gelée"
+			"hg_musee":
+				return "Haute-Gelée, le musée de la dynastie"
+			"hg_academie":
+				return "Haute-Gelée, l'Académie royale"
+			"hg_observatoire":
+				return "Haute-Gelée, l'observatoire de l'Académie"
+			"hg_avenue":
+				return "Haute-Gelée, l'avenue des Processions"
 	return "Haute-Gelée, l'île des Blobs"
 
 
@@ -450,6 +460,7 @@ func register_interactions(d: Node) -> void:
 		"when": func(): return me.planete.lieu == "ysmara"})
 	_interactions_palais(d)
 	_interactions_yeux(d)
+	_interactions_monuments(d)
 	var vues: Array = [
 		"Dans la longue-vue : Pogo-les-Glaces, au nord, sur la banquise. On voit la place, le Petit Soleil, et même ce qu'on mange au Four du Dégel. Un peu trop bien.",
 		"Dans la longue-vue : Mycélia, à l'ouest, dans la jungle lumineuse. Les Nyctals dorment encore. Quelqu'un a noté l'heure de leur réveil au crayon, sur le bord de la lunette.",
@@ -460,6 +471,121 @@ func register_interactions(d: Node) -> void:
 		d._interactions.append({"id": "blobs_longue_vue_%d" % i, "pos": (ville.objets["belvedere_%d" % (i + 1)] as Vector3) + Vector3.UP * 1.0, "radius": 3.2,
 			"text": "E : regarder dans la longue-vue", "vr": "Gâchette : regarder dans la longue-vue",
 			"call": func(): me.planete.dire(vues[idx], 8.0), "when": func(): return me.planete.lieu == "ysmara"})
+
+
+const MonumentsV262 = preload("res://scripts/planete_v222/monuments_v262.gd")
+## V262 : les plaques des portraits du musée de la dynastie (les originaux), dans l'ordre des rois.
+const CARTELS := [
+	"Gloup Ier, le Fondateur. Sur la plaque : « Il posa la première gelée. » En haut à gauche, le petit œil peint. Le même que sur la copie du palais. Fondant ne l'a donc pas inventé.",
+	"Gloup II, l'Architecte. Sur la plaque : « Il dessina la place, la fontaine, et le palais en forme de goutte. » On dit qu'il dessinait tout en goutte, même les escaliers. Ses escaliers n'ont jamais été construits.",
+	"Gloup III, le Gourmand. Sur la plaque : « Il goûta chaque pot de la Gelière, un par un, pendant trente ans. » Le peintre l'a représenté une cuillère à la main. Il n'a pas voulu la poser.",
+	"Gloup IV, le Navigateur. Sur la plaque : « Il fit souffler les premières bulles volantes et descendit lui-même voir le Dessous. » Il en revint sans rien dire, et fit construire la balustrade. Son carnet de bord est dans une vitrine.",
+	"Gloup V, le Sage. Sur la plaque : « Il écrivit les Lois de la Gelée. » Il n'y en a qu'une. Elle est dans une vitrine, elle aussi.",
+	"Gloup VI, le Bref. Sur la plaque : « Il régna trois jours, puis abdiqua pour devenir pâtissier. » Ses gâteaux de lune sont encore vendus à la Halle. Le portrait sent un peu le sucre.",
+	"Gloup VII, le Distrait. Sur la plaque : « Il régna quarante ans sans s'en apercevoir. » Un œil plus gros que l'autre, comme sur la copie du palais. Fondant n'avait pas exagéré.",
+	"Gloup VIII, le Danseur. Sur la plaque : « Il inventa le Grand Tremblement. » Le peintre a dû s'y reprendre neuf fois : le roi ne tenait pas en place.",
+	"Gloup IX, l'Astronome. Sur la plaque : « Il compta les étoiles jusqu'à mille, puis il s'endormit. » Sa chaise est à l'Académie. Elle grince.",
+	"Gloup X, le Grand. Sur la plaque : « Il était très grand. » C'est tout. Au crayon, sous la plaque, quelqu'un a ajouté : « et très gentil ».",
+	"Gloup XI, l'Immobile. Sur la plaque : « Il ne quitta jamais son trône. » Le peintre est venu à lui, et n'est jamais reparti : il s'est peint lui-même dans le coin, tout petit, son pinceau à la main. Le petit œil le regarde.",
+	"Gloup XII, le Prudent. Sur la plaque : « Il arrêta la Flotte des Nuages. Il avait ses raisons. » Lesquelles ? La plaque ne le dit pas. Dans le coin, le petit œil non plus.",
+	"Gloup XIII, qui ne voulait pas. Sur la plaque : « Il voulait être jardinier. » Il a quand même régné. Sur ce portrait-ci, il tient un arrosoir.",
+	"Sa Majesté Gloup XIV. Sur la plaque : « Il règne. » La toile est presque vide : le roi n'est jamais venu poser. On a peint le trône, et une couronne qui flotte au-dessus, en attendant. Le petit œil, lui, est déjà là.",
+]
+const VITRINES_DIT := [
+	"La Louche d'or. Le cartel dit : « Copie. L'originale, celle du premier Gélier, a été égarée le jour du couronnement de Gloup II. » Au crayon, quelqu'un a barré « égarée » et écrit « empruntée ».",
+	"La première couronne, celle de Gloup Ier. Elle tiendrait sur une prune. Le cartel dit : « Les rois grandissent. Les couronnes, non. »",
+	"Le carnet de bord de Gloup IV, ouvert sur une page : quatre villes dessinées à l'encre, tout en bas, et sur chacune, un petit œil. Au bas de la page, d'une écriture qui tremble : « Ils m'ont vu. »",
+	"Les Lois de la Gelée, écrites par Gloup V. Le rouleau est long. Il n'y a qu'une ligne, tout en haut : « Ne secouez pas. »",
+]
+const LIVRES_DIT := [
+	"Tu prends un livre : « Les Lois de la Gelée, commentées », tome IV. Neuf cents pages sur la seule loi. Tu le remets en place, sans le secouer.",
+	"Tu prends un livre : « Grouillebourg, la ville où l'on mange de la soupe », écrit par quelqu'un qui n'y est jamais allé. La soupe y est décrite comme « une gelée qui a renoncé ».",
+	"Tu prends un livre : « Quatre mille étoiles et leurs prénoms », par Dragée. Il en manque. Elle a laissé des pages blanches, pour plus tard.",
+	"Tu prends un livre : « Pourquoi Haute-Gelée ne tombe pas ». Toutes les pages sont blanches, sauf la dernière : « À suivre. »",
+	"Tu prends un livre : « La Flotte des Nuages, ses bulles, ses routes ». Le chapitre sur la dernière traversée a été arraché.",
+	"Tu prends un livre : « Danser sans pieds », par Guimauve. Il n'y a que des dessins. Les Blobs y tremblent avec beaucoup de grâce.",
+	"Tu prends un livre : « Mycélia, Pogo, Vertige : petit guide d'en bas ». Une carte y est pliée. Quatre villes, et sur chacune, un petit œil, gommé à moitié.",
+]
+
+
+## V262 : les monuments de Haute-Gelée : les socles des rois, les portraits et les vitrines du musée, la
+## Grande Toile, la scène de l'Opéra, les livres et le tableau de l'Académie, la grande lunette, l'Arche.
+func _interactions_monuments(d: Node) -> void:
+	if ville == null or ville.monuments_v262 == null:
+		return
+	var mon: Node3D = ville.monuments_v262
+	var me = self
+	for st in mon.statues:
+		var k: int = int(st[1])
+		var txt: String
+		if k == 100:
+			txt = "Gloup Ier, le Fondateur, en or, au milieu du musée. Il lève la Louche d'or. Le sculpteur lui a fait les yeux mi-clos, l'air entendu, comme à tous les Blobs. Sur le socle : « Il posa la première gelée. Quelqu'un la lui avait tendue. »"
+		else:
+			txt = "Sur le socle : « %s ». Son portrait est au musée de la dynastie, juste à côté." % str(MonumentsV262.ROIS[k])
+		var t2: String = txt
+		d._interactions.append({"id": "blobs_statue_roi_%d" % k, "pos": (st[0] as Vector3) + Vector3.UP * 0.8, "radius": 1.8,
+			"text": "E : lire le socle", "vr": "Gâchette : lire le socle",
+			"call": func(): me.planete.dire(t2, 8.0), "when": func(): return me.planete.lieu == "ysmara"})
+	for pt in mon.portraits:
+		var k2: int = int(pt[1])
+		d._interactions.append({"id": "blobs_cartel_%d" % k2, "pos": (pt[0] as Vector3) + Vector3.UP * 0.8, "radius": 1.4,
+			"text": "E : lire la plaque du portrait", "vr": "Gâchette : lire la plaque du portrait",
+			"call": func(): me.planete.dire(CARTELS[k2], 10.0), "when": func(): return me.planete.lieu == "ysmara"})
+	for vt in mon.vitrines:
+		var k3: int = int(vt[1])
+		d._interactions.append({"id": "blobs_vitrine_%d" % k3, "pos": (vt[0] as Vector3) + Vector3.UP * 0.8, "radius": 1.3,
+			"text": "E : regarder la vitrine", "vr": "Gâchette : regarder la vitrine",
+			"call": func(): me.planete.dire(VITRINES_DIT[k3], 9.0), "when": func(): return me.planete.lieu == "ysmara"})
+	var toile_dit: Array = [
+		"La Grande Toile de Fondant, à gauche de la porte : Gloup Ier à Gloup VII, en rang, chacun dans sa couleur, tous avec le même air entendu. La peinture est encore fraîche par endroits. Ça sent le jaune.",
+		"La Grande Toile, à droite de la porte : Gloup VIII est peint ; les six suivants sont encore au fusain. Au bout, un quinzième cadre, à peine esquissé, vide. Fondant dit que c'est « pour plus tard ». Pour qui ?",
+	]
+	for i in range(mon.toiles.size()):
+		var idx: int = i
+		d._interactions.append({"id": "blobs_toile_%d" % i, "pos": (mon.toiles[i] as Vector3) + Vector3.UP * 0.8, "radius": 2.4,
+			"text": "E : regarder la Grande Toile", "vr": "Gâchette : regarder la Grande Toile",
+			"call": func(): me.planete.dire(toile_dit[idx], 9.0), "when": func(): return me.planete.lieu == "ysmara"})
+	d._interactions.append({"id": "blobs_scene_opera", "pos": mon.scene + Vector3.UP * 0.8, "radius": 3.2,
+		"text": "E : regarder la scène", "vr": "Gâchette : regarder la scène",
+		"call": func(): me.scene_opera(), "when": func(): return me.planete.lieu == "ysmara"})
+	for j in range(mon.livres.size()):
+		var idx2: int = j
+		d._interactions.append({"id": "blobs_livre_%d" % j, "pos": (mon.livres[j] as Vector3) + Vector3.UP * 0.8, "radius": 1.2,
+			"text": "E : prendre un livre", "vr": "Gâchette : prendre un livre",
+			"call": func(): me.planete.dire(LIVRES_DIT[idx2 % LIVRES_DIT.size()], 8.0), "when": func(): return me.planete.lieu == "ysmara"})
+	d._interactions.append({"id": "blobs_tableau", "pos": mon.tableau + Vector3.UP * 0.8, "radius": 2.0,
+		"text": "E : lire le tableau", "vr": "Gâchette : lire le tableau",
+		"call": func(): me.planete.dire("Au tableau, à la craie : deux soleils, une flèche qui descend, et la question du jour : « Pourquoi Haute-Gelée ne tombe-t-elle pas ? » Dessous, d'une autre écriture : « Parce qu'on la tient. » Quelqu'un a essayé de l'effacer. Ça n'a pas marché.", 9.0),
+		"when": func(): return me.planete.lieu == "ysmara"})
+	d._interactions.append({"id": "blobs_carte_ysmara", "pos": mon.carte + Vector3.UP * 0.8, "radius": 1.8,
+		"text": "E : regarder la carte d'Ysmara", "vr": "Gâchette : regarder la carte d'Ysmara",
+		"call": func(): me.planete.dire("La carte d'Ysmara, la planète plate : Pogo-les-Glaces au nord, Mycélia à l'ouest, Vertige à l'est, Grouillebourg au sud. Au milieu, sur un fil, une petite goutte de gelée : Haute-Gelée. Anis a écrit « à l'échelle ». Ce n'est pas à l'échelle.", 9.0),
+		"when": func(): return me.planete.lieu == "ysmara"})
+	d._interactions.append({"id": "blobs_lunette", "pos": mon.lunette + Vector3.UP * 0.6, "radius": 1.5,
+		"text": "E : regarder dans la grande lunette", "vr": "Gâchette : regarder dans la grande lunette",
+		"call": func(): me.grande_lunette(), "when": func(): return me.planete.lieu == "ysmara"})
+	d._interactions.append({"id": "blobs_arche", "pos": mon.arche + Vector3(0, 1.0, -3.0), "radius": 5.0,
+		"text": "E : lire l'inscription de l'arche", "vr": "Gâchette : lire l'inscription de l'arche",
+		"call": func(): me.planete.dire("Tout en haut de l'arche, en lettres d'or : « Aux Quatorze, qui ont tenu l'île en l'air. » Dessous, plus petit, d'une autre main : « Et à ceux qui la tiennent encore. »", 8.0),
+		"when": func(): return me.planete.lieu == "ysmara"})
+
+
+## L'Opéra : le soir (de 20 h à 22 h), Dame Praline chante ; le reste du temps, la scène attend.
+func scene_opera() -> void:
+	var h: float = hour()
+	if h >= 20.0 and h < 22.0:
+		planete.dire("Dame Praline chante « l'Air de la Goutte ». Maître Nonnette bat la mesure devant la fosse, Guimauve tremble en cadence à côté d'elle. Au contre-ut, les gouttes du lustre tintent toutes ensemble. Au premier rang, quelqu'un essuie une larme de gelée.", 10.0)
+	else:
+		planete.dire("Le rideau bleu et or est tiré. Le décor peint montre le ciel de Haute-Gelée : deux soleils, une île rose, des nuages. Un panneau, au bord de la scène : « Ce soir, vingt heures, Dame Praline. Enfin. »", 9.0)
+
+
+## La grande lunette de l'observatoire : la nuit, le ciel (et un petit point bleu) ; le jour, les deux soleils.
+func grande_lunette() -> void:
+	var h: float = hour()
+	if h >= 20.0 or h < 6.0:
+		planete.dire("Dans la grande lunette : le ciel noir, plein d'étoiles. Et là, juste au-dessus de l'horizon, un petit point bleu qui clignote un peu. Ton monde. Il a l'air tout petit, et très loin. Il a l'air sympathique.", 9.0)
+	else:
+		planete.dire("Dans la grande lunette, en plein jour : le verre est fumé. Les deux soleils, l'un derrière l'autre, comme deux pièces d'or. Sur le bord de la lunette, au crayon : « Ne pas regarder sans le verre. D. »", 9.0)
 
 
 ## On monte à l'île : un éclair de lumière, et l'on est au bord de Haute-Gelée, au cercle jumeau.

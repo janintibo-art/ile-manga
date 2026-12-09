@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 8 décembre 2026 : V261 livrée (la capitale des Blobs : trois quartiers, trois ponts, la Halle de la Gelée, dix-huit habitants) ; V262 à faire (les monuments). La copie de contrôle du PC reçoit le paquet V261 (`8_vr.bat`).*
+*Mis à jour le 9 décembre 2026 : V262 livrée (les monuments de Haute-Gelée : l'avenue des Processions et l'Arche des Quatorze, l'Opéra de la Gelée, le musée de la dynastie, l'Académie royale et son observatoire) ; V263 à faire (la cour et les fêtes). La copie de contrôle du PC reçoit le paquet V262 (`8_vr.bat`).*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -38,6 +38,7 @@
 | V259 | les quatre yeux de pierre et le secret des Blobs (`docs/V259_YEUX_SECRET.md`, `planete_v222/oeil_ancien_v259.gd`, `blobs.gd`, les habitants des quatre villes) : le cercle du cratère caché (une vieille partie le garde), un œil par ville (Mycélia : entre deux racines ; Pogo : derrière le Petit Soleil ; Grouillebourg : place du Grand Chaudron ; Vertige : au pied du Fanal), le rayon vers l'île, le compte ; l'Aïeul Agaragar dit le secret (200 pièces, trois perles) ; les miroirs deviennent des portes, les yeux des chemins ; le château d'Ombrelac traduit (1 454 textes) ; série `95_ysmara_yeux` |
 | V260 | rien ne change dans le jeu : la mémoire du projet mise à jour depuis le PC rebranché (`essais_pc.md` : l'état du PC le 8 décembre ; les neuf lanceurs `.bat` recopiés dans `outils/` ; `outils/faire_vr.py` à jour et autonome) |
 | V261 | la capitale des Blobs (`docs/V261_CAPITALE.md`, `planete_v222/quartiers_v261.gd`, `pnj/blobs_capitale_v261.gd`, `ile_blobs.gd`) : trois îles-quartiers (les Bulles et leur fontaine à bulles, le Marché et la Halle de la Gelée, les Artisans et la Grande Louche), trois ponts en arc avec arches et avenues, dix-huit maisons où l'on entre, trois ateliers, six étals ; dix-huit habitants (31 Blobs) ; le sol de l'île suit le bord (secteurs) ; trois objets (gelée royale, bonbon de nuage, bulle-souvenir) ; 262 textes traduits ; série `95_ysmara_capitale` |
+| V262 | les monuments de Haute-Gelée (`docs/V262_MONUMENTS.md`, `planete_v222/monuments_v262.gd`, `pnj/blobs_monuments_v262.gd`) : l'avenue des Processions (14 rois d'or, l'Arche des Quatorze), l'Opéra de la Gelée (loges, scène, lustre de gelée ; Dame Praline chante de 20 h à 22 h), le musée de la dynastie (14 portraits, 4 vitrines, la Grande Toile), l'Académie royale (bibliothèque, salle de cours) et son observatoire (une rampe en spirale qu'on monte à pied, la grande lunette) ; 4 habitants (35 Blobs) ; 2 curiosités ; 147 textes traduits ; série `95_ysmara_monuments` ; `95_ysmara` : la distance « notre monde s'éloigne » se prend au saut |
 | V253 | la Glacière, premier étage (`docs/V253_GLACIERE_CAVES.md`, `planete_v222/glaciere_caves.gd`, `monstre_v253.gd`) : la grille s'ouvre avec un chocolat chaud ; sept salles sous le quartier (y = −360) ; trois grilles de Sokoban (2, 3, 4 caisses ou blocs ; on pousse en marchant contre ou avec E ; la cloche remet tout en place ; un Grelottin se moque d'une caisse coincée ; coincé, on appelle les Grelottins) ; les Grelottins (ouille, pouf, ils boudent ; les lanceurs) ; le bonnet de Glagla (sa quête) ; le coffre, le titre « Dégeleur de la Glacière » ; le bouchon du deuxième étage ; sons `caisse_pousse`, `bloc_pousse`, `grelottin_ouille/pouf/boude` ; et le château d'Ombrelac v22 (reçu de l'auteur, fait ailleurs sur la V251 : se servir de l'objet tenu, les rideaux des lits, la Chambre de la Herse, la quête « La Berceuse de la Herse » ; le patch s'appliquait tel quel) |
 | V251 | les voitures flottantes de Néopolis (`docs/V251_VOITURES.md`) : six modèles sans roues sur leur coussin d'air, une vraie circulation (à droite, les feux qui comptent, sur la même horloge que les lentilles ; les piétons, le joueur, le klaxon), les Néo-Auto en libre-service (cinq stations, on conduit, on la laisse où l'on veut, elle rentre seule), le Boulevard piéton autour de Kira ; l'escalier de la Station du Quai adossé à la Tour Vertex |
 
@@ -115,7 +116,11 @@ bleu roi ; les quartiers en gelée colorée).
 1. **V261 — fait** : la vraie capitale (`docs/V261_CAPITALE.md`). Les habitants annoncent déjà la suite (l'opéra,
    l'académie, la grande fête, le port des nuages, les ambassades) et un mystère : le pot sans étiquette payé en
    perles « qui ont un petit œil dedans » (Chantilly, Gélatine, Grenadine, Réglisse) : à dénouer en V262–V264.
-2. **V262 — à faire** : les monuments.
+2. **V262 — fait** : les monuments (`docs/V262_MONUMENTS.md`) : l'avenue des Processions et l'Arche des
+   Quatorze, l'Opéra de la Gelée, le musée de la dynastie, l'Académie royale et son observatoire. Le mystère
+   avance : le petit œil est sur tous les portraits originaux (même Gloup Ier), le carnet de Gloup IV (« Ils
+   m'ont vu »), le tableau noir (« Parce qu'on la tient »), la page arrachée sur l'arrêt de la Flotte, une loge
+   vide dont les rideaux bougent ; la Grande Toile a un quinzième cadre vide « pour plus tard ».
 3. **V263 — à faire** : la cour et les fêtes.
 4. **V264 — à faire** : le royaume qui rayonne.
 
@@ -144,6 +149,9 @@ V238 ; V239 : quatre vues d'Ysmara la nuit (l'outil photo sait y aller). Reste :
 ## À vérifier dans le casque (pas encore vu par l'auteur)
 **La copie de contrôle est restée en V241 du 3 au 8 décembre** : rien de ce qui suit n'a été vu au casque
 avec la sonde. Le `maj.zip` de la V259 attend sur le PC (relevé du 8 décembre, `essais_pc.md`).
+- V262 : les monuments au casque : monter la rampe de l'observatoire (le vertige, le garde-corps), la salle de
+  l'Opéra le soir (le lustre de gelée, les loges, le rideau), le musée (les portraits à hauteur d'yeux) ; ce que
+  coûtent les sept lumières des monuments (toujours allumées, effacées au-delà de 45 m).
 - V261 : la capitale des Blobs au casque : traverser un pont (le tablier en arc, les parapets), la Halle de la
   Gelée (la voûte dorée vue de dessous), la fontaine à bulles la nuit ; ce que coûtent les trois quartiers (le
   journal : « ILE_MANGA_V257: Haute-Gelée construite en … ms »).
@@ -296,6 +304,7 @@ Depuis la V257 : `95_ysmara_blobs` (après `95_ysmara_aiguilles`) dans le quatri
 Depuis la V258 : `95_ysmara_palais` (après `95_ysmara_blobs`) dans le quatrième morceau ; environ 3 min.
 Depuis la V259 : `95_ysmara_yeux` (après `95_ysmara_palais`) dans le quatrième morceau ; environ 3 min.
 Depuis la V261 : `95_ysmara_capitale` (après `95_ysmara_yeux`) dans le quatrième morceau ; environ 2 min.
+Depuis la V262 : `95_ysmara_monuments` (après `95_ysmara_capitale`) dans le quatrième morceau ; environ 3 min.
 `36_parachute` passe maintenant en groupe (elle échouait depuis la V240, voir `pieges.md`).
 `41_chemins` « ne se terminait pas » en groupe depuis longtemps : le système arrêtait le jeu faute de
 mémoire (`dmesg` : 6 Go) vers le 46ᵉ détour, parce que la série gardait jusqu'à la fin les triangles de

@@ -378,6 +378,13 @@ const ITEMS := {
 	"bulle_souvenir": {"name": "Bulle-souvenir", "art": "une bulle-souvenir", "kind": "curiosite", "sorte": "Souvenir de Haute-Gelée", "max": 3,
 		"desc": "Une bulle de verre de sucre sur un socle d'or, soufflée à l'Atelier des Bulles. Dedans, Haute-Gelée en tout petit, peinte à la main par Tapioca : l'île, le palais, une cascade.",
 		"effet": "Tu secoues la bulle. Des paillettes de gelée tourbillonnent autour de la petite île, puis retombent doucement sur le palais. Quelque part, très haut, on t'a peut-être vu faire."},
+	# V262 : au musée de la dynastie et à l'Académie royale (Haute-Gelée)
+	"catalogue_dynastie": {"name": "Catalogue du musée", "art": "un catalogue du musée de la dynastie", "kind": "curiosite", "sorte": "Souvenir de Haute-Gelée", "max": 3,
+		"desc": "Un petit livre relié de bleu roi, le titre en lettres d'or : les quatorze rois de Haute-Gelée, leurs portraits, leurs plaques, et des notes de la main de Maître Calisson dans les marges.",
+		"effet": "Tu feuillettes le catalogue. En marge de chaque portrait, Maître Calisson a recopié, tout petit, le même œil. Sous le dernier, il a écrit : « Je ne l'ai pas inventé. Il était déjà là. »"},
+	"carte_ciel": {"name": "Carte du ciel d'Ysmara", "art": "une carte du ciel d'Ysmara", "kind": "curiosite", "sorte": "Souvenir de Haute-Gelée", "max": 3,
+		"desc": "Une carte roulée, nouée d'un ruban bleu, dessinée à l'observatoire de l'Académie royale : quatre mille douze étoiles, les deux soleils, et un petit point bleu entouré d'un cercle d'encre.",
+		"effet": "Tu déroules la carte du ciel. Près du petit point bleu, Dragée a écrit : « Le monde du visiteur d'en bas. Il a l'air sympathique. »"},
 	"beignet_degel": {"name": "Beignet du Dégel", "art": "un beignet du Dégel", "kind": "nourriture", "max": 10, "heal": 3,
 		"desc": "Un beignet tout rond, doré, roulé dans le sucre, du Four du Dégel de Fondue. À manger vite : au bout d'une minute dehors, c'est un beignet glacé. Rend un cœur et demi."},
 	"gel_crete": {"name": "Gel à crête", "art": "un pot de gel à crête", "kind": "curiosite", "sorte": "Curiosité de Pogo", "max": 3,
@@ -1422,6 +1429,7 @@ const Armes129 := preload("res://scripts/armes_v129.gd")
 const ObjetsNeo250 := preload("res://scripts/neo/objets_neo_v250.gd")
 const ObjetsGlaciere252 := preload("res://scripts/planete_v222/objets_glaciere_v252.gd")
 const ObjetsCapitale261 := preload("res://scripts/planete_v222/objets_capitale_v261.gd")
+const ObjetsMonuments262 := preload("res://scripts/planete_v222/objets_monuments_v262.gd")
 
 
 ## Maillage 3D d'un objet (au sol, dans la main ou à la ceinture). Taille réelle, en mètres.
@@ -2210,6 +2218,9 @@ func make_model(id: String) -> Node3D:
 	elif ObjetsCapitale261.a(id):
 		# V261 : ce qu'on achète à la Halle de la Gelée (Haute-Gelée)
 		ObjetsCapitale261.modele(self, m, id)
+	elif ObjetsMonuments262.a(id):
+		# V262 : au musée de la dynastie, à l'Académie royale (Haute-Gelée)
+		ObjetsMonuments262.modele(self, m, id)
 	elif id == "parapluie_rainville":
 		var toile := _mat("parapluie_noir", Color(0.06, 0.06, 0.07), 0.5)
 		_part(m, _cyl(0.008, 0.008, 0.75, 6), _mat("parapluie_manche", Color(0.3, 0.18, 0.1), 0.6), Vector3(0, 0.375, 0))

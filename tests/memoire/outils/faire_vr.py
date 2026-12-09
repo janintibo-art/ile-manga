@@ -32,7 +32,7 @@ shutil.copy("/root/ile-manga/www/assets/textures/ui/saut_ysmara.jpg", dst + "/as
 # V249 : l'image des enseignes des boutiques de Néopolis (lue directement par neo/boutiques_v249.gd)
 os.makedirs(dst + "/assets/textures/neo", exist_ok=True)
 shutil.copy("/root/ile-manga/www/assets/textures/neo/boutiques_v249.png", dst + "/assets/textures/neo/boutiques_v249.png")
-# V250 : dans les boutiques (textures/neo250) et les icônes des objets neufs (lues directement si pas importées ; V261 : la capitale des Blobs)
+# V250 : dans les boutiques (textures/neo250) et les icônes des objets neufs (lues directement si pas importées ; V261 : la capitale des Blobs ; V262 : ses monuments)
 import glob
 os.makedirs(dst + "/assets/textures/neo250", exist_ok=True)
 for f in glob.glob("/root/ile-manga/www/assets/textures/neo250/*.png"):
@@ -41,7 +41,7 @@ os.makedirs(dst + "/assets/textures/items", exist_ok=True)
 for ic in ("bague_jade", "bento", "bouquet_neo", "cafe_latte", "foulard_neo", "gateau_matcha", "gyoza", "jus_mangue", "manga_neo",
            "onigiri", "pain_melon", "pastilles_miel", "plateau_sushi", "robot_poche", "sirop_toux", "the_perles", "the_vert",
            "beignet_degel", "gel_crete", "disque_glace", "bonnet_glagla", "braise_degel", "couronne_grelot",
-           "gelee_royale", "bonbon_nuage", "bulle_souvenir"):
+           "gelee_royale", "bonbon_nuage", "bulle_souvenir", "catalogue_dynastie", "carte_ciel"):
     shutil.copy(f"/root/ile-manga/www/assets/textures/items/{ic}.png", dst + f"/assets/textures/items/{ic}.png")
 # V251 : les sons des voitures flottantes (lus directement par sfx_v50 et neo_auto_v251 s'ils ne sont pas importés)
 os.makedirs(dst + "/assets/sons/sfx", exist_ok=True)

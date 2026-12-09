@@ -126,6 +126,21 @@ var VUES: Array = [
 	["hg_salle_dessus", Vector3(-70, 410.5, -235.5), Vector3(-70, 400, -236), 11.0, 0.0],
 	# V261 : la capitale des Blobs (les trois îles-quartiers, les ponts, la Halle, la Grande Louche)
 	["hg_capitale", Vector3(60, 700, 200), Vector3(-70, 415, -150), 10.0, 0.0],
+	# V262 : les monuments (l'avenue des Processions, l'Arche, l'Opéra, le musée, l'Académie, l'observatoire)
+	["hg_monuments", Vector3(-10, 520, 40), Vector3(-90, 430, -80), 12.0, 0.0],
+	["hg_avenue", Vector3(-70, 433.5, -108), Vector3(-70, 437, -36), 10.0, 0.0],
+	["hg_arche", Vector3(-70, 431.8, -24), Vector3(-70, 438, -90), 17.0, 0.0],
+	["hg_opera", Vector3(-74, 432, -50), Vector3(-36, 440, -52), 11.0, 0.0],
+	["hg_opera_salle", Vector3(-47, 433.5, -52), Vector3(-28, 434, -52), 20.5, 0.0],
+	["hg_musee", Vector3(-65, 432, -46), Vector3(-99, 436, -53), 15.0, 0.0],
+	["hg_musee_salle", Vector3(-92.5, 432.2, -53), Vector3(-107, 433, -53), 11.0, 0.0],
+	["hg_academie", Vector3(-131, 434, -124.7), Vector3(-168, 438, -109.5), 16.0, 0.0],
+	["hg_academie_salle", Vector3(-152.97, 432.3, -111.2), Vector3(-156.84, 431.6, -102.24), 15.0, 0.0],
+	["hg_observatoire", Vector3(-172.6, 439, -107.6), Vector3(-70, 432, -150), 18.0, 0.0],
+	["hg_tour", Vector3(-161.4, 433, -88.5), Vector3(-180.9, 439, -104.2), 16.0, 0.0],
+	["hg_coupole", Vector3(-181.9, 444.6, -106.6), Vector3(-180.5, 445.5, -103.3), 22.0, 0.0],
+	["hg_opera_loin", Vector3(-76, 435, -78), Vector3(-36, 440, -52), 11.0, 0.0],
+	["hg_arche_loin", Vector3(-75, 431.7, -52), Vector3(-70, 439, -33.5), 17.0, 0.0],
 	["hg_capitale_nuit", Vector3(60, 560, 250), Vector3(-70, 425, -150), 22.0, 0.0],
 	["hg_pont_bulles", Vector3(32.3, 431.8, -212.7), Vector3(112.3, 431.0, -262.0), 10.0, 0.0],
 	["hg_bulles", Vector3(97.8, 428.8, -253.1), Vector3(112.3, 430.5, -262.0), 10.5, 0.0],
@@ -252,14 +267,16 @@ func _initialize() -> void:
 		b._build_body()
 		monde.add_child(b)
 		var nom_sp: String = "trone" if str(fiches[i]["id"]) == "gloup" else poses[i % poses.size()]
-		# (V261 : les habitants des quartiers, à leur place de onze heures)
+		# (V261 : les habitants des quartiers, à leur place de onze heures ; V262 : HEURE_BLOBS=20.5 pour le soir,
+		# l'Opéra)
+		var h_pose: float = float(OS.get_environment("HEURE_BLOBS")) if OS.get_environment("HEURE_BLOBS") != "" else 11.0
 		if i >= 13:
 			for ag in fiches[i].get("agenda", []):
-				if float(ag[0]) <= 11.0 and 11.0 < float(ag[1]):
+				if float(ag[0]) <= h_pose and h_pose < float(ag[1]):
 					nom_sp = str(ag[2][0]) if ag[2] is Array else str(ag[2])
 		var sp: Dictionary = ile.spots.get(nom_sp, {})
 		if not sp.is_empty():
-			b.global_position = sp["pos"]
+			b.global_position = sp["pos"] + (Vector3(0, 0.44, 0) if str(sp.get("pose", "")) == "assis" else Vector3.ZERO)
 			b.set_process(false)
 			b.rotation.y = atan2((sp["face"] as Vector3).x, (sp["face"] as Vector3).z)
 	brins = load("res://scripts/planete_v222/brins.gd").new()

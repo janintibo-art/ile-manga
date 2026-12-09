@@ -10,8 +10,9 @@ extends RefCounted
 ##    Artisans : Réglisse (les bijoux), Muscade (les choses d'en bas) ;
 ##  - le Quartier des Artisans : Maître Gélatine (la Gelière royale), Sucre-d'Orge (l'Atelier des Bulles), Dame
 ##    Velours (les Capes de Velours), Grenadine (la porteuse : elle est partout).
-## Tous sont des adultes. Ils annoncent ce que la capitale attend encore : l'Opéra, l'Académie et son
-## observatoire, la grande fête, le Port des Nuages et les ambassades d'en bas.
+## Tous sont des adultes. Ils annoncent ce que la capitale attend encore : la grande fête, le Port des Nuages et
+## les ambassades d'en bas. V262 : l'Opéra, le musée et l'Académie sont ouverts (monuments_v262.gd) ; leurs
+## répliques et leurs journées en tiennent compte (Dame Praline chante le soir, Dragée monte à la coupole…).
 
 const Azur = preload("res://scripts/pnj/azur_habitants_v56.gd")
 
@@ -49,8 +50,8 @@ static func L(t: String, si: Dictionary = {}, geste: String = "") -> Dictionary:
 static func _all() -> Array:
 	return [
 		# ================================================================ le Quartier des Bulles
-		{"id": "praline", "nom": "Dame Praline", "titre": "ancienne cantatrice de la cour",
-			"agenda": [[9, 12, "bulles_fontaine_1"], [12, 14, "marche_allee_1"], [14, 18, ["bulles_banc_1", "fontaine_3"]], [18, 22, "belvedere_2"], [22, 9, "maison"]],
+		{"id": "praline", "nom": "Dame Praline", "titre": "cantatrice de l'Opéra de la Gelée",
+			"agenda": [[9, 12, "bulles_fontaine_1"], [12, 14, "marche_allee_1"], [14, 18, "opera_scene"], [18, 20, ["bulles_banc_1", "opera_foyer"]], [20, 22, "opera_scene"], [22, 9, "maison"]],
 			"blob": {"couleur": ROSE, "rayon": 0.64, "haut": 1.14, "chapeau": "aucun", "paupieres": 0.35, "noeud": true, "fraise": true, "accent": OR},
 			"humeur_base": 0.6, "traits": {"bavard": 0.9, "humour": 0.6, "curiosite": 0.5, "susceptible": 0.7, "rancunier": 0.3},
 			"aime": {"perle": 2.5, "gateau_lune": 2.0, "bulle_souvenir": 2.0, "fleur_lune": 1.5}, "deteste": {"caillou": -0.5, "vieille_botte": -0.6},
@@ -62,21 +63,21 @@ static func _all() -> Array:
 				"humeur": [L("Ma voix est en pleine forme. Mes oreilles un peu moins : les bulles de Sirop éclatent en ré bémol, et rien n'est plus agaçant que le ré bémol.", {})],
 				"lui": [
 					L("J'ai chanté pour Gloup XII, pour Gloup XIII, et pour notre roi actuel, le jour de son couronnement. Il a dit « Gloup ». C'est le plus beau compliment qu'on m'ait fait.", {}),
-					L("Je ne chante plus en public. Il n'y a plus de scène à Haute-Gelée, voyez-vous. On m'a promis un opéra. Il y a quarante ans. J'attends. Je suis patiente. Je suis une gelée.", {"sujet_min": ["lui", 1]}),
+					L("Quarante ans sans scène. On m'avait promis un opéra. Il est là, enfin, sur l'avenue des Processions, avec un lustre de gelée qui tinte à mon contre-ut. J'ai attendu. J'étais patiente. Je suis une gelée.", {"sujet_min": ["lui", 1]}),
 				],
 				"ile": [
 					L("Le Quartier des Bulles, c'est le quartier des artistes. Le peintre, la poétesse, le maître à danser, et moi. Les autres habitent ici aussi, mais ils ne le savent pas.", {}),
 					L("Les trois quartiers flottent autour de la grande île comme des choristes autour d'une soliste. Je trouve la comparaison très juste.", {"sujet_min": ["ile", 1]}, "rire"),
 				],
 				"rumeur": [
-					L("On parle d'un Opéra de la Gelée, avec un lustre plus grand que celui du trône. Si on le bâtit, j'y chanterai. Si on ne le bâtit pas, j'y chanterai quand même : je chanterai devant l'endroit où il aurait dû être.", {}),
+					L("Ce soir, à vingt heures, je chante à l'Opéra de la Gelée. « L'Air de la Goutte », en entier. Venez. Asseyez-vous près de l'allée : au contre-ut, il vaut mieux pouvoir sortir vite.", {}, "rire"),
 					L("Guimauve prépare une danse pour la grande fête. Il me demande de chanter dessus. Je lui ai répondu : « Dansez sur moi, et je ne réponds de rien. »", {}, "rire"),
 					L("Vous êtes entré au palais ! Avez-vous vu le roi ? A-t-il fredonné ? Il fredonnait mes airs, autrefois, sur son trône. Faux, mais avec cœur.", {"a_trouve": "palais_blobs"}),
 				],
 				"interpelle": [L("Vous ! Do, ré, mi ! … Non ? Personne ne répond jamais. Le public d'aujourd'hui.", {"visites_max": 0}, "rire"), L("{surnom} ! Écoutez cette note.", {"visites_min": 1})],
 			}},
 		{"id": "caramel", "nom": "Maître Caramel", "titre": "allumeur de réverbères de Haute-Gelée",
-			"agenda": [[10, 16, "bulles_rue_1"], [16, 18, "marche_parvis_1"], [18, 21, ["pont_bulles", "pont_marche", "pont_artisans", "rue_spot_2", "rue_spot_5"]], [21, 24, "place_banc_3"], [0, 10, "maison"]],
+			"agenda": [[10, 16, "bulles_rue_1"], [16, 18, "marche_parvis_1"], [18, 21, ["pont_bulles", "pont_marche", "pont_artisans", "rue_spot_2", "rue_spot_5", "avenue_1", "arche"]], [21, 24, "place_banc_3"], [0, 10, "maison"]],
 			"blob": {"couleur": MIEL, "rayon": 0.58, "haut": 1.2, "chapeau": "casquette", "paupieres": 0.45, "lunettes": true, "medaille": true},
 			"humeur_base": 0.5, "traits": {"bavard": 0.6, "humour": 0.6, "curiosite": 0.4, "susceptible": 0.3, "rancunier": 0.2},
 			"aime": {"lanterne_fee": 3.0, "miel": 2.0, "gateau_lune": 1.5}, "deteste": {"vieille_botte": -0.4},
@@ -95,13 +96,13 @@ static func _all() -> Array:
 					L("D'en bas, on voit nos lumières, le soir. Ils croient que ce sont des étoiles qui volent bas. On ne les détrompe pas.", {"sujet_min": ["ile", 1]}),
 				],
 				"rumeur": [
-					L("Il paraît qu'on va bâtir un opéra, une académie, et un port pour les bulles volantes. Ça fera des réverbères en plus. Je vais devoir donner beaucoup de prénoms.", {}),
+					L("Avec l'Opéra, le musée, l'Académie et l'avenue des Processions, j'ai quarante réverbères de plus. J'ai dû leur trouver des prénoms. L'Arche a eu le plus beau : Majestueuse.", {}),
 					L("Le réverbère quatre-vingt-sept a clignoté toute la nuit, la semaine dernière. Quelqu'un a dû dire du mal du roi. Je soupçonne Lady Glycérine. Elle dit du mal de tout le monde, mais avec tant de grâce.", {}, "rire"),
 				],
 				"interpelle": [L("Attention, l'échelle ! … Pardon. Bonsoir.", {}), L("{surnom} ! Vous n'auriez pas vu passer une flamme ? J'en ai perdu une.", {"visites_min": 1}, "rire")],
 			}},
 		{"id": "meringue", "nom": "Meringue", "titre": "poétesse de la cour",
-			"agenda": [[8, 11, "bulles_banc_2"], [11, 13, "bibliotheque_2"], [13, 17, ["cascade_1", "belvedere_1"]], [17, 21, "bulles_fontaine_2"], [21, 8, "maison"]],
+			"agenda": [[8, 11, "bulles_banc_2"], [11, 13, "bibliotheque_2"], [13, 17, "academie_lecture"], [17, 20, "bulles_fontaine_2"], [20, 22, "opera_fauteuil_1"], [22, 8, "maison"]],
 			"blob": {"couleur": LILAS, "rayon": 0.55, "haut": 1.08, "chapeau": "beret", "paupieres": 0.55, "noeud": true},
 			"humeur_base": 0.45, "traits": {"bavard": 0.7, "humour": 0.5, "curiosite": 0.8, "susceptible": 0.8, "rancunier": 0.2},
 			"aime": {"fleur_lune": 2.5, "carte_postale": 2.0, "plume_corbeau": 1.5}, "deteste": {"caillou": -0.3},
@@ -120,13 +121,13 @@ static func _all() -> Array:
 					L("Les ponts, c'est une idée de poète : relier ce qui flotte à ce qui flotte. Les ingénieurs ont dit que c'était impossible. Les ingénieurs ne lisent pas de poésie.", {"sujet_min": ["ile", 1]}),
 				],
 				"rumeur": [
-					L("Dame Praline attend son opéra depuis quarante ans. Moi, j'attends une académie, avec une salle de lecture. On attend beaucoup, à Haute-Gelée. C'est notre façon de rêver.", {}),
+					L("L'Académie royale a enfin une salle de lecture. J'y vais tous les après-midi. Il y a un livre de neuf cents pages sur une seule loi. Je l'ai trouvé trop court.", {}),
 					L("On dit que vous avez parlé aux Anciens. Les vrais. Est-ce qu'ils aiment la poésie ? Non, ne répondez pas. Je ne veux pas savoir. Si c'est non, je ne m'en remettrai pas.", {"a_trouve": "secret_blobs"}),
 				],
 				"interpelle": [L("Vous, là ! Un mot qui rime avec Gloup ?", {}), L("{surnom}, j'ai écrit sur vous. Trois vers. Ils sont très flatteurs. Enfin, deux.", {"visites_min": 2}, "rire")],
 			}},
 		{"id": "nougat", "nom": "l'Amiral Nougat", "court": "l'Amiral Nougat", "titre": "amiral de la Flotte des Nuages (à la retraite)",
-			"agenda": [[7, 12, "pont_bulles"], [12, 14, "marche_allee_2"], [14, 19, "belvedere_3"], [19, 22, "bulles_banc_3"], [22, 7, "maison"]],
+			"agenda": [[7, 12, "pont_bulles"], [12, 14, "marche_allee_2"], [14, 19, "belvedere_3"], [19, 20, "bulles_banc_3"], [20, 22, "opera_fauteuil_2"], [22, 7, "maison"]],
 			"blob": {"couleur": BLEU_ROI, "rayon": 0.66, "haut": 1.25, "chapeau": "haut_de_forme", "paupieres": 0.5, "monocle": true, "medaille": true, "accent": OR},
 			"humeur_base": 0.45, "traits": {"bavard": 0.8, "humour": 0.5, "curiosite": 0.5, "susceptible": 0.5, "rancunier": 0.4},
 			"aime": {"boussole": 3.0, "perle": 1.5, "gateau_lune": 1.5}, "deteste": {"vieille_botte": -0.5},
@@ -152,7 +153,7 @@ static func _all() -> Array:
 				"interpelle": [L("Moussaillon ! Oui, vous !", {"visites_max": 0}), L("{surnom} ! À l'abordage ! … Pardon, l'habitude.", {"visites_min": 1}, "rire")],
 			}},
 		{"id": "fondant", "nom": "Fondant", "titre": "peintre de la cour",
-			"agenda": [[9, 13, "bulles_rue_2"], [13, 17, ["jardin_3", "cascade_2"]], [17, 20, "bulles_fontaine_3"], [20, 9, "maison"]],
+			"agenda": [[9, 13, "musee_toile"], [13, 17, ["jardin_3", "cascade_2", "bulles_rue_2"]], [17, 20, "bulles_fontaine_3"], [20, 9, "maison"]],
 			"blob": {"couleur": TURQUOISE, "rayon": 0.57, "haut": 1.12, "chapeau": "beret", "paupieres": 0.4, "tablier": true, "lunettes": true},
 			"humeur_base": 0.55, "traits": {"bavard": 0.6, "humour": 0.7, "curiosite": 0.7, "susceptible": 0.5, "rancunier": 0.1},
 			"aime": {"fleur_lune": 2.0, "carte_postale": 2.0, "eclat_cristal": 1.5}, "deteste": {"caillou": -0.4},
@@ -171,13 +172,13 @@ static func _all() -> Array:
 					L("Les couleurs, ici : pastel pour les maisons, or pour le pouvoir, et le bleu du Dessous tout autour. Je n'ai jamais eu besoin d'un autre tube.", {"sujet_min": ["ile", 1]}),
 				],
 				"rumeur": [
-					L("On me commande un grand tableau pour le musée de la dynastie, si on le construit : tous les Gloup, en rang, du premier au quatorzième. Il me faudra un mur très long. Et beaucoup de jaune.", {}),
+					L("La Grande Toile, au musée de la dynastie : tous les Gloup en rang, du premier au quatorzième. J'en suis au huitième. Les autres sont au fusain. Il me faudra beaucoup de jaune, et un peu de courage.", {}),
 					L("Vous êtes descendu sous le palais, vous. Ça se voit : vous avez le regard de quelqu'un qu'on a peint sans le lui dire. Ne vous inquiétez pas, ça passe.", {"a_trouve": "salle_anciens"}),
 				],
 				"interpelle": [L("Restez là, la lumière vous va bien !", {}), L("{surnom} ! Un profil, juste un profil !", {"visites_min": 1})],
 			}},
 		{"id": "guimauve", "nom": "Guimauve", "titre": "maître à danser de la cour",
-			"agenda": [[9, 12, "fontaine_5"], [12, 14, "marche_allee_3"], [14, 18, "bulles_fontaine_4"], [18, 22, "place_banc_4"], [22, 9, "maison"]],
+			"agenda": [[9, 12, "fontaine_5"], [12, 14, "marche_allee_3"], [14, 18, "opera_scene_2"], [18, 20, ["place_banc_4", "bulles_fontaine_4"]], [20, 22, "opera_scene_2"], [22, 9, "maison"]],
 			"blob": {"couleur": [1.0, 0.62, 0.7], "rayon": 0.54, "haut": 1.18, "chapeau": "haut_de_forme", "paupieres": 0.3, "noeud": true, "accent": OR},
 			"humeur_base": 0.75, "traits": {"bavard": 0.8, "humour": 0.8, "curiosite": 0.6, "susceptible": 0.4, "rancunier": 0.1},
 			"aime": {"gateau_lune": 2.0, "bonbon_nuage": 2.5, "fleur_lune": 1.0}, "deteste": {"vieille_botte": -0.6},
@@ -202,7 +203,7 @@ static func _all() -> Array:
 				"interpelle": [L("Vous ! En mesure, s'il vous plaît !", {}, "rire"), L("{surnom} ! Un petit tremblement avec moi ?", {"visites_min": 1}, "rire")],
 			}},
 		{"id": "dragee", "nom": "Dragée", "titre": "astronome (amateur)",
-			"agenda": [[11, 15, "bulles_banc_4"], [15, 19, "bibliotheque_2"], [19, 24, "belvedere_1"], [0, 3, "pont_artisans"], [3, 11, "maison"]],
+			"agenda": [[11, 15, "bulles_banc_4"], [15, 19, "academie_lecture_2"], [19, 24, "observatoire"], [0, 3, "observatoire_terrasse"], [3, 11, "maison"]],
 			"blob": {"couleur": PRUNE, "rayon": 0.55, "haut": 1.1, "chapeau": "melon", "paupieres": 0.6, "lunettes": true},
 			"humeur_base": 0.4, "traits": {"bavard": 0.5, "humour": 0.4, "curiosite": 0.95, "susceptible": 0.4, "rancunier": 0.1},
 			"aime": {"eclat_lune": 3.0, "eclat_cristal": 2.0, "boussole": 1.5}, "deteste": {"caillou": -0.2},
@@ -213,7 +214,7 @@ static func _all() -> Array:
 				],
 				"humeur": [L("Fatiguée. J'ai compté les étoiles toute la nuit. J'en suis à quatre mille douze. Il en reste. Beaucoup.", {})],
 				"lui": [
-					L("J'observe depuis le belvédère, avec une longue-vue qu'on m'a prêtée. Il me faudrait une vraie lunette, dans une vraie tour. On parle d'une académie, avec un observatoire. J'ai déjà choisi ma place.", {}),
+					L("J'ai enfin une vraie lunette, dans une vraie tour : l'observatoire de l'Académie, tout en haut de la rampe. La nuit, j'y suis. Montez me voir, il y a de la place pour deux sous la coupole. Pour trois, si on respire peu.", {}),
 					L("D'ici, on voit le ciel d'Ysmara comme personne : pas de brume, pas de lumières, pas d'arbres. Rien entre nous et les étoiles. Même pas les Anciens. Enfin, je crois.", {"sujet_min": ["lui", 1]}),
 				],
 				"ile": [
@@ -221,7 +222,7 @@ static func _all() -> Array:
 					L("Votre monde, celui d'où vous venez, je l'ai vu ! Un petit point bleu, très loin, juste après le coucher du second soleil. Il clignote un peu. Il a l'air gentil.", {"sujet_min": ["ile", 1]}),
 				],
 				"rumeur": [
-					L("Si l'Académie royale ouvre, il y aura une coupole, un télescope, et des cours le soir. J'ai demandé à enseigner. On m'a répondu : « Vous êtes amateur. » Les étoiles aussi sont amateurs. Elles brillent pour rien.", {}),
+					L("Dame Bergamote m'a confié la coupole. Les autres ont dit : « Elle est amatrice. » Les étoiles aussi sont amatrices. Elles brillent pour rien. Moi, je les regarde pour rien. Nous nous entendons très bien.", {}),
 					L("La nuit, les Anciens regardent le Dessous. Moi, je regarde le ciel. À nous tous, on regarde à peu près tout. C'est rassurant, non ?", {"a_trouve": "secret_blobs"}),
 				],
 				"interpelle": [L("Pas un bruit ! … Ah, c'était une comète. Tant pis.", {}), L("{surnom}, levez les yeux. Non, plus haut.", {"visites_min": 1})],
@@ -308,7 +309,7 @@ static func _all() -> Array:
 				"interpelle": [L("Un bonbon de nuage ? Ça fait pouf !", {}, "rire"), L("{surnom} ! Il m'en reste des roses, vos préférés.", {"visites_min": 1})],
 			}},
 		{"id": "chantilly", "nom": "Chantilly", "titre": "crémière en gelées, à la Halle",
-			"agenda": [[7, 17, "marche_etal_3"], [17, 20, "bulles_banc_2"], [20, 7, "maison"]],
+			"agenda": [[7, 17, "marche_etal_3"], [17, 20, "bulles_banc_2"], [20, 22, "opera_fauteuil_3"], [22, 7, "maison"]],
 			"blob": {"couleur": CREME, "rayon": 0.62, "haut": 1.05, "chapeau": "toque", "paupieres": 0.45, "tablier": true, "noeud": true, "accent": ROSE},
 			"humeur_base": 0.55, "traits": {"bavard": 0.6, "humour": 0.5, "curiosite": 0.5, "susceptible": 0.6, "rancunier": 0.2},
 			"aime": {"fleur_lune": 2.5, "miel": 2.0, "gelee_royale": 1.5}, "deteste": {"vieille_botte": -0.5},
@@ -382,7 +383,7 @@ static func _all() -> Array:
 					L("Le Quartier des Artisans, c'est le quartier où l'on fait. Les autres quartiers parlent, chantent, vendent. Nous, on fait. Et on écoute ce qu'ils disent de ce qu'on fait.", {"sujet_min": ["ile", 1]}),
 				],
 				"rumeur": [
-					L("On m'a demandé de quoi couler une coupole entière. Pour une académie, paraît-il. Et un lustre de gelée, pour un opéra. Et des bulles assez grandes pour porter quelqu'un. Je ne dors plus beaucoup.", {}),
+					L("Le lustre de l'Opéra, c'est moi : quatre-vingts gouttes de gelée bleue, coulées en une nuit. Maintenant, on me demande des bulles assez grandes pour porter quelqu'un. Je ne dors plus beaucoup.", {}),
 					L("Un pot de gelée sans étiquette sort de chez moi tous les mois, pour Chantilly, qui le donne à quelqu'un qui paie en perles. Je ne pose pas de question. Une bonne gelée ne pose pas de question.", {}),
 					L("Vous connaissez le secret, vous. Alors vous savez qui a tourné la première gelée. Je l'ai toujours su, au fond. Une louche d'or, ça ne s'invente pas.", {"a_trouve": "secret_blobs"}),
 				],
@@ -414,7 +415,7 @@ static func _all() -> Array:
 				"interpelle": [L("Attention, c'est chaud !", {}), L("{surnom} ! Regardez celle-ci, elle a la couleur de vos yeux. Enfin, presque.", {"visites_min": 1})],
 			}},
 		{"id": "velours", "nom": "Dame Velours", "titre": "tailleuse de capes, aux Capes de Velours",
-			"agenda": [[9, 19, "capes"], [19, 22, "fontaine_4"], [22, 9, "maison"]],
+			"agenda": [[9, 19, "capes"], [19, 22, "opera_coulisse"], [22, 9, "maison"]],
 			"blob": {"couleur": FRAMBOISE, "rayon": 0.6, "haut": 1.12, "chapeau": "aucun", "paupieres": 0.5, "cape": true, "noeud": true, "accent": OR},
 			"humeur_base": 0.5, "traits": {"bavard": 0.7, "humour": 0.5, "curiosite": 0.6, "susceptible": 0.7, "rancunier": 0.3},
 			"aime": {"perle": 2.5, "plume_ara": 2.0, "fleur_lune": 1.5}, "deteste": {"vieille_botte": -0.8},
@@ -433,7 +434,7 @@ static func _all() -> Array:
 					L("Mes rouleaux de tissu viennent de partout : du lin de nuage, de la soie de Mycélia, de la laine de Pogo. Comment ils montent ? Demandez à Muscade. Elle ne vous répondra pas.", {"sujet_min": ["ile", 1]}),
 				],
 				"rumeur": [
-					L("On m'a commandé des costumes pour un opéra. Sans opéra. Je les couds quand même. Le jour où il y aura une scène, il y aura des costumes. C'est comme ça qu'on fait venir les choses.", {}),
+					L("J'avais cousu des costumes pour un opéra qui n'existait pas. Il existe. Les costumes étaient prêts. C'est comme ça qu'on fait venir les choses : on coud d'abord, on bâtit ensuite.", {}, "rire"),
 					L("Les gardes vont avoir de nouveaux uniformes pour la relève de la garde. Rouge et or, avec des plumets. Le Capitaine Gelbert veut un plumet plus haut que les autres. Je le lui ferai. Un peu plus bas qu'il ne croit.", {}, "rire"),
 				],
 				"interpelle": [L("Votre manche ! Elle tire !", {}), L("{surnom} ! Venez essayer : ça ne prend qu'une minute. Enfin, une heure.", {"visites_min": 1})],
