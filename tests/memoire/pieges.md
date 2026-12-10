@@ -234,3 +234,9 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
   Le château d'Ombrelac a six fils de quêtes, chacun avec son état (`ombrelac.state` : « quetes »,
   « berceuse », « enigmes », « fondateurs », « creatures », « cours ») ; son `_sync` réécrit la mémoire des
   habitants à chaque chargement.
+- (V267) Les portraits du catalogue (`photos_pc.gd`) : quand le joueur arrive, un habitant salue le bras levé et
+  un géant s'agenouille devant lui (on ne photographie que son crâne) : figer « v28/idle » juste avant la
+  photo. Un Givré a une tête énorme au-dessus de l'os « Head » (de plus loin) ; un Blob à grand chapeau est
+  plus haut que large (toujours en entier, sinon le chapeau seul). Regarder chaque photo sur une planche
+  avant de ranger. Après un redémarrage du serveur, la première copie des images dans la copie de test
+  (`stage_assets.py`) peut se traîner plusieurs minutes : ce n'est pas bloqué.

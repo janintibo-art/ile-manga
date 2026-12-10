@@ -32,6 +32,15 @@
 ## taille de la carte des ombres du soleil — pour cette photo et les suivantes.
 ## V235 : "recoins" : true ou false (l'ombrage des recoins, SSAO) ; "halo" : true ou false (le halo des lumières,
 ## glow) — pour cette photo et les suivantes.
+## V266 (le catalogue) : "portraits" : une liste d'identifiants de fiches d'habitants ; chacun est pris en buste
+## (de trois quarts, cadré d'après la taille de son corps : un corps rond, un Blob, est pris en entier), posé
+## sur un plateau nu en plein ciel, au-dessus du joueur, puis remis où il était ; la photo porte son identifiant.
+## "ysmara": true : on part d'abord sur Ysmara (ses habitants y naissent). "hauteur" : celle du plateau (120 m).
+## Pour une vue sans habitant : "lieu" (un lieu du voyage rapide) : "oeil" et "cible" sont [à droite, en haut,
+## en avant] depuis le point d'arrivée, tourné comme on arrive ; "ysmara": "monde" : des coordonnées du monde,
+## sur Ysmara ; "volcan": true : en décalage du milieu du Parc du Volcan (l'Île Foraine).
+## V267 : chaque portrait est figé au repos (« v28/idle » : ni le salut, bras levé, quand le joueur arrive, ni
+## le géant à genoux devant lui) ; un Givré (grosse tête) est pris de plus loin ; un Blob toujours en entier.
 ## V192 : la fluidité. Avant chaque photo, on mesure le jeu pendant "mesure" secondes (2 par défaut, en tête
 ## de liste ; 0 : pas de mesure), sans synchro verticale : le temps de chaque image (médiane et pire 5 %),
 ## le temps de la carte graphique et du processeur pour le rendu, les appels de dessin, les triangles, la
@@ -146,11 +155,30 @@ func _pp_une(p: Dictionary) -> int:
 		return await _pp_salles(p)
 	if p.has("foule"):
 		return await _pp_foule(p)
+	if p.has("portraits"):
+		return await _pp_portraits(p)
 	if not p.has("pnj"):
 		if not (p.has("oeil") and p.has("cible")):
 			return 0
 		var oeil: Vector3 = _pp_v(p["oeil"])
 		var cible: Vector3 = _pp_v(p["cible"])
+		# V266 : "lieu" : [à droite, en haut, en avant] depuis un point du voyage rapide, tourné comme on arrive
+		if p.has("lieu"):
+			var sp266: Array = teleport_v58.spot(str(p["lieu"]))
+			if sp266.is_empty():
+				print("PHOTO %s : le lieu « %s » n'existe pas" % [nom, str(p["lieu"])])
+				return 0
+			var o266: Vector3 = sp266[0]
+			var av266: Vector3 = (sp266[1] as Vector3) * Vector3(1, 0, 1)
+			av266 = av266.normalized() if av266.length() > 0.01 else Vector3.FORWARD
+			var dr266: Vector3 = av266.cross(Vector3.UP)
+			oeil = o266 + dr266 * oeil.x + Vector3.UP * oeil.y + av266 * oeil.z
+			cible = o266 + dr266 * cible.x + Vector3.UP * cible.y + av266 * cible.z
+		# V266 : "volcan" : en décalage du milieu du Parc du Volcan
+		if bool(p.get("volcan", false)) and foraine_v209 != null and foraine_v209.prehistoire != null:
+			var c266: Vector3 = _pp_parc_volcan()
+			oeil += c266
+			cible += c266
 		if bool(p.get("neo", false)) and neo_v94 != null:
 			# V187 : à Néopolis : [x, hauteur au-dessus du sol, z] dans le repère de la ville
 			var so: Vector3 = neo_v94._ground(oeil.x, oeil.z)
@@ -160,16 +188,11 @@ func _pp_une(p: Dictionary) -> int:
 		# V239 : "ysmara" : une ville d'Ysmara ("cratere", "mycelia", "pogo", "grouillebourg", "vertige") ; on
 		# part sur Ysmara si on n'y est pas (la planète se construit), puis "oeil" et "cible" sont [x, hauteur
 		# au-dessus du sol, z] autour de cette ville
-		if p.has("ysmara") and planete_v222 != null:
-			if str(planete_v222.lieu) != "ysmara":
-				print("PHOTOS en route pour Ysmara")
-				planete_v222.load_data({"lieu": "ysmara", "voyages": 1})
-				var garde239: int = 0
-				while not bool(planete_v222.construite) and garde239 < 240:
-					await _att(0.5)
-					garde239 += 1
-				print("PHOTOS Ysmara construite : ", planete_v222.construite)
-				await _att(3.0)
+		if p.has("ysmara") and planete_v222 != null and str(p["ysmara"]) == "monde":
+			# V266 : des coordonnées du monde, sur Ysmara (Haute-Gelée, Lunegarde)
+			await _pp_vers_ysmara()
+		elif p.has("ysmara") and planete_v222 != null:
+			await _pp_vers_ysmara()
 			var bases239: Dictionary = {"cratere": Vector3.ZERO, "mycelia": Vector3(-950, 0, 80), "pogo": Vector3(-120, 0, -820),
 				"grouillebourg": Vector3(550, 0, 750), "vertige": Vector3(904, 0, 232)}
 			var b239: Vector3 = Vector3(0, 0, 8000) + (bases239.get(str(p["ysmara"]), Vector3.ZERO) as Vector3)
@@ -299,6 +322,212 @@ func _pp_une(p: Dictionary) -> int:
 		anim.play()
 	npc.set_process(true)
 	npc.set_physics_process(true)
+	return n
+
+
+## V266 : on part sur Ysmara si on n'y est pas (la planète se construit, ses habitants naissent).
+func _pp_vers_ysmara() -> void:
+	if planete_v222 == null or str(planete_v222.lieu) == "ysmara":
+		return
+	print("PHOTOS en route pour Ysmara")
+	planete_v222.load_data({"lieu": "ysmara", "voyages": 1})
+	var garde239: int = 0
+	while not bool(planete_v222.construite) and garde239 < 240:
+		await _att(0.5)
+		garde239 += 1
+	print("PHOTOS Ysmara construite : ", planete_v222.construite)
+	await _att(3.0)
+
+
+## V266 : le milieu du Parc du Volcan (la moyenne de ses massifs et de ses bêtes de décor).
+func _pp_parc_volcan() -> Vector3:
+	var pr: Node = foraine_v209.prehistoire
+	var somme := Vector3.ZERO
+	var nb: int = 0
+	for o in pr.get("obstacles"):
+		if o is Array and (o as Array).size() > 0 and o[0] is Vector3:
+			somme += o[0]
+			nb += 1
+	return somme / float(nb) if nb > 0 else (pr as Node3D).global_position
+
+
+## V266 : un habitant par l'identifiant de sa fiche.
+func _pp_par_id(id: String) -> Node3D:
+	for n in npcs_v31:
+		if is_instance_valid(n) and n is Node3D and n.get("profile") is Dictionary and str(n.profile.get("id", "")) == id:
+			return n
+	return null
+
+
+## V266 : la boîte de ce qu'on voit d'un habitant (ses maillages, sans les étiquettes), dans le monde.
+func _pp_boite(npc: Node3D) -> AABB:
+	var b := AABB()
+	var vide: bool = true
+	for m in npc.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = m
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var a: AABB = mi.global_transform * mi.get_aabb()
+		if a.size.length() > 40.0:
+			continue
+		b = a if vide else b.merge(a)
+		vide = false
+	return b
+
+
+## V266 : comment cadrer un portrait : la tête (l'os « Head » du squelette, pour les corps qui en ont un : la
+## boîte de leurs maillages animés ne dit rien de leur taille), sinon la boîte de ce qu'on voit (un Blob, rond,
+## est pris en entier). Vide tant que le corps n'est pas là. V267 : les Givrés de plus loin, les Blobs toujours en entier.
+func _pp_cadre(npc: Node3D) -> Dictionary:
+	var pieds: float = npc.global_position.y
+	for sk in npc.find_children("*", "Skeleton3D", true, false):
+		var skel: Skeleton3D = sk
+		if not skel.is_visible_in_tree():
+			continue
+		var b: int = skel.find_bone("Head")
+		if b < 0:
+			for i in range(skel.get_bone_count()):
+				if skel.get_bone_name(i).to_lower().contains("head"):
+					b = i
+					break
+		if b < 0:
+			continue
+		var vu: bool = false
+		for m in npc.find_children("*", "MeshInstance3D", true, false):
+			if (m as MeshInstance3D).is_visible_in_tree() and not str(m.name).begins_with("@"):
+				vu = true
+				break
+		if not vu:
+			return {}
+		var tete: Vector3 = skel.global_transform * skel.get_bone_global_pose(b).origin
+		var hh: float = tete.y - pieds
+		if hh < 0.2:
+			continue
+		var s: float = clampf(hh / 1.55, 0.3, 10.0)
+		# V267 : un Givré a une tête énorme (une grosse boule au-dessus de l'os) : on vise plus haut, de plus loin
+		var prof: Variant = npc.get("profile")
+		if prof is Dictionary and (prof as Dictionary).has("givre"):
+			return {"vise": tete + Vector3.UP * 0.2 * s, "dist": 1.9 * s, "sorte": "tête de Givré", "h": hh}
+		return {"vise": tete + Vector3.UP * 0.05 * s, "dist": 0.80 * s, "sorte": "tête", "h": hh}
+	# sans squelette : un Blob, rond, pris en entier (V267 : même avec un grand chapeau, qui le fait plus haut
+	# que large : cadré en buste, on n'avait que le chapeau)
+	var boite: AABB = _pp_boite(npc)
+	if boite.size.y <= 0.3:
+		return {}
+	var h: float = boite.size.y
+	var larg: float = maxf(boite.size.x, boite.size.z)
+	var mil: Vector3 = boite.get_center()
+	var haut: float = 0.5 if larg > h * 0.8 else 0.42
+	return {"vise": Vector3(mil.x, boite.position.y + h * haut, mil.z), "dist": maxf(h, larg) * 1.35, "sorte": "entier", "h": h}
+
+
+## V266 : les portraits du catalogue, un par habitant, sur un plateau nu en plein ciel.
+func _pp_portraits(p: Dictionary) -> int:
+	if bool(p.get("ysmara", false)):
+		await _pp_vers_ysmara()
+	var c0: Vector3 = _player_pos_v27()
+	var c: Vector3 = c0 + Vector3.UP * float(p.get("hauteur", 120.0))
+	var plateau := StaticBody3D.new()
+	plateau.name = "Plateau_portraits"
+	add_child(plateau)
+	plateau.global_position = c - Vector3.UP * 0.1
+	var bm := BoxMesh.new()
+	bm.size = Vector3(30.0, 0.2, 30.0)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.56, 0.53, 0.48)
+	mat.roughness = 1.0
+	bm.material = mat
+	var mi := MeshInstance3D.new()
+	mi.mesh = bm
+	plateau.add_child(mi)
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = bm.size
+	cs.shape = bx
+	plateau.add_child(cs)
+	var n: int = 0
+	var ici: Vector3 = Vector3(INF, 0, INF)
+	for id in p["portraits"]:
+		var npc: Node3D = _pp_par_id(str(id))
+		if npc == null:
+			print("PORTRAIT %s : pas d'habitant (pas encore né ?)" % str(id))
+			continue
+		var avant_pos: Vector3 = npc.global_position
+		var avant_rot: float = npc.rotation.y
+		var cache: bool = not npc.visible
+		# le plateau au-dessus de chez lui (son île se réveille, son corps se construit quand le joueur est près)
+		if Vector2(avant_pos.x - ici.x, avant_pos.z - ici.z).length() > 150.0:
+			ici = avant_pos
+			c = Vector3(avant_pos.x, avant_pos.y + float(p.get("hauteur", 120.0)), avant_pos.z)
+			plateau.global_position = c - Vector3.UP * 0.1
+			_pp_joueur(Vector3(c.x, avant_pos.y + 2.0, c.z), Vector3(0, 0, -1))
+			await _att(2.5)
+			_pp_joueur(c + Vector3(0, 0, 6.0), Vector3(0, 0, -1))
+			await _att(1.0)
+		npc.set("state", "repos")
+		npc.set("route", [])
+		npc.set("_flane", [])
+		npc.set("idle_clock", 1e9)
+		if npc.has_method("_set_hidden"):
+			npc.call("_set_hidden", false)
+		npc.visible = true
+		# debout (assis, il le serait dans le vide)
+		if npc.get("pose") is String:
+			npc.set("pose", "debout")
+			npc.set("current_anim", "")
+		npc.global_position = c
+		npc.rotation.y = 0.0                       # tourné vers les z positifs : vers le joueur
+		# son corps se construit quand le joueur est près : on l'attend (six secondes au plus)
+		var cadre: Dictionary = {}
+		for _k in range(30):
+			await _att(0.2)
+			npc.global_position = c
+			cadre = _pp_cadre(npc)
+			if not cadre.is_empty():
+				break
+		if cadre.is_empty():
+			var md: Variant = npc.get("model")
+			print("PORTRAIT %s : pas de corps (%s, modèle %s, %d maillages)" % [str(id), str(npc.get_script().resource_path) if npc.get_script() != null else "?",
+				"oui" if md is Node3D else "non", npc.find_children("*", "MeshInstance3D", true, false).size()])
+			npc.global_position = avant_pos
+			if cache and npc.has_method("_set_hidden"):
+				npc.call("_set_hidden", true)
+			continue
+		await _att(0.5)
+		npc.global_position = c
+		npc.set_process(false)
+		npc.set_physics_process(false)
+		var anim: AnimationPlayer = npc.get("anim") if npc.get("anim") is AnimationPlayer else null
+		if anim != null:
+			# V267 : au repos, figé (pas le bras levé quand le joueur arrive, ni le géant à genoux devant lui)
+			if anim.has_animation("v28/idle"):
+				anim.play("v28/idle", 0.0)
+				anim.seek(1.2, true)
+			anim.pause()
+		await _images(2)
+		cadre = _pp_cadre(npc)
+		if cadre.is_empty():
+			cadre = {"vise": c + Vector3.UP * 1.5, "dist": 0.8, "sorte": "par défaut", "h": 0.0}
+		var vise: Vector3 = cadre["vise"]
+		var dist: float = cadre["dist"]
+		var av: Vector3 = _pp_avant(npc)
+		var cote: Vector3 = Vector3.UP.cross(av).normalized()
+		var dir: Vector3 = (av * cos(deg_to_rad(22.0)) + cote * sin(deg_to_rad(22.0))).normalized()
+		var oeil: Vector3 = vise + dir * dist + Vector3.UP * dist * 0.05
+		print("PORTRAIT_PNJ %s h %.2f %s" % [str(id), float(cadre["h"]), str(cadre["sorte"])])
+		if await _pp_photo(str(id), oeil, vise):
+			n += 1
+		if anim != null:
+			anim.play()
+		npc.set_process(true)
+		npc.set_physics_process(true)
+		npc.global_position = avant_pos
+		npc.rotation.y = avant_rot
+		if cache and npc.has_method("_set_hidden"):
+			npc.call("_set_hidden", true)
+	plateau.queue_free()
+	_pp_joueur(c0, Vector3(0, 0, -1))
+	await _att(0.3)
 	return n
 
 

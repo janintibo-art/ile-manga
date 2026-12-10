@@ -44,7 +44,8 @@
 
 ## Fabriquer un paquet
 - Casque : `outils/faire_vr.py NNN` (le jeu à jour, plus la sonde `outils/sonde_vr_ecoute.gd`).
-- Photos : `outils/faire_photos.py LISTE.json SORTIE.zip` (s'appuie sur `tests/outils/photos_pc.py`).
+- Photos : `outils/faire_photos.py LISTE.json SORTIE.zip [VR.zip]` (s'appuie sur `tests/outils/photos_pc.py`) ;
+  V266 : avec le paquet du casque en troisième, on part de lui (le jeu entier, images et sons compris).
 - Un seul `maj.zip` à la fois sur le PC : après un paquet de photos, redéposer celui du casque.
 
 ## Les clés d'une liste de photos
