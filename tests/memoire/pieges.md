@@ -226,3 +226,11 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
 - V264 (porté en bulle) : pendant un voyage, `blobs.tick` s'arrête après la cour (sinon « un nuage t'a rattrapé » ramenait le joueur sur l'île dès qu'il passait 25 m sous elle) ; `sur_ile` passe à faux au départ ; la sauvegarde automatique attend l'arrivée (`autosave_clock` remis à zéro à chaque pas).
 - V264 (traductions) : une phrase faite par concaténation (« … pour » + nom) ne se traduit pas ; l'écrire avec `%s` (motif « {} »). Avant d'inventer une traduction pour une invite courante (« E : lire le tableau des départs »), regarder si elle existe déjà dans `en.json` / `es.json`.
 - V264 (Lunegarde, l'extension de l'auteur) : ses patchs (git format-patch, sur V261/V262) se posent avec `git am --3way` dans un dépôt de côté (`git worktree add`), puis le diff total s'applique d'un coup sur la copie de travail (`git apply --binary`) ; ses 470 textes ne sont pas dans les traductions (à faire à part).
+- (V265) Les textures de Lunegarde (`www/assets/textures/ext_lunegarde/`) n'étaient pas importées dans la copie
+  de test depuis la V264 : « Failed loading resource … ext_lunegarde/*.png » dans les journaux des séries
+  d'Ysmara (sans échec). Importées (`stage_assets.py` puis `--import`). À refaire à chaque extension reçue.
+- (V265) « Tout finir » du testeur passe par une sauvegarde et un rechargement (`_start_save_slot`) : c'est ce
+  qui remet chaque île en place. Un état écrit à la main sans rechargement laisse les portes fermées.
+  Le château d'Ombrelac a six fils de quêtes, chacun avec son état (`ombrelac.state` : « quetes »,
+  « berceuse », « enigmes », « fondateurs », « creatures », « cours ») ; son `_sync` réécrit la mémoire des
+  habitants à chaque chargement.

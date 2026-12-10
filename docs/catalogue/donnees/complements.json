@@ -1,0 +1,657 @@
+{
+ "islands": [
+  {
+   "id": "lunegarde",
+   "planet": "ysmara",
+   "name": "Lunegarde",
+   "desc": "La cité flottante de la Meute, des hommes-loups, au sud-ouest d'Ysmara, 300 m au-dessus du sol : des remparts et des colombages, des néons et des câbles entre les toits. La Place de la Lune et son Horloge-Lune, le Cor de la Lune, le Marché de la Pleine Lune, la Rampe (le skatepark), et l'Ascenseur à chaînes qui descend jusqu'au sol. On y arrive aussi en bulle volante depuis le Port des Nuages de Haute-Gelée.",
+   "img": null,
+   "towns": []
+  },
+  {
+   "id": "hautegelee",
+   "towns": [
+    {
+     "id": "capitale",
+     "name": "La capitale des Blobs",
+     "img": null,
+     "desc": "Trois îles-quartiers autour de Haute-Gelée : les Bulles et leur fontaine, le Marché et la Halle de la Gelée, les Artisans et la Grande Louche."
+    },
+    {
+     "id": "palais",
+     "name": "Le palais du roi Gloup XIV",
+     "img": null,
+     "desc": "La rotonde du trône, les douze chapeaux ; sous le palais, la salle des Anciens et le Grand Œil."
+    },
+    {
+     "id": "monuments",
+     "name": "Les monuments",
+     "img": null,
+     "desc": "L'avenue des Processions et l'Arche des Quatorze, l'Opéra de la Gelée, le musée de la dynastie, l'Académie royale et son observatoire."
+    },
+    {
+     "id": "cour",
+     "name": "La cour et les fêtes",
+     "img": null,
+     "desc": "La relève de la garde à 10 h et 16 h, l'audience du roi de 15 h à 17 h, la grande fête de 22 h, le Jardin des Jeux et sa course de rebonds."
+    },
+    {
+     "id": "port",
+     "name": "Le Port des Nuages",
+     "img": null,
+     "desc": "Six passerelles, la capitainerie et son phare, le tableau des départs : des bulles volantes vers les quatre villes, Lunegarde et le Grand Tour. Et l'allée des Ambassades."
+    }
+   ]
+  },
+  {
+   "id": "pogo",
+   "towns": [
+    {
+     "id": "glaciere",
+     "name": "La Glacière",
+     "img": null,
+     "desc": "Le quartier des tailleurs de glace, la Patinoire du Dégel ; sous la Glacière, deux étages de caisses et de blocs qui glissent, les Grelottins et Gros-Grelot."
+    }
+   ]
+  }
+ ],
+ "fichiers_iles": {
+  "village": [
+   "donjon_v35.gd",
+   "village_v18.gd"
+  ],
+  "elfes": [
+   "elfes_v41.gd",
+   "ile_elfes_v41.gd",
+   "village_elfe_v42.gd",
+   "feerique_v43.gd",
+   "royaume_v44.gd"
+  ],
+  "nains": [
+   "nains_v46.gd",
+   "ile_nains_v46.gd",
+   "forgefer_v47.gd"
+  ],
+  "ciel": [
+   "ciel_v54.gd",
+   "ile_celeste_v54.gd",
+   "chateau_v54.gd"
+  ],
+  "atlantide": [
+   "mer_v55.gd",
+   "atlantide_v55.gd"
+  ],
+  "fees": [
+   "feerie_v58.gd",
+   "ile_fees_v58.gd",
+   "yggdrasil_v58.gd"
+  ],
+  "azur": [
+   "azur_v56.gd",
+   "ile_azur_v56.gd",
+   "port_azur_v56.gd",
+   "journal_v56.gd"
+  ],
+  "est": [
+   "grande_v59.gd",
+   "grande_ile_v59.gd",
+   "tazira_v60.gd",
+   "cliquetis_v61.gd",
+   "ramure_v62.gd",
+   "sceaux_v63.gd",
+   "coeur_v63.gd"
+  ],
+  "arcanelle": [
+   "arcanelle_v67.gd",
+   "ile_arcane_v67.gd"
+  ],
+  "balafre": [
+   "pirates_v68.gd",
+   "ile_pirate_v68.gd"
+  ],
+  "soleils": [
+   "soleils_v69.gd",
+   "ile_soleils_v69.gd"
+  ],
+  "braise": [
+   "braise_v70.gd",
+   "ile_braise_v70.gd",
+   "pandemonia_v70.gd"
+  ],
+  "montjoie": [
+   "montjoie_v71.gd",
+   "ile_montjoie_v71.gd",
+   "guilde_v71.gd"
+  ],
+  "boucan": [
+   "boucan_v75.gd",
+   "ile_boucan_v75.gd"
+  ],
+  "astralys": [
+   "astrale_v76.gd",
+   "ile_astrale_v76.gd"
+  ],
+  "moai": [
+   "moai_v87.gd",
+   "ile_moai_v87.gd"
+  ],
+  "pixel": [
+   "pixel_v90.gd",
+   "ile_pixel_v90.gd"
+  ],
+  "larsen": [
+   "larsen_v91.gd",
+   "ile_larsen_v91.gd"
+  ],
+  "neo": [
+   "neo_v94.gd",
+   "ile_neo_v94.gd"
+  ],
+  "pasta": [
+   "pasta_v97.gd",
+   "ile_pasta_v97.gd"
+  ],
+  "crayon": [
+   "crayon_v99.gd",
+   "ile_crayon_v99.gd"
+  ],
+  "hautefond": [
+   "hautefond_v112.gd",
+   "ile_hautefond_v112.gd"
+  ],
+  "sombreval": [
+   "sombreval_v121.gd",
+   "ile_sombreval_v121.gd",
+   "chateau_comte_v124.gd",
+   "comte_v128.gd"
+  ],
+  "geants": [
+   "geants_v142.gd",
+   "ile_geants_v142.gd"
+  ],
+  "perchee": [
+   "perchee_v146.gd",
+   "ile_perchee_v146.gd"
+  ],
+  "foraine": [
+   "foraine_v209.gd",
+   "ile_foraine_v209.gd"
+  ],
+  "volcan": [
+   "volcan_v213.gd"
+  ],
+  "ombrelac": [
+   "ext_chateau/ombrelac.gd",
+   "ext_chateau/ile_ombrelac.gd"
+  ],
+  "mycelia": [
+   "planete_v222/nyctals.gd",
+   "planete_v222/mycelia.gd"
+  ],
+  "pogo": [
+   "planete_v222/givres.gd",
+   "planete_v222/pogo.gd",
+   "planete_v222/glaciere.gd"
+  ],
+  "grouillebourg": [
+   "planete_v222/trognes.gd",
+   "planete_v222/grouillebourg.gd"
+  ],
+  "vertige": [
+   "planete_v222/eclats.gd",
+   "planete_v222/vertige.gd",
+   "planete_v222/guilde_sondeurs.gd"
+  ],
+  "hautegelee": [
+   "planete_v222/blobs.gd",
+   "planete_v222/ile_blobs.gd"
+  ],
+  "lunegarde": [
+   "ext_lunegarde/lunegarde.gd",
+   "ext_lunegarde/ile_lunegarde.gd"
+  ]
+ },
+ "iles_par_fichier": {
+  "pnj/lunegarde_habitants.gd": "lunegarde",
+  "pnj/blobs_port_v264.gd": "hautegelee",
+  "pnj/blobs_cour_v263.gd": "hautegelee",
+  "pnj/blobs_monuments_v262.gd": "hautegelee",
+  "pnj/blobs_capitale_v261.gd": "hautegelee",
+  "pnj/blobs_habitants_v257.gd": "hautegelee",
+  "pnj/glaciere_habitants_v252.gd": "pogo",
+  "pnj/givres_habitants_v224.gd": "pogo",
+  "pnj/mycelia_habitants_v223.gd": "mycelia",
+  "pnj/grouillebourg_habitants_v227.gd": "grouillebourg",
+  "pnj/eclats_habitants_v236.gd": "vertige",
+  "pnj/forains_habitants_v243.gd": "foraine",
+  "ext_chateau/habitants_ombrelac.gd": "ombrelac"
+ },
+ "pas_des_habitants": [],
+ "quests": [
+  {
+   "id": "ys_lanternes",
+   "title": "Les lanternes de Mycélia",
+   "island": "mycelia",
+   "town": null,
+   "giver": "phosphore",
+   "where": "Mycélia, l'atelier du lanternier",
+   "sum": "Cinq lanternes éteintes sur les sentiers autour de la ville, à deux cents pas : les rallumer.",
+   "steps": [
+    "Rallumer les cinq lanternes des sentiers (E, ou la gâchette)",
+    "Revenir voir Phosphore"
+   ],
+   "reward": "40 pièces, une lanterne de fée, trois éclats de cristal",
+   "kind": "ysmara",
+   "src": "planete_v222/nyctals.gd",
+   "v": 223
+  },
+  {
+   "id": "ys_etincelles",
+   "title": "Les étincelles du Petit Soleil",
+   "island": "pogo",
+   "town": null,
+   "giver": "verglas",
+   "where": "Pogo-les-Glaces, au pied du Petit Soleil",
+   "sum": "La dernière tempête a arraché cinq étincelles au Petit Soleil : elles luisent sur la banquise, autour de la ville.",
+   "steps": [
+    "Ramasser les cinq étincelles sur la banquise (150 à 185 m de la ville)",
+    "Le Petit Soleil brille plus fort : revenir voir Mémé Verglas"
+   ],
+   "reward": "50 pièces, trois flocons de givre, deux chocolats chauds",
+   "kind": "ysmara",
+   "src": "planete_v222/givres.gd",
+   "v": 224
+  },
+  {
+   "id": "ys_rouages",
+   "title": "Les rouages de la Grande Bricole",
+   "island": "grouillebourg",
+   "town": null,
+   "giver": "bidouille",
+   "where": "Grouillebourg",
+   "sum": "La tempête de sable a arraché cinq rouages à la Grande Bricole : ils tournent sur eux-mêmes dans le désert, une course pour le Bourlingueur.",
+   "steps": [
+    "Ramasser les cinq rouages dans le désert (190 à 250 m de la ville)",
+    "La grande roue se remet à tourner : revenir voir Bidouille"
+   ],
+   "reward": "60 pièces, trois éclats de cristal, une potion de sève",
+   "kind": "ysmara",
+   "src": "planete_v222/trognes.gd",
+   "v": 227
+  },
+  {
+   "id": "ys_plaques",
+   "title": "Les plaques de descente",
+   "island": "vertige",
+   "town": null,
+   "giver": "opale",
+   "where": "Vertige, la Guilde des Sondeurs",
+   "sum": "Cinq plaques de descente perdues dans les récifs. C'est aussi l'épreuve d'entrée de la Guilde des Sondeurs.",
+   "steps": [
+    "Retrouver les cinq plaques dans les récifs (190 à 245 m de la ville)",
+    "Les rapporter à Opale : elle grave ton nom au registre (la carte de Sondeur)"
+   ],
+   "reward": "60 pièces, trois éclats de cristal, une potion de sève, la carte de Sondeur",
+   "kind": "ysmara",
+   "src": "planete_v222/eclats.gd",
+   "v": 236
+  },
+  {
+   "id": "ys_nid",
+   "title": "L'épreuve de cordée",
+   "island": "vertige",
+   "town": null,
+   "giver": "silex",
+   "where": "Vertige, la Guilde des Sondeurs",
+   "sum": "Des araignées de cristal ont fait leur nid dans les récifs, sous un fanion rouge. Y aller avec deux Sondeurs au moins.",
+   "steps": [
+    "Former une cordée (« ★ Viens dans ma cordée ! », trois Sondeurs au plus)",
+    "Nettoyer le nid d'araignées de cristal (le golem qui dort au milieu aussi)",
+    "Le dire à Maître Silex"
+   ],
+   "reward": "des pièces et des points de Sondeur (les Cordes)",
+   "kind": "ysmara",
+   "src": "planete_v222/guilde_sondeurs.gd",
+   "v": 237
+  },
+  {
+   "id": "ys_palier",
+   "title": "Le Premier Palier du Grand Gouffre",
+   "island": "vertige",
+   "town": null,
+   "giver": "silex",
+   "where": "Vertige, le Grand Treuil",
+   "sum": "Le premier donjon du Gouffre : la Corniche, la Galerie des Lampes, la Porte des Échos, le Pont, la Sentinelle, la plaque.",
+   "steps": [
+    "Demander le premier palier à Maître Silex",
+    "Descendre avec Basalte au Grand Treuil",
+    "Réveiller les trois lampes de la Galerie",
+    "Ouvrir la Porte des Échos (sans rien dire)",
+    "Vaincre la Sentinelle",
+    "Graver son nom sur la plaque, puis le dire à Maître Silex"
+   ],
+   "reward": "le titre de Sondeur du Premier Palier",
+   "kind": "ysmara",
+   "src": "planete_v222/palier1.gd",
+   "v": 238
+  },
+  {
+   "id": "ys_glaciere",
+   "title": "La Glacière de Pogo",
+   "island": "pogo",
+   "town": "glaciere",
+   "giver": "grelon",
+   "where": "Pogo-les-Glaces, le quartier de la Glacière",
+   "sum": "Sous la Glacière, deux étages de caisses et de blocs de glace qui glissent, les Grelottins farceurs, et Gros-Grelot.",
+   "steps": [
+    "Dégeler la grille de la Glacière (un chocolat chaud pour Grêlon)",
+    "Le premier étage : trois grilles de caisses à pousser",
+    "Faire fondre le bouchon avec le pot de braise du Dégel (Fondue)",
+    "Le deuxième étage : le Lac Gelé et la Salle des Miroirs",
+    "Vaincre Gros-Grelot (il boude, puis rend tout)"
+   ],
+   "reward": "le titre « Dégeleur de la Glacière », puis « Ami des Grelottins », un cœur, la couronne de cuillères",
+   "kind": "ysmara",
+   "src": "planete_v222/glaciere_caves.gd",
+   "v": 253
+  },
+  {
+   "id": "ys_plateau",
+   "title": "Le plateau du roi",
+   "island": "hautegelee",
+   "town": "palais",
+   "giver": "pectine",
+   "where": "Haute-Gelée, devant la porte de Dame Pectine",
+   "sum": "Porter au roi Gloup XIV le plateau que Dame Pectine a préparé : la grille du palais le laisse passer.",
+   "steps": [
+    "Prendre le plateau sur la petite table devant la porte de Dame Pectine",
+    "Le porter au palais",
+    "Le roi le mange : la grille et la grande porte s'ouvrent"
+   ],
+   "reward": "40 pièces, deux gâteaux de lune",
+   "kind": "ysmara",
+   "src": "planete_v222/palais_v258.gd",
+   "v": 258
+  },
+  {
+   "id": "ys_yeux",
+   "title": "Les quatre yeux de pierre",
+   "island": "hautegelee",
+   "town": null,
+   "giver": null,
+   "where": "Les quatre villes d'Ysmara",
+   "sum": "Un œil de pierre dans chaque ville. Ouverts tous les quatre, ils montrent le chemin de Haute-Gelée et révèlent le cercle du cratère.",
+   "steps": [
+    "Mycélia : l'œil entre deux racines",
+    "Pogo-les-Glaces : derrière le Petit Soleil",
+    "Grouillebourg : sur la place du Grand Chaudron",
+    "Vertige : au pied du Fanal",
+    "Monter par le cercle du cratère"
+   ],
+   "reward": "le chemin de Haute-Gelée",
+   "kind": "ysmara",
+   "src": "planete_v222/oeil_ancien_v259.gd",
+   "v": 259
+  },
+  {
+   "id": "ys_secret",
+   "title": "Le secret des Blobs",
+   "island": "hautegelee",
+   "town": "palais",
+   "giver": "agaragar",
+   "where": "Haute-Gelée, la salle des Anciens",
+   "sum": "Sous le palais, l'Aïeul Agaragar sait le secret des Blobs. Il ne le dit pas pour rien.",
+   "steps": [
+    "Trouver le chapeau de pierre (la trappe derrière le trône)",
+    "Descendre dans la salle des Anciens",
+    "Apporter à l'Aïeul Agaragar 200 pièces et trois perles"
+   ],
+   "reward": "le secret ; les miroirs deviennent des portes, les yeux des chemins",
+   "kind": "ysmara",
+   "src": "planete_v222/ancien_v258.gd",
+   "v": 259
+  },
+  {
+   "id": "ys_pot",
+   "title": "Le pot sans étiquette",
+   "island": "hautegelee",
+   "town": "port",
+   "giver": "chantilly",
+   "where": "Haute-Gelée",
+   "sum": "Chantilly confie un vieux pot sans étiquette. Il vient des Anciens, et il ferme le Port des Nuages depuis trop longtemps.",
+   "steps": [
+    "Prendre le pot chez Chantilly",
+    "Le porter à l'Aïeul Agaragar, dans la salle des Anciens",
+    "Il donne la page arrachée : la lire au roi, à l'audience (15 h à 17 h)",
+    "Le roi rouvre le Port des Nuages"
+   ],
+   "reward": "le Port des Nuages rouvert, les bulles volantes, les ambassadeurs",
+   "kind": "ysmara",
+   "src": "planete_v222/port_v264.gd",
+   "v": 264
+  },
+  {
+   "id": "ys_rebonds",
+   "title": "La course de rebonds",
+   "island": "hautegelee",
+   "town": "cour",
+   "giver": null,
+   "where": "Haute-Gelée, le Jardin des Jeux",
+   "sum": "Le trampoline de gelée et la course de rebonds du Jardin des Jeux : le record est gardé.",
+   "steps": [
+    "Monter sur le trampoline de gelée",
+    "Faire la course de rebonds",
+    "Battre le record"
+   ],
+   "reward": "la coupe des rebonds",
+   "kind": "ysmara",
+   "src": "planete_v222/cour_v263.gd",
+   "v": 263
+  },
+  {
+   "id": "om_lison_om",
+   "title": "La Berceuse de la Herse",
+   "island": "ombrelac",
+   "town": null,
+   "giver": "lison_om",
+   "where": "Ombrelac, la Porte du Viaduc",
+   "sum": "La nuit, une musique sous la Porte du Viaduc. Lison veut savoir d'où elle vient.",
+   "steps": [
+    "Écouter, la nuit, la musique sous la Porte du Viaduc",
+    "Parler à Gaspard Herse",
+    "Trouver la manivelle",
+    "L'emmancher",
+    "Tourner",
+    "Monter dans la chambre au-dessus de la porte",
+    "Trouver la boîte à musique",
+    "Raconter tout à Lison"
+   ],
+   "reward": "des pièces d'or et des biscuits lunaires",
+   "kind": "ombrelac",
+   "src": "ext_chateau/berceuse_ombrelac.gd"
+  },
+  {
+   "id": "om_sortelame_om",
+   "title": "Les Sept Énigmes de l'Étoile",
+   "island": "ombrelac",
+   "town": null,
+   "giver": "sortelame_om",
+   "where": "Ombrelac",
+   "sum": "Sept énigmes de Dame Sortelame, qui se résolvent avec les sorts du jeu.",
+   "steps": [
+    "Résoudre les sept énigmes de l'Étoile",
+    "Tout raconter à Dame Sortelame"
+   ],
+   "reward": "",
+   "kind": "ombrelac",
+   "src": "ext_chateau/enigmes_ombrelac.gd",
+   "v": 256
+  },
+  {
+   "id": "om_ombeline_om",
+   "title": "Le secret des Fondateurs",
+   "island": "ombrelac",
+   "town": null,
+   "giver": "ombeline_om",
+   "where": "Ombrelac",
+   "sum": "Ombeline, la préfète du Crépuscule, a trouvé la Lettre des Fondateurs : quatre strophes, une énigme par fondateur, qui mènent aux quatre passages secrets.",
+   "steps": [
+    "Lire la Lettre des Fondateurs avec Ombeline",
+    "Trouver les quatre passages secrets et leurs sceaux",
+    "Poser les quatre sceaux au pied de la Couronne des Fondateurs, dans l'ordre de leur arrivée",
+    "Tout raconter à Ombeline"
+   ],
+   "reward": "",
+   "kind": "ombrelac",
+   "src": "ext_chateau/fondateurs_ombrelac.gd",
+   "v": 245
+  },
+  {
+   "id": "om_herse_om",
+   "title": "Le repos de Séraphine",
+   "island": "ombrelac",
+   "town": null,
+   "giver": "herse_om",
+   "where": "Ombrelac, le cloître",
+   "sum": "Une dame pâle dans le cloître, la nuit. Gaspard Herse sait qui elle est.",
+   "steps": [
+    "Parler à la dame pâle du cloître, la nuit",
+    "Retrouver, la nuit, le ruban, la plume d'argent et la lanterne de Séraphine",
+    "Les lui rendre"
+   ],
+   "reward": "",
+   "kind": "ombrelac",
+   "src": "ext_chateau/creatures_ombrelac.gd"
+  },
+  {
+   "id": "om_vesperine_om",
+   "title": "Le diplôme de l'Académie",
+   "island": "ombrelac",
+   "town": null,
+   "giver": "vesperine_om",
+   "where": "Ombrelac, l'Académie",
+   "sum": "Suivre les cours de l'Académie d'Ombrelac, passer les exercices, et recevoir son diplôme de Maîtresse Vespérine.",
+   "steps": [
+    "Suivre les cours",
+    "Réussir les exercices",
+    "Recevoir le diplôme"
+   ],
+   "reward": "le diplôme de l'Académie d'Ombrelac",
+   "kind": "ombrelac",
+   "src": "ext_chateau/cours_ombrelac.gd"
+  }
+ ],
+ "monstres_desc": {
+  "m_le_gardien_du_cœur_v63": "Un colosse de roche haut comme trois hommes, veiné de feu, qui porte les quatre runes des peuples : chaque rune tombe sous son sceau (Bourrasque, Flamme, Rouage ; la Lueur de lune montre la quatrième). Tant qu'elles tiennent, l'acier rebondit. Ensuite sa poitrine s'ouvre sur le cœur de feu. Ses coups : l'écrasement, l'onde de choc, la pluie de pierres.",
+  "m_ilona_124": "Une des enfants du comte Dracula, au bal du château : peau de cire, yeux rouges, robe d'un autre siècle. Elle parle avant de se battre. On la démasque parce qu'elle n'a pas de reflet.",
+  "m_sigismund_124": "Le baron, enfant du comte, dans la bibliothèque du château ; il garde un des trois rubis de la Tour du Comte. Il parle avant de se battre.",
+  "m_radu_124": "Le chevalier, enfant du comte, dans la salle d'armes : invulnérable dans l'ombre. Il faut allumer les braseros de la salle pour le toucher.",
+  "m_aurochs_133": "Un grand bovin sauvage des prairies, robe presque noire, raie claire sur le dos, longues cornes en lyre. Un chargeur : il fonce tête baissée.",
+  "m_loup_plaine_133": "Un loup des plaines, en meute : ils encerclent le héros avant d'attaquer.",
+  "m_feu_follet_133": "Une flamme pâle, verte et bleutée, qui ne brûle rien ; un cœur blanc, un halo, des étincelles qui montent. Il vole et fonce sur le héros.",
+  "m_scorpion_dunes_133": "Carapace en plaques couleur de sable, pinces brun-rouge, queue recourbée au-dessus du dos et son dard noir. Il frappe du dard.",
+  "m_serpent_sable_133": "Couleur de dune, des losanges bruns sur le dos, deux petites cornes. Il attend enfoui et jaillit quand on passe.",
+  "m_boulette_mini_133": "Une petite boulette, moitié d'une boulette enragée coupée en deux : elle roule encore vers le héros.",
+  "m_gribouillis_133": "Des traits de crayon vivants de l'Île Crayonnée, en meute.",
+  "m_singe_hurleur_135": "Pelage noir au manteau doré, face nue, grosse gorge qui résonne, longs bras, queue préhensile. Il lance des fruits depuis les arbres.",
+  "m_mille_pattes_135": "Une scolopendre géante : seize anneaux de chitine brun-rouge, des pattes orangées, de longues antennes. Il fonce et pince.",
+  "m_araignee_geante_135": "Une mygale géante, poilue, noire et brune aux genoux orangés, huit yeux, deux gros crochets. Elle se tasse, puis bondit.",
+  "m_luciole_135": "Une petite nuée de lucioles qui clignotent la nuit. Paisibles.",
+  "m_scarabee_geant_135": "Un bousier sacré noir à reflets verts et dorés qui pousse sa grosse boule de terre : c'est elle qui roule sur le héros.",
+  "m_chacal_135": "Un chacal du désert égyptien, en meute.",
+  "m_aigle_royal_135": "Il tourne très haut, puis pique serres en avant.",
+  "m_axolotl_135": "Un axolotl géant des jardins flottants aztèques. Paisible.",
+  "m_coyote_135": "Un coyote des collines aztèques, en meute.",
+  "m_cheval_sauvage_136": "Les chevaux sauvages des Moaïs broutent en troupeau ; on approche, tout le troupeau part au galop. Frappé par derrière, il rue ; de face, il se cabre puis s'enfuit.",
+  "m_crabe_cocotier_136": "Il pince ; sa carapace est très dure devant : il faut le frapper par derrière.",
+  "m_renard_roux_136": "Un chapardeur : il s'approche, chipe à manger et file. Un coup, il lâche ce qu'il a pris.",
+  "m_mouton_138": "Les moutons de Hautefond, en troupeau : on approche, ils s'enfuient.",
+  "m_poule_140": "La basse-cour de la ferme de Montjoie : quatre poules qui s'égaillent en caquetant, et le coq qui fonce, ailes ouvertes, si l'on s'attarde. À l'aube, il chante.",
+  "m_compsognathe_140": "Un petit dinosaure de l'Île Pixelithique, vif et curieux.",
+  "m_archeopteryx_140": "Un oiseau-dinosaure à plumes de l'Île Pixelithique.",
+  "m_meganeura_140": "Une libellule géante de l'Île Pixelithique.",
+  "m_vipere_v36": "Longue, noire, striée de vert, vingt-deux anneaux et une tête en losange. Elle se love, relève la tête… puis bondit droit devant. On l'évite en s'écartant de sa trajectoire.",
+  "m_follet_v36": "Une flamme bleue qui flotte et ricane, se met à briller très fort… puis fonce droit sur le héros.",
+  "m_araignee_v36": "Rapide, huit pattes de verre rose ; elle mord quand elle se dresse.",
+  "m_golem_v36": "Un amas de blocs de basalte, une rune bleue sur le torse ; il lève ses deux poings au-dessus de la tête avant d'écraser le sol.",
+  "m_magma_v36": "Une boule de lave qui bouillonne sous une croûte noire. Elle a un cœur de magma dans le ventre.",
+  "m_armure_v36": "Une armure de chevalier vide, épée et écu, une lueur bleue dans le heaume. Elle lève l'épée avant de frapper.",
+  "m_gargouille_v36": "Une statue de pierre ailée qui plane, ricane, puis pique droit sur le héros.",
+  "m_plante_v36": "Une longue tige qui sort du sol, une tête en mâchoires dentées, des feuilles en couronne : elle recule la tête… et mord.",
+  "m_ronceux_v36": "Un nœud de ronces qui marche, deux bras épineux, des yeux d'ambre.",
+  "m_plante_mere_v36": "La plante carnivore en géante : le boss du cœur d'Yggdrasil.",
+  "m_grenouille_reine_v71": "La plus grosse grenouille du Lac des Grenouilles : deux mètres et plus, peau tachetée et luisante. Elle bondit, fouette de la langue… et parfois avale le joueur (trois secondes dans le noir, puis recraché, couvert de bave).",
+  "m_gobelin_chef_v71": "Le chef des gobelins du Bois des Lutins : un casque d'os, sa bannière en loques comme arme."
+ },
+ "fichiers_ignores": [
+  "pnj/maisons_habitants_v81.gd"
+ ],
+ "monsters": [
+  {
+   "id": "m_grelottin_v253",
+   "name": "Grelottin",
+   "island": "pogo",
+   "islands": [
+    "pogo"
+   ],
+   "pv": null,
+   "dmg": null,
+   "boss": false,
+   "wild": false,
+   "desc": "Une boule de neige vivante haute comme un genou, un bonnet volé sur la tête : les farceurs de la Glacière. Il arrive par petits bonds, s'écrase avant de bondir et cogne de tout son corps ; le lanceur garde ses distances et lance des boules de neige. On les bat pour rire : « ouille », puis « pouf », et il boude, les moufles croisées.",
+   "src": "monstre_v253.gd"
+  },
+  {
+   "id": "m_gros_grelot_v254",
+   "name": "Gros-Grelot",
+   "island": "pogo",
+   "islands": [
+    "pogo"
+   ],
+   "pv": null,
+   "dmg": null,
+   "boss": true,
+   "wild": false,
+   "desc": "Le chef des Grelottins, grand comme une armoire : une couronne de cuillères tordues, une écharpe rouge, un gros grelot d'or au cou. Trois grosses boules de neige en éventail, un grand saut qui fait gicler la neige (puis il reste étourdi), un coup de ventre de près. Vaincu, il boude et rend tout.",
+   "src": "monstre_v254.gd"
+  },
+  {
+   "id": "m_sentinelle_v238",
+   "name": "La Sentinelle du Premier Palier",
+   "island": "vertige",
+   "islands": [
+    "vertige"
+   ],
+   "pv": null,
+   "dmg": null,
+   "boss": true,
+   "wild": false,
+   "desc": "Un grand golem de basalte plein de cristaux, au fond du Premier Palier du Grand Gouffre. Vaincue, elle s'effondre en un tas de basalte, pour de bon.",
+   "src": "planete_v222/palier1.gd"
+  }
+ ],
+ "dungeons": [
+  {
+   "id": "d_palier1_v238",
+   "name": "Le Premier Palier du Grand Gouffre",
+   "island": "vertige",
+   "desc": "Le premier donjon d'Ysmara, sous Vertige : la Corniche au-dessus du vide, la Galerie des Lampes (trois lampes de cristal à réveiller), la Salle des Échos (une porte qui s'ouvre quand on ne dit rien), le Pont, la Salle de la Sentinelle, la plaque des Sondeurs.",
+   "parts": [],
+   "boss": [
+    "m_sentinelle_v238"
+   ],
+   "src": "planete_v222/palier1.gd"
+  },
+  {
+   "id": "d_glaciere_v253",
+   "name": "La Glacière de Pogo",
+   "island": "pogo",
+   "desc": "Deux étages sous le quartier de la Glacière : des caisses à pousser (premier étage), des blocs de glace qui glissent jusqu'au mur (le Lac Gelé, la Salle des Miroirs), les Grelottins, et Gros-Grelot sur son trône.",
+   "parts": [],
+   "boss": [
+    "m_gros_grelot_v254"
+   ],
+   "src": "planete_v222/glaciere_caves.gd"
+  }
+ ]
+}

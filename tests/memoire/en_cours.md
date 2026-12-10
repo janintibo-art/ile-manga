@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 9 décembre 2026 : V264 livrée (le royaume qui rayonne : le Port des Nuages, la quête du pot sans étiquette, les bulles volantes vers les quatre villes et Lunegarde, le Grand Tour, les quatre ambassades et leurs ambassadeurs ; et Lunegarde v1 à v3, l'île des hommes-loups faite par l'auteur dans une autre conversation). Le chantier des Blobs est fini. La copie de contrôle du PC reçoit le paquet V264 (`8_vr.bat`).*
+*Mis à jour le 9 décembre 2026 : V265 livrée : le mode testeur débloque les quêtes (« toutes disponibles », « tout finir », « finir un seul chapitre » ; `pcvr/scripts/testeur_quetes_v265.gd`, `docs/V265_QUETES_TESTEUR.md`), et le catalogue des Mondes de Travers (`docs/catalogue/`, demande de l'auteur reçue pendant la V265).*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -41,8 +41,25 @@
 | V262 | les monuments de Haute-Gelée (`docs/V262_MONUMENTS.md`, `planete_v222/monuments_v262.gd`, `pnj/blobs_monuments_v262.gd`) : l'avenue des Processions (14 rois d'or, l'Arche des Quatorze), l'Opéra de la Gelée (loges, scène, lustre de gelée ; Dame Praline chante de 20 h à 22 h), le musée de la dynastie (14 portraits, 4 vitrines, la Grande Toile), l'Académie royale (bibliothèque, salle de cours) et son observatoire (une rampe en spirale qu'on monte à pied, la grande lunette) ; 4 habitants (35 Blobs) ; 2 curiosités ; 147 textes traduits ; série `95_ysmara_monuments` ; `95_ysmara` : la distance « notre monde s'éloigne » se prend au saut |
 | V263 | la cour et les fêtes de Haute-Gelée (`docs/V263_COUR_FETES.md`, `planete_v222/cour_v263.gd`, `pnj/blobs_cour_v263.gd`) : la relève de la garde à 10 h et 16 h (le Corps de garde, 12 gardes, la cérémonie devant la grille), la grande fête de 22 h à 3 h (le kiosque, la fanfare, les lampions, les feux, 18 danseurs), l'audience du roi de 15 h à 17 h (l'Ordre de la Goutte), le Jardin des Jeux (trampoline de gelée, course de rebonds, record gardé) ; Berlingot (36 Blobs) ; 2 curiosités ; 56 textes traduits ; série `95_ysmara_cour` |
 | V264 | le royaume qui rayonne (`docs/V264_ROYAUME.md`, `planete_v222/port_v264.gd`, `pnj/blobs_port_v264.gd`) : le Port des Nuages (six passerelles, la capitainerie et son phare, l'entrepôt, la grue, le tableau des départs ; fermé sous les ronces de nuage), la quête du pot sans étiquette (Chantilly → l'Aïeul Agaragar → la page arrachée → le roi à l'audience → le port rouvre), les bulles volantes (vers Pogo, Mycélia, Lunegarde, Grouillebourg, Vertige, et le Grand Tour), l'allée des Ambassades (quatre ambassadeurs, chacun de son peuple, qui vendent et achètent) ; **Lunegarde v1 à v3** intégrée (`docs/EXT_LUNEGARDE.md`, série `96_lunegarde` ; ses textes pas encore traduits) ; 121 textes traduits ; série `95_ysmara_port` |
+| V265 | le mode testeur débloque les quêtes (`docs/V265_QUETES_TESTEUR.md`, `testeur_quetes_v265.gd`, `testeur_v78.gd`, `journal_v56.tout_dispo`, `pnj_brain_v31.tout_dispo_v265`) : « Toutes les quêtes disponibles » (le carnet sans la quête d'avant ni rang ni aéronef ; les habitants sans « sujet_min » ; gardé avec la partie), « Tout finir » (le carnet, les demandes d'habitants, les 23 grandes aventures, Arcanelle, la Balafre, les Moaïs, Pixelithique, Ombrelac et ses six fils, Ysmara : les quatre peuples, les Sondeurs, la Glacière, Haute-Gelée ; puis sauvegarde et rechargement), « Finir un seul chapitre » (34 chapitres) ; `nains_v46.quest_state` lit aussi la mémoire des nains pas encore nés ; les textures de Lunegarde importées dans la copie de test ; 25 textes traduits ; série `80_quetes_testeur` |
 | V253 | la Glacière, premier étage (`docs/V253_GLACIERE_CAVES.md`, `planete_v222/glaciere_caves.gd`, `monstre_v253.gd`) : la grille s'ouvre avec un chocolat chaud ; sept salles sous le quartier (y = −360) ; trois grilles de Sokoban (2, 3, 4 caisses ou blocs ; on pousse en marchant contre ou avec E ; la cloche remet tout en place ; un Grelottin se moque d'une caisse coincée ; coincé, on appelle les Grelottins) ; les Grelottins (ouille, pouf, ils boudent ; les lanceurs) ; le bonnet de Glagla (sa quête) ; le coffre, le titre « Dégeleur de la Glacière » ; le bouchon du deuxième étage ; sons `caisse_pousse`, `bloc_pousse`, `grelottin_ouille/pouf/boude` ; et le château d'Ombrelac v22 (reçu de l'auteur, fait ailleurs sur la V251 : se servir de l'objet tenu, les rideaux des lits, la Chambre de la Herse, la quête « La Berceuse de la Herse » ; le patch s'appliquait tel quel) |
 | V251 | les voitures flottantes de Néopolis (`docs/V251_VOITURES.md`) : six modèles sans roues sur leur coussin d'air, une vraie circulation (à droite, les feux qui comptent, sur la même horloge que les lentilles ; les piétons, le joueur, le klaxon), les Néo-Auto en libre-service (cinq stations, on conduit, on la laisse où l'on veut, elle rentre seule), le Boulevard piéton autour de Kira ; l'escalier de la Station du Quai adossé à la Tour Vertex |
+
+## Le catalogue des Mondes de Travers (demande du 9 décembre)
+« J'ai fait une sorte de catalogue du jeu pour m'y repérer et savoir quoi modifier. C'est encore incomplet et
+j'aimerais que ce soit mis à jour au fur et à mesure. […] l'ajouter au dépôt GitHub dans un format HTML à
+télécharger, améliorer un peu le contenu, remplir ce qu'il manque, mettre de belles photos. » Ses choix : **pas
+sur le site du jeu** (ça donne toutes les réponses) : seulement le fichier à télécharger ; les photos : des
+rendus d'atelier tout de suite, puis les vraies photos du PC qui les remplacent ; le fichier du code sous
+chaque fiche, en petit.
+1. **V265 — fait** : `docs/catalogue/` (voir son `LISEZMOI.md`), `tests/outils/catalogue/` ; refait à chaque
+   version (`regles.md`, étape 9). Lunegarde, 49 habitants et 6 objets venus du code, les quêtes d'Ysmara et
+   d'Ombrelac, 43 monstres décrits, les rendus de Haute-Gelée (île, cinq quartiers), de la Glacière, de l'Île
+   Perchée.
+2. **À faire** : les vraies photos du PC (`photos_pc.py` : un mode « trombi » pour une liste d'habitants, y
+   compris sur Ysmara et Lunegarde, et les vues d'île) : 288 habitants sans portrait (Hautefond 58,
+   Lunegarde 38, Haute-Gelée 34…) et 5 îles sans photo (Port-Azur, Pixelithique, Al Dente, le Parc du Volcan,
+   Lunegarde) ; les déposer dans `docs/catalogue/images/pc/` (`<id>.webp`, `ile_<île>.webp`).
 
 ## Pogo-les-Glaces, la Glacière (demande du 7 décembre)
 « J'aimerais agrandir la ville du héros et mettre un donjon souterrain avec des monstres drôles et des énigmes
@@ -326,6 +343,7 @@ Depuis la V261 : `95_ysmara_capitale` (après `95_ysmara_yeux`) dans le quatriè
 Depuis la V262 : `95_ysmara_monuments` (après `95_ysmara_capitale`) dans le quatrième morceau ; environ 3 min.
 Depuis la V263 : `95_ysmara_cour` (après `95_ysmara_monuments`) dans le quatrième morceau ; environ 3 min.
 Depuis la V264 : `95_ysmara_port` (après `95_ysmara_cour`) et `96_lunegarde` (après `96_chateau_sable`) dans le quatrième morceau ; environ 6 et 4 min.
+Depuis la V265 : `80_quetes_testeur` (après `80_sauvegarde`) dans le troisième morceau ; environ 2 min.
 `36_parachute` passe maintenant en groupe (elle échouait depuis la V240, voir `pieges.md`).
 `41_chemins` « ne se terminait pas » en groupe depuis longtemps : le système arrêtait le jeu faute de
 mémoire (`dmesg` : 6 Go) vers le 46ᵉ détour, parce que la série gardait jusqu'à la fin les triangles de

@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalogue des Mondes de Travers {{VERSION}}</title>
+<style>
+:root {
+  --mer: #0e2a36; --pont: #143847; --pont2: #1c4859; --trait: #2c5d70;
+  --or: #f2c86b; --ecume: #e4eff4; --brume: #9db8c5; --algue: #82d99c; --corail: #f19275;
+  --serif: "Palatino Linotype", "Book Antiqua", Palatino, "URW Palladio L", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --code: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --mer: #e8f1f4; --pont: #ffffff; --pont2: #f2f7f9; --trait: #c9dce3;
+    --or: #8b5c06; --ecume: #12313f; --brume: #4f6d7a; --algue: #1f7a42; --corail: #b34a2b; color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --mer: #e8f1f4; --pont: #ffffff; --pont2: #f2f7f9; --trait: #c9dce3;
+  --or: #8b5c06; --ecume: #12313f; --brume: #4f6d7a; --algue: #1f7a42; --corail: #b34a2b; color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--mer); color: var(--ecume); font: 16px/1.55 var(--sans); }
+a { color: var(--or); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; border-radius: 3px; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; color: var(--or); line-height: 1.2; margin: 0; }
+h2 { font-size: 1.6rem; margin: 2.2rem 0 .8rem; }
+h3 { font-size: 1.2rem; margin: 1.6rem 0 .6rem; }
+p { margin: .5rem 0; max-width: 72ch; }
+.muet { color: var(--brume); }
+.code { font: .76rem/1.4 var(--code); color: var(--brume); overflow-wrap: anywhere; }
+
+.barre { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--mer) 92%, transparent); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--trait); }
+.barre-haut { display: flex; gap: .7rem; align-items: center; padding: .55rem 16px; max-width: 1180px; margin: 0 auto; }
+.titre { font-family: var(--serif); font-size: 1.15rem; color: var(--or); white-space: nowrap; }
+.titre small { color: var(--brume); font-family: var(--sans); font-size: .75rem; margin-left: .3rem; }
+.cherche { flex: 1; min-width: 0; }
+.cherche input { width: 100%; padding: .5rem .75rem; border-radius: 8px; border: 1px solid var(--trait); background: var(--pont); color: var(--ecume); font: inherit; }
+.theme { display: grid; place-items: center; background: none; border: 1px solid var(--trait); color: var(--brume); border-radius: 8px; padding: .4rem .6rem; font: inherit; cursor: pointer; }
+@media (max-width: 600px) {
+  .barre-haut { flex-wrap: wrap; gap: .45rem .6rem; }
+  .titre { flex: 1; }
+  .cherche { order: 3; flex-basis: 100%; }
+}
+.onglets { display: flex; gap: .25rem; overflow-x: auto; padding: 0 16px .45rem; max-width: 1180px; margin: 0 auto; scrollbar-width: none; }
+.onglets::-webkit-scrollbar { display: none; }
+.onglets a { padding: .3rem .75rem; border-radius: 999px; color: var(--brume); white-space: nowrap; font-size: .95rem; }
+.onglets a[aria-current="page"] { background: var(--pont2); color: var(--or); }
+
+main { max-width: 1180px; margin: 0 auto; padding: 0 16px 4rem; }
+
+/* l'accueil */
+.accueil-image { position: relative; margin: 0 -16px; height: min(62vh, 520px); overflow: hidden; background: var(--pont); }
+.accueil-image img { width: 100%; height: 100%; object-fit: cover; display: block; animation: lent 18s ease-out both; }
+@keyframes lent { from { transform: scale(1.08); } to { transform: scale(1); } }
+.accueil-image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 40%, var(--mer) 98%); }
+.accueil-texte { position: relative; margin-top: -9rem; z-index: 1; }
+.accueil-texte h1 { font-size: clamp(2.3rem, 7vw, 4.4rem); letter-spacing: .01em; }
+.accueil-texte .sous { color: var(--ecume); font-size: 1.05rem; margin-top: .3rem; }
+.sommaire { list-style: none; padding: 0; margin: 1.2rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .2rem 1.5rem; }
+.sommaire a { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid var(--trait); color: var(--ecume); }
+.sommaire b { color: var(--or); font-family: var(--serif); font-weight: 600; }
+.deux { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2.5rem; }
+@media (max-width: 820px) { .deux { grid-template-columns: 1fr; gap: 0; } }
+.versions { list-style: none; padding: 0; margin: 0; }
+.versions li { padding: .55rem 0; border-bottom: 1px solid var(--trait); }
+.versions b { color: var(--or); font-family: var(--serif); margin-right: .4rem; }
+.manque li { margin: .25rem 0; }
+
+/* les mondes : des cartes postales */
+.planete { margin-top: 2.4rem; }
+.planete-tete { display: grid; grid-template-columns: 220px 1fr; gap: 1.2rem; align-items: center; }
+.planete-tete img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 6px; }
+@media (max-width: 600px) { .planete-tete { grid-template-columns: 1fr; } }
+.cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.1rem; margin-top: 1.2rem; }
+.carte-ile { display: block; color: var(--ecume); background: var(--pont); border-radius: 6px; overflow: hidden; border: 1px solid var(--trait); }
+.carte-ile:hover { text-decoration: none; border-color: var(--or); }
+.carte-ile .vue { position: relative; aspect-ratio: 16/9; background: var(--pont2); }
+.carte-ile .vue img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.carte-ile .nom { position: absolute; left: .8rem; right: .8rem; bottom: .55rem; font-family: var(--serif); font-size: 1.45rem; color: #ffe2a0;
+  text-shadow: 0 1px 2px #000, 0 0 14px rgba(0,0,0,.75); line-height: 1.1; }
+.carte-ile .txt { padding: .65rem .8rem .8rem; font-size: .92rem; }
+.carte-ile .nb { color: var(--brume); font-size: .82rem; margin-top: .35rem; }
+.sans-photo { display: grid; place-items: center; height: 100%; color: var(--brume); font-size: .85rem; text-align: center; padding: 1rem;
+  background: repeating-linear-gradient(135deg, var(--pont2) 0 12px, var(--pont) 12px 24px); }
+
+/* une page (île, habitant, quête) */
+.fiche-tete { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.6rem; margin-top: 1.4rem; align-items: start; }
+@media (max-width: 760px) { .fiche-tete { grid-template-columns: 1fr; } }
+.fiche-tete img.grande { width: 100%; border-radius: 6px; display: block; }
+.fiche-tete h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); }
+.fil { font-size: .9rem; color: var(--brume); margin-top: 1rem; }
+.etiquettes { display: flex; flex-wrap: wrap; gap: .35rem; margin: .6rem 0; }
+.etiquette { font-size: .8rem; padding: .1rem .55rem; border-radius: 999px; background: var(--pont2); color: var(--brume); }
+.etiquette.or { color: var(--or); }
+.etiquette.boss { color: var(--corail); }
+.etiquette.neuf { color: var(--algue); }
+.portrait-grand { width: 100%; max-width: 320px; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: var(--pont2); display: block; }
+.etapes { padding-left: 1.4rem; margin: .4rem 0; }
+.etapes li { margin: .3rem 0; }
+.villes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .8rem; }
+.ville img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 5px; display: block; }
+
+/* les listes */
+.filtres { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 1rem 0; }
+.filtres select, .filtres button { font: inherit; font-size: .9rem; padding: .35rem .6rem; border-radius: 8px; border: 1px solid var(--trait);
+  background: var(--pont); color: var(--ecume); }
+.filtres button[aria-pressed="true"] { border-color: var(--or); color: var(--or); }
+.compte { color: var(--brume); font-size: .9rem; }
+.portraits { display: grid; grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); gap: .9rem .8rem; }
+.portrait { color: var(--ecume); font-size: .88rem; line-height: 1.3; }
+.portrait:hover { text-decoration: none; }
+.portrait .cadre { aspect-ratio: 1; border-radius: 6px; overflow: hidden; background: var(--pont2); margin-bottom: .4rem; border: 1px solid var(--trait); }
+.portrait:hover .cadre { border-color: var(--or); }
+.portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.portrait .initiale { display: grid; place-items: center; height: 100%; font-family: var(--serif); font-size: 2.6rem; color: var(--trait); }
+.portrait b { display: block; font-weight: 600; }
+.portrait span { color: var(--brume); font-size: .8rem; }
+.lignes { list-style: none; padding: 0; margin: 0; }
+.lignes > li { padding: .7rem 0; border-bottom: 1px solid var(--trait); }
+.lignes .haut { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; }
+.lignes .t { font-weight: 600; }
+.lignes p { margin: .25rem 0 0; font-size: .93rem; }
+.objets { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .8rem 1.2rem; }
+.objet { display: grid; grid-template-columns: 56px 1fr; gap: .7rem; align-items: start; padding: .5rem 0; border-bottom: 1px solid var(--trait); }
+.icone { width: 56px; height: 56px; border-radius: 6px; background-color: var(--pont2); background-repeat: no-repeat; }
+.objet b { display: block; }
+.objet .d { font-size: .86rem; color: var(--brume); }
+.pastille { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; vertical-align: -.05rem; margin-right: .35rem; }
+.vide { padding: 2rem 0; color: var(--brume); }
+.resultats h3 { margin-top: 1.4rem; }
+@media (prefers-reduced-motion: reduce) { .accueil-image img { animation: none; } }
+</style>
+</head>
+<body>
+<header class="barre">
+  <div class="barre-haut">
+    <a class="titre" href="#accueil">Les Mondes de Travers<small>{{VERSION}}</small></a>
+    <label class="cherche"><span hidden>Chercher</span><input id="q" type="search" placeholder="Chercher un habitant, une quête, un objet…" autocomplete="off"></label>
+    <button class="theme" id="theme" type="button" aria-label="Thème clair ou sombre" title="Thème clair ou sombre"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button>
+  </div>
+  <nav class="onglets" aria-label="Rubriques">
+    <a href="#accueil">Accueil</a><a href="#mondes">Mondes et îles</a><a href="#habitants">Habitants</a><a href="#quetes">Quêtes</a>
+    <a href="#lieux">Lieux et boutiques</a><a href="#monstres">Monstres</a><a href="#donjons">Donjons</a><a href="#objets">Objets</a><a href="#sorts">Sorts</a>
+  </nav>
+</header>
+<main id="vue"></main>
+<script id="donnees" type="application/json">/*DONNEES*/null</script>
+<script>const IM = /*IMAGES*/null;</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = (s, r) => (r || document).querySelector(s);
+const vue = $("#vue");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const plat = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const parId = list => Object.fromEntries(list.map(x => [x.id, x]));
+const ILES = parId(D.islands), PNJ = parId(D.chars), QUETES = parId(D.quests), MONSTRES = parId(D.monsters), PLANETES = parId(D.planets);
+const VILLES = {};
+D.islands.forEach(i => (i.towns || []).forEach(t => VILLES[t.id] = t));
+const nomIle = id => ILES[id] ? ILES[id].name : (id || "");
+const lienIle = id => ILES[id] ? `<a href="#ile/${esc(id)}">${esc(ILES[id].name)}</a>` : esc(id || "");
+const lienPnj = id => PNJ[id] ? `<a href="#pnj/${esc(id)}">${esc(PNJ[id].name)}</a>` : esc(id || "");
+const lienQuete = id => QUETES[id] ? `<a href="#quete/${esc(id)}">${esc(QUETES[id].title)}</a>` : esc(id || "");
+const pluriel = (n, un, plusieurs) => n + " " + (n > 1 ? plusieurs : un);
+const ou = x => x.src ? `<p class="code">${esc([].concat(x.src).map(s => "pcvr/scripts/" + s).join(", "))}${x.v ? " — arrivé en V" + x.v : ""}</p>` : "";
+const SORTES_QUETES = {aventure: "Grandes aventures", quete: "Le carnet de quêtes", habitant: "Demandes des habitants", ombrelac: "Château d'Ombrelac", ysmara: "Ysmara", lunegarde: "Lunegarde"};
+const sorteQuete = q => q.kind === "quete" && q.id.startsWith("av_") ? "aventure" : (q.id.startsWith("pq_") ? "habitant" : (q.id.startsWith("om_") ? "ombrelac" : q.kind));
+
+/* les images arrivent quand on les voit */
+const obs = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { const im = e.target; im.src = IM[im.dataset.k] || ""; obs.unobserve(im); }
+}), {rootMargin: "300px"}) : null;
+function img(k, alt, cls) {
+  if (!IM[k]) return "";
+  return `<img data-k="${esc(k)}" alt="${esc(alt || "")}"${cls ? ` class="${cls}"` : ""} loading="lazy">`;
+}
+function charger() {
+  document.querySelectorAll("img[data-k]:not([src])").forEach(im => obs ? obs.observe(im) : (im.src = IM[im.dataset.k] || ""));
+}
+if (IM.atlas) document.documentElement.style.setProperty("--atlas", `url(${IM.atlas})`);
+function icone(o) {
+  const p = D.atlas.pos[o.id];
+  if (p == null) return `<div class="icone" aria-hidden="true"></div>`;
+  const c = D.atlas.cell, cols = D.atlas.cols, s = 56 / c;
+  const x = (p % cols) * c * s, y = Math.floor(p / cols) * c * s;
+  return `<div class="icone" aria-hidden="true" style="background-image:var(--atlas);background-size:${cols * c * s}px auto;background-position:-${x}px -${y}px"></div>`;
+}
+const photoNote = d => d === "r" ? `<span class="etiquette">rendu d'atelier, pas le vrai rendu du jeu</span>` : (d === "pc" ? `<span class="etiquette">photo du jeu (PC)</span>` : "");
+
+/* le décompte par île */
+const parIle = {};
+const compter = (liste, cle) => liste.forEach(x => { const i = x.island; if (!i) return; (parIle[i] = parIle[i] || {})[cle] = ((parIle[i] || {})[cle] || 0) + 1; });
+compter(D.chars, "h"); compter(D.quests, "q"); compter(D.buildings, "b"); compter(D.monsters, "m"); compter(D.dungeons, "d");
+
+function carteIle(i) {
+  const n = parIle[i.id] || {};
+  const nb = [n.h ? pluriel(n.h, "habitant", "habitants") : "", n.q ? pluriel(n.q, "quête", "quêtes") : "", n.m ? pluriel(n.m, "monstre", "monstres") : ""].filter(Boolean).join(", ");
+  const vueImg = IM["ile_" + i.id] ? img("ile_" + i.id, "") : `<div class="sans-photo">pas encore de photo</div>`;
+  return `<a class="carte-ile" href="#ile/${esc(i.id)}"><div class="vue">${vueImg}<div class="nom">${esc(i.name)}</div></div>
+    <div class="txt">${esc(i.desc || "")}<div class="nb">${esc(nb)}</div></div></a>`;
+}
+function portrait(c) {
+  const face = IM["p_" + c.id] ? img("p_" + c.id, "") : `<div class="initiale" aria-hidden="true">${esc((c.name || "?").replace(/^(Le |La |L'|Les |Dame |Maître |Capitaine |Mère |Père |Frère |Sœur |Sire |Mémé |Papi |Mamie )/, "").charAt(0))}</div>`;
+  return `<a class="portrait" href="#pnj/${esc(c.id)}"><div class="cadre">${face}</div><b>${esc(c.name)}</b><span>${esc(c.title || "")}</span></a>`;
+}
+function ligneQuete(q, avecIle) {
+  return `<li><div class="haut"><a class="t" href="#quete/${esc(q.id)}">${esc(q.title)}</a><span class="muet">${avecIle ? esc(nomIle(q.island)) : ""}</span></div>
+    ${q.sum ? `<p class="muet">${esc(q.sum)}</p>` : ""}</li>`;
+}
+function ligneMonstre(m) {
+  const tags = [m.boss ? `<span class="etiquette boss">boss</span>` : "", m.wild ? `<span class="etiquette">faune sauvage</span>` : "",
+    m.pv != null ? `<span class="etiquette">${m.pv} PV</span>` : "", m.dmg != null ? `<span class="etiquette">${m.dmg} de dégâts</span>` : ""].join("");
+  return `<li id="m-${esc(m.id)}"><div class="haut"><span class="t">${esc(m.name)}</span><span class="muet">${(m.islands || [m.island]).map(lienIle).join(", ")}</span></div>
+    <div class="etiquettes">${tags}</div>${m.desc ? `<p>${esc(m.desc)}</p>` : ""}${m.src ? `<p class="code">pcvr/scripts/${esc(m.src)}${m.v ? " — arrivé en V" + m.v : ""}</p>` : ""}</li>`;
+}
+
+/* ======================================================= les pages */
+const PAGES = {
+  accueil() {
+    const b = D.meta.bilan, m = D.meta;
+    const rubriques = [["#mondes", "Mondes et îles", D.islands.length], ["#habitants", "Habitants", D.chars.length], ["#quetes", "Quêtes", D.quests.length],
+      ["#lieux", "Lieux et boutiques", D.buildings.length], ["#monstres", "Monstres", D.monsters.length], ["#donjons", "Donjons", D.dungeons.length],
+      ["#objets", "Objets et armes", D.items.length + D.weapons.length], ["#sorts", "Sorts", D.spells.length]];
+    const sansPortrait = D.chars.filter(c => !c.photo);
+    const sansParIle = {};
+    sansPortrait.forEach(c => sansParIle[c.island] = (sansParIle[c.island] || 0) + 1);
+    const pk = IM.planete_travers ? "planete_travers" : "ile_village";
+    return `<div class="accueil-image">${img(pk, "L'archipel de Travers")}</div>
+      <div class="accueil-texte"><h1>Les Mondes de Travers</h1>
+      <p class="sous">Le catalogue du jeu, à la version ${m.version}, fait le ${new Date(m.date).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"})}.</p>
+      <p>${esc(D.intro)}</p></div>
+      <ul class="sommaire">${rubriques.map(r => `<li><a href="${r[0]}"><span>${r[1]}</span><b>${r[2]}</b></a></li>`).join("")}</ul>
+      <div class="deux"><section><h2>Les dernières versions</h2><ul class="versions">${m.versions.map(v => `<li><b>V${v.v}</b>${esc(v.t)}</li>`).join("")}</ul></section>
+      <section><h2>Ce qui manque encore</h2><ul class="manque">
+        <li>${pluriel(sansPortrait.length, "habitant n'a", "habitants n'ont")} pas encore de portrait${sansPortrait.length ? " : " + Object.entries(sansParIle).sort((a, b) => b[1] - a[1]).map(e => `${lienIle(e[0])} ${e[1]}`).join(", ") : ""}.</li>
+        <li>${pluriel(D.islands.filter(i => !IM["ile_" + i.id]).length, "île est", "îles sont")} sans photo${D.islands.filter(i => !IM["ile_" + i.id]).length ? " : " + D.islands.filter(i => !IM["ile_" + i.id]).map(i => lienIle(i.id)).join(", ") : ""}.</li>
+        <li>${pluriel(D.monsters.filter(x => !x.desc).length, "monstre est", "monstres sont")} sans description.</li>
+      </ul><p class="muet">Le catalogue se refait à chaque version, depuis le code du jeu : les nouveaux habitants, quêtes et objets y entrent tout seuls.</p></section></div>`;
+  },
+  mondes() {
+    return `<h2 style="margin-top:1.6rem">Mondes et îles</h2>` + D.planets.map(p => {
+      const iles = D.islands.filter(i => i.planet === p.id);
+      const pk = IM["planete_" + p.id] ? img("planete_" + p.id, p.name) : "";
+      return `<section class="planete"><div class="planete-tete">${pk}<div><h2 style="margin:0">${esc(p.name)}</h2><p>${esc(p.desc)}</p>
+        <p class="muet">${pluriel(iles.length, "île ou cité", "îles et cités")}</p></div></div><div class="cartes">${iles.map(carteIle).join("")}</div></section>`;
+    }).join("");
+  },
+  ile(id) {
+    const i = ILES[id];
+    if (!i) return `<p class="vide">Cette île n'est pas dans le catalogue.</p>`;
+    const p = PLANETES[i.planet];
+    const hab = D.chars.filter(c => c.island === id), qs = D.quests.filter(q => q.island === id), bat = D.buildings.filter(b => b.island === id);
+    const mon = D.monsters.filter(m => (m.islands || [m.island]).includes(id)), don = D.dungeons.filter(d => d.island === id);
+    const photoIle = IM["ile_" + id] ? img("ile_" + id, i.name, "grande") : `<div class="sans-photo" style="aspect-ratio:16/9;border-radius:6px">pas encore de photo</div>`;
+    return `<p class="fil"><a href="#mondes">${esc(p ? p.name : "Mondes")}</a></p>
+      <div class="fiche-tete"><div>${photoIle}<div class="etiquettes">${photoNote(i.photo)}</div></div>
+      <div><h1>${esc(i.name)}</h1><p>${esc(i.desc || "")}</p>
+      <div class="etiquettes">${[hab.length ? pluriel(hab.length, "habitant", "habitants") : "", qs.length ? pluriel(qs.length, "quête", "quêtes") : "", bat.length ? pluriel(bat.length, "lieu", "lieux") : "", mon.length ? pluriel(mon.length, "monstre", "monstres") : "", don.length ? pluriel(don.length, "donjon", "donjons") : ""].filter(Boolean).map(t => `<span class="etiquette">${t}</span>`).join("")}</div>
+      ${ou(i)}</div></div>
+      ${(i.towns || []).length ? `<h2>Villes et quartiers</h2><div class="villes">${i.towns.map(t => `<div class="ville">${IM["ville_" + t.id] ? img("ville_" + t.id, t.name) : ""}<h3 style="margin:.4rem 0 0;font-size:1.05rem">${esc(t.name)}</h3>${t.desc ? `<p class="muet">${esc(t.desc)}</p>` : ""}</div>`).join("")}</div>` : ""}
+      ${hab.length ? `<h2>Habitants</h2><div class="portraits">${hab.map(portrait).join("")}</div>` : ""}
+      ${qs.length ? `<h2>Quêtes</h2><ul class="lignes">${qs.map(q => ligneQuete(q, false)).join("")}</ul>` : ""}
+      ${don.length ? `<h2>Donjons</h2><ul class="lignes">${don.map(ligneDonjon).join("")}</ul>` : ""}
+      ${bat.length ? `<h2>Lieux et boutiques</h2><ul class="lignes">${bat.map(ligneLieu).join("")}</ul>` : ""}
+      ${mon.length ? `<h2>Monstres</h2><ul class="lignes">${mon.map(ligneMonstre).join("")}</ul>` : ""}`;
+  },
+  habitants(_, etat) {
+    etat = etat || {ile: "", boutique: false, demande: false};
+    let l = D.chars.filter(c => (!etat.ile || c.island === etat.ile) && (!etat.boutique || c.shop) && (!etat.demande || c.demande));
+    return `<h2 style="margin-top:1.6rem">Habitants</h2>
+      <div class="filtres">${selectIles(etat.ile, "f-ile")}
+      <button type="button" id="f-boutique" aria-pressed="${etat.boutique}">tient une boutique</button>
+      <button type="button" id="f-demande" aria-pressed="${etat.demande}">a une demande</button>
+      <span class="compte">${pluriel(l.length, "habitant", "habitants")}</span></div>
+      <div class="portraits">${l.map(portrait).join("")}</div>`;
+  },
+  pnj(id) {
+    const c = PNJ[id];
+    if (!c) return `<p class="vide">Cet habitant n'est pas dans le catalogue.</p>`;
+    const qs = D.quests.filter(q => q.giver === id), bat = D.buildings.filter(b => b.keeper === id);
+    const face = IM["p_" + id] ? img("p_" + id, c.name, "portrait-grand") : `<div class="portrait-grand sans-photo">pas encore de portrait</div>`;
+    return `<p class="fil">${lienIle(c.island)}${c.town && VILLES[c.town] ? " — " + esc(VILLES[c.town].name) : ""}</p>
+      <div class="fiche-tete"><div><h1>${esc(c.name)}</h1><p style="font-size:1.1rem">${esc(c.title || "")}</p>
+      <div class="etiquettes">${c.shop ? `<span class="etiquette or">tient une boutique</span>` : ""}${c.nouveau ? `<span class="etiquette neuf">ajouté depuis le code</span>` : ""}${photoNote(c.photo)}</div>
+      ${c.demande ? `<p>Sa demande : ${esc(c.demande)}</p>` : ""}
+      ${qs.length ? `<h3>Ses quêtes</h3><ul class="lignes">${qs.map(q => ligneQuete(q, false)).join("")}</ul>` : ""}
+      ${bat.length ? `<h3>Son lieu</h3><ul class="lignes">${bat.map(ligneLieu).join("")}</ul>` : ""}
+      ${ou(c)}<p class="code">identifiant : ${esc(c.id)}</p></div><div>${face}</div></div>`;
+  },
+  quetes(_, etat) {
+    etat = etat || {ile: "", sorte: ""};
+    const l = D.quests.filter(q => (!etat.ile || q.island === etat.ile) && (!etat.sorte || sorteQuete(q) === etat.sorte));
+    const groupes = {};
+    l.forEach(q => (groupes[sorteQuete(q)] = groupes[sorteQuete(q)] || []).push(q));
+    return `<h2 style="margin-top:1.6rem">Quêtes</h2>
+      <div class="filtres">${selectIles(etat.ile, "f-ile")}<select id="f-sorte" aria-label="Sorte de quête"><option value="">Toutes les sortes</option>
+      ${Object.entries(SORTES_QUETES).map(([k, v]) => `<option value="${k}"${etat.sorte === k ? " selected" : ""}>${v}</option>`).join("")}</select>
+      <span class="compte">${pluriel(l.length, "quête", "quêtes")}</span></div>
+      ${Object.keys(SORTES_QUETES).filter(k => groupes[k]).map(k => `<h3>${SORTES_QUETES[k]}</h3><ul class="lignes">${groupes[k].map(q => ligneQuete(q, !etat.ile)).join("")}</ul>`).join("")}`;
+  },
+  quete(id) {
+    const q = QUETES[id];
+    if (!q) return `<p class="vide">Cette quête n'est pas dans le catalogue.</p>`;
+    return `<p class="fil">${esc(SORTES_QUETES[sorteQuete(q)] || "")} — ${lienIle(q.island)}</p>
+      <h1 style="margin-top:.6rem;font-size:clamp(1.8rem,5vw,2.6rem)">${esc(q.title)}</h1>
+      <div class="etiquettes">${q.giver && !PNJ[q.giver] ? `<span class="etiquette">donnée par ${esc(q.giver)}</span>` : ""}${q.where ? `<span class="etiquette">${esc(q.where)}</span>` : ""}${q.nouveau ? `<span class="etiquette neuf">ajoutée depuis le code</span>` : ""}</div>
+      ${q.sum ? `<p style="font-size:1.08rem">${esc(q.sum)}</p>` : ""}
+      ${q.giver && PNJ[q.giver] ? `<p>Qui la donne : ${lienPnj(q.giver)}</p>` : ""}
+      ${q.apres ? `<p>Après : ${lienQuete(q.apres)}</p>` : ""}
+      ${(q.steps || []).length ? `<h3>Les étapes</h3><ol class="etapes">${q.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
+      ${q.clue ? `<p class="muet">Indice : ${esc(q.clue)}</p>` : ""}
+      ${q.reward ? `<h3>La récompense</h3><p>${esc(q.reward)}</p>` : ""}
+      ${q.src ? `<p class="code">pcvr/scripts/${esc(q.src)}${q.v ? " — arrivé en V" + q.v : ""}</p>` : ""}<p class="code">identifiant : ${esc(q.id)}</p>`;
+  },
+  lieux(_, etat) {
+    etat = etat || {ile: ""};
+    const l = D.buildings.filter(b => !etat.ile || b.island === etat.ile);
+    return `<h2 style="margin-top:1.6rem">Lieux et boutiques</h2><div class="filtres">${selectIles(etat.ile, "f-ile")}<span class="compte">${pluriel(l.length, "lieu", "lieux")}</span></div>
+      <ul class="lignes">${l.map(b => ligneLieu(b, true)).join("")}</ul>`;
+  },
+  monstres(_, etat) {
+    etat = etat || {ile: "", boss: false};
+    const l = D.monsters.filter(m => (!etat.ile || (m.islands || [m.island]).includes(etat.ile)) && (!etat.boss || m.boss));
+    return `<h2 style="margin-top:1.6rem">Monstres</h2><div class="filtres">${selectIles(etat.ile, "f-ile")}<button type="button" id="f-boss" aria-pressed="${etat.boss}">les boss</button>
+      <span class="compte">${pluriel(l.length, "monstre", "monstres")}</span></div><ul class="lignes">${l.map(ligneMonstre).join("")}</ul>`;
+  },
+  donjons() {
+    return `<h2 style="margin-top:1.6rem">Donjons</h2><ul class="lignes">${D.dungeons.map(ligneDonjon).join("")}</ul>`;
+  },
+  objets(_, etat) {
+    etat = etat || {sorte: ""};
+    const tous = D.weapons.concat(D.items);
+    const sortes = [...new Set(tous.map(o => o.kl).filter(Boolean))].sort();
+    const l = tous.filter(o => !etat.sorte || o.kl === etat.sorte);
+    return `<h2 style="margin-top:1.6rem">Objets et armes</h2><div class="filtres"><select id="f-osorte" aria-label="Sorte d'objet"><option value="">Toutes les sortes</option>
+      ${sortes.map(s => `<option${etat.sorte === s ? " selected" : ""}>${esc(s)}</option>`).join("")}</select><span class="compte">${pluriel(l.length, "objet", "objets")}</span></div>
+      <div class="objets">${l.map(o => `<div class="objet" id="o-${esc(o.id)}">${icone(o)}<div><b>${esc(o.name)}</b><span class="muet" style="font-size:.8rem">${esc(o.kl || "")}</span>
+        <div class="d">${esc(o.desc || "")}</div>${(o.quests || []).length ? `<div class="d">Quêtes : ${o.quests.map(lienQuete).join(", ")}</div>` : ""}<div class="code">${esc(o.id)}</div></div></div>`).join("")}</div>`;
+  },
+  sorts() {
+    return `<h2 style="margin-top:1.6rem">Sorts</h2><ul class="lignes">${D.spells.map(s => `<li><div class="haut"><span class="t"><span class="pastille" style="background:${esc(s.color || "#999")}"></span>${esc(s.name)}</span>
+      <span class="muet">${esc(s.type || "")}${s.key ? ", touche " + esc(s.key) : ""}${s.cost != null ? ", " + s.cost + " de magie" : ""}</span></div>
+      <p>${esc(s.desc || "")}</p>${s.master ? `<p class="muet">Appris auprès de ${lienPnj(s.master)}${s.island ? ", " + lienIle(s.island) : ""}</p>` : ""}</li>`).join("")}</ul>`;
+  },
+  recherche(q) {
+    const t = plat(q);
+    const trouve = (l, champs) => l.filter(x => champs.some(c => plat(x[c]).includes(t)));
+    const hab = trouve(D.chars, ["name", "title", "id"]), qs = trouve(D.quests, ["title", "sum", "id", "where"]), ob = trouve(D.items.concat(D.weapons), ["name", "desc", "id"]);
+    const il = trouve(D.islands, ["name", "desc", "id"]), mo = trouve(D.monsters, ["name", "desc"]), li = trouve(D.buildings, ["name", "note"]);
+    const n = hab.length + qs.length + ob.length + il.length + mo.length + li.length;
+    if (!n) return `<p class="vide">Rien ne correspond à « ${esc(q)} ». Essaie un nom d'habitant, d'île, de quête ou d'objet.</p>`;
+    return `<div class="resultats"><h2 style="margin-top:1.6rem">« ${esc(q)} » : ${pluriel(n, "résultat", "résultats")}</h2>
+      ${il.length ? `<h3>Îles</h3><div class="cartes">${il.map(carteIle).join("")}</div>` : ""}
+      ${hab.length ? `<h3>Habitants</h3><div class="portraits">${hab.slice(0, 120).map(portrait).join("")}</div>` : ""}
+      ${qs.length ? `<h3>Quêtes</h3><ul class="lignes">${qs.slice(0, 120).map(x => ligneQuete(x, true)).join("")}</ul>` : ""}
+      ${li.length ? `<h3>Lieux</h3><ul class="lignes">${li.slice(0, 80).map(b => ligneLieu(b, true)).join("")}</ul>` : ""}
+      ${mo.length ? `<h3>Monstres</h3><ul class="lignes">${mo.slice(0, 80).map(ligneMonstre).join("")}</ul>` : ""}
+      ${ob.length ? `<h3>Objets</h3><ul class="lignes">${ob.slice(0, 120).map(o => `<li><div class="haut"><a class="t" href="#objets/${esc(o.id)}">${esc(o.name)}</a><span class="muet">${esc(o.kl || "")}</span></div><p class="muet">${esc(o.desc || "")}</p></li>`).join("")}</ul>` : ""}</div>`;
+  },
+};
+function ligneLieu(b, avecIle) {
+  return `<li><div class="haut"><span class="t">${esc(b.name)}</span><span class="muet">${avecIle ? lienIle(b.island) : ""}${b.town && VILLES[b.town] ? (avecIle ? ", " : "") + esc(VILLES[b.town].name) : ""}</span></div>
+    <p class="muet">${esc(b.kind || "")}${b.keeper ? " — tenu par " + lienPnj(b.keeper) : ""}</p></li>`;
+}
+function ligneDonjon(d) {
+  return `<li><div class="haut"><span class="t">${esc(d.name)}</span><span class="muet">${lienIle(d.island)}</span></div><p>${esc(d.desc || "")}</p>
+    ${(d.boss || []).length ? `<p class="muet">Boss : ${d.boss.map(b => MONSTRES[b] ? `<a href="#monstres/${esc(b)}">${esc(MONSTRES[b].name)}</a>` : esc(b)).join(", ")}</p>` : ""}
+    ${d.src ? `<p class="code">pcvr/scripts/${esc(d.src)}${d.v ? " — arrivé en V" + d.v : ""}</p>` : ""}</li>`;
+}
+function selectIles(sel, id) {
+  return `<select id="${id}" aria-label="Île"><option value="">Toutes les îles</option>${D.planets.map(p => `<optgroup label="${esc(p.name)}">${D.islands.filter(i => i.planet === p.id).map(i => `<option value="${esc(i.id)}"${sel === i.id ? " selected" : ""}>${esc(i.name)}</option>`).join("")}</optgroup>`).join("")}</select>`;
+}
+
+/* ======================================================= la navigation */
+const etats = {};
+function afficher() {
+  const h = decodeURIComponent(location.hash.slice(1)) || "accueil";
+  const [page, arg] = h.split(/\/(.*)/s);
+  const q = $("#q").value.trim();
+  if (page === "recherche") {
+    vue.innerHTML = PAGES.recherche(arg || q);
+  } else {
+    const f = PAGES[page] || PAGES.accueil;
+    vue.innerHTML = f(arg, etats[page]);
+    brancher(page);
+    if (arg && ["monstres", "objets"].includes(page)) {
+      const el = document.getElementById((page === "monstres" ? "m-" : "o-") + arg);
+      if (el) { el.scrollIntoView({block: "center"}); el.style.outline = "2px solid var(--or)"; }
+    }
+  }
+  document.querySelectorAll(".onglets a").forEach(a => { if (a.getAttribute("href") === "#" + page) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  charger();
+}
+function brancher(page) {
+  const e = etats[page] = etats[page] || {};
+  const re = () => { vue.innerHTML = PAGES[page](null, e); brancher(page); charger(); };
+  const s = $("#f-ile"); if (s) s.onchange = () => { e.ile = s.value; re(); };
+  const so = $("#f-sorte"); if (so) so.onchange = () => { e.sorte = so.value; re(); };
+  const oso = $("#f-osorte"); if (oso) oso.onchange = () => { e.sorte = oso.value; re(); };
+  for (const k of ["boutique", "demande", "boss"]) { const b = $("#f-" + k); if (b) b.onclick = () => { e[k] = !e[k]; re(); }; }
+}
+let minuteur = 0;
+$("#q").addEventListener("input", () => {
+  clearTimeout(minuteur);
+  minuteur = setTimeout(() => {
+    const q = $("#q").value.trim();
+    if (q.length >= 2) { history.replaceState(null, "", "#recherche/" + encodeURIComponent(q)); afficher(); }
+    else if (!q && location.hash.startsWith("#recherche")) { location.hash = "#accueil"; }
+  }, 200);
+});
+addEventListener("hashchange", () => { afficher(); scrollTo(0, 0); });
+try { const t = localStorage.getItem("catalogue_theme"); if (t) document.documentElement.dataset.theme = t; } catch (_) {}
+$("#theme").onclick = () => {
+  const sombre = getComputedStyle(document.documentElement).colorScheme.includes("dark");
+  const t = sombre ? "light" : "dark";
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("catalogue_theme", t); } catch (_) {}
+};
+afficher();
+</script>
+</body>
+</html>

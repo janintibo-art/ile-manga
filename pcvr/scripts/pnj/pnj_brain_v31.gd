@@ -34,6 +34,8 @@ var vous: bool = false
 ## V56 : réductions accordées au joueur (carnet de quêtes) : par groupe (« azur »), par
 ## personnage (son identifiant) et partout (« tout »).
 static var remises: Dictionary = {}
+## V265 : le mode testeur a rendu toutes les quêtes disponibles (journal_v56.tout_dispo)
+static var tout_dispo_v265: bool = false
 
 
 func setup(profile: Dictionary) -> void:
@@ -216,7 +218,8 @@ func _ok(cond: Dictionary, ctx: Dictionary) -> bool:
 				if str(memoire["quete"]) != str(v): return false
 			"sujet_min":
 				var arr: Array = v
-				if int((memoire["sujets"] as Dictionary).get(str(arr[0]), 0)) < int(arr[1]): return false
+				# V265 : toutes les quêtes disponibles (mode testeur) : la demande vient dès qu'on lui parle de lui
+				if int((memoire["sujets"] as Dictionary).get(str(arr[0]), 0)) < int(arr[1]) and not (tout_dispo_v265 and str(cond.get("quete", "-")) == ""): return false
 			# V32 : objets absents, cadeau précis, pêche.
 			"pas_objet":
 				if int((ctx.get("objets", {}) as Dictionary).get(str(v), 0)) > 0: return false

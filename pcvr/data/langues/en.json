@@ -1008,7 +1008,9 @@
   "La bulle descend au bord de {} et se pose dans un « plop » de gelée. Tu descends par l'échelle de corde, à côté de l'œil de pierre. Pour remonter : l'œil, ou le cercle du cratère.": "The bubble comes down at the edge of {} and lands with a jelly “plop”. You climb down the rope ladder, next to the stone eye. To go back up: the eye, or the crater circle.",
   "E : monter dans la bulle pour {}": "E: board the bubble to {}",
   "Gâchette : monter dans la bulle pour {}": "Trigger: board the bubble to {}",
-  "Le registre de la capitainerie. De la main de l'Amiral Nougat : « Réouverture du port, par ordre de Sa Majesté Gloup XIV. Premières bulles : les ambassadeurs. » Et dessous : « Le visiteur d'en bas, voyages : {n}. »": "The harbour master's log. In Admiral Nougat's hand: “Port reopened, by order of His Majesty Gloup XIV. First bubbles: the ambassadors.” And underneath: “The visitor from below, trips: {n}.”"
+  "Le registre de la capitainerie. De la main de l'Amiral Nougat : « Réouverture du port, par ordre de Sa Majesté Gloup XIV. Premières bulles : les ambassadeurs. » Et dessous : « Le visiteur d'en bas, voyages : {n}. »": "The harbour master's log. In Admiral Nougat's hand: “Port reopened, by order of His Majesty Gloup XIV. First bubbles: the ambassadors.” And underneath: “The visitor from below, trips: {n}.”",
+  "« {} » : sa fin va être écrite dans cette partie, puis la partie sera sauvegardée et rechargée. C'est définitif pour cette sauvegarde. On y va ?": "“{}”: its ending will be written into this game, then the game will be saved and reloaded. It's permanent for this save. Go ahead?",
+  "Mode testeur : c'est fini ! {n} quête(s) du carnet, {n} demande(s) d'habitants, {n} chapitre(s). La partie est sauvegardée et rechargée.": "Tester mode: all done! {n} journal quest(s), {n} locals' request(s), {n} chapter(s). The game has been saved and reloaded."
  },
  "textes": {
   "\n\n(Il te regarde de travers. Ses doigts tapotent la table.)": "\n\n(He gives you a sideways look. His fingers drum on the table.)",
@@ -59600,6 +59602,29 @@
   "Un pot de gelée de la Halle, fermé d'un ruban, sans étiquette. Chantilly te l'a confié pour son client des premiers du mois, celui qui paie en perles qui ont un petit œil. Il attend quelque part sous le palais.": "A pot of jelly from the Hall, tied with a ribbon, without a label. Chantilly entrusted it to you for her first-of-the-month customer, the one who pays in pearls with a little eye in them. It is waiting somewhere under the palace.",
   "La page arrachée": "The torn page",
   "la page arrachée": "the torn page",
-  "Une page jaunie, pliée en quatre : le chapitre arraché du livre de la Flotte des Nuages. « Dernière traversée, sous Gloup XII. » L'Aïeul Agaragar l'a gardée trois cents ans. Elle est pour le roi, à l'heure des audiences.": "A yellowed page, folded in four: the chapter torn out of the book of the Cloud Fleet. “Last crossing, under Gloup XII.” Elder Agaragar kept it for three hundred years. It is for the king, during audience hours."
+  "Une page jaunie, pliée en quatre : le chapitre arraché du livre de la Flotte des Nuages. « Dernière traversée, sous Gloup XII. » L'Aïeul Agaragar l'a gardée trois cents ans. Elle est pour le roi, à l'heure des audiences.": "A yellowed page, folded in four: the chapter torn out of the book of the Cloud Fleet. “Last crossing, under Gloup XII.” Elder Agaragar kept it for three hundred years. It is for the king, during audience hours.",
+  "Le carnet de quêtes (toutes les îles)": "The quest journal (every island)",
+  "Les demandes des habitants": "The locals' requests",
+  "Arcanelle : les leçons, la cérémonie, les six sorts": "Arcanelle: the lessons, the ceremony, the six spells",
+  "L'Île de la Balafre : les champions, le Capitaine, le trésor": "Balafre Island: the champions, the Captain, the treasure",
+  "L'Île aux Moaïs : la légende, les yeux, le souterrain": "Moai Island: the legend, the eyes, the underground",
+  "L'Île Pixelithique : le Clan, le T-rex, les grottes": "Pixelithic Island: the Clan, the T. rex, the caves",
+  "Le Château d'Ombrelac : les quêtes de l'Académie": "Ombrelac Castle: the Academy's quests",
+  "Ysmara : les quêtes des quatre peuples": "Ysmara: the quests of the four peoples",
+  "Ysmara : la Guilde des Sondeurs et le Premier Palier": "Ysmara: the Sounders' Guild and the First Level",
+  "Ysmara : la Glacière de Pogo": "Ysmara: the Pogo Icehouse",
+  "Ysmara : Haute-Gelée, le royaume des Blobs": "Ysmara: Haute-Gelée, the kingdom of the Blobs",
+  "Les quêtes : toutes disponibles, tout finir": "Quests: all available, finish everything",
+  "Toutes les quêtes disponibles : ": "All quests available: ",
+  "Tout finir : toutes les quêtes du jeu": "Finish everything: every quest in the game",
+  "Finir un seul chapitre (une aventure, une île, un peuple d'Ysmara)…": "Finish a single chapter (an adventure, an island, a people of Ysmara)…",
+  "Les quêtes": "Quests",
+  "Toutes les quêtes du jeu vont être finies dans cette partie, puis la partie sera sauvegardée et rechargée. C'est définitif pour cette sauvegarde. On y va ?": "Every quest in the game will be finished in this game, then the game will be saved and reloaded. It's permanent for this save. Go ahead?",
+  "Oui, finir": "Yes, finish",
+  "Non (retour)": "No (back)",
+  "Mode testeur : la partie n'a pas pu être sauvegardée ; rien n'a changé.": "Tester mode: the game couldn't be saved; nothing has changed.",
+  "toutes les quêtes sont disponibles : celles du carnet sans la quête d'avant, les habitants dès qu'on leur parle d'eux. Les grandes aventures : « Finir un seul chapitre » ouvre la suite.": "every quest is available: the journal's without the quest before, the locals as soon as you ask about them. The great adventures: “Finish a single chapter” opens what comes next.",
+  "les quêtes reviennent à la normale.": "quests are back to normal.",
+  "Finir quel chapitre ?": "Finish which chapter?"
  }
 }

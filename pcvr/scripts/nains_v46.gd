@@ -1059,6 +1059,11 @@ func quest_state(id: String) -> String:
 		return str(by_id[id].brain.memoire.get("quete", ""))
 	if forgefer != null and forgefer.by_id.has(id):
 		return str(forgefer.by_id[id].brain.memoire.get("quete", ""))
+	# V265 : un nain de la cité pas encore né (la cité n'est construite qu'à la première visite) : sa mémoire
+	# attend dans la partie chargée
+	var p: Variant = main.pending_pnj_v31.get(id, {}) if main != null and main.get("pending_pnj_v31") != null else {}
+	if p is Dictionary and (p as Dictionary).get("memoire", {}) is Dictionary:
+		return str(((p as Dictionary)["memoire"] as Dictionary).get("quete", ""))
 	return ""
 
 

@@ -8,10 +8,13 @@ extends Node
 ##  - 500 pièces de cuivre ;
 ##  - V123 : le héros (niveau, caractéristiques, talents, sceaux, sorts), les armes, les outils,
 ##    la forge, l'Alouette, et « tout remplir » (cœurs, endurance, air, magie).
+##  - V265 : les quêtes : toutes disponibles (oui / non), tout finir, ou finir un seul chapitre
+##    (testeur_quetes_v265.gd).
 ## Tout passe par la fenêtre de dialogue (souris, chiffres, manette) ; rien n'est enregistré
 ## avec la partie, sauf ce qu'on y gagne (pièces, lieux visités).
 
 const PAGE: int = 7                       # V80 : 7 + Suivants + Précédents + Retour = 10 touches (1…0)
+const Quetes265 = preload("res://scripts/testeur_quetes_v265.gd")
 
 var main: Node
 var invincible: bool = false
@@ -119,6 +122,7 @@ func open_menu() -> void:
 		{"id": "voyage", "label": "Voyager : îles, lieux de quête, habitants, maisons…"},
 		{"id": "heros", "label": "Le héros : niveau, caractéristiques, talents, sceaux, sorts"},
 		{"id": "armes_menu", "label": "Armes, outils, forge et Alouette"},
+		{"id": "quetes", "label": "Les quêtes : toutes disponibles, tout finir"},
 		{"id": "remplir", "label": "Tout remplir : cœurs, endurance, air, magie"},
 		{"id": "heure", "label": "Changer l'heure"},
 		{"id": "invincible", "label": "Invincible : " + ("OUI (désactiver)" if invincible else "non (activer)")},
@@ -212,6 +216,44 @@ func _menu_heros() -> void:
 		{"id": "menu", "label": "(Retour)"},
 	]
 	main.ask_v69(_anchor, "Mode testeur", "malin", "Le héros", ch, _pick, true)
+
+
+## V265 : les quêtes : toutes disponibles, tout finir, un seul chapitre.
+func _menu_quetes() -> void:
+	var q: RefCounted = Quetes265.new(main)
+	var ch: Array = [
+		{"id": "q_dispo", "label": "Toutes les quêtes disponibles : " + ("OUI (désactiver)" if q.disponibles() else "non (activer)")},
+		{"id": "q_tout", "label": "Tout finir : toutes les quêtes du jeu"},
+		{"id": "q_une", "label": "Finir un seul chapitre (une aventure, une île, un peuple d'Ysmara)…"},
+		{"id": "menu", "label": "(Retour)"},
+	]
+	main.ask_v69(_anchor, "Mode testeur", "malin", "Les quêtes", ch, _pick, true)
+
+
+func _chapitres_v265() -> Array:
+	var out: Array = []
+	for c in Quetes265.new(main).chapitres():
+		out.append({"id": "qf:" + str(c[0]), "label": str(c[1])})
+	return out
+
+
+## « Tout finir » sauvegarde la partie : on le demande une fois.
+func _confirmer_v265(id: String) -> void:
+	var txt: String = "Toutes les quêtes du jeu vont être finies dans cette partie, puis la partie sera sauvegardée et rechargée. C'est définitif pour cette sauvegarde. On y va ?"
+	if id != "*":
+		txt = "« %s » : sa fin va être écrite dans cette partie, puis la partie sera sauvegardée et rechargée. C'est définitif pour cette sauvegarde. On y va ?" % Quetes265.new(main).titre(id)
+	var ch: Array = [{"id": "qok:" + id, "label": "Oui, finir"}, {"id": "quetes", "label": "Non (retour)"}]
+	main.ask_v69(_anchor, "Mode testeur", "malin", txt, ch, _pick, true)
+
+
+func _finir_v265(id: String) -> void:
+	var q: RefCounted = Quetes265.new(main)
+	if not q.finir([] if id == "*" else [id]):
+		main._show_message_v28("Mode testeur : la partie n'a pas pu être sauvegardée ; rien n'a changé.")
+		return
+	main._show_message_v28("Mode testeur : c'est fini ! %d quête(s) du carnet, %d demande(s) d'habitants, %d chapitre(s). La partie est sauvegardée et rechargée." % [int(q.nb_quetes), int(q.nb_demandes), int(q.nb_chapitres)])
+	if main.has_method("sfx"):
+		main.sfx("ui_quete")
 
 
 ## V123 : les armes, les outils, la forge, l'Alouette.
@@ -341,6 +383,19 @@ func _pick(id: String) -> void:
 			_menu_heros()
 		"armes_menu":
 			_menu_armes()
+		"quetes":
+			_menu_quetes()
+		"q_dispo":
+			var q265: RefCounted = Quetes265.new(main)
+			q265.rendre_disponibles(not q265.disponibles())
+			if q265.disponibles():
+				_done("toutes les quêtes sont disponibles : celles du carnet sans la quête d'avant, les habitants dès qu'on leur parle d'eux. Les grandes aventures : « Finir un seul chapitre » ouvre la suite.", _menu_quetes)
+			else:
+				_done("les quêtes reviennent à la normale.", _menu_quetes)
+		"q_tout":
+			_confirmer_v265("*")
+		"q_une":
+			_menu_pages("Finir quel chapitre ?", _chapitres_v265(), 0)
 		"remplir":
 			_fill_all()
 			_done("cœurs, endurance, air et magie au maximum.", open_menu)
@@ -458,6 +513,11 @@ func _pick(id: String) -> void:
 				if t != null:
 					t.set_hour(float(id.substr(2)))
 				main._close_dialogue_v31()
+			elif id.begins_with("qf:"):
+				_confirmer_v265(id.substr(3))
+			elif id.begins_with("qok:"):
+				main._close_dialogue_v31()
+				call_deferred("_finir_v265", id.substr(4))
 			elif id.begins_with("mpage:"):
 				_menu_pages(_menu_titre, _menu_items, int(id.substr(6)))
 			elif id.begins_with("page:"):

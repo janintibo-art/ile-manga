@@ -1008,7 +1008,9 @@
   "La bulle descend au bord de {} et se pose dans un « plop » de gelée. Tu descends par l'échelle de corde, à côté de l'œil de pierre. Pour remonter : l'œil, ou le cercle du cratère.": "La burbuja baja al borde de {} y se posa con un «plop» de jalea. Bajas por la escalera de cuerda, junto al ojo de piedra. Para volver a subir: el ojo, o el círculo del cráter.",
   "E : monter dans la bulle pour {}": "E: subir a la burbuja hacia {}",
   "Gâchette : monter dans la bulle pour {}": "Gatillo: subir a la burbuja hacia {}",
-  "Le registre de la capitainerie. De la main de l'Amiral Nougat : « Réouverture du port, par ordre de Sa Majesté Gloup XIV. Premières bulles : les ambassadeurs. » Et dessous : « Le visiteur d'en bas, voyages : {n}. »": "El registro de la capitanía. De puño y letra del Almirante Nougat: «Reapertura del puerto, por orden de Su Majestad Gloup XIV. Primeras burbujas: los embajadores». Y debajo: «El visitante de abajo, viajes: {n}»."
+  "Le registre de la capitainerie. De la main de l'Amiral Nougat : « Réouverture du port, par ordre de Sa Majesté Gloup XIV. Premières bulles : les ambassadeurs. » Et dessous : « Le visiteur d'en bas, voyages : {n}. »": "El registro de la capitanía. De puño y letra del Almirante Nougat: «Reapertura del puerto, por orden de Su Majestad Gloup XIV. Primeras burbujas: los embajadores». Y debajo: «El visitante de abajo, viajes: {n}».",
+  "« {} » : sa fin va être écrite dans cette partie, puis la partie sera sauvegardée et rechargée. C'est définitif pour cette sauvegarde. On y va ?": "«{}»: su final se escribirá en esta partida; luego la partida se guardará y se volverá a cargar. Es definitivo para esta partida guardada. ¿Vamos?",
+  "Mode testeur : c'est fini ! {n} quête(s) du carnet, {n} demande(s) d'habitants, {n} chapitre(s). La partie est sauvegardée et rechargée.": "Modo probador: ¡terminado! {n} misión(es) del diario, {n} encargo(s) de habitantes, {n} capítulo(s). La partida se ha guardado y vuelto a cargar."
  },
  "textes": {
   "\n\n(Il te regarde de travers. Ses doigts tapotent la table.)": "\n\n(Te mira de reojo. Tamborilea con los dedos sobre la mesa.)",
@@ -59600,6 +59602,29 @@
   "Un pot de gelée de la Halle, fermé d'un ruban, sans étiquette. Chantilly te l'a confié pour son client des premiers du mois, celui qui paie en perles qui ont un petit œil. Il attend quelque part sous le palais.": "Un tarro de jalea del Mercado, atado con una cinta, sin etiqueta. Chantilly te lo confió para su cliente de los días uno, el que paga en perlas con un ojito dentro. Espera en algún lugar bajo el palacio.",
   "La page arrachée": "La página arrancada",
   "la page arrachée": "la página arrancada",
-  "Une page jaunie, pliée en quatre : le chapitre arraché du livre de la Flotte des Nuages. « Dernière traversée, sous Gloup XII. » L'Aïeul Agaragar l'a gardée trois cents ans. Elle est pour le roi, à l'heure des audiences.": "Una página amarillenta, doblada en cuatro: el capítulo arrancado del libro de la Flota de las Nubes. «Última travesía, bajo Gloup XII». El Ancestro Agaragar la guardó trescientos años. Es para el rey, a la hora de las audiencias."
+  "Une page jaunie, pliée en quatre : le chapitre arraché du livre de la Flotte des Nuages. « Dernière traversée, sous Gloup XII. » L'Aïeul Agaragar l'a gardée trois cents ans. Elle est pour le roi, à l'heure des audiences.": "Una página amarillenta, doblada en cuatro: el capítulo arrancado del libro de la Flota de las Nubes. «Última travesía, bajo Gloup XII». El Ancestro Agaragar la guardó trescientos años. Es para el rey, a la hora de las audiencias.",
+  "Le carnet de quêtes (toutes les îles)": "El diario de misiones (todas las islas)",
+  "Les demandes des habitants": "Los encargos de los habitantes",
+  "Arcanelle : les leçons, la cérémonie, les six sorts": "Arcanelle: las lecciones, la ceremonia, los seis hechizos",
+  "L'Île de la Balafre : les champions, le Capitaine, le trésor": "La isla de la Balafre: los campeones, el Capitán, el tesoro",
+  "L'Île aux Moaïs : la légende, les yeux, le souterrain": "La Isla de los Moáis: la leyenda, los ojos, el subterráneo",
+  "L'Île Pixelithique : le Clan, le T-rex, les grottes": "La Isla Pixelítica: el Clan, el T-rex, las cuevas",
+  "Le Château d'Ombrelac : les quêtes de l'Académie": "El Castillo de Ombrelac: las misiones de la Academia",
+  "Ysmara : les quêtes des quatre peuples": "Ysmara: las misiones de los cuatro pueblos",
+  "Ysmara : la Guilde des Sondeurs et le Premier Palier": "Ysmara: el Gremio de los Sondeadores y el Primer Rellano",
+  "Ysmara : la Glacière de Pogo": "Ysmara: la Nevera de Pogo",
+  "Ysmara : Haute-Gelée, le royaume des Blobs": "Ysmara: Haute-Gelée, el reino de los Blobs",
+  "Les quêtes : toutes disponibles, tout finir": "Misiones: todas disponibles, terminarlo todo",
+  "Toutes les quêtes disponibles : ": "Todas las misiones disponibles: ",
+  "Tout finir : toutes les quêtes du jeu": "Terminarlo todo: todas las misiones del juego",
+  "Finir un seul chapitre (une aventure, une île, un peuple d'Ysmara)…": "Terminar un solo capítulo (una aventura, una isla, un pueblo de Ysmara)…",
+  "Les quêtes": "Las misiones",
+  "Toutes les quêtes du jeu vont être finies dans cette partie, puis la partie sera sauvegardée et rechargée. C'est définitif pour cette sauvegarde. On y va ?": "Todas las misiones del juego se terminarán en esta partida; luego la partida se guardará y se volverá a cargar. Es definitivo para esta partida guardada. ¿Vamos?",
+  "Oui, finir": "Sí, terminar",
+  "Non (retour)": "No (volver)",
+  "Mode testeur : la partie n'a pas pu être sauvegardée ; rien n'a changé.": "Modo probador: no se ha podido guardar la partida; no ha cambiado nada.",
+  "toutes les quêtes sont disponibles : celles du carnet sans la quête d'avant, les habitants dès qu'on leur parle d'eux. Les grandes aventures : « Finir un seul chapitre » ouvre la suite.": "todas las misiones están disponibles: las del diario sin la misión anterior, los habitantes en cuanto les preguntas por ellos. Las grandes aventuras: «Terminar un solo capítulo» abre lo que viene después.",
+  "les quêtes reviennent à la normale.": "las misiones vuelven a la normalidad.",
+  "Finir quel chapitre ?": "¿Terminar qué capítulo?"
  }
 }

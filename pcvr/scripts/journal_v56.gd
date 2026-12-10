@@ -1504,6 +1504,9 @@ var creuser: Dictionary = {}         # lieux à creuser : nom -> Vector3
 var _course_t: float = -1.0
 var _clock: float = 0.0
 var _by_id: Dictionary = {}
+## V265 : le mode testeur a rendu toutes les quêtes disponibles (plus besoin de la quête d'avant, du
+## rang de la Guilde, du niveau de l'aéronef ; les habitants demandent leur service tout de suite)
+var tout_dispo: bool = false
 
 
 func setup(main_node: Node) -> void:
@@ -1589,10 +1592,13 @@ func npc_name(id: String) -> String:
 
 func _can_offer(q: Dictionary) -> bool:
 	var si: Dictionary = q.get("si", {})
-	if si.has("apres") and state(str(si["apres"])) != "finie":
-		return false
 	# V96 : une quête qui ne se propose pas (elle commence par un achat, un évènement : start_quest)
 	if bool(si.get("sans_offre", false)):
+		return false
+	# V265 : toutes les quêtes disponibles (mode testeur)
+	if tout_dispo:
+		return true
+	if si.has("apres") and state(str(si["apres"])) != "finie":
 		return false
 	# V71 : un rang minimum à la Guilde des Aventuriers de Montjoie (« rang D au moins »)
 	if si.has("rang"):
@@ -2264,7 +2270,8 @@ func place_name(p: Vector3) -> String:
 # =================================================================== sauvegarde
 
 func serialize() -> Dictionary:
-	return {"etats": states.duplicate(true), "bonus": bonus.duplicate(), "rep": reputation, "titres": titres.duplicate(), "flags": flags.duplicate(), "remises": remises.duplicate(), "pop": Pop120.sauver()}
+	return {"etats": states.duplicate(true), "bonus": bonus.duplicate(), "rep": reputation, "titres": titres.duplicate(), "flags": flags.duplicate(), "remises": remises.duplicate(), "pop": Pop120.sauver(),
+		"dispo": tout_dispo}
 
 
 func load_data(d: Dictionary) -> void:
@@ -2279,6 +2286,8 @@ func load_data(d: Dictionary) -> void:
 	flags = (d.get("flags", {}) as Dictionary).duplicate() if d.get("flags", {}) is Dictionary else {}
 	remises = (d.get("remises", {}) as Dictionary).duplicate() if d.get("remises", {}) is Dictionary else {}
 	Pop120.charger(d.get("pop", {}))
+	tout_dispo = bool(d.get("dispo", false))
+	Brain.tout_dispo_v265 = tout_dispo
 	_course_t = -1.0
 	apply_bonuses()
 	changed.emit()

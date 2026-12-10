@@ -24,6 +24,12 @@
    chantier) : `en_cours.md` à chaque version, `pieges.md` à chaque erreur qui a coûté du temps,
    `fluidite.md` à chaque mesure, `essais_pc.md` dès qu'un lanceur ou une règle du PC change.
 8. `bash tests/outils/zip_livraison.sh N` puis un aperçu `apercu_vN.jpg`.
+9. (Depuis la V265, demande de l'auteur : « mis à jour au fur et à mesure ») Refaire le catalogue avant
+   d'enregistrer (étape 6) : `python3 tests/outils/catalogue/faire_catalogue.py` (relit le code, un Godot
+   sans écran, une minute ; seulement quand aucun Godot ne tourne) ; écrire dans
+   `docs/catalogue/donnees/complements.json` ce que le code ne dit pas (une île neuve, ses quêtes, sa photo) ;
+   envoyer `docs/catalogue/Catalogue_des_Mondes_de_Travers.html` à l'auteur s'il a changé. Jamais sur le site
+   du jeu (il donne toutes les réponses) : seulement le fichier à télécharger.
 
 Séries qui échouent parfois en groupe et passent seules (acceptable) : 41, 43, 44, 46, 48_ombrelac,
 50 à 57, 58_corps, 90, 61_coups_spectacle, 01_demarrage, 31_relief_cache.
