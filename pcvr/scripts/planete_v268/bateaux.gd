@@ -45,6 +45,7 @@ static func maillage(modele: String) -> ArrayMesh:
 	match modele:
 		"barque":
 			_coque(k, L, B, D, T, 0.18, 0.0, true, "bois")
+			_fond(k, L, B, D, T, 0.18, 0.0, true, 0.05)
 			for z in [-0.7, 0.6]:
 				k.boite("bois", Vector3(0, D - T - 0.14, z), Vector3(B * 0.86, 0.05, 0.3))
 			# les rames, posées dedans
@@ -73,6 +74,7 @@ static func maillage(modele: String) -> ArrayMesh:
 			k.tour("corde", Vector3(0.75, py, -0.6), [Vector2(0.55, 0.0), Vector2(0.45, 0.3), Vector2(0.0, 0.42)], 7, 2.0)
 		"pirogue":
 			_coque(k, L, B, D, T, 0.35, 0.3, false, "bois")
+			_fond(k, L, B, D, T, 0.35, 0.3, false, 0.04)
 			for z in [-1.6, 0.0, 1.7]:
 				k.boite("bois", Vector3(0, D - T - 0.1, z), Vector3(B * 0.8, 0.04, 0.22))
 			# le balancier : deux bras, un flotteur
@@ -333,6 +335,32 @@ static func _coque(k: RefCounted, L: float, B: float, D: float, T: float, tontur
 			var q0: Vector3 = couples[i3][nc]
 			var q1: Vector3 = couples[i3 + 1][nc]
 			k.pieu("bois", Vector3(q0.x * s2, q0.y, q0.z), Vector3(q1.x * s2, q1.y, q1.z), 0.035, 0.035, 4)
+
+
+## V270 : le plancher du fond d'un bateau ouvert (barque, pirogue), à la hauteur « y » au-dessus de la
+## flottaison : sans lui, on voit l'eau de la mer dans le bateau. Il épouse la coque (mêmes couples que
+## _coque), un peu en retrait.
+static func _fond(k: RefCounted, L: float, B: float, D: float, T: float, tonture: float, poupe: float, tableau: bool, y: float) -> void:
+	var ns: int = 20
+	var avant: Array = []
+	for i in range(ns + 1):
+		var s: float = -1.0 + 2.0 * i / ns
+		var demi: float = B * 0.5 * (1.0 - pow(maxf(s, 0.0), 2.2) if s >= 0.0 else (1.0 - (0.18 if tableau else 0.85) * pow(-s, 2.4)))
+		demi = maxf(demi, 0.02)
+		var quille: float = -T + D * 0.9 * pow(maxf(0.0, s - 0.55) / 0.45, 2.0) + (0.0 if tableau else D * 0.8 * pow(maxf(0.0, -s - 0.6) / 0.4, 2.0))
+		var haut: float = D - T + tonture * pow(maxf(s, 0.0), 2.0) + poupe * pow(maxf(-s, 0.0), 2.0)
+		var w: float = 0.0
+		if quille < y - 0.005 and haut > y:
+			var t: float = pow((y - quille) / (haut - quille), 1.0 / 1.7)
+			w = maxf(demi * pow(t, 0.5) - 0.02, 0.0)
+		var cour: Array = [w, -s * L * 0.5]
+		if i > 0 and (float(avant[0]) > 0.0 or w > 0.0):
+			var w0: float = avant[0]
+			var z0: float = avant[1]
+			var z1: float = cour[1]
+			k.quad("bois", Vector3(-w0, y, z0), Vector3(w0, y, z0), Vector3(w, y, z1), Vector3(-w, y, z1),
+				Vector2(-w0, z0) * 0.6, Vector2(w0, z0) * 0.6, Vector2(w, z1) * 0.6, Vector2(-w, z1) * 0.6)
+		avant = cour
 
 
 ## Le pont : des planches à la hauteur « y », de la largeur de la coque à cette hauteur (à peu près).

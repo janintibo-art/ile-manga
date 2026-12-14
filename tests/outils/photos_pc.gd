@@ -42,6 +42,7 @@
 ## V268 : "marea" : un village de Maréa (grand_ponton, lagon_clair, froidecume, mille_lanternes, filets_bleus,
 ## cale_seche, cordelune, bois_flotte, roselieres, tourne_phare) ou "monde" (le repère de la planète) : on part
 ## sur Maréa, "oeil" et "cible" sont dans le repère du village (les vues de tests/outils/rendu_marea.gd).
+## V270 : un portrait avec "marea" (n'importe quelle valeur) : on part sur Maréa, ses Ondins y naissent.
 ## V267 : chaque portrait est figé au repos (« v28/idle » : ni le salut, bras levé, quand le joueur arrive, ni
 ## le géant à genoux devant lui) ; un Givré (grosse tête) est pris de plus loin ; un Blob toujours en entier.
 ## V192 : la fluidité. Avant chaque photo, on mesure le jeu pendant "mesure" secondes (2 par défaut, en tête
@@ -460,6 +461,12 @@ func _pp_cadre(npc: Node3D) -> Dictionary:
 func _pp_portraits(p: Dictionary) -> int:
 	if bool(p.get("ysmara", false)):
 		await _pp_vers_ysmara()
+	# V270 : les Ondins naissent sur Maréa (un par image) : on y va, on les attend
+	if p.has("marea") and planete_v222 != null and planete_v222.get("eau") != null:
+		await _pp_vers_marea()
+		if planete_v222.eau.get("gens") != null and planete_v222.eau.gens != null:
+			planete_v222.eau.gens.tous_nes()
+			await _att(1.0)
 	var c0: Vector3 = _player_pos_v27()
 	var c: Vector3 = c0 + Vector3.UP * float(p.get("hauteur", 120.0))
 	var plateau := StaticBody3D.new()

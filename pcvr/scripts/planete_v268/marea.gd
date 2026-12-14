@@ -14,6 +14,7 @@ const Villages = preload("res://scripts/planete_v268/villages.gd")
 const Ciel = preload("res://scripts/planete_v268/ciel.gd")
 const Bateau = preload("res://scripts/planete_v268/bateau_joueur.gd")
 const Lignes = preload("res://scripts/planete_v268/lignes.gd")
+const Gens = preload("res://scripts/planete_v268/gens.gd")
 const CENTRE := Vector3(0.0, 0.0, -8000.0)
 const AIRE := Vector3(0.0, 2.0, -8000.0)         # l'Escale des Lumens : le dessus de la plate-forme
 const RAYON: float = 1750.0                      # la mer où l'on navigue ; au-delà, la brume du large
@@ -38,6 +39,7 @@ var ciel: Node3D
 var bateau: Node3D
 var poteaux: Node3D
 var lignes: Node3D                   # V269 : les navettes, les bateaux des habitants
+var gens: Node3D                     # V270 : les Ondins (le peuple de la mer)
 var construite: bool = false
 var montree: bool = false
 var etapes_faites: int = 0
@@ -69,7 +71,7 @@ func dire(texte: String, s: float = 6.0) -> void:
 # =================================================================== la construction
 
 func nb_etapes() -> int:
-	return Villages.VILLAGES.size() + 3
+	return Villages.VILLAGES.size() + 4
 
 
 func construire() -> void:
@@ -109,7 +111,7 @@ func construire_une_etape() -> bool:
 			bateau.load_data(_bateau_data)
 		bateau.visible = false
 		_poser_poteaux()
-	else:
+	elif lignes == null:
 		# V269 : les navettes et les bateaux des habitants (leurs routes autour des villages)
 		nom = "lignes"
 		lignes = Lignes.new()
@@ -117,6 +119,13 @@ func construire_une_etape() -> bool:
 		add_child(lignes)
 		lignes.construire(main, self, villages)
 		lignes.visible = false
+	else:
+		# V270 : les Ondins (le plan de marche des villages peuplés ; ils naissent un par image, une fois là)
+		nom = "gens"
+		gens = Gens.new()
+		add_child(gens)
+		gens.construire(main, self, villages)
+		gens.visible = false
 		construite = true
 	etapes_ms.append([nom, float(Time.get_ticks_usec() - t0) / 1000.0])
 	etapes_faites += 1
@@ -215,6 +224,7 @@ func montrer(oui: bool) -> void:
 	bateau.visible = oui
 	poteaux.visible = oui
 	lignes.visible = oui
+	gens.visible = oui
 	var we: WorldEnvironment = planete.get("_we") if planete != null else null
 	if oui:
 		if we != null:
@@ -375,6 +385,9 @@ func tick(delta: float, p: Vector3) -> void:
 	_ciel(delta)
 	villages.tick(delta, p)
 	lignes.tick(delta, p)
+	# V270 : un Ondin naît à chaque image, tant qu'il en reste
+	if gens.en_attente() > 0:
+		gens.pas()
 	var iv: int = villages.village_a(p)
 	if iv != _dans:
 		_dans = iv

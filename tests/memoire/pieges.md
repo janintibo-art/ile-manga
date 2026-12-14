@@ -268,3 +268,10 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
 - (V269, `routes.gd`) Un point de détour autour d'un village peut tomber dans le cercle d'un autre (l'Escale
   est tout entière dans celui de Grand-Ponton) : `chemin` le pousse hors de tous les cercles ; seuls les
   cercles qui contiennent le départ ou l'arrivée de la route sont laissés de côté.
+- (V270, bancs) `bancs_v183.ajouter(xf, dessus, …)` : « dessus » est la hauteur de l'assise **dans le repère
+  du banc** (0,45), pas dans le monde ; sinon les habitants s'assoient un mètre au-dessus du banc.
+- (V270, `gens.gd`) Les lieux s'appellent « s_… » dans le plan de marche : un point ordinaire ne doit jamais
+  commencer par « s_ » (l'allée du sud de Grand-Ponton : « sud_1… »), sinon il est pris pour un lieu et oublié.
+- (V270, séries) Un rayon qui cherche un mur entre deux points du plan touche aussi les habitants debout à
+  leur place (« Corps_collision », un StaticBody3D dans le groupe « pnj_v31 ») : les écarter. Et l'heure du
+  jeu file à 30 s par heure la nuit : `temps_v56.frozen = true` pendant qu'on regarde une heure précise.

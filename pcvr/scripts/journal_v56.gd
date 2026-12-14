@@ -2181,6 +2181,10 @@ func _items_text(list: Array) -> String:
 func place_name(p: Vector3) -> String:
 	if main == null:
 		return ""
+	# V270 : sur Maréa, le village (ou la mer)
+	var pl270: Node = main.get("planete_v222")
+	if pl270 != null and str(pl270.get("lieu")) == "eau" and pl270.get("eau") != null and pl270.eau.get("gens") != null and pl270.eau.gens != null:
+		return str(pl270.eau.gens.place_name(p))
 	if main.get("azur_v56") != null and main.azur_v56 != null and main.azur_v56.contains(p):
 		return "Port-Azur"
 	if main.get("mer_v55") != null and main.mer_v55 != null and main.mer_v55.atl != null and main.mer_v55.atl.in_dome(p + Vector3.UP):

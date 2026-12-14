@@ -15,6 +15,7 @@ extends Node3D
 
 const Kit = preload("res://scripts/planete_v268/kit.gd")
 const Bateaux = preload("res://scripts/planete_v268/bateaux.gd")
+const Bancs = preload("res://scripts/pnj/bancs_v183.gd")
 const PONT: float = 1.0
 const MER: float = -0.42
 const FOND: float = -38.0
@@ -182,7 +183,7 @@ func construire_un() -> bool:
 	_occupes.clear()
 	var pos: Vector2 = v["pos"]
 	_xf = Transform3D(Basis(Vector3.UP, float(v["cap"])), centre + Vector3(pos.x, 0.0, pos.y))
-	_info = {"id": v["id"], "nom": v["nom"], "centre": _xf.origin, "rayon": float(v["rayon"]), "rects": [], "ronds": [], "lots": {}, "lampes": [], "faisceaux": [], "bases": {}, "mm": {}}
+	_info = {"id": v["id"], "nom": v["nom"], "centre": _xf.origin, "rayon": float(v["rayon"]), "rects": [], "ronds": [], "lots": {}, "lampes": [], "faisceaux": [], "bases": {}, "mm": {}, "maisons": [], "lieux": {}}
 	var noeud := Node3D.new()
 	noeud.name = "Village_%s" % str(v["id"])
 	add_child(noeud)
@@ -341,6 +342,8 @@ func _maison(c: Vector2, vers: Vector2, w: float, d: float, h: float, y: float =
 	_k.origine = Transform3D(Basis(Vector3.UP, rot), Vector3(c.x, y, c.y))
 	_k.collision(Vector3(0, h * 0.5, 0), Vector3(w, h, d))
 	_occupes.append([c, maxf(w, d) * 0.62])
+	# V270 : les maisons du village (leurs habitants y rentrent le soir : la porte est devant, côté « vers »)
+	(_info["maisons"] as Array).append([c, vers, w, d, y])
 	var hd: float = d * 0.5
 	var hw: float = w * 0.5
 	match forme:
@@ -896,6 +899,125 @@ func _plan_croix(_v: Dictionary) -> void:
 	_lampe(Vector3(0, 6.0, 62), Color(0.75, 0.7, 1.0), 26.0, 1.6)
 	_lampe(Vector3(0, 5.0, 0), Color(1.0, 0.8, 0.55), 24.0, 2.0)
 	_lampe(Vector3(34, 4.0, 4), Color(1.0, 0.8, 0.55), 20.0, 1.6)
+	# V270 : la vie de Grand-Ponton (les Ondins) : les étals de la criée, la gargote « La Bouée Tiède » et
+	# sa terrasse, le guichet des navettes, des bancs, la lanterne de la Veillée des Deux Lunes, des caisses
+	# au bout des pontons de pêche
+	_lieu("criee_1", Vector2(-7.33, -1.75), Vector2(0, 1), "comptoir")
+	_lieu("criee_2", Vector2(-3.0, -1.75), Vector2(0, 1), "comptoir")
+	_lieu("criee_3", Vector2(-7.33, -5.2), Vector2(0, -1), "comptoir")
+	_comptoir(Vector2(11.0, 5.8), Vector2(-1, 0), 2.6)
+	_lieu("gargote", Vector2(12.0, 5.8), Vector2(-1, 0), "comptoir")
+	_table_m(Vector2(4.6, 9.4), Vector2(0, 1), "terrasse_1")
+	_table_m(Vector2(4.6, 3.2), Vector2(0, 1), "terrasse_2")
+	_plancher(Vector2(25.7, 4.3), Vector2(4.6, 3.2))
+	_guichet(Vector2(25.4, 4.6), Vector2(0, -1))
+	_lieu("guichet", Vector2(25.4, 5.05), Vector2(0, -1), "comptoir")
+	_banc_m(Vector2(4.2, -10.7), Vector2(0, 1), 1.8, "banc_1")
+	_banc_m(Vector2(-11.7, 7.0), Vector2(1, 0), 1.8, "banc_2", "guitare")
+	_banc_m(Vector2(63.0, 3.7), Vector2(0, 1), 1.8, "banc_3", "lire")
+	var vl := Vector2(-5.0, 7.0)
+	_k.pieu("planches", _v3(vl), _v3(vl, PONT + 3.0), 0.09, 0.07, 6)
+	_k.tour("fanal", _v3(vl, PONT + 3.0), [Vector2(0.08, 0.0), Vector2(0.24, 0.16), Vector2(0.24, 0.5), Vector2(0.0, 0.66)], 8, 1.0)
+	_k.collision(_v3(vl, PONT + 1.5), Vector3(0.3, 3.0, 0.3))
+	for i2 in range(8):
+		var a2: float = TAU * i2 / 8.0 + 0.2
+		var q2: Vector2 = vl + Vector2(cos(a2), sin(a2)) * 2.9
+		_lieu("veillee_%d" % (i2 + 1), q2, vl - q2, "debout")
+	_caisse(Vector2(34.0, 23.0), Vector2(0, 1), "peche_1")
+	_caisse(Vector2(48.0, 23.0), Vector2(0, 1), "peche_2")
+	_lieu("capitainerie", Vector2(68.6, 3.4), Vector2(0, 1), "bras_croises")
+	_lieu("quai_1", Vector2(29.0, 1.6), Vector2(0, 1), "debout")
+	_lieu("quai_2", Vector2(43.0, 1.6), Vector2(0, 1), "debout")
+	_lieu("ponton_2", Vector2(34.0, 12.0), Vector2(1, 0), "bras_croises")
+	_lieu("phare", Vector2(-60.4, 1.3), Vector2(-1, 0), "bras_croises")
+	_lieu("place", Vector2(-1.0, 9.5), Vector2(0, -1), "debout")
+	_lampe(Vector3(-5, 4.2, 7), Color(1.0, 0.78, 0.5), 14.0, 1.2)
+
+
+## V270 : un lieu où un habitant se tient (repère du village) : sa place, la direction où il regarde, sa pose.
+func _lieu(nom: String, p: Vector2, face: Vector2, pose: String, y: float = PONT) -> void:
+	(_info["lieux"] as Dictionary)[nom] = [Vector3(p.x, y, p.y), Vector3(face.x, 0.0, face.y).normalized(), pose]
+
+
+## V270 : un banc de planches (long « l », l'assise à 46 cm) ; « face » : où l'on regarde, assis. Il s'inscrit
+## parmi les bancs où les habitants s'assoient juste (bancs_v183) ; son lieu s'appelle « nom ».
+func _banc_m(c: Vector2, face: Vector2, l: float, nom: String, pose: String = "assis", y: float = PONT) -> void:
+	var f := Vector3(face.x, 0, face.y).normalized()
+	var rot: float = atan2(f.x, f.z)
+	var b := Basis(Vector3.UP, rot)
+	var p := Vector3(c.x, y, c.y)
+	_k.boite("planches", p + Vector3(0, 0.42, 0), Vector3(l, 0.06, 0.42), b)
+	_k.boite("planches", p - f * 0.2 + Vector3(0, 0.72, 0), Vector3(l, 0.34, 0.05), b * Basis(Vector3.RIGHT, -0.15))
+	for s in [-1.0, 1.0]:
+		_k.boite("planches", p + b.x * (l * 0.5 - 0.12) * s + Vector3(0, 0.2, 0), Vector3(0.08, 0.4, 0.38), b)
+	_k.collision(p + Vector3(0, 0.22, 0), Vector3(l, 0.45, 0.42), b)
+	Bancs.ajouter(_xf * Transform3D(b, p), 0.45, l, -0.21, 0.21)
+	_lieu(nom, c, face, pose, y)
+
+
+## V270 : une table de terrasse et ses deux bancs (le long de « axe ») ; deux lieux : nom_a, nom_b.
+func _table_m(c: Vector2, axe: Vector2, nom: String, y: float = PONT) -> void:
+	var a: Vector2 = axe.normalized()
+	var b := Basis(Vector3.UP, atan2(a.x, a.y))
+	var p := Vector3(c.x, y, c.y)
+	_k.boite("planches", p + Vector3(0, 0.74, 0), Vector3(1.5, 0.06, 0.8), b)
+	for s in [-1.0, 1.0]:
+		for t in [-1.0, 1.0]:
+			_k.boite("planches", p + b.x * 0.62 * s + b.z * 0.3 * t + Vector3(0, 0.36, 0), Vector3(0.07, 0.72, 0.07), b)
+	_k.collision(p + Vector3(0, 0.38, 0), Vector3(1.5, 0.76, 0.8), b)
+	# un pichet d'eau, deux bols
+	_k.tour("vitre", p + Vector3(0.25, 0.77, 0.05), [Vector2(0.06, 0.0), Vector2(0.07, 0.12), Vector2(0.05, 0.2)], 8, 1.0)
+	for q in [-0.4, 0.1]:
+		_k.tour("planches", p + b.x * q + Vector3(0, 0.77, 0), [Vector2(0.04, 0.0), Vector2(0.08, 0.05)], 8, 1.0)
+	_banc_m(c - a * 0.72, a, 1.5, nom + "_a", "assis", y)
+	_banc_m(c + a * 0.72, -a, 1.5, nom + "_b", "assis", y)
+
+
+## V270 : un comptoir (la gargote) : le plateau, le devant en planches peintes ; « face » : le côté des clients.
+func _comptoir(c: Vector2, face: Vector2, l: float, y: float = PONT) -> void:
+	var f := Vector3(face.x, 0, face.y).normalized()
+	var b := Basis(Vector3.UP, atan2(f.x, f.z))
+	var p := Vector3(c.x, y, c.y)
+	_k.boite("bleu", p + Vector3(0, 0.5, 0), Vector3(l, 1.0, 0.55), b, 0.5, 1)
+	_k.boite("planches", p + Vector3(0, 1.04, 0) + f * 0.05, Vector3(l + 0.1, 0.07, 0.7), b)
+	_k.collision(p + Vector3(0, 0.52, 0), Vector3(l, 1.05, 0.6), b)
+	# des marmites, des bols, une pile de galettes
+	_k.tour("metal", p + Vector3(0, 1.08, 0) - b.x * 0.6, [Vector2(0.2, 0.0), Vector2(0.22, 0.26), Vector2(0.19, 0.28)], 10, 1.0)
+	_k.tour("metal", p + Vector3(0, 1.08, 0) + b.x * 0.1, [Vector2(0.16, 0.0), Vector2(0.18, 0.2), Vector2(0.15, 0.22)], 10, 1.0)
+	_k.tour("planches", p + Vector3(0, 1.08, 0) + b.x * 0.75, [Vector2(0.12, 0.0), Vector2(0.12, 0.14)], 10, 1.0)
+
+
+## V270 : le guichet des navettes : une petite cabane ouverte sur l'allée, son comptoir, son toit, son
+## panneau ; « face » : le côté des voyageurs.
+func _guichet(c: Vector2, face: Vector2, y: float = PONT) -> void:
+	var f := Vector3(face.x, 0, face.y).normalized()
+	var b := Basis(Vector3.UP, atan2(f.x, f.z))
+	var p := Vector3(c.x, y, c.y)
+	var garde: Transform3D = _k.origine
+	_k.origine = Transform3D(b, p)
+	_k.boite("blanc", Vector3(0, 1.25, -1.1), Vector3(2.6, 2.5, 0.12), Basis.IDENTITY, 0.5)
+	# (un seul mur de côté : on entre derrière le comptoir par l'autre)
+	_k.boite("blanc", Vector3(1.25, 1.25, -0.4), Vector3(0.12, 2.5, 1.5), Basis.IDENTITY, 0.5)
+	_k.pieu("planches", Vector3(-1.32, 0.0, 0.32), Vector3(-1.32, 2.5, 0.32), 0.06, 0.06, 6)
+	_k.pieu("planches", Vector3(-1.32, 0.0, -1.1), Vector3(-1.32, 2.5, -1.1), 0.06, 0.06, 6)
+	_k.boite("bleu", Vector3(0, 0.55, 0.3), Vector3(2.6, 1.1, 0.12), Basis.IDENTITY, 0.5)
+	_k.boite("planches", Vector3(0, 1.13, 0.32), Vector3(2.7, 0.06, 0.45))
+	_k.boite("ardoise", Vector3(0, 2.56, -0.35), Vector3(3.0, 0.1, 2.2))
+	_k.collision(Vector3(0, 1.25, -1.1), Vector3(2.6, 2.5, 0.14))
+	_k.collision(Vector3(1.25, 1.25, -0.4), Vector3(0.14, 2.5, 1.5))
+	_k.collision(Vector3(0, 0.56, 0.3), Vector3(2.6, 1.12, 0.14))
+	_k.origine = garde
+
+
+## V270 : une caisse où s'asseoir (au bout d'un ponton : on y regarde la mer).
+func _caisse(c: Vector2, face: Vector2, nom: String, y: float = PONT) -> void:
+	var f := Vector3(face.x, 0, face.y).normalized()
+	var b := Basis(Vector3.UP, atan2(f.x, f.z))
+	var p := Vector3(c.x, y, c.y)
+	_k.boite("planches", p + Vector3(0, 0.22, 0), Vector3(0.62, 0.44, 0.46), b, 0.5)
+	_k.collision(p + Vector3(0, 0.22, 0), Vector3(0.62, 0.44, 0.46), b)
+	Bancs.ajouter(_xf * Transform3D(b, p), 0.44, 0.62, -0.23, 0.23)
+	_lieu(nom, c, face, "assis", y)
 
 
 ## Lagon-Clair : une promenade en arc sur le lagon, un faré devant chaque maison, le Grand Faré au milieu.

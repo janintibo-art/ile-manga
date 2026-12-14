@@ -528,6 +528,93 @@
    "heure": 10.5,
    "attente": 5.0,
    "fov": 62
+  },
+  {
+   "nom": "ondins_portraits",
+   "portraits": [
+    "nacre_ma",
+    "brume_ma",
+    "varech_ma",
+    "perle_ma",
+    "ecume_ma",
+    "corail_ma",
+    "balise_ma",
+    "merou_ma",
+    "bigorneau_ma",
+    "amarre_ma",
+    "ressac_ma",
+    "lagune_ma"
+   ],
+   "marea": true,
+   "attente": 2.0
+  },
+  {
+   "nom": "ondins_criee",
+   "marea": "grand_ponton",
+   "oeil": [
+    -4.0,
+    2.6,
+    4.5
+   ],
+   "cible": [
+    -6.0,
+    1.8,
+    -2.5
+   ],
+   "heure": 10.5,
+   "attente": 22.0,
+   "fov": 62
+  },
+  {
+   "nom": "ondins_gargote",
+   "marea": "grand_ponton",
+   "oeil": [
+    1.0,
+    2.7,
+    7.0
+   ],
+   "cible": [
+    9.0,
+    1.7,
+    6.0
+   ],
+   "heure": 12.4,
+   "attente": 22.0,
+   "fov": 62
+  },
+  {
+   "nom": "ondins_guichet",
+   "marea": "grand_ponton",
+   "oeil": [
+    24.0,
+    2.6,
+    -3.5
+   ],
+   "cible": [
+    25.4,
+    1.7,
+    5.0
+   ],
+   "heure": 11.0,
+   "attente": 22.0,
+   "fov": 62
+  },
+  {
+   "nom": "ondins_veillee",
+   "marea": "grand_ponton",
+   "oeil": [
+    3.0,
+    3.2,
+    12.5
+   ],
+   "cible": [
+    -5.0,
+    1.6,
+    6.5
+   ],
+   "heure": 21.2,
+   "attente": 22.0,
+   "fov": 62
   }
  ]
 }

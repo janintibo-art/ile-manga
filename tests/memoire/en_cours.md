@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 14 décembre 2026 : V269 livrée : Maréa, les navettes (deux lignes, six bateaux, on monte au ponton) et les bateaux des habitants qui naviguent. V268 (la planète et ses dix villages) avant elle.*
+*Mis à jour le 14 décembre 2026 : V270 livrée : les Ondins, le peuple de la mer de Maréa (Grand-Ponton peuplé : douze habitants) ; et un plancher de fond dans les barques. V269 (les navettes) et V268 (la planète) avant elle.*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -41,6 +41,7 @@
 | V262 | les monuments de Haute-Gelée (`docs/V262_MONUMENTS.md`, `planete_v222/monuments_v262.gd`, `pnj/blobs_monuments_v262.gd`) : l'avenue des Processions (14 rois d'or, l'Arche des Quatorze), l'Opéra de la Gelée (loges, scène, lustre de gelée ; Dame Praline chante de 20 h à 22 h), le musée de la dynastie (14 portraits, 4 vitrines, la Grande Toile), l'Académie royale (bibliothèque, salle de cours) et son observatoire (une rampe en spirale qu'on monte à pied, la grande lunette) ; 4 habitants (35 Blobs) ; 2 curiosités ; 147 textes traduits ; série `95_ysmara_monuments` ; `95_ysmara` : la distance « notre monde s'éloigne » se prend au saut |
 | V263 | la cour et les fêtes de Haute-Gelée (`docs/V263_COUR_FETES.md`, `planete_v222/cour_v263.gd`, `pnj/blobs_cour_v263.gd`) : la relève de la garde à 10 h et 16 h (le Corps de garde, 12 gardes, la cérémonie devant la grille), la grande fête de 22 h à 3 h (le kiosque, la fanfare, les lampions, les feux, 18 danseurs), l'audience du roi de 15 h à 17 h (l'Ordre de la Goutte), le Jardin des Jeux (trampoline de gelée, course de rebonds, record gardé) ; Berlingot (36 Blobs) ; 2 curiosités ; 56 textes traduits ; série `95_ysmara_cour` |
 | V264 | le royaume qui rayonne (`docs/V264_ROYAUME.md`, `planete_v222/port_v264.gd`, `pnj/blobs_port_v264.gd`) : le Port des Nuages (six passerelles, la capitainerie et son phare, l'entrepôt, la grue, le tableau des départs ; fermé sous les ronces de nuage), la quête du pot sans étiquette (Chantilly → l'Aïeul Agaragar → la page arrachée → le roi à l'audience → le port rouvre), les bulles volantes (vers Pogo, Mycélia, Lunegarde, Grouillebourg, Vertige, et le Grand Tour), l'allée des Ambassades (quatre ambassadeurs, chacun de son peuple, qui vendent et achètent) ; **Lunegarde v1 à v3** intégrée (`docs/EXT_LUNEGARDE.md`, série `96_lunegarde` ; ses textes pas encore traduits) ; 121 textes traduits ; série `95_ysmara_port` |
+| V270 | **Maréa : les Ondins** (`docs/V270_ONDINS.md`, `planete_v268/gens.gd`, `pnj/pnj_ondin_v270.gd`, `pnj/ondins_habitants_v270.gd`) : le peuple de la mer (nageoires, ouïes, « Belle eau ! », « Pieds-Secs », la Veillée des Deux Lunes) ; Grand-Ponton peuplé : douze Ondins avec agenda, porte, répliques, trois boutiques (criée, gargote « La Bouée Tiède », perles) ; étals, terrasse, guichet des navettes, bancs, lanterne ; le plancher de fond des barques et des pirogues ; 178 textes traduits ; série `96_marea_ondins` |
 | V269 | **Maréa : les navettes et les bateaux qui naviguent** (`docs/V269_NAVETTES.md`, `planete_v268/lignes.gd`, `routes.gd`) : deux lignes (le Levant : Grand-Ponton, Froidécume, Les Roselières, Mille-Lanternes, Cale-Sèche ; le Couchant : Grand-Ponton, Les Filets-Bleus, Cordelune, Tourne-Phare, Lagon-Clair, Bois-Flotté), trois navettes chacune, gratuites ; on monte au bout du ponton (E), on choisit où descendre, on est assis sur le pont ; « quand passe la navette ? » ; vingt-quatre bateaux des habitants qui vont et viennent (le voilier voiles hautes est un nouveau modèle) ; tous s'arrêtent devant le héros, son bateau bute contre eux ; routes qui contournent les villages ; 15 textes traduits ; série `96_marea_navettes` |
 | V268 | **Maréa, la planète-océan** (`docs/V268_MAREA.md`, `planete_v268/` : `marea.gd`, `villages.gd`, `bateaux.gd`, `kit.gd`, `ciel.gd`, `bateau_joueur.gd` ; `planete_v222/planete.gd` : `choisir_destination`, `lieu` « aller_eau », « eau », « retour_eau ») : le Vaisseau des Lumens propose Ysmara ou Maréa ; à 8 km au nord, une mer de 1 750 m de rayon, l'Escale des Lumens, dix villages sur pilotis de styles différents (Grand-Ponton, Lagon-Clair, Froidécume, Mille-Lanternes, Les Filets-Bleus, Cale-Sèche, Cordelune, Bois-Flotté, Les Roselières, Tourne-Phare), près de 150 bateaux à quai et à l'ancre (sept modèles), le bateau du héros (le même que chez nous) et un ponton par village, des poteaux indicateurs, un soleil et deux lunes ; la mer, la nage et le bateau de chez nous sont prêtés à Maréa ; mode testeur ; 40 textes traduits ; série `96_marea` |
 | V267 | catalogue et outils seulement (le jeu reste V265) : les vraies photos du PC dans le catalogue (`docs/catalogue/images/pc/` : 286 habitants et 7 îles — il ne reste que les deux ambassadeurs ; `photos_catalogue.py` reprise, ranger ravive et recadre) ; `photos_pc.gd` : chaque portrait figé au repos (« v28/idle » : ni le bras levé, ni le géant à genoux), les Givrés de plus loin, les Blobs toujours en entier |
@@ -76,8 +77,15 @@ par village**.
    `routes.gd` : `chemin` (contourner les villages) et le pilote `Coque` (étapes « va », « tourne »,
    « attend » ; `voit` : quelqu'un devant ; `touche`). Une navette tient un poste (`quais`) de l'entrée au
    bout de son chenal de sortie.
-3. **Ensuite** (annoncé à l'auteur) : le peuple de la mer, village par village (et les maisons où l'on
-   entre) ; les boutiques et les quêtes. À faire avec lui : de vraies
+3. **V270 — fait** : les Ondins (`docs/V270_ONDINS.md`) ; Grand-Ponton peuplé. Pour peupler un autre
+   village : ses lieux dans son `_plan_…` de `villages.gd` (`_lieu`, `_banc_m`, `_table_m`, `_comptoir`,
+   `_caisse`…), son plan de marche dans `gens.PLANS` (points, liens, `lieux_par`, portes nommées ou fixes),
+   ses habitants dans `ondins_habitants_v270.gd` (lieux préfixés par l'identifiant du village), et
+   `96_marea_ondins` vérifie tout (planches sous chaque chemin, aucun mur traversé).
+   À faire avec l'auteur : les photos du PC (portraits des Ondins, `photos_marea.json`) pour juger les
+   nageoires et les teintes.
+4. **Ensuite** : les autres villages, un par un ; les maisons où l'on entre ; des quêtes (la cloche du Grand
+   Fond, la troisième lune…). À faire avec lui : de vraies
    photos sur le PC, une balade au casque (la brume, la nuit, la mer se règlent avec et sans, mesurés).
 
 ## Le catalogue des Mondes de Travers (demande du 9 décembre)
@@ -398,6 +406,7 @@ Depuis la V264 : `95_ysmara_port` (après `95_ysmara_cour`) et `96_lunegarde` (a
 Depuis la V265 : `80_quetes_testeur` (après `80_sauvegarde`) dans le troisième morceau ; environ 2 min.
 Depuis la V268 : `96_marea` (après `96_lunegarde`) dans le quatrième morceau ; environ 3 min.
 Depuis la V269 : `96_marea_navettes` (après `96_marea`) dans le quatrième morceau ; environ 4 min.
+Depuis la V270 : `96_marea_ondins` (après `96_marea_navettes`) dans le quatrième morceau ; environ 3 min.
 `36_parachute` passe maintenant en groupe (elle échouait depuis la V240, voir `pieges.md`).
 `41_chemins` « ne se terminait pas » en groupe depuis longtemps : le système arrêtait le jeu faute de
 mémoire (`dmesg` : 6 Go) vers le 46ᵉ détour, parce que la série gardait jusqu'à la fin les triangles de
