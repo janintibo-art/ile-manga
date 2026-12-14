@@ -5,6 +5,8 @@ extends SceneTree
 ## Le rendu passe par OpenGL (xvfb) : c'est une approximation du jeu (Forward+ sur le PC).
 
 const Villages = preload("res://scripts/planete_v268/villages.gd")
+const Lignes = preload("res://scripts/planete_v268/lignes.gd")
+const Marea = preload("res://scripts/planete_v268/marea.gd")
 const Ciel = preload("res://scripts/planete_v268/ciel.gd")
 const CENTRE := Vector3(0, 0, -8000)
 
@@ -15,8 +17,10 @@ var villages: Node3D
 var ciel: Node3D
 var cam: Camera3D
 var mer: MeshInstance3D
+var lignes: Node3D
 
-## [nom, village (indice, -1 : le centre de la planète), œil et cible (dans le repère du village), heure]
+## [nom, village (indice, -1 : le centre de la planète ; V269 : -2 : la première navette ; -3 : le premier
+## voilier des habitants), œil et cible (dans le repère du village ou du bateau), heure]
 var VUES: Array = [
 	["grand_ponton_haut", 0, Vector3(70, 75, 150), Vector3(0, 0, 10), 10.5],
 	["grand_ponton_place", 0, Vector3(11, 2.7, 9), Vector3(-6, 3.0, -6), 11.0],
@@ -43,6 +47,10 @@ var VUES: Array = [
 	["planete_haut", -1, Vector3(0, 1700, 2300), Vector3(0, 0, 0), 11.0],
 	["large", -1, Vector3(200, 3.0, 160), Vector3(0, 6, -40), 17.8],
 	["affiche", 0, Vector3(70, 7, 44), Vector3(-10, 6, 0), 16.6],
+	["navette_quai", -2, Vector3(16, 4.5, 14), Vector3(0, 1.5, -1), 10.5],
+	["navette_bord", -2, Vector3(-1.05, 4.45, -0.6), Vector3(-2.5, 3.2, -30.0), 11.5],
+	["navette_cote", -2, Vector3(-26, 3.0, -8), Vector3(0, 2.0, 0), 16.8],
+	["voilier_large", -3, Vector3(22, 3.5, -18), Vector3(0, 4.0, 0), 15.5],
 ]
 
 
@@ -72,6 +80,14 @@ func _initialize() -> void:
 	while villages.construire_un():
 		pass
 	print("RENDU : %d villages en %d ms, %d triangles" % [villages.faits, Time.get_ticks_msec() - t0, villages.triangles])
+	# V269 : les navettes et les bateaux des habitants (à leur place de départ)
+	var ma: Node3D = Marea.new()
+	racine.add_child(ma)
+	lignes = Lignes.new()
+	racine.add_child(lignes)
+	var t1: int = Time.get_ticks_msec()
+	lignes.construire(null, ma, villages)
+	print("RENDU : lignes en %d ms, %d navettes, %d bateaux des habitants" % [Time.get_ticks_msec() - t1, lignes.navettes.size(), lignes.trafic.size()])
 	# la mer : le même shader que chez nous
 	mer = MeshInstance3D.new()
 	var pm := PlaneMesh.new()
@@ -112,6 +128,15 @@ func _initialize() -> void:
 		var xf := Transform3D(Basis.IDENTITY, CENTRE)
 		if iv >= 0 and iv < villages.noeuds.size():
 			xf = (villages.noeuds[iv] as Node3D).global_transform
+		elif iv == -2:
+			xf = (lignes.navettes[0]["noeud"] as Node3D).global_transform
+			xf.basis = Basis(Vector3.UP, (lignes.navettes[0]["coque"] as RefCounted).cap)
+		elif iv == -3:
+			for t in lignes.trafic:
+				if str(t["modele"]) == "voilier_voile":
+					var c: RefCounted = t["coque"]
+					xf = Transform3D(Basis(Vector3.UP, c.cap), Vector3(c.pos.x, 0.0, c.pos.y))
+					break
 		var oeil: Vector3 = xf * (v[2] as Vector3)
 		var cible: Vector3 = xf * (v[3] as Vector3)
 		cam.look_at_from_position(oeil, cible, Vector3.UP)
@@ -123,6 +148,7 @@ func _initialize() -> void:
 		for i2 in range(4):
 			ciel.avancer(0.033)
 			villages.tick(0.033, oeil)
+			lignes._poser_trafic(oeil)
 			await process_frame
 		await _shot(str(v[0]))
 	quit()

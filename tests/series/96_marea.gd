@@ -130,7 +130,8 @@ func _serie() -> void:
 
 	# --- la nage
 	var pt0_268: Dictionary = vi268.pontons[0]
-	place_player_v35((pt0_268["end"] as Vector3) - (pt0_268["side"] as Vector3) * 5.0 + Vector3(0, -1.4, 0), Vector3.FORWARD)
+	# (V269 : au large du bout du ponton, côté bateau du héros : de l'autre côté, une navette peut être à quai)
+	place_player_v35((pt0_268["end"] as Vector3) + (pt0_268["axis"] as Vector3) * 8.0 + (pt0_268["side"] as Vector3) * 9.0 + Vector3(0, -1.4, 0), Vector3.FORWARD)
 	await _att(2.0)
 	_ok(str(hero_v28.state) == "nage" and mer_v55.swimming, "dans l'eau, on nage (%s)" % str(hero_v28.state))
 	_ok(mer_v55.in_world(_pos()) and not mer_v55.in_world(c268 + Vector3(2500, 0, 0)), "la mer de Maréa a ses limites")

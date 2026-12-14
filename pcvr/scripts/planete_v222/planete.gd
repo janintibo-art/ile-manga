@@ -272,7 +272,12 @@ func noter_portes(ville: Node3D, style: String, boutiques: Array = [], style_bou
 
 ## Quelque chose porte le joueur (le vaisseau, le 4x4) : main appelle ride_tick à la place de la marche.
 func nous_porte() -> bool:
-	return en_voyage() or en_rover() or (lunegarde != null and lieu == "ysmara" and lunegarde.porte()) or (blobs != null and lieu == "ysmara" and blobs.en_bulle())
+	return en_voyage() or en_rover() or (lunegarde != null and lieu == "ysmara" and lunegarde.porte()) or (blobs != null and lieu == "ysmara" and blobs.en_bulle()) or en_navette()
+
+
+## V269 : assis dans une navette de Maréa (elle nous porte d'un village à l'autre).
+func en_navette() -> bool:
+	return eau != null and lieu == "eau" and eau.lignes != null and eau.lignes.porte()
 
 
 func garage() -> Vector3:
@@ -309,6 +314,9 @@ func envoye_v229(at: Vector3) -> void:
 	# V264 : pareil dans une bulle volante (elle rentre seule à son quai)
 	if blobs != null and blobs.en_bulle():
 		blobs.bulle_lacher()
+	# V269 : envoyé ailleurs pendant qu'une navette de Maréa nous portait (elle continue sa route)
+	if en_navette():
+		eau.lignes.lacher()
 	# V268 : pareil depuis Maréa (elle se cache, la mer et le bateau de chez nous reprennent leur place)
 	if lieu == "eau" and not eau.pres(at.x, at.z):
 		lieu = "terre"
@@ -936,6 +944,10 @@ func ride_tick(delta: float) -> void:
 	# V264 : dans la nacelle d'une bulle volante du Port des Nuages
 	if blobs != null and blobs.en_bulle():
 		blobs.bulle_tick(delta)
+		return
+	# V269 : dans une navette de Maréa
+	if en_navette():
+		eau.lignes.ride_tick(delta)
 		return
 	if not voyage.en_cours:
 		return

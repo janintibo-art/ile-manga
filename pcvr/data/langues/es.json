@@ -1013,7 +1013,11 @@
   "Mode testeur : c'est fini ! {n} quête(s) du carnet, {n} demande(s) d'habitants, {n} chapitre(s). La partie est sauvegardée et rechargée.": "Modo probador: ¡terminado! {n} misión(es) del diario, {n} encargo(s) de habitantes, {n} capítulo(s). La partida se ha guardado y vuelto a cargar.",
   "En route pour {}…": "Rumbo a {}…",
   "on ne peut partir pour Maréa que de chez nous (là : {}).": "solo se puede partir hacia Maréa desde casa (ahora: {}).",
-  "te voilà à {}.": "ya estás en {}."
+  "te voilà à {}.": "ya estás en {}.",
+  "La navette du Levant passe dans {n} min environ.": "La lancha del Levante pasa dentro de unos {n} min.",
+  "La navette du Couchant passe dans {n} min environ.": "La lancha del Poniente pasa dentro de unos {n} min.",
+  "Escale : {}": "Escala: {}",
+  "Tu t'assois sur le pont de {}. Tu descendras à {}.": "Te sientas en la cubierta de {}. Bajarás en {}."
  },
  "textes": {
   "\n\n(Il te regarde de travers. Ses doigts tapotent la table.)": "\n\n(Te mira de reojo. Tamborilea con los dedos sobre la mesa.)",
@@ -59665,6 +59669,17 @@
   "Maréa : quel village ?": "Maréa: ¿qué pueblo?",
   "tu n'es pas sur Maréa.": "no estás en Maréa.",
   "de retour à Astralys.": "de vuelta en Astralys.",
-  "on ne peut partir pour Maréa que de chez nous.": "solo se puede partir hacia Maréa desde casa."
+  "on ne peut partir pour Maréa que de chez nous.": "solo se puede partir hacia Maréa desde casa.",
+  "E : prendre la navette du Levant": "E: tomar la lancha del Levante",
+  "Gâchette : prendre la navette du Levant": "Gatillo: tomar la lancha del Levante",
+  "La navette du Levant est à quai.": "La lancha del Levante está en el pantalán.",
+  "E : prendre la navette du Couchant": "E: tomar la lancha del Poniente",
+  "Gâchette : prendre la navette du Couchant": "Gatillo: tomar la lancha del Poniente",
+  "La navette du Couchant est à quai.": "La lancha del Poniente está en el pantalán.",
+  "(Rester sur le ponton)": "(Quedarse en el pantalán)",
+  "Bienvenue à bord ! Les navettes de Maréa ne coûtent rien : les Lumens y veillent. Où descends-tu ?": "¡Bienvenido a bordo! Las lanchas de Maréa no cuestan nada: los Lúmenes se encargan. ¿Dónde te bajas?",
+  "La navette est partie sans toi.": "La lancha se fue sin ti.",
+  "E : quand passe la navette ?": "E: ¿cuándo pasa la lancha?",
+  "Gâchette : quand passe la navette ?": "Gatillo: ¿cuándo pasa la lancha?"
  }
 }

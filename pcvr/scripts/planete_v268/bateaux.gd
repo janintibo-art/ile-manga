@@ -7,7 +7,7 @@ extends RefCounted
 ## bordé du haut, la cabine : teinté par la couleur de chaque bateau), « voile », « corde », « paille ».
 
 const Kit = preload("res://scripts/planete_v268/kit.gd")
-const ORDRE := ["bois", "peinture", "voile", "voile_rouge", "corde", "paille", "vitre"]
+const ORDRE := ["bois", "peinture", "voile", "voile_rouge", "corde", "paille", "vitre", "metal"]
 ## Le modèle : longueur, largeur, creux (du fond au plat-bord), tirant d'eau.
 const MODELES := {
 	"barque": {"L": 4.4, "B": 1.55, "D": 0.62, "T": 0.22},
@@ -17,7 +17,15 @@ const MODELES := {
 	"voilier": {"L": 9.2, "B": 2.7, "D": 1.15, "T": 0.45},
 	"caboteur": {"L": 19.0, "B": 5.2, "D": 2.7, "T": 1.0},
 	"roseau": {"L": 5.6, "B": 1.25, "D": 0.5, "T": 0.18},
+	# V269 : la navette (bateau de ligne entre les villages) ; le voilier, voiles hautes (il navigue)
+	"navette": {"L": 16.0, "B": 4.6, "D": 2.0, "T": 0.8},
+	"voilier_voile": {"L": 9.2, "B": 2.7, "D": 1.15, "T": 0.45},
 }
+## V269 : la navette : le pont arrière (où l'on s'assoit), la place des passagers (repère du bateau).
+const NAVETTE_PONT: float = 0.9
+## (les passagers s'assoient sur le pont supérieur, au-dessus du salon, derrière la timonerie : la vue est
+## dégagée tout autour ; sur le pont arrière, on aurait le dos du salon sous le nez)
+const NAVETTE_SIEGES := [Vector3(-1.05, 3.7, -0.75), Vector3(1.05, 3.7, -0.75), Vector3(-1.05, 3.7, 0.75), Vector3(1.05, 3.7, 0.75)]
 static var _maillages: Dictionary = {}
 
 
@@ -151,6 +159,114 @@ static func maillage(modele: String) -> ArrayMesh:
 				k.boite("bois", c2, Vector3(0.9, 0.8, 0.9), Basis(Vector3.UP, c2.z))
 			for t in [Vector3(1.5, pc, 2.6), Vector3(1.6, pc, -0.6)]:
 				k.tour("bois", t, [Vector2(0.3, 0.0), Vector2(0.37, 0.4), Vector2(0.3, 0.85)], 8)
+		"voilier_voile":
+			_coque(k, L, B, D, T, 0.45, 0.0, true, "bois")
+			var pw: float = D - T - 0.2
+			_pont(k, L, B, pw)
+			k.boite("peinture", Vector3(0, pw + 0.35, 0.3), Vector3(1.7, 0.7, 3.0), Basis.IDENTITY, 0.5, 1)
+			k.boite("bois", Vector3(0, pw + 0.73, 0.3), Vector3(1.85, 0.06, 3.15))
+			# le mât, la bôme ; la grand-voile hissée (un peu creusée), le foc
+			k.pieu("bois", Vector3(0, pw, -1.4), Vector3(0, pw + 10.5, -1.4), 0.085, 0.05, 6)
+			k.pieu("bois", Vector3(0, pw + 1.5, -1.4), Vector3(0.55, pw + 1.45, 3.2), 0.05, 0.04, 5)
+			var bas: Array = [Vector3(0, pw + 1.6, -1.35), Vector3(0.3, pw + 1.58, 0.9), Vector3(0.56, pw + 1.55, 3.1)]
+			var haut_v: Vector3 = Vector3(0, pw + 10.2, -1.35)
+			k.tri("voile", bas[0], bas[1], haut_v + Vector3(0.02, 0, 0), Vector2(0, 1), Vector2(0.5, 1), Vector2(0, 0))
+			k.tri("voile", bas[1], bas[2], haut_v + Vector3(0.02, 0, 0), Vector2(0.5, 1), Vector2(1, 1), Vector2(0, 0))
+			k.tri("voile", Vector3(0, pw + 0.45, -4.2), Vector3(0.45, pw + 1.1, -0.9), Vector3(0, pw + 9.4, -1.55), Vector2(0, 1), Vector2(1, 1), Vector2(0.3, 0))
+			k.pieu("corde", Vector3(0, pw + 10.4, -1.4), Vector3(0, pw + 0.6, 4.3), 0.012, 0.012, 4)
+			for s5 in [-1.0, 1.0]:
+				k.pieu("corde", Vector3(0, pw + 9.0, -1.4), Vector3(s5 * B * 0.47, pw + 0.1, -1.0), 0.012, 0.012, 4)
+		"navette":
+			# la coque blanche, le pont de teck
+			_coque(k, L, B, D, T, 0.55, 0.12, true, "peinture")
+			var pn: float = NAVETTE_PONT
+			_pont(k, L, B, pn)
+			# le salon vitré, au milieu ; sa bande à la couleur de la ligne ; son toit
+			var zs: float = -1.6
+			var ls: float = 7.2
+			var ws: float = B * 0.72
+			k.boite("peinture", Vector3(0, pn + 1.1, zs), Vector3(ws, 2.2, ls), Basis.IDENTITY, 0.5, 1)
+			k.boite("voile_rouge", Vector3(0, pn + 0.32, zs), Vector3(ws + 0.03, 0.26, ls + 0.03), Basis.IDENTITY, 0.5, 1)
+			k.boite("bois", Vector3(0, pn + 2.26, zs), Vector3(ws + 0.35, 0.12, ls + 0.6))
+			for s6 in [-1.0, 1.0]:
+				var xw: float = s6 * (ws * 0.5 + 0.006)
+				for f in range(5):
+					var z0: float = zs - ls * 0.5 + 0.5 + f * 1.3
+					var z1: float = z0 + 1.05
+					if s6 > 0.0:
+						k.quad("vitre", Vector3(xw, pn + 1.0, z1), Vector3(xw, pn + 1.0, z0), Vector3(xw, pn + 1.85, z0), Vector3(xw, pn + 1.85, z1))
+					else:
+						k.quad("vitre", Vector3(xw, pn + 1.0, z0), Vector3(xw, pn + 1.0, z1), Vector3(xw, pn + 1.85, z1), Vector3(xw, pn + 1.85, z0))
+			var zf: float = zs - ls * 0.5 - 0.006
+			k.quad("vitre", Vector3(ws * 0.42, pn + 1.05, zf), Vector3(-ws * 0.42, pn + 1.05, zf), Vector3(-ws * 0.42, pn + 1.9, zf), Vector3(ws * 0.42, pn + 1.9, zf))
+			var zr: float = zs + ls * 0.5 + 0.006
+			k.quad("vitre", Vector3(-0.5, pn + 0.05, zr), Vector3(0.5, pn + 0.05, zr), Vector3(0.5, pn + 1.95, zr), Vector3(-0.5, pn + 1.95, zr))
+			# la timonerie, sur le toit, à l'avant
+			k.boite("peinture", Vector3(0, pn + 2.9, zs - 2.2), Vector3(2.0, 1.2, 1.8), Basis.IDENTITY, 0.5, 1)
+			k.boite("bois", Vector3(0, pn + 3.56, zs - 2.2), Vector3(2.3, 0.1, 2.1))
+			k.quad("vitre", Vector3(0.85, pn + 2.95, zs - 3.106), Vector3(-0.85, pn + 2.95, zs - 3.106), Vector3(-0.85, pn + 3.4, zs - 3.106), Vector3(0.85, pn + 3.4, zs - 3.106))
+			# (vue du pont supérieur, on voit l'arrière de la timonerie : vitré aussi, et ses côtés)
+			k.quad("vitre", Vector3(-0.8, pn + 2.9, zs - 1.294), Vector3(0.8, pn + 2.9, zs - 1.294), Vector3(0.8, pn + 3.4, zs - 1.294), Vector3(-0.8, pn + 3.4, zs - 1.294))
+			k.quad("vitre", Vector3(1.006, pn + 2.95, zs - 1.6), Vector3(1.006, pn + 2.95, zs - 2.8), Vector3(1.006, pn + 3.4, zs - 2.8), Vector3(1.006, pn + 3.4, zs - 1.6))
+			k.quad("vitre", Vector3(-1.006, pn + 2.95, zs - 2.8), Vector3(-1.006, pn + 2.95, zs - 1.6), Vector3(-1.006, pn + 3.4, zs - 1.6), Vector3(-1.006, pn + 3.4, zs - 2.8))
+			# le mât, le fanal en tête, le pavillon de la ligne
+			k.pieu("metal", Vector3(0, pn + 2.3, zs + 2.6), Vector3(0, pn + 6.4, zs + 2.6), 0.06, 0.045, 6)
+			k.tour("vitre", Vector3(0, pn + 6.4, zs + 2.6), [Vector2(0.06, 0.0), Vector2(0.12, 0.06), Vector2(0.12, 0.26), Vector2(0.0, 0.34)], 6, 1.0)
+			k.quad("voile_rouge", Vector3(0, pn + 5.4, zs + 2.65), Vector3(0, pn + 5.45, zs + 4.1), Vector3(0, pn + 5.95, zs + 4.1), Vector3(0, pn + 6.15, zs + 2.65), Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0))
+			# le pont supérieur : deux rangs de bancs face à la proue, derrière la timonerie, une rambarde tout
+			# autour, l'échelle qui y monte depuis le pont arrière
+			var ps: float = pn + 2.32
+			for zb2 in [-0.75, 0.75]:
+				for s11 in [-1.0, 1.0]:
+					k.boite("bois", Vector3(s11 * 1.05, ps + 0.43, zb2), Vector3(1.5, 0.07, 0.46))
+					k.boite("bois", Vector3(s11 * 1.05, ps + 0.76, zb2 + 0.26), Vector3(1.5, 0.5, 0.06))
+					for xb2 in [-0.6, 0.6]:
+						k.boite("metal", Vector3(s11 * 1.05 + xb2, ps + 0.2, zb2), Vector3(0.06, 0.4, 0.4))
+			var xh: float = (ws + 0.35) * 0.5 - 0.08
+			var z_av: float = zs - 1.15
+			var z_ar: float = zs + (ls + 0.6) * 0.5 - 0.08
+			for s12 in [-1.0, 1.0]:
+				k.pieu("metal", Vector3(s12 * xh, ps + 1.0, z_av), Vector3(s12 * xh, ps + 1.0, z_ar), 0.03, 0.03, 4)
+				var zq: float = z_av
+				while zq <= z_ar + 0.01:
+					k.pieu("metal", Vector3(s12 * xh, ps, zq), Vector3(s12 * xh, ps + 1.0, zq), 0.025, 0.025, 4)
+					zq += 1.45
+			k.pieu("metal", Vector3(-xh, ps + 1.0, z_ar), Vector3(0.55, ps + 1.0, z_ar), 0.03, 0.03, 4)
+			k.pieu("metal", Vector3(-xh, ps + 1.0, z_av), Vector3(xh, ps + 1.0, z_av), 0.03, 0.03, 4)
+			for s13 in [-1.0, 1.0]:
+				k.pieu("metal", Vector3(1.25 + s13 * 0.22, pn, zr + 0.12), Vector3(1.25 + s13 * 0.22, ps + 1.0, zr + 0.12), 0.025, 0.025, 4)
+			var yb: float = pn + 0.3
+			while yb < ps + 0.1:
+				k.pieu("metal", Vector3(1.03, yb, zr + 0.12), Vector3(1.47, yb, zr + 0.12), 0.02, 0.02, 4)
+				yb += 0.3
+			# le pont arrière : deux rangs de bancs face à la proue, la rambarde
+			for zb in [3.05, 4.75]:
+				for s7 in [-1.0, 1.0]:
+					k.boite("bois", Vector3(s7 * 1.05, pn + 0.45, zb), Vector3(1.6, 0.07, 0.48))
+					k.boite("bois", Vector3(s7 * 1.05, pn + 0.78, zb + 0.27), Vector3(1.6, 0.5, 0.06))
+					for xb in [-0.65, 0.65]:
+						k.boite("metal", Vector3(s7 * 1.05 + xb, pn + 0.21, zb), Vector3(0.06, 0.42, 0.4))
+			for s8 in [-1.0, 1.0]:
+				var xr: float = s8 * (B * 0.46 - 0.12)
+				k.pieu("metal", Vector3(xr, pn + 1.0, 2.0), Vector3(xr * 0.82, pn + 1.0, L * 0.5 - 0.35), 0.03, 0.03, 4)
+				for zp in [2.0, 3.9, 5.8, 7.5]:
+					var xp: float = lerpf(xr, xr * 0.82, (zp - 2.0) / (L * 0.5 - 2.35))
+					k.pieu("metal", Vector3(xp, pn, zp), Vector3(xp, pn + 1.0, zp), 0.025, 0.025, 4)
+			k.pieu("metal", Vector3(-B * 0.37, pn + 1.0, L * 0.5 - 0.35), Vector3(B * 0.37, pn + 1.0, L * 0.5 - 0.35), 0.03, 0.03, 4)
+			# une bouée de chaque côté du salon, à l'arrière
+			for s9 in [-1.0, 1.0]:
+				var cb := Vector3(s9 * (ws * 0.5 + 0.06), pn + 1.25, zs + ls * 0.5 - 0.6)
+				var avant_b: Vector3 = Vector3.ZERO
+				for j in range(13):
+					var ab: float = TAU * j / 12.0
+					var pb: Vector3 = cb + Vector3(0, sin(ab) * 0.3, cos(ab) * 0.3)
+					if j > 0:
+						k.pieu("voile_rouge" if j % 3 != 0 else "peinture", avant_b, pb, 0.07, 0.07, 5)
+					avant_b = pb
+			# des défenses le long du bord
+			for zd in [-4.5, -1.5, 1.5, 4.5]:
+				for s10 in [-1.0, 1.0]:
+					k.pieu("corde", Vector3(s10 * B * 0.5, pn + 0.2, zd), Vector3(s10 * B * 0.52, pn - 0.5, zd), 0.13, 0.13, 6)
 		"roseau":
 			# un bateau de roseaux : deux gros boudins liés, relevés aux deux bouts
 			var n2: int = 10

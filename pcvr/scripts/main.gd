@@ -1790,6 +1790,9 @@ func _save_slot(slot: int, a_part: bool = false) -> bool:
 	# V238 : dans le Premier Palier du Gouffre (Ysmara), on se réveillera au pied du Grand Treuil
 	if planete_v222 != null and planete_v222.en_gouffre():
 		save_pos = planete_v222.sortie_gouffre()
+	# V269 : dans une navette de Maréa, on se réveillera sur le ponton où l'on descend
+	if planete_v222 != null and planete_v222.en_navette():
+		save_pos = planete_v222.eau.lignes.point_sur()
 	# V89 : sous le Grand Moaï, on se réveillera devant sa grande porte
 	if moai_v87 != null and moai_v87.get("souterrain") != null and moai_v87.souterrain.inside:
 		save_pos = moai_v87.door_outside()[0]

@@ -1013,7 +1013,11 @@
   "Mode testeur : c'est fini ! {n} quête(s) du carnet, {n} demande(s) d'habitants, {n} chapitre(s). La partie est sauvegardée et rechargée.": "Tester mode: all done! {n} journal quest(s), {n} locals' request(s), {n} chapter(s). The game has been saved and reloaded.",
   "En route pour {}…": "On the way to {}…",
   "on ne peut partir pour Maréa que de chez nous (là : {}).": "you can only leave for Maréa from back home (now: {}).",
-  "te voilà à {}.": "here you are at {}."
+  "te voilà à {}.": "here you are at {}.",
+  "La navette du Levant passe dans {n} min environ.": "The Levant shuttle comes by in about {n} min.",
+  "La navette du Couchant passe dans {n} min environ.": "The Couchant shuttle comes by in about {n} min.",
+  "Escale : {}": "Stop: {}",
+  "Tu t'assois sur le pont de {}. Tu descendras à {}.": "You take a seat on the deck of {}. You'll get off at {}."
  },
  "textes": {
   "\n\n(Il te regarde de travers. Ses doigts tapotent la table.)": "\n\n(He gives you a sideways look. His fingers drum on the table.)",
@@ -59665,6 +59669,17 @@
   "Maréa : quel village ?": "Maréa: which village?",
   "tu n'es pas sur Maréa.": "you are not on Maréa.",
   "de retour à Astralys.": "back in Astralys.",
-  "on ne peut partir pour Maréa que de chez nous.": "you can only leave for Maréa from back home."
+  "on ne peut partir pour Maréa que de chez nous.": "you can only leave for Maréa from back home.",
+  "E : prendre la navette du Levant": "E: take the Levant shuttle",
+  "Gâchette : prendre la navette du Levant": "Trigger: take the Levant shuttle",
+  "La navette du Levant est à quai.": "The Levant shuttle is at the jetty.",
+  "E : prendre la navette du Couchant": "E: take the Couchant shuttle",
+  "Gâchette : prendre la navette du Couchant": "Trigger: take the Couchant shuttle",
+  "La navette du Couchant est à quai.": "The Couchant shuttle is at the jetty.",
+  "(Rester sur le ponton)": "(Stay on the jetty)",
+  "Bienvenue à bord ! Les navettes de Maréa ne coûtent rien : les Lumens y veillent. Où descends-tu ?": "Welcome aboard! The shuttles of Maréa cost nothing: the Lumens see to that. Where are you getting off?",
+  "La navette est partie sans toi.": "The shuttle left without you.",
+  "E : quand passe la navette ?": "E: when does the shuttle come?",
+  "Gâchette : quand passe la navette ?": "Trigger: when does the shuttle come?"
  }
 }

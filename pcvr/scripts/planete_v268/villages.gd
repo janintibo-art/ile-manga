@@ -305,7 +305,7 @@ func _ponton(a: Vector2, b: Vector2, nom: String) -> void:
 	_k.tour("fanal", pf + Vector3.UP * 2.3, [Vector2(0.05, 0.0), Vector2(0.15, 0.1), Vector2(0.15, 0.34), Vector2(0.0, 0.46)], 6, 1.0)
 	pontons.append({"name": "Ponton_" + nom, "start": _xf * _v3(a), "end": _xf * bout, "axis": (_xf.basis * ax3).normalized(), "side": (_xf.basis * co3).normalized(), "length": (b - a).length()})
 	# (le chenal par où le héros amène son bateau : aucun bateau n'y jette l'ancre)
-	_info["chenal"] = [a, b + axe * 70.0]
+	_info["chenal"] = [a, b + axe * 160.0]
 
 
 ## Une échelle du plancher jusque sous l'eau, au point « p », tournée vers « dehors ».
@@ -1047,7 +1047,8 @@ func _plan_ligne(v: Dictionary) -> void:
 		_a_quai(b + dq * 2.0, b + dq * 16.0, 1.0, 2)
 		_a_quai(b + dq * 2.0, b + dq * 16.0, -1.0, 2)
 	for q3 in range(3):
-		_bateau(str(_st["bateaux"][q3 % (_st["bateaux"] as Array).size()]), Vector2(-32.0 + q3 * 12.0 + _rng.randf() * 4.0, 34.0 + _rng.randf() * 8.0), _rng.randf() * TAU)
+		# (à l'ouest du ponton du héros : la navette passe à l'est)
+		_bateau(str(_st["bateaux"][q3 % (_st["bateaux"] as Array).size()]), Vector2(-64.0 + q3 * 11.0 + _rng.randf() * 3.0, 30.0 + _rng.randf() * 6.0), _rng.randf() * TAU)
 	_lampe(Vector3(m.x, 4.0, m.y), Color(1.0, 0.8, 0.55), 22.0, 1.8)
 
 

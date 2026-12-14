@@ -262,3 +262,9 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
   de 2 400 m et 96 divisions suffit (6 000 m et 300 divisions : dix minutes pour quatre images) ; ne rendre
   que les vues utiles (`rendu_marea.sh DOSSIER mot,mot`). La nuit y est plus noire que dans le jeu et la mer
   n'a pas ses reflets : ne rien régler d'après ces images, seulement vérifier les formes.
+- (V269, séries) `_att(t)` attend `t` secondes **de jeu** (un minuteur de l'arbre, qui suit
+  `Engine.time_scale`) : à ×4, `_att(1.0)` dure un quart de seconde réelle mais une seconde de jeu. Compter
+  le temps de jeu avec la même valeur qu'on donne à `_att` (pas « ×4 »).
+- (V269, `routes.gd`) Un point de détour autour d'un village peut tomber dans le cercle d'un autre (l'Escale
+  est tout entière dans celui de Grand-Ponton) : `chemin` le pousse hors de tous les cercles ; seuls les
+  cercles qui contiennent le départ ou l'arrivée de la route sont laissés de côté.

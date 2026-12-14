@@ -59,7 +59,7 @@
    "planet": "marea",
    "name": "Les dix villages de Maréa",
    "img": null,
-   "desc": "Dix villages sur pilotis, du grand port au rocher du phare, à quelques centaines de mètres les uns des autres (la mer se parcourt sur 1 750 m autour de l'Escale ; au-delà, la brume fait virer de bord). Chacun a son style, ses bateaux à quai (plus de cent en tout, sept modèles : barque, bateau de pêche, pirogue, jonque, voilier, caboteur, barque de roseau), ses échelles qui descendent à l'eau, son ponton où amarrer le bateau du héros et un poteau qui montre où sont les autres villages. La première visite de chaque village est notée. V268 : les villages sont bâtis, sans habitants encore ; ensuite viendront les navettes et les bateaux qui naviguent, le peuple de la mer, les boutiques et les quêtes.",
+   "desc": "Dix villages sur pilotis, du grand port au rocher du phare, à quelques centaines de mètres les uns des autres (la mer se parcourt sur 1 750 m autour de l'Escale ; au-delà, la brume fait virer de bord). Chacun a son style, ses bateaux à quai (plus de cent en tout, sept modèles : barque, bateau de pêche, pirogue, jonque, voilier, caboteur, barque de roseau), ses échelles qui descendent à l'eau, son ponton où amarrer le bateau du héros et un poteau qui montre où sont les autres villages. La première visite de chaque village est notée. Deux lignes de navettes, gratuites, relient les villages (V269) : le Levant (Grand-Ponton, Froidécume, Les Roselières, Mille-Lanternes, Cale-Sèche ; La Mouette, Le Cormoran, La Sterne) et le Couchant (Grand-Ponton, Les Filets-Bleus, Cordelune, Tourne-Phare, Lagon-Clair, Bois-Flotté ; L'Albatros, Le Goéland, Le Pétrel). On monte au bout du ponton, on choisit son escale, on voyage assis sur le pont supérieur. Vingt-quatre bateaux des villages vont et viennent entre les villages et les coins de pêche. Pas encore d'habitants : le peuple de la mer, les boutiques et les quêtes viendront ensuite.",
    "towns": [
     {
      "id": "grand_ponton",
@@ -280,12 +280,14 @@
    "ext_lunegarde/ile_lunegarde.gd"
   ],
   "marea": [
-   "planete_v268/marea.gd",
-   "planete_v268/villages.gd",
+   "planete_v268/bateau_joueur.gd",
    "planete_v268/bateaux.gd",
-   "planete_v268/kit.gd",
    "planete_v268/ciel.gd",
-   "planete_v268/bateau_joueur.gd"
+   "planete_v268/kit.gd",
+   "planete_v268/lignes.gd",
+   "planete_v268/marea.gd",
+   "planete_v268/routes.gd",
+   "planete_v268/villages.gd"
   ]
  },
  "iles_par_fichier": {

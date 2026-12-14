@@ -13,6 +13,7 @@ extends Node3D
 const Villages = preload("res://scripts/planete_v268/villages.gd")
 const Ciel = preload("res://scripts/planete_v268/ciel.gd")
 const Bateau = preload("res://scripts/planete_v268/bateau_joueur.gd")
+const Lignes = preload("res://scripts/planete_v268/lignes.gd")
 const CENTRE := Vector3(0.0, 0.0, -8000.0)
 const AIRE := Vector3(0.0, 2.0, -8000.0)         # l'Escale des Lumens : le dessus de la plate-forme
 const RAYON: float = 1750.0                      # la mer où l'on navigue ; au-delà, la brume du large
@@ -36,6 +37,7 @@ var villages: Node3D
 var ciel: Node3D
 var bateau: Node3D
 var poteaux: Node3D
+var lignes: Node3D                   # V269 : les navettes, les bateaux des habitants
 var construite: bool = false
 var montree: bool = false
 var etapes_faites: int = 0
@@ -67,7 +69,7 @@ func dire(texte: String, s: float = 6.0) -> void:
 # =================================================================== la construction
 
 func nb_etapes() -> int:
-	return Villages.VILLAGES.size() + 2
+	return Villages.VILLAGES.size() + 3
 
 
 func construire() -> void:
@@ -98,7 +100,7 @@ func construire_une_etape() -> bool:
 	elif not villages.tous_faits():
 		nom = str(Villages.VILLAGES[villages.faits]["id"])
 		villages.construire_un()
-	else:
+	elif bateau == null:
 		nom = "bateau"
 		bateau = Bateau.new()
 		add_child(bateau)
@@ -107,6 +109,14 @@ func construire_une_etape() -> bool:
 			bateau.load_data(_bateau_data)
 		bateau.visible = false
 		_poser_poteaux()
+	else:
+		# V269 : les navettes et les bateaux des habitants (leurs routes autour des villages)
+		nom = "lignes"
+		lignes = Lignes.new()
+		lignes.name = "Lignes_marea"
+		add_child(lignes)
+		lignes.construire(main, self, villages)
+		lignes.visible = false
 		construite = true
 	etapes_ms.append([nom, float(Time.get_ticks_usec() - t0) / 1000.0])
 	etapes_faites += 1
@@ -204,6 +214,7 @@ func montrer(oui: bool) -> void:
 	ciel.visible = oui
 	bateau.visible = oui
 	poteaux.visible = oui
+	lignes.visible = oui
 	var we: WorldEnvironment = planete.get("_we") if planete != null else null
 	if oui:
 		if we != null:
@@ -313,6 +324,7 @@ func _inscrire() -> void:
 	d._interactions.append({"id": "marea_rentrer", "pos": AIRE + Vector3.UP * 0.6, "radius": 7.5,
 		"text": "E : monter dans le Vaisseau des Lumens (rentrer chez nous)", "vr": "Gâchette : rentrer chez nous",
 		"call": func(): p.demander_retour_eau(), "when": func(): return str(p.lieu) == "eau"})
+	lignes.inscrire(d, p)
 
 
 # =================================================================== le fond, les limites
@@ -342,7 +354,7 @@ func navigable(p: Vector3) -> bool:
 
 ## Le bateau du héros bute-t-il ici ? (des pilotis, un bateau à quai, le rocher, un fond trop haut)
 func bloque_bateau(p: Vector3) -> bool:
-	return villages.bloque(p, 0.2) or hauteur(p.x, p.z) > MER - 0.55
+	return villages.bloque(p, 0.2) or hauteur(p.x, p.z) > MER - 0.55 or (lignes != null and lignes.bloque(p, 0.2))
 
 
 ## Un retour à la vie, un chargement de partie… sur Maréa : à l'Escale, face au village.
@@ -362,6 +374,7 @@ func tick(delta: float, p: Vector3) -> void:
 	ciel.altitude = p.y
 	_ciel(delta)
 	villages.tick(delta, p)
+	lignes.tick(delta, p)
 	var iv: int = villages.village_a(p)
 	if iv != _dans:
 		_dans = iv
