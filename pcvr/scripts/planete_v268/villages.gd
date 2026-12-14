@@ -183,7 +183,7 @@ func construire_un() -> bool:
 	_occupes.clear()
 	var pos: Vector2 = v["pos"]
 	_xf = Transform3D(Basis(Vector3.UP, float(v["cap"])), centre + Vector3(pos.x, 0.0, pos.y))
-	_info = {"id": v["id"], "nom": v["nom"], "centre": _xf.origin, "rayon": float(v["rayon"]), "rects": [], "ronds": [], "lots": {}, "lampes": [], "faisceaux": [], "bases": {}, "mm": {}, "maisons": [], "lieux": {}}
+	_info = {"id": v["id"], "nom": v["nom"], "centre": _xf.origin, "rayon": float(v["rayon"]), "rects": [], "ronds": [], "lots": {}, "lampes": [], "faisceaux": [], "bases": {}, "mm": {}, "maisons": [], "lieux": {}, "phares": []}
 	var noeud := Node3D.new()
 	noeud.name = "Village_%s" % str(v["id"])
 	add_child(noeud)
@@ -340,10 +340,14 @@ func _maison(c: Vector2, vers: Vector2, w: float, d: float, h: float, y: float =
 	var rot: float = atan2(vers.x, vers.y)
 	var garde: Transform3D = _k.origine
 	_k.origine = Transform3D(Basis(Vector3.UP, rot), Vector3(c.x, y, c.y))
-	_k.collision(Vector3(0, h * 0.5, 0), Vector3(w, h, d))
+	# (V271 : une hutte de roseaux est plus haute que ses murs : sa voûte)
+	var hc: float = h + (w * 0.5 * 0.75 if forme == "dome" else 0.0)
+	_k.collision(Vector3(0, hc * 0.5, 0), Vector3(w, hc, d))
 	_occupes.append([c, maxf(w, d) * 0.62])
 	# V270 : les maisons du village (leurs habitants y rentrent le soir : la porte est devant, côté « vers »)
-	(_info["maisons"] as Array).append([c, vers, w, d, y])
+	# V271 : et, plus bas, où est la porte sur la façade, le mur, la forme et la hauteur (pour bâtir le dedans)
+	var fiche: Array = [c, vers, w, d, y]
+	(_info["maisons"] as Array).append(fiche)
 	var hd: float = d * 0.5
 	var hw: float = w * 0.5
 	match forme:
@@ -398,6 +402,7 @@ func _maison(c: Vector2, vers: Vector2, w: float, d: float, h: float, y: float =
 	# la porte (devant, vers l'allée), une marche, deux fenêtres ; d'autres sur les côtés
 	var pm: String = str(_st["porte"])
 	var px: float = _rng.randf_range(-0.3, 0.3) * hw
+	fiche.append_array([0.0 if forme == "dome" else px, mur, forme, h])
 	if forme == "dome":
 		_k.quad(pm, Vector3(-0.45, 0.02, hd + 0.03), Vector3(0.45, 0.02, hd + 0.03), Vector3(0.45, 1.5, hd + 0.03), Vector3(-0.45, 1.5, hd + 0.03))
 	else:
@@ -437,6 +442,16 @@ func _maison(c: Vector2, vers: Vector2, w: float, d: float, h: float, y: float =
 	if forme != "dome":
 		_k.tour(lm, Vector3(px + 0.85, 2.0, hd + 0.22), [Vector2(0.04, 0.0), Vector2(0.11, 0.08), Vector2(0.11, 0.26), Vector2(0.03, 0.36)], 6, 1.0)
 	_k.origine = garde
+
+
+## V271 : le point devant la porte d'une maison (repère du village, sur le plancher) : la fiche de _info["maisons"].
+static func devant_porte(mz: Array) -> Vector2:
+	var c: Vector2 = mz[0]
+	var vers: Vector2 = (mz[1] as Vector2).normalized()
+	var d: float = float(mz[3])
+	var px: float = float(mz[5]) if mz.size() > 5 else 0.0
+	# (le côté droit de la façade, vu de dehors : l'axe x de la maison)
+	return c + vers * (d * 0.5 + 0.7) + Vector2(vers.y, -vers.x) * px
 
 
 ## Une fenêtre : son milieu, la direction de sa largeur (elle regarde du côté « largeur × haut »).
@@ -597,6 +612,8 @@ func _phare(c: Vector2, haut: float, y: float = PONT) -> void:
 	_k.tour("fanal", p, [Vector2(r0 * 0.55, haut * 0.8 + 0.3), Vector2(r0 * 0.55, haut * 0.8 + 1.9)], 10, 1.0)
 	_k.tour("enduit_r", p, [Vector2(r0 * 0.72, haut * 0.8 + 1.9), Vector2(r0 * 0.4, haut * 0.8 + 2.5), Vector2(0.0, haut * 0.8 + 3.1)], 10, 1.0)
 	_k.quad("porte_c", p + Vector3(-0.5, 0.0, r0 * 1.24), p + Vector3(0.5, 0.0, r0 * 1.24), p + Vector3(0.5, 2.1, r0 * 1.2), p + Vector3(-0.5, 2.1, r0 * 1.2))
+	# V271 : on entre dans le phare (sa porte regarde +z) : [centre, rayon du pied, hauteur du sol]
+	(_info["phares"] as Array).append([c, r0 * 1.24, y])
 	_k.collision(p + Vector3.UP * haut * 0.4, Vector3(r0 * 1.7, haut * 0.8, r0 * 1.7))
 	_occupes.append([c, r0 * 1.6])
 	# le faisceau : deux pinceaux de lumière qui tournent (la nuit) ; une lampe en haut

@@ -25,16 +25,22 @@
 - `9_site.bat` : le site.
 - Un `maj.zip` déballé est rangé dans `journaux\maj_appliquee.zip`.
 
-## L'état du PC (relevé le 8 décembre au soir, V259, tout en lecture)
-- **La copie de contrôle** (`jeu`) est en **V241** : le dernier paquet déballé date du 3 décembre (19 h 18).
-  Le PC n'a pas répondu du 7 au 8 décembre (V255 à V258). Le 8 décembre au soir, il répond de nouveau :
-  le `maj.zip` de la **V259** est déposé (21 h 16) ; il sera déballé au prochain `8_vr.bat`.
-- **La dernière partie au casque** : le 3 décembre (`journaux\vr.txt`, 15,9 Mo, déjà lue : « Balade au casque
-  du 3 décembre » dans `fluidite.md`). Les cinq d'avant : 1er et 2 décembre (`vr_1` à `vr_5`).
-- **Les dernières photos** : le 2 décembre (21 h 06), la liste `photos_liste.json` du PC est celle de
-  `outils/photos_ysmara.json` (Ysmara la nuit, pour l'écran du saut V239). **Le site** : le 30 novembre.
-- **Le vrai jeu installé** (journaux en lecture seule) : lancé pour la dernière fois le 24 novembre (22 h 54,
-  marques de version jusqu'à V195) ; rien d'anormal dans ses deux derniers journaux.
+## L'état du PC (relevé le 14 décembre au soir, pendant la V271, tout en lecture)
+- **La copie de contrôle** (`jeu`) est en **V265** (« VR V265 (controle) ») : déballée le 10 décembre (20 h 05)
+  avec le paquet de photos du catalogue. Les V266 à V271 n'y sont pas.
+- **Le `maj.zip` en attente** : le paquet du casque **V265** (27 Mo), redéposé le 10 décembre (20 h 26) après
+  les photos ; il sera déballé au prochain `3_photos.bat` ou `8_vr.bat`. Le paquet de photos de Maréa (V270,
+  `photos_marea270.zip`, fait pour `3_photos.bat`) n'est PAS déposé : il attend l'accord de l'auteur, et
+  remplacerait ce `maj.zip` (un seul à la fois ; redéposer ensuite celui du casque, à refaire en V271).
+- **Les dernières photos** : le 10 décembre (20 h 22), dossier `photos\catalogue267` (la reprise du catalogue :
+  2 vues d'Azur et 74 portraits, tous « ok », `SERIE_FINIE photos_pc erreurs []`, 334 s ; puis le plantage
+  connu en quittant). `photos_liste.json` est celle de cette reprise.
+- **La dernière partie au casque** : toujours le 3 décembre (`journaux\vr.txt`, 15,9 Mo, déjà lue : « Balade
+  au casque du 3 décembre » dans `fluidite.md`). Rien de neuf à lire dans les journaux du casque.
+- **Le site** : le 30 novembre (`site.zip`). **Les corps** : `5_corps.bat` passé le 10 décembre (20 h 14), rien à
+  copier (« 0 fichier(s) copié(s) »).
+- **Le vrai jeu installé** (journaux en lecture seule) : rien de neuf depuis le 24 novembre (22 h 54).
+- (Relevé d'avant, le 8 décembre : copie en V241, `maj.zip` V259 déposé ; le PC n'avait pas répondu du 7 au 8.)
 - **Les lanceurs** du dossier de contrôle sont recopiés dans `outils/` (les neuf `.bat` et
   `LISEZMOI_du_PC.txt`) : de quoi refaire le dossier si on le perd. Aucun chemin personnel dedans (`%~dp0`).
 - `outils/faire_vr.py` est à jour (les images et les sons des V249 à V255) et ne dépend plus d'un dossier

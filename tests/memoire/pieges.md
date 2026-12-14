@@ -275,3 +275,18 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
 - (V270, séries) Un rayon qui cherche un mur entre deux points du plan touche aussi les habitants debout à
   leur place (« Corps_collision », un StaticBody3D dans le groupe « pnj_v31 ») : les écarter. Et l'heure du
   jeu file à 30 s par heure la nuit : `temps_v56.frozen = true` pendant qu'on regarde une heure précise.
+- (V271, maisons) Une maison bâtie loin sous la mer (maisons_v81.STAGE, y = -260) : `planete.envoye_v229`
+  ne doit pas y voir un départ de Maréa (`at.y > -200`), et `marea.tick` ne doit ni suivre la mer, ni régler
+  le ciel (son soleil et sa lune, des DirectionalLight3D à elle, éclaireraient la pièce) quand
+  `planete.dedans()`.
+- (V271, `stage_assets.py`) Un nouveau dossier de textures (`www/assets/textures/xxx`) n'arrive dans le jeu
+  que s'il est dans la liste des dossiers copiés : sinon les tableaux sont blancs.
+- (V271, habits des figurants) Une chemise écrue sur une peau gris perle, de loin, se voit à peine (on croit
+  le torse nu) ; un haut et un bas de la même couleur font une combinaison : des couleurs franches, différentes.
+- (V271, base, `95_ysmara`) « dans l'espace » manquait même seule (1 361 à 5 582 m au lieu de 7 000 après 6 s de
+  jeu), en V270 comme en V271 : la montée prend plus d'images quand la machine est chargée. La série attend
+  maintenant la condition (au plus 30 s de jeu). Pour comparer avec la version d'avant : `git worktree` à
+  `origin/main` (faire `git fetch` AVANT : `origin/main` peut être en retard d'une version), y lancer
+  `tests/lancer.py`, puis recopier dans `/root/t38` tout ce qui diffère du dépôt (le lanceur ne recopie que ce
+  qui change par rapport à `origin/main`). Ne pas écrire `git show REF:f > /root/t38/f` pour un fichier absent
+  de REF : la redirection vide le fichier de la copie (« Cannot find member »).

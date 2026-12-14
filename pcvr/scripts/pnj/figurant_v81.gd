@@ -73,6 +73,10 @@ static func spawn(parent: Node3D, main_node: Node, profile: Dictionary, pos: Vec
 			if profile.has("loup"):
 				npc.free()
 				npc = (load("res://scripts/pnj/pnj_loup_lunegarde.gd") as Script).new()
+			# V271 : les Ondins de Maréa, chez eux (les nageoires derrière les oreilles, les ouïes)
+			if profile.has("ondin"):
+				npc.free()
+				npc = (load("res://scripts/pnj/pnj_ondin_v270.gd") as Script).new()
 	parent.add_child(npc)
 	npc.setup(main_node, profile, {"ici": pos}, {"ici": []}, "ici")
 	var stub := Node.new()

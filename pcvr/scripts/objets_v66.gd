@@ -97,6 +97,8 @@ const COFFRE_BUTIN := {
 	"fronde": [[14, 28], ["potee_gamelle", "limonade_gouffre", "pain_chaudiere", "bague_boulon", "fanzine"]],
 	"dome": [[16, 30], ["soupe_salicorne", "limonade_bleue", "chocolat_abysses", "fraises_lampes", "spiruline"]],
 	"sombreval": [[12, 26], ["pomme", "champignon", "fiole_vide", "plume_corbeau", "jus_pomme"]],
+	# V271 : Maréa (les coffres des maisons des Ondins)
+	"marea": [[14, 28], ["coquillage", "galette_algue", "sardines_grillees", "tisane_brume", "corail_rouge"]],
 }
 ## Région d'un coffre -> région des épreuves (page Héros).
 const COFFRE_EP := {"village": "village", "jungle": "village", "elfes": "elfes", "nains": "nains", "azur": "azur", "grande": "grande", "arcanelle": "arcanelle", "balafre": "balafre", "soleils": "soleils", "braise": "braise", "montjoie": "montjoie", "boucan": "boucan", "larsen": "larsen", "neo": "neo", "pasta": "pasta", "crayon": "crayon", "hautefond": "hautefond"}

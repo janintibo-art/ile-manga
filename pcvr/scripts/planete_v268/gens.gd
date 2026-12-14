@@ -28,7 +28,7 @@ const PLANS := {
 			"halle_o": Vector2(-10.2, -3.5), "halle_m": Vector2(-3.0, -3.5), "halle_e": Vector2(4.4, -3.5),
 			"veillee": Vector2(-5.0, 10.6), "terrasse": Vector2(7.0, 11.2), "gargote_cote": Vector2(12.3, 3.6),
 			"o_1": Vector2(-14.0, 0.0), "o_2": Vector2(-23.0, 0.0), "o_3": Vector2(-32.0, 0.0), "o_4": Vector2(-41.0, 0.0), "o_5": Vector2(-50.0, 0.0), "o_6": Vector2(-57.0, 0.0),
-			"phare": Vector2(-60.0, 0.0),
+			"phare": Vector2(-60.0, 0.0), "phare_porte": Vector2(-62.0, 4.6),
 			"e_1": Vector2(14.0, 0.0), "e_2": Vector2(20.0, 0.0), "e_3": Vector2(27.2, 0.0), "e_4": Vector2(34.0, 0.0), "e_5": Vector2(41.0, 0.0),
 			"e_6": Vector2(48.0, 0.0), "e_7": Vector2(55.0, 0.0), "e_8": Vector2(60.5, 0.5), "capit_coin": Vector2(61.6, 3.4), "capitainerie": Vector2(64.5, 3.4),
 			"guichet_1": Vector2(27.3, 3.4), "guichet_2": Vector2(27.2, 5.1),
@@ -42,7 +42,7 @@ const PLANS := {
 			["place_ne", "place_n"], ["place_n", "place_no"], ["place_no", "place_o"],
 			["halle_o", "place_o"], ["halle_o", "place_no"], ["halle_o", "halle_m"], ["halle_m", "halle_e"], ["halle_e", "place_e"], ["halle_e", "place_ne"],
 			["veillee", "place_so"], ["veillee", "place_s"], ["terrasse", "place_se"], ["gargote_cote", "place_e"],
-			["place_o", "o_1"], ["o_1", "o_2"], ["o_2", "o_3"], ["o_3", "o_4"], ["o_4", "o_5"], ["o_5", "o_6"], ["o_6", "phare"],
+			["place_o", "o_1"], ["o_1", "o_2"], ["o_2", "o_3"], ["o_3", "o_4"], ["o_4", "o_5"], ["o_5", "o_6"], ["o_6", "phare"], ["phare", "phare_porte"],
 			["place_e", "e_1"], ["e_1", "e_2"], ["e_2", "e_3"], ["e_3", "e_4"], ["e_4", "e_5"], ["e_5", "e_6"], ["e_6", "e_7"], ["e_7", "e_8"], ["e_8", "capit_coin"], ["capit_coin", "capitainerie"],
 			["e_3", "guichet_1"], ["guichet_1", "guichet_2"],
 			["e_4", "p2_1"], ["p2_1", "p2_2"], ["p2_2", "p2_3"], ["e_6", "p3_1"], ["p3_1", "p3_2"], ["p3_2", "p3_3"],
@@ -50,7 +50,8 @@ const PLANS := {
 			["place_s", "sud_1"], ["sud_1", "sud_2"], ["sud_2", "sud_3"], ["sud_3", "sud_4"],
 		],
 		"portes_nommees": {"capitainerie": Vector2(66.5, -2.0)},
-		"portes_fixes": {"phare": [Vector2(-61.7, 0.0), Vector2(1.0, 0.0)]},
+		# V271 : la vraie porte du phare (au sud de la tour, côté +z) ; on y va en contournant la tour
+		"portes_fixes": {"phare": [Vector2(-66.0, 4.57), Vector2(0.0, 1.0)]},
 		# (les lieux qui ne se rejoignent pas par le point le plus proche : par celui-ci)
 		"lieux_par": {"guichet": "guichet_2", "criee_1": "halle_o", "criee_2": "halle_m", "criee_3": "halle_o", "gargote": "gargote_cote",
 			"terrasse_1_a": "place_se", "terrasse_1_b": "terrasse", "terrasse_2_a": "place_e", "terrasse_2_b": "place_se",
@@ -119,10 +120,9 @@ func _tracer(iv: int, plan: Dictionary) -> void:
 	for k2 in range(maisons.size()):
 		var mz: Array = maisons[k2]
 		var c: Vector2 = mz[0]
-		var vers: Vector2 = (mz[1] as Vector2).normalized()
-		var d: float = mz[3]
 		var y: float = mz[4]
-		var pl: Vector2 = c + vers * (d * 0.5 + 0.7)
+		# V271 : devant la vraie porte (elle n'est pas toujours au milieu de la façade)
+		var pl: Vector2 = Villages.devant_porte(mz)
 		var nomp: String = pre + "porte_%d" % k2
 		_porte(nomp, xf * Vector3(pl.x, y + 0.05, pl.y), pre)
 		for alias in nommees:
@@ -274,6 +274,10 @@ func hour() -> float:
 func place_name(p: Vector3) -> String:
 	if villages == null:
 		return "Maréa"
+	# V271 : dans une maison (bâtie ailleurs, loin sous la mer) : le village de sa porte
+	var mz: Variant = main.get("maisons_v81") if main != null else null
+	if p.y < -200.0 and mz != null and bool(mz.get("inside")):
+		p = mz.outside_pos()
 	var iv: int = villages.village_a(p)
 	if iv < 0:
 		return "Maréa, en mer"

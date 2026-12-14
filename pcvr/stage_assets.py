@@ -297,9 +297,10 @@ def main() -> int:
     # de la Citadelle, la tour de contrôle d'Astralys (textures/beau173) ; V174 : chez les Géants (la
     # maison des Grandpré, le Moulin de la Butte : textures/beau174) ; V175 : l'Arcade du Dragon-Pixel, les
     # bus peints de l'Île de Larsen (textures/beau175) ; V250 : dans les boutiques de Néopolis (textures/neo250 :
-    # les étiquettes des produits, les affiches et les menus, les carreaux, les lattes, la faïence)
+    # les étiquettes des produits, les affiches et les menus, les carreaux, les lattes, la faïence) ; V271 : les tableaux
+    # et le tapis des maisons de Maréa (textures/marea)
     n56 = 0
-    for folder in ("textures/azur", "textures/carte", "textures/portraits", "textures/items", "textures/fees", "textures/carene", "textures/tazira", "textures/cliquetis", "textures/ramure", "textures/coeur", "textures/maisons", "textures/moai", "textures/pixel90", "textures/larsen", "textures/neo", "textures/beau159", "textures/beau160", "textures/beau161", "textures/beau162", "textures/beau163", "textures/beau164", "textures/beau165", "textures/beau166", "textures/beau169", "textures/beau170", "textures/beau171", "textures/beau173", "textures/beau174", "textures/beau175", "textures/neo250"):
+    for folder in ("textures/azur", "textures/carte", "textures/portraits", "textures/items", "textures/fees", "textures/carene", "textures/tazira", "textures/cliquetis", "textures/ramure", "textures/coeur", "textures/maisons", "textures/moai", "textures/pixel90", "textures/larsen", "textures/neo", "textures/beau159", "textures/beau160", "textures/beau161", "textures/beau162", "textures/beau163", "textures/beau164", "textures/beau165", "textures/beau166", "textures/beau169", "textures/beau170", "textures/beau171", "textures/beau173", "textures/beau174", "textures/beau175", "textures/neo250", "textures/marea"):
         d = source / folder
         if not d.is_dir():
             continue

@@ -15,6 +15,7 @@ const Ciel = preload("res://scripts/planete_v268/ciel.gd")
 const Bateau = preload("res://scripts/planete_v268/bateau_joueur.gd")
 const Lignes = preload("res://scripts/planete_v268/lignes.gd")
 const Gens = preload("res://scripts/planete_v268/gens.gd")
+const MaisonsMarea = preload("res://scripts/planete_v268/maisons_marea.gd")
 const CENTRE := Vector3(0.0, 0.0, -8000.0)
 const AIRE := Vector3(0.0, 2.0, -8000.0)         # l'Escale des Lumens : le dessus de la plate-forme
 const RAYON: float = 1750.0                      # la mer où l'on navigue ; au-delà, la brume du large
@@ -52,6 +53,7 @@ var _dort: Array = []                # ce qu'on a endormi dans la mer de chez no
 var _eau_terre: Dictionary = {}      # les couleurs de la mer de chez nous
 var _dans: int = -1
 var _inter_fait: bool = false
+var portes_notees: int = 0           # V271 : les portes de Maréa inscrites (maisons et phares où l'on entre)
 
 
 func _init() -> void:
@@ -379,15 +381,26 @@ func point_de_retour() -> Array:
 func tick(delta: float, p: Vector3) -> void:
 	if not construite:
 		return
+	# V270 : un Ondin naît à chaque image, tant qu'il en reste ; V271 : ensuite, on inscrit les portes des maisons
+	# (les habitants nés, chacun retrouve la sienne)
+	if gens.en_attente() > 0:
+		gens.pas()
+	elif portes_notees == 0:
+		portes_notees = MaisonsMarea.noter(villages)
+		print("ILE_MANGA_V271: %d maisons de Maréa où l'on entre" % portes_notees)
+	# V271 : dans une maison (bâtie loin sous la mer) : Maréa attend dehors, telle quelle. Les navettes
+	# continuent leur tour ; ni la mer, ni le ciel, ni son soleil ne touchent à la pièce.
+	if planete != null and planete.dedans():
+		ciel.soleil.visible = false
+		ciel.lune.visible = false
+		lignes.tick(delta, p)
+		return
 	_suivre(p)
 	ciel.espace = 0.0
 	ciel.altitude = p.y
 	_ciel(delta)
 	villages.tick(delta, p)
 	lignes.tick(delta, p)
-	# V270 : un Ondin naît à chaque image, tant qu'il en reste
-	if gens.en_attente() > 0:
-		gens.pas()
 	var iv: int = villages.village_a(p)
 	if iv != _dans:
 		_dans = iv

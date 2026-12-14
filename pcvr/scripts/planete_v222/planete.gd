@@ -318,7 +318,8 @@ func envoye_v229(at: Vector3) -> void:
 	if en_navette():
 		eau.lignes.lacher()
 	# V268 : pareil depuis Maréa (elle se cache, la mer et le bateau de chez nous reprennent leur place)
-	if lieu == "eau" and not eau.pres(at.x, at.z):
+	# (V271 : pas quand on entre dans une maison de Maréa : la pièce est bâtie loin sous la mer)
+	if lieu == "eau" and not eau.pres(at.x, at.z) and at.y > -200.0:
 		lieu = "terre"
 		eau.montrer(false)
 		reveiller_terre()

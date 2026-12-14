@@ -67,10 +67,15 @@ func _serie() -> void:
 	var we222: WorldEnvironment = ys._we
 	_ok(we222 != null and we222.environment == ys.ciel.env, "son ciel remplace le nôtre")
 	_ok(ys.voyage.terre != null and ys.voyage.terre.visible, "notre monde vu de l'espace : un disque d'océan et d'îles")
+	# (V271 : on attend que le vaisseau y soit, au plus 30 s de jeu, au lieu de 6 s fixes : quand la machine
+	# est chargée, la montée prend plus d'images ; mesuré : 1 361 à 5 582 m après 6 s, en V270 comme en V271)
 	Engine.time_scale = 3.0
-	await _att(6.0)
+	var te271: float = 0.0
+	while not (ys.ciel.espace > 0.9 and v222.global_position.y > 7000.0) and te271 < 30.0:
+		await _att(0.5)
+		te271 += 0.5
 	Engine.time_scale = 1.0
-	_ok(ys.ciel.espace > 0.9 and v222.global_position.y > 7000.0, "dans l'espace (%.0f m, espace %.2f)" % [v222.global_position.y, ys.ciel.espace])
+	_ok(ys.ciel.espace > 0.9 and v222.global_position.y > 7000.0, "dans l'espace (%.0f m, espace %.2f, après %.1f s)" % [v222.global_position.y, ys.ciel.espace, te271])
 	Engine.time_scale = 3.0
 	await _att(3.0)
 	var d_ici222: float = v222.global_position.distance_to(tc222)

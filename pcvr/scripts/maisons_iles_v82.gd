@@ -16,10 +16,10 @@ const SCENARIOS := [
 	["repetition", 16, {"style": ["boucan", "boucan_entrepot"]}], ["the", 16, {"style": ["tazira"]}],
 	["apesanteur", 18, {"style": ["astralys"]}], ["robot", 18, {"style": ["cliquetis"]}],
 	["tanuki", 18, {"style": ["ramure"]}], ["potion", 18, {"style": ["arcanelle"]}],
-	["perroquet", 18, {"style": ["pirate"]}], ["bouteille", 18, {"style": ["carene"]}],
+	["perroquet", 18, {"style": ["pirate"]}], ["bouteille", 18, {"style": ["carene", "marea"]}],
 	["chat_sacre", 18, {"style": ["egypte"]}], ["chocolat", 18, {"style": ["maya"]}],
 	["plumes", 18, {"style": ["azteque"]}], ["peintre", 14, {"style": ["azur"]}],
-	["chant_elfe", 22, {"style": ["elfe"]}], ["aquarium", 22, {"style": ["atlante"]}],
+	["chant_elfe", 22, {"style": ["elfe"]}], ["aquarium", 22, {"style": ["atlante", "marea"]}],
 ]
 
 

@@ -235,6 +235,14 @@ const STYLES := {
 		"poutre": Color(0.8, 0.82, 0.9), "bois": Color(0.85, 0.88, 0.95), "h": 3.0, "rond": true, "poutres_metal": true,
 		"tapis": ["tazira/tapis_2.png"], "tableaux": ["astralys/holo_1.png", "astralys/holo_2.png", "astralys/holo_3.png", "astralys/holo_4.png", "astralys/fresque_lumen_1.png"],
 		"fenetre": "hublot", "foyer": "cristal"},
+	# V271 : chez les Ondins de Maréa (les maisons sur pilotis) : des planches de pont, des lambris peints, des volets
+	# de bois sur la mer ; la lanterne de bateau au plafond. Chaque village a ses murs à lui (maisons_marea.gd).
+	"marea": {"sol": ["carene/pont.png", Color(0.95, 0.92, 0.86), 2.0], "mur": ["maisons/lambris_blanc.png", Color(0.96, 0.97, 1.0), 1.8],
+		"bas": ["carene/bordage_int.png", Color(0.62, 0.7, 0.78), 2.0], "plafond": ["carene/bordage_int.png", Color(0.72, 0.66, 0.58), 2.0],
+		"poutre": Color(0.3, 0.22, 0.15), "bois": Color(0.55, 0.42, 0.3), "h": 2.7,
+		"tapis": ["marea/tapis_corde.png", "tazira/tapis_3.png"],
+		"tableaux": ["marea/tableau_lunes.png", "marea/carte_courants.png", "marea/tableau_voilier.png", "marea/tableau_pilotis.png", "marea/planche_poissons.png"],
+		"fenetre": "volets_bois", "foyer": "poele"},
 }
 
 ## V86 : d'une maison à l'autre, dans la même ville, les murs et les sols changent (papiers
@@ -812,6 +820,24 @@ func ceiling_lamp(x: float, z: float) -> void:
 				kit.cyl(L(x + cos(a5 + 0.5) * 0.19, y + 0.05, z + sin(a5 + 0.5) * 0.19), 0.006, 0.0, 0.035, "flamme", 5, false)
 			kit.cyl(L(x, y - 0.06, z), 0.05, 0.21, 0.11, "cuivre", 16)
 			kit.ring(L(x, y + 0.04, z), 0.19, 0.22, 0.015, "cuivre", 16)
+		"marea":
+			# V271 : chez les Ondins, une lanterne de bateau (un fanal de cuivre, sa flamme derrière le verre) ;
+			# à Mille-Lanternes, la lanterne de papier
+			if str(pal.get("lampe", "fanal")) == "fanal":
+				kit.cyl(L(x, y + 0.3, z), 0.006, 0.006, H - y - 0.3, "fer", 4, false)
+				kit.cyl(L(x, y + 0.24, z), 0.022, 0.022, 0.07, "cuivre", 6)
+				kit.cyl(L(x, y + 0.15, z), 0.13, 0.035, 0.1, "cuivre", 10)
+				kit.cyl(L(x, y - 0.09, z), 0.085, 0.085, 0.24, "lumiere", 10)
+				for k7 in range(4):
+					var a7: float = TAU * k7 / 4.0 + 0.785
+					kit.box(L(x + cos(a7) * 0.105, y + 0.03, z + sin(a7) * 0.105), Vector3(0.018, 0.25, 0.018), "cuivre", 1.0)
+				kit.cyl(L(x, y - 0.13, z), 0.125, 0.115, 0.045, "cuivre", 10)
+				kit.ring(L(x, y + 0.02, z), 0.1, 0.12, 0.02, "cuivre", 12)
+				return
+			kit.cyl(L(x, y + 0.3, z), 0.006, 0.006, H - y - 0.3, "fer", 4, false)
+			kit.cyl(L(x, y - 0.15, z), 0.18, 0.25, 0.22, "papier", 12)
+			kit.cyl(L(x, y + 0.07, z), 0.25, 0.16, 0.22, "papier", 12)
+			kit.cyl(L(x, y - 0.05, z), 0.05, 0.05, 0.08, "lumiere", 8)
 		_:
 			# une lanterne de papier / de tissu, ronde
 			kit.cyl(L(x, y + 0.3, z), 0.006, 0.006, H - y - 0.3, "fer", 4, false)

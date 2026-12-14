@@ -30,6 +30,7 @@ const Sud169 = preload("res://scripts/maisons_sud_v169.gd")
 const B170 = preload("res://scripts/boutiques_v170.gd")
 
 const STAGE := Vector3(6000.0, -260.0, 6000.0)
+const MAREA_V271 := "res://scripts/planete_v268/maisons_marea.gd"   # V271 : les maisons de Maréa
 const CAVE_DY: float = -7.0              # la cave, sous la pièce
 const SECRET_DX: float = 14.0            # la pièce secrète, à côté
 
@@ -486,6 +487,9 @@ func _build() -> Array:
 	# Extension Lunegarde (v3) : chez les hommes-loups, les murs, les sols, les tableaux et les tapis de leur quartier
 	if bool(cur.get("lunegarde", false)):
 		load("res://scripts/ext_lunegarde/interieurs_lunegarde.gd").palette(R, cur)
+	# V271 : chez les Ondins de Maréa, les murs, le sol et le plafond de leur village
+	if bool(cur.get("marea", false)):
+		load(MAREA_V271).palette(R, cur)
 	R.door_x = rng.randf_range(-w * 0.2, w * 0.2) if not Yourtes.is_yourte(style) and not Lieux116.is_lieu(style) and not Lieux117.is_lieu(style) and not Lieux118.is_lieu(style) and not Lieux119.is_lieu(style) and not Lieux147.is_lieu(style) and not Sud169.is_lieu(style) else 0.0
 	if B170.is_b170(cur):
 		R.door_x = float(cur.get("porte_x250", 0.0))
@@ -540,6 +544,9 @@ func _build() -> Array:
 	# Extension Lunegarde (v3) : ce qui dit qu'ici vit un loup (néons, panier, terminal, griffoir…)
 	if bool(cur.get("lunegarde", false)):
 		load("res://scripts/ext_lunegarde/interieurs_lunegarde.gd").habiller(self)
+	# V271 : chez les Ondins, la trappe à la mer dans le plancher
+	if bool(cur.get("marea", false)):
+		load(MAREA_V271).habiller(self)
 	R.commit()
 	# V250 : une pièce bâtie sur place (une boutique de Néopolis) est sous le vrai soleil : ses murs, son
 	# plafond et ses meubles font ombre des deux côtés (sinon le soleil passe au travers des murs, qui ne
@@ -601,6 +608,11 @@ func person(role: String, x: float, z: float, yaw: float, pose: String, nom: Str
 		var fy: Node = _person_ysmara(x, z, yaw, pose)
 		if fy != null:
 			return fy
+	# V271 : sur Maréa, les gens dans une maison sont des Ondins (des voisins, ou des gens du village)
+	if bool(cur.get("marea", false)):
+		var fm: Node = load(MAREA_V271).person(self, role, x, z, yaw, pose, nom)
+		if fm != null:
+			return fm
 	var prof: Dictionary = Gens.pick(str(ctx["style"]), role, ctx["rng"])
 	if nom == "":
 		nom = Gens.prenom(str(ctx["style"]), role, ctx["rng"])

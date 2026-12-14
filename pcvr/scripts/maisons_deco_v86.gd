@@ -43,6 +43,8 @@ const SOL_VILLE := {
 	"fronde": [["caisses", 0.8, 0.7], ["plante_haute", 0.6, 0.6], ["porte_manteau", 0.5, 0.5]],
 	"dome": [["plante_haute", 0.6, 0.6], ["globe", 0.5, 0.5], ["gueridon", 0.6, 0.6]],
 	"pasta": [["jarre", 0.5, 0.5], ["panier", 0.5, 0.45], ["bois_feu", 0.95, 0.45]],
+	# V271 : chez les Ondins de Maréa
+	"marea": [["casier_homard", 0.75, 0.55], ["corail", 0.55, 0.55], ["panier", 0.5, 0.45], ["caisses", 0.8, 0.7]],
 }
 ## Sur un mur : [nom, demi-largeur]
 const MUR := [["horloge", 0.3], ["miroir", 0.35], ["patere", 0.45], ["cadres", 0.5], ["etagere_bocaux", 0.6], ["applique", 0.15],
@@ -63,6 +65,7 @@ const MUR_VILLE := {
 	"fronde": [["cadres", 0.7], ["engrenages", 0.4], ["horloge", 0.25]],
 	"dome": [["cadres", 0.5], ["miroir", 0.35], ["barometre", 0.25], ["globe_mural", 0.35]],
 	"pasta": [["casseroles", 0.5], ["assiettes", 0.5], ["etagere_bocaux", 0.6]],
+	"marea": [["bouee", 0.38], ["rames", 0.6], ["filet", 0.6], ["coquillages", 0.5], ["barre", 0.5], ["barometre", 0.25]],
 }
 ## Au plafond
 const HAUT := ["herbes", "ail", "cage"]
@@ -70,7 +73,7 @@ const HAUT_VILLE := {"tazira": ["lanterne_ajouree"], "ramure": ["lanterne_papier
 	"arcanelle": ["bougies_flottantes"], "elfe": ["lianes"], "egypte": ["lanterne_ajouree"], "nain": ["herbes"], "pirate": ["cage"],
 	"moai": ["lanterne_papier", "herbes"], "hautefond": ["cage", "herbes"], "nuees": ["mobile_cristaux"],
 	"strates": ["mobile_cristaux", "herbes"], "fronde": ["cage"], "dome": ["mobile_cristaux"],
-	"pasta": ["ail", "herbes"]}
+	"pasta": ["ail", "herbes"], "marea": ["poissons_seches", "poissons_seches", "herbes"]}
 
 
 # =================================================================== placer
@@ -261,6 +264,9 @@ static func _mats(R) -> void:
 	R._put("deco_sable", R._col(Color(0.86, 0.74, 0.52), 0.9))
 	R._put("deco_bleu_nuit", R._col(Color(0.12, 0.16, 0.32), 0.5))
 	R._put("deco_vinyle", R._col(Color(0.05, 0.05, 0.06), 0.25))
+	# V271 : le poisson séché des Ondins (argenté, un peu doré)
+	R._put("deco_poisson", R._col(Color(0.8, 0.66, 0.42), 0.4, 0.2))
+	R._put("deco_poisson_sombre", R._col(Color(0.46, 0.36, 0.24), 0.6))
 
 
 # =================================================================== petites aides
@@ -684,6 +690,22 @@ static func _haut(R, name: String, x: float, z: float, r: RandomNumberGenerator)
 			_boule(R, T, Vector3(0, -0.84, 0), 0.05, "tissu_" + ["jaune", "bleu", "vert", "rouge"][r.randi() % 4], Vector3(1, 1.1, 1.4))
 			_boule(R, T, Vector3(0, -0.78, 0.04), 0.03, "tissu_" + ["jaune", "bleu", "vert"][r.randi() % 3])
 			_c(R, T, Vector3(0, -0.78, 0.07), 0.0, 0.01, 0.025, "or", 6, Vector3(90, 0, 0))
+		"poissons_seches":
+			# V271 : chez les Ondins, une perche et ses poissons qui sèchent (la tête en bas, la queue en l'air)
+			_b(R, T, Vector3(0, -0.3, 0), Vector3(1.0, 0.035, 0.035), "bois")
+			for s7 in [-0.45, 0.45]:
+				_b(R, T, Vector3(s7, -0.15, 0), Vector3(0.01, 0.3, 0.01), "deco_corde")
+			for k8 in range(5):
+				var fx: float = -0.36 + k8 * 0.18
+				var fl: float = r.randf_range(0.22, 0.3)
+				# pendu par la queue : la ficelle, la queue en V, le corps fuselé (gros vers la tête), l'œil
+				_b(R, T, Vector3(fx, -0.36, 0), Vector3(0.008, 0.1, 0.008), "deco_corde")
+				for sq in [-1.0, 1.0]:
+					_b(R, T, Vector3(fx + sq * 0.028, -0.425, 0), Vector3(0.022, 0.07, 0.008), "deco_poisson_sombre", Vector3(0, 0, sq * -32.0))
+				_boule(R, T, Vector3(fx, -0.47 - fl * 0.3, 0), 0.05, "deco_poisson", Vector3(0.42, fl * 6.0, 0.3))
+				_boule(R, T, Vector3(fx, -0.47 - fl * 0.62, 0), 0.05, "deco_poisson", Vector3(0.7, fl * 7.0, 0.45))
+				for sz in [-1.0, 1.0]:
+					_boule(R, T, Vector3(fx, -0.47 - fl * 0.78, sz * 0.027), 0.008, "noir")
 		"lanterne_ajouree":
 			_b(R, T, Vector3(0, -0.2, 0), Vector3(0.01, 0.4, 0.01), "fer")
 			_c(R, T, Vector3(0, -0.85, 0), 0.06, 0.16, 0.25, "cuivre", 8)

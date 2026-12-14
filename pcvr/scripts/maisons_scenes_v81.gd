@@ -105,6 +105,8 @@ static func region(style: String) -> String:
 			return "crayon"
 		"sombreval":
 			return "sombreval"
+		"marea":
+			return "marea"
 	return "azur"
 
 
@@ -161,6 +163,9 @@ static func food(style: String) -> Array:
 			return ["pain_miel", "jus_pomme", "pomme"]
 		"sombreval":
 			return ["pomme", "jus_pomme"]
+		"marea":
+			# V271 : chez les Ondins (sans alcool)
+			return ["soupe_salicorne", "galette_algue", "sardines_grillees", "tisane_brume"]
 	return ["croissant", "bouillabaisse", "glace"]
 
 
@@ -213,6 +218,8 @@ static func plat(style: String) -> String:
 			return "des spaghettis à la sauce du volcan"
 		"crayon":
 			return "de la soupe de potiron (elle sera orange quand on aura retrouvé l'orange)"
+		"marea":
+			return "des galettes d'algue et des sardines grillées"
 	return "de la bouillabaisse"
 
 
@@ -1307,6 +1314,8 @@ static func _gateau_item(style: String) -> String:
 			return "brioche_braise"
 		"cliquetis":
 			return "biscuit_engrenage"
+		"marea":
+			return "galette_algue"
 	return "gateau_miel"
 
 
