@@ -53,6 +53,75 @@
      "desc": "Le quartier des tailleurs de glace, la Patinoire du Dégel ; sous la Glacière, deux étages de caisses et de blocs qui glissent, les Grelottins et Gros-Grelot."
     }
    ]
+  },
+  {
+   "id": "marea",
+   "planet": "marea",
+   "name": "Les dix villages de Maréa",
+   "img": null,
+   "desc": "Dix villages sur pilotis, du grand port au rocher du phare, à quelques centaines de mètres les uns des autres (la mer se parcourt sur 1 750 m autour de l'Escale ; au-delà, la brume fait virer de bord). Chacun a son style, ses bateaux à quai (plus de cent en tout, sept modèles : barque, bateau de pêche, pirogue, jonque, voilier, caboteur, barque de roseau), ses échelles qui descendent à l'eau, son ponton où amarrer le bateau du héros et un poteau qui montre où sont les autres villages. La première visite de chaque village est notée. V268 : les villages sont bâtis, sans habitants encore ; ensuite viendront les navettes et les bateaux qui naviguent, le peuple de la mer, les boutiques et les quêtes.",
+   "towns": [
+    {
+     "id": "grand_ponton",
+     "name": "Grand-Ponton",
+     "img": null,
+     "desc": "Le grand port, au pied de l'Escale des Lumens : une place en croix, la halle, le phare, le quai et ses pontons. Le bateau du héros y attend."
+    },
+    {
+     "id": "lagon_clair",
+     "name": "Lagon-Clair",
+     "img": null,
+     "desc": "Une promenade en arc sur l'eau turquoise d'un haut-fond : des farés de bambou coiffés de palmes, des pirogues."
+    },
+    {
+     "id": "froidecume",
+     "name": "Froidécume",
+     "img": null,
+     "desc": "Le port du Nord : des cabanes peintes en rouge, jaune et bleu, des toits d'ardoise, les séchoirs à morue, un phare."
+    },
+    {
+     "id": "mille_lanternes",
+     "name": "Mille-Lanternes",
+     "img": null,
+     "desc": "Un quadrillage de ruelles sur l'eau : toits retroussés, pagode, portiques laqués, lampions qui s'allument le soir, jonques aux voiles rouges."
+    },
+    {
+     "id": "filets_bleus",
+     "name": "Les Filets-Bleus",
+     "img": null,
+     "desc": "Le village des pêcheurs : une allée, les filets qui sèchent, la halle à marée."
+    },
+    {
+     "id": "cale_seche",
+     "name": "Cale-Sèche",
+     "img": null,
+     "desc": "Le chantier naval : une coque sur ses bers, à moitié bordée, des toits de tôle, les caboteurs."
+    },
+    {
+     "id": "cordelune",
+     "name": "Cordelune",
+     "img": null,
+     "desc": "Huit plates-formes perchées sur de hauts pieux, reliées par des ponts de corde ; on y monte par une rampe."
+    },
+    {
+     "id": "bois_flotte",
+     "name": "Bois-Flotté",
+     "img": null,
+     "desc": "Des cabanes de bric et de broc, bâties avec ce que la mer apporte."
+    },
+    {
+     "id": "roselieres",
+     "name": "Les Roselières",
+     "img": null,
+     "desc": "Des îles de roseaux tressés qui flottent en anneau, une hutte sur chacune, des barques de roseau."
+    },
+    {
+     "id": "tourne_phare",
+     "name": "Tourne-Phare",
+     "img": null,
+     "desc": "La seule terre de Maréa : un rocher, un grand phare dont le faisceau tourne la nuit, trois cabanes."
+    }
+   ]
   }
  ],
  "fichiers_iles": {
@@ -209,6 +278,14 @@
   "lunegarde": [
    "ext_lunegarde/lunegarde.gd",
    "ext_lunegarde/ile_lunegarde.gd"
+  ],
+  "marea": [
+   "planete_v268/marea.gd",
+   "planete_v268/villages.gd",
+   "planete_v268/bateaux.gd",
+   "planete_v268/kit.gd",
+   "planete_v268/ciel.gd",
+   "planete_v268/bateau_joueur.gd"
   ]
  },
  "iles_par_fichier": {
@@ -652,6 +729,14 @@
     "m_gros_grelot_v254"
    ],
    "src": "planete_v222/glaciere_caves.gd"
+  }
+ ],
+ "planets": [
+  {
+   "id": "marea",
+   "name": "Maréa",
+   "img": null,
+   "desc": "La planète-océan : de l'eau jusqu'à l'horizon, une seule terre (le rocher de Tourne-Phare), un soleil et deux lunes, Flux et Reflux. On y va depuis le Spatioport d'Astralys, dans le Vaisseau des Lumens (on choisit Ysmara ou Maréa) ; on y arrive sur l'Escale des Lumens, devant Grand-Ponton. On la parcourt en bateau : le sien y attend, amarré au premier ponton."
   }
  ]
 }

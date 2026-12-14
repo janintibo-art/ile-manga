@@ -1,0 +1,533 @@
+{
+ "dossier": "marea_v268",
+ "mesure": 2.0,
+ "photos": [
+  {
+   "nom": "marea_grand_ponton_haut",
+   "marea": "grand_ponton",
+   "oeil": [
+    70.0,
+    75.0,
+    150.0
+   ],
+   "cible": [
+    0.0,
+    0.0,
+    10.0
+   ],
+   "heure": 10.5,
+   "attente": 12.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_grand_ponton_place",
+   "marea": "grand_ponton",
+   "oeil": [
+    11.0,
+    2.7,
+    9.0
+   ],
+   "cible": [
+    -6.0,
+    3.0,
+    -6.0
+   ],
+   "heure": 11.0,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_grand_ponton_quai",
+   "marea": "grand_ponton",
+   "oeil": [
+    27.0,
+    2.7,
+    26.0
+   ],
+   "cible": [
+    40.0,
+    2.0,
+    2.0
+   ],
+   "heure": 16.5,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_grand_ponton_escale",
+   "marea": "grand_ponton",
+   "oeil": [
+    14.0,
+    6.5,
+    84.0
+   ],
+   "cible": [
+    0.0,
+    2.5,
+    30.0
+   ],
+   "heure": 9.5,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_grand_ponton_nuit",
+   "marea": "grand_ponton",
+   "oeil": [
+    40.0,
+    14.0,
+    60.0
+   ],
+   "cible": [
+    0.0,
+    3.0,
+    0.0
+   ],
+   "heure": 22.0,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_lagon_haut",
+   "marea": "lagon_clair",
+   "oeil": [
+    40.0,
+    50.0,
+    110.0
+   ],
+   "cible": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "heure": 11.0,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_lagon_pres",
+   "marea": "lagon_clair",
+   "oeil": [
+    -6.0,
+    2.7,
+    -34.0
+   ],
+   "cible": [
+    20.0,
+    3.5,
+    -52.0
+   ],
+   "heure": 15.0,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_froidecume_haut",
+   "marea": "froidecume",
+   "oeil": [
+    50.0,
+    40.0,
+    80.0
+   ],
+   "cible": [
+    0.0,
+    0.0,
+    -5.0
+   ],
+   "heure": 10.0,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_froidecume_quai",
+   "marea": "froidecume",
+   "oeil": [
+    -22.0,
+    2.7,
+    6.0
+   ],
+   "cible": [
+    10.0,
+    3.0,
+    -8.0
+   ],
+   "heure": 17.5,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_lanternes_haut",
+   "marea": "mille_lanternes",
+   "oeil": [
+    60.0,
+    48.0,
+    95.0
+   ],
+   "cible": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "heure": 10.0,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_lanternes_rue",
+   "marea": "mille_lanternes",
+   "oeil": [
+    -30.0,
+    2.7,
+    -15.5
+   ],
+   "cible": [
+    10.0,
+    4.0,
+    -17.0
+   ],
+   "heure": 18.05,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_lanternes_nuit",
+   "marea": "mille_lanternes",
+   "oeil": [
+    14.0,
+    4.5,
+    40.0
+   ],
+   "cible": [
+    0.0,
+    5.0,
+    0.0
+   ],
+   "heure": 22.5,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_filets_haut",
+   "marea": "filets_bleus",
+   "oeil": [
+    40.0,
+    38.0,
+    75.0
+   ],
+   "cible": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "heure": 9.0,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_cale_seche_haut",
+   "marea": "cale_seche",
+   "oeil": [
+    -50.0,
+    36.0,
+    60.0
+   ],
+   "cible": [
+    -8.0,
+    0.0,
+    -6.0
+   ],
+   "heure": 15.5,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_cale_seche_chantier",
+   "marea": "cale_seche",
+   "oeil": [
+    -36.0,
+    9.0,
+    16.0
+   ],
+   "cible": [
+    -12.0,
+    2.0,
+    -10.0
+   ],
+   "heure": 10.0,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_cordelune_haut",
+   "marea": "cordelune",
+   "oeil": [
+    50.0,
+    34.0,
+    70.0
+   ],
+   "cible": [
+    0.0,
+    3.0,
+    0.0
+   ],
+   "heure": 10.0,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_cordelune_pont",
+   "marea": "cordelune",
+   "oeil": [
+    22.0,
+    7.4,
+    20.0
+   ],
+   "cible": [
+    -10.0,
+    6.5,
+    25.0
+   ],
+   "heure": 17.0,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_bois_flotte_haut",
+   "marea": "bois_flotte",
+   "oeil": [
+    36.0,
+    30.0,
+    62.0
+   ],
+   "cible": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "heure": 12.0,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_roselieres_haut",
+   "marea": "roselieres",
+   "oeil": [
+    30.0,
+    28.0,
+    55.0
+   ],
+   "cible": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "heure": 9.5,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_roselieres_pres",
+   "marea": "roselieres",
+   "oeil": [
+    3.0,
+    2.0,
+    12.0
+   ],
+   "cible": [
+    -3.0,
+    1.6,
+    -3.0
+   ],
+   "heure": 16.0,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_tourne_phare_haut",
+   "marea": "tourne_phare",
+   "oeil": [
+    45.0,
+    30.0,
+    70.0
+   ],
+   "cible": [
+    0.0,
+    8.0,
+    0.0
+   ],
+   "heure": 17.4,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_tourne_phare_nuit",
+   "marea": "tourne_phare",
+   "oeil": [
+    -40.0,
+    6.0,
+    60.0
+   ],
+   "cible": [
+    0.0,
+    16.0,
+    0.0
+   ],
+   "heure": 23.0,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_planete_haut",
+   "marea": "monde",
+   "oeil": [
+    0.0,
+    420.0,
+    760.0
+   ],
+   "cible": [
+    0.0,
+    0.0,
+    -60.0
+   ],
+   "heure": 11.0,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_large",
+   "marea": "monde",
+   "oeil": [
+    200.0,
+    3.0,
+    160.0
+   ],
+   "cible": [
+    0.0,
+    6.0,
+    -40.0
+   ],
+   "heure": 17.8,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_affiche",
+   "marea": "grand_ponton",
+   "oeil": [
+    70.0,
+    7.0,
+    44.0
+   ],
+   "cible": [
+    -10.0,
+    6.0,
+    0.0
+   ],
+   "heure": 16.6,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_mer_midi",
+   "marea": "monde",
+   "oeil": [
+    120.0,
+    1.6,
+    220.0
+   ],
+   "cible": [
+    0.0,
+    6.0,
+    -40.0
+   ],
+   "heure": 12.5,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_mer_aube",
+   "marea": "monde",
+   "oeil": [
+    -160.0,
+    2.2,
+    150.0
+   ],
+   "cible": [
+    0.0,
+    8.0,
+    -60.0
+   ],
+   "heure": 6.6,
+   "attente": 6.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_mer_couchant",
+   "marea": "monde",
+   "oeil": [
+    150.0,
+    2.2,
+    -200.0
+   ],
+   "cible": [
+    0.0,
+    8.0,
+    -40.0
+   ],
+   "heure": 17.7,
+   "attente": 6.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_mer_lunes",
+   "marea": "monde",
+   "oeil": [
+    60.0,
+    3.0,
+    180.0
+   ],
+   "cible": [
+    0.0,
+    30.0,
+    -200.0
+   ],
+   "heure": 0.5,
+   "attente": 6.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_ponton_heros",
+   "marea": "grand_ponton",
+   "oeil": [
+    26.0,
+    2.7,
+    10.0
+   ],
+   "cible": [
+    20.0,
+    1.0,
+    22.0
+   ],
+   "heure": 10.5,
+   "attente": 5.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_poteau",
+   "marea": "grand_ponton",
+   "oeil": [
+    22.5,
+    2.6,
+    7.5
+   ],
+   "cible": [
+    19.0,
+    4.0,
+    3.5
+   ],
+   "heure": 10.5,
+   "attente": 5.0,
+   "fov": 62
+  }
+ ]
+}

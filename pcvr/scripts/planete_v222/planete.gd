@@ -28,6 +28,7 @@ const Blobs = preload("res://scripts/planete_v222/blobs.gd")
 ## Extension « Lunegarde » : la cité flottante des hommes-loups (ext_lunegarde/)
 const Lunegarde = preload("res://scripts/ext_lunegarde/lunegarde.gd")
 const Rover = preload("res://scripts/planete_v222/rover.gd")
+const Eau = preload("res://scripts/planete_v268/marea.gd")       # V268 : Maréa, la planète-océan
 const CENTRE := Vector3(0.0, 0.0, 8000.0)
 const AIRE := Vector3(0.0, 8.0, 8000.0)          # l'aire d'atterrissage, au cœur du cratère
 const GARAGE := Vector3(13.0, 0.0, 7994.0)       # V225 : là où le Bourlingueur (le 4x4 lunaire) attend, près du vaisseau
@@ -65,7 +66,9 @@ var rover: Node3D                   # V225 : le Bourlingueur, le 4x4 lunaire
 var _rover_data: Dictionary = {}
 var _rover_inter: Dictionary = {}
 var voyage: Node3D
-var lieu: String = "terre"          # "terre", "aller", "ysmara", "retour"
+var lieu: String = "terre"          # "terre", "aller", "ysmara", "retour" ; V268 : "aller_eau", "eau", "retour_eau" (Maréa)
+var eau: Node3D                     # V268 : Maréa, la planète-océan (marea.gd) ; elle se construit au premier voyage
+var _eau_data: Dictionary = {}
 var voyages: int = 0
 var construite: bool = false
 var _endormis: Array = []           # [nœud, process_mode, visible ou -1]
@@ -97,6 +100,9 @@ func setup(m: Node) -> void:
 	voyage.setup(main)
 	voyage.saut.connect(_on_saut)
 	voyage.arrive.connect(_on_arrive)
+	eau = Eau.new()
+	add_child(eau)
+	eau.setup(main, self)
 	_poser_a_astralys()
 
 
@@ -121,9 +127,10 @@ func register_interactions(d: Node) -> void:
 	if d == null:
 		return
 	var me = self
+	# V268 : le vaisseau a deux destinations (Ysmara, Maréa) : on choisit en montant
 	d._interactions.append({"id": "ysmara_partir", "pos": aire_terre() + Vector3.UP * 0.6, "radius": 7.5,
-		"text": "E : monter dans le Vaisseau des Lumens (partir pour Ysmara)", "vr": "Gâchette : partir pour Ysmara",
-		"call": func(): me.demander_depart(), "when": func(): return me.lieu == "terre"})
+		"text": "E : monter dans le Vaisseau des Lumens (Ysmara ou Maréa)", "vr": "Gâchette : monter dans le Vaisseau des Lumens",
+		"call": func(): me.choisir_destination(), "when": func(): return me.lieu == "terre"})
 	d._interactions.append({"id": "ysmara_rentrer", "pos": AIRE + Vector3.UP * 0.6, "radius": 7.5,
 		"text": "E : monter dans le Vaisseau des Lumens (rentrer chez nous)", "vr": "Gâchette : rentrer chez nous",
 		"call": func(): me.demander_retour(), "when": func(): return me.lieu == "ysmara"})
@@ -149,7 +156,19 @@ func sur_terre() -> bool:
 
 
 func en_voyage() -> bool:
-	return lieu == "aller" or lieu == "retour"
+	return lieu == "aller" or lieu == "retour" or lieu == "aller_eau" or lieu == "retour_eau"
+
+
+## V268 : est-on sur Maréa (ou en route vers elle, ou en train d'en revenir) ?
+func vers_eau() -> bool:
+	return lieu == "eau" or lieu == "aller_eau" or lieu == "retour_eau"
+
+
+## Ce qu'on dit à qui appelle son aéronef loin de chez nous.
+func dit_aeronef() -> String:
+	if vers_eau():
+		return "Ton aéronef est resté chez nous : sur Maréa, on va en bateau (le Vaisseau des Lumens te ramène quand tu veux)."
+	return "Ton aéronef est resté chez nous : sur Ysmara, on marche (le Vaisseau des Lumens te ramène quand tu veux)."
 
 
 # =================================================================== V225 : le Bourlingueur
@@ -290,6 +309,16 @@ func envoye_v229(at: Vector3) -> void:
 	# V264 : pareil dans une bulle volante (elle rentre seule à son quai)
 	if blobs != null and blobs.en_bulle():
 		blobs.bulle_lacher()
+	# V268 : pareil depuis Maréa (elle se cache, la mer et le bateau de chez nous reprennent leur place)
+	if lieu == "eau" and not eau.pres(at.x, at.z):
+		lieu = "terre"
+		eau.montrer(false)
+		reveiller_terre()
+		_poser_a_astralys()
+		if voyage.terre != null:
+			voyage.terre.visible = false
+		print("ILE_MANGA_V268: envoyé chez nous depuis Maréa (", at.round(), ") : notre monde se réveille")
+		return
 	if lieu != "ysmara" or Vector2(at.x, at.z).length() > 5000.0 or at.y < -200.0:
 		return
 	lieu = "terre"
@@ -310,6 +339,71 @@ func rappeler_rover() -> void:
 
 
 # =================================================================== partir, rentrer
+
+## V268 : en montant dans le vaisseau, on choisit : Ysmara, Maréa, ou rester.
+func choisir_destination() -> void:
+	if lieu != "terre" or main == null or not main.has_method("ask_v69"):
+		return
+	var ch: Array = [
+		{"id": "ysmara", "label": "Ysmara, la planète plate des Lumens"},
+		{"id": "marea", "label": "Maréa, la planète-océan et ses villages sur pilotis"},
+		{"id": "rester", "label": "(Rester ici)"},
+	]
+	main.ask_v69(voyage.vaisseau, "Ionie", "serein", "Le Vaisseau des Lumens est prêt. Le voyage dure moins d'une minute. Où allons-nous ?", ch, _destination_choisie, true)
+
+
+func _destination_choisie(id: String) -> void:
+	if main != null and main.has_method("_close_dialogue_v31"):
+		main._close_dialogue_v31()
+	if lieu != "terre":
+		return
+	match id:
+		"ysmara":
+			voyage.preparer_terre(4.0)
+			_embarquer(true)
+		"marea":
+			voyage.preparer_terre(4.0)
+			_embarquer_eau(true)
+
+
+func demander_retour_eau() -> void:
+	if lieu != "eau":
+		return
+	var t: float = Time.get_ticks_msec() * 0.001
+	if t - _confirme_t > 8.0:
+		_confirme_t = t
+		if bool(main.xr_active):
+			dire("Le Vaisseau des Lumens peut te ramener chez toi, à Astralys. Ton bateau t'attendra ici. Gâchette encore une fois pour décoller.", 7.0)
+		else:
+			dire("Le Vaisseau des Lumens peut te ramener chez toi, à Astralys. Ton bateau t'attendra ici. E encore une fois pour décoller.", 7.0)
+		return
+	_confirme_t = -100.0
+	_embarquer_eau(false)
+
+
+## V268 : partir pour Maréa (ou en revenir). Le même voyage que pour Ysmara, vers le nord.
+func _embarquer_eau(aller: bool) -> void:
+	lieu = "aller_eau" if aller else "retour_eau"
+	var inv: Node = main.get("inventory_v28")
+	if inv != null and bool(inv.get("opened")):
+		inv.close()
+	var h: Node = main.get("hero_v28")
+	if h != null and not bool(main.xr_active):
+		h.state = "bateau"
+	_far.clear()
+	for cam in [main.get("pc_camera"), main.get("xr_camera")]:
+		if cam != null:
+			_far.append([cam, (cam as Camera3D).far])
+			(cam as Camera3D).far = maxf((cam as Camera3D).far, 40000.0)
+	if aller:
+		voyage.destination("Maréa", "res://assets/textures/ui/saut_marea.jpg")
+		voyage.partir(aire_terre(), Eau.AIRE, true)
+		dire("Le vaisseau s'élève. Cap au nord, de l'autre côté du ciel : Maréa, la planète-océan…", 5.0)
+	else:
+		voyage.partir(Eau.AIRE, aire_terre(), false)
+		dire("Le vaisseau s'élève au-dessus de l'Escale. Les villages rapetissent sur la mer…", 5.0)
+	_placer_passager()
+
 
 func demander_depart() -> void:
 	if lieu != "terre":
@@ -359,6 +453,7 @@ func _embarquer(vers_ysmara: bool) -> void:
 			_far.append([cam, (cam as Camera3D).far])
 			(cam as Camera3D).far = maxf((cam as Camera3D).far, 40000.0)
 	if vers_ysmara:
+		voyage.destination("Ysmara", voyage.AFFICHE_SAUT)
 		voyage.partir(aire_terre(), AIRE, true)
 		dire("Le vaisseau s'élève. Sous le dôme, les feux tournent de plus en plus vite…", 5.0)
 	else:
@@ -377,10 +472,16 @@ var saut_ms: Array = []             # la durée de chaque image du dernier saut 
 
 
 func _on_saut() -> void:
-	if lieu == "aller":
+	if lieu == "aller" or lieu == "aller_eau":
 		voyage.tenir_eclair = true
 		_saut_etape = 1
 		saut_ms.clear()
+	elif lieu == "retour_eau":
+		# V268 : on rentre de Maréa : elle se cache, notre monde se réveille
+		eau.montrer(false)
+		reveiller_terre()
+		if voyage.terre != null:
+			voyage.terre.visible = false
 	elif lieu == "retour":
 		montrer_ysmara(false)
 		reveiller_terre()
@@ -392,6 +493,32 @@ func _process(_delta: float) -> void:
 	if _saut_etape == 0:
 		return
 	var t0: int = Time.get_ticks_usec()
+	if lieu == "aller_eau":
+		# V268 : le saut vers Maréa, derrière l'éclair : elle finit de se construire, notre monde s'endort, elle paraît
+		match _saut_etape:
+			1:
+				if eau.construite:
+					_saut_etape = 2
+				else:
+					eau.construire_une_etape()
+			2:
+				endormir_terre()
+				_saut_etape = 3
+			3:
+				eau.montrer(true)
+				if voyage.terre != null:
+					voyage.terre.visible = true
+				_saut_etape = 5
+			_:
+				_saut_etape = 0
+				voyage.tenir_eclair = false
+				var pire268: float = 0.0
+				for m268 in saut_ms:
+					pire268 = maxf(pire268, float(m268))
+				print("ILE_MANGA_V268: le saut vers Maréa, derrière l'éclair : %d images, la plus longue %d ms" % [saut_ms.size(), int(pire268)])
+				return
+		saut_ms.append(float(Time.get_ticks_usec() - t0) / 1000.0)
+		return
 	match _saut_etape:
 		1:
 			if construite or not construire_une_etape():
@@ -437,8 +564,9 @@ func saut_en_cours() -> bool:
 
 
 func _on_arrive() -> void:
+	var vers_marea: bool = lieu == "aller_eau"
 	var vers_ysmara: bool = lieu == "aller"
-	lieu = "ysmara" if vers_ysmara else "terre"
+	lieu = "eau" if vers_marea else ("ysmara" if vers_ysmara else "terre")
 	for e in _far:
 		if is_instance_valid(e[0]):
 			(e[0] as Camera3D).far = float(e[1])
@@ -450,7 +578,11 @@ func _on_arrive() -> void:
 	cote = cote.normalized() if cote.length() > 0.1 else Vector3.BACK
 	var pied: Vector3 = v.global_position + cote * 8.5
 	pied.y = hauteur(pied.x, pied.z) + 0.1 if vers_ysmara else float(main._height_at(pied.x, pied.z)) + 0.1
-	if not vers_ysmara:
+	if vers_marea:
+		# (sur Maréa, on se pose sur l'Escale des Lumens : une plate-forme sur pilotis)
+		pied = Eau.AIRE + cote * 8.5 + Vector3.UP * 0.1
+		eau.voyages += 1
+	elif not vers_ysmara:
 		# (à Astralys, l'aire est sur l'île flottante : on se pose sur l'aire elle-même, devant le vaisseau)
 		pied = aire_terre() + cote * 8.5 + Vector3.UP * 0.2
 	main.place_player_v35(pied, -cote)
@@ -458,7 +590,9 @@ func _on_arrive() -> void:
 	if h != null and not bool(main.xr_active) and h.has_method("leave_ride"):
 		h.leave_ride()
 	_sur = pied
-	if vers_ysmara:
+	if vers_marea:
+		dire("Maréa ! De l'eau jusqu'à l'horizon, et dix villages sur pilotis. Voici l'Escale des Lumens ; devant toi, Grand-Ponton. Ton bateau est amarré au premier ponton du quai : chaque village a le sien, et un poteau qui montre où sont les autres. Le vaisseau t'attend ici pour rentrer.", 11.0)
+	elif vers_ysmara:
 		dire("Ysmara ! Le cratère des Arrivées. Au nord, la banquise et ses aurores ; à l'est, les récifs du vide ; au sud, le désert de cristal ; à l'ouest, la jungle qui luit la nuit. Le vaisseau t'attend ici pour rentrer. Et le Bourlingueur, le 4x4 lunaire des Lumens, est garé juste à côté : il est à toi.", 10.0)
 	else:
 		dire("De retour à Astralys. Le Vaisseau des Lumens se repose sur son aire.", 5.0)
@@ -773,6 +907,9 @@ func montrer_ysmara(oui: bool) -> void:
 
 ## La hauteur du sol d'Ysmara (monde) ; main._height_at passe par ici quand on y est.
 func hauteur(x: float, z: float) -> float:
+	# V268 : près de Maréa, c'est le fond de sa mer
+	if eau != null and eau.construite and eau.pres(x, z):
+		return eau.hauteur(x, z)
 	if not construite:
 		return 0.0
 	return sol.hauteur(x, z)
@@ -780,6 +917,8 @@ func hauteur(x: float, z: float) -> float:
 
 ## main._height_at demande-t-il Ysmara ? (quand notre monde dort et qu'on est près d'Ysmara)
 func reprend_hauteur(x: float, z: float) -> bool:
+	if eau != null and eau.construite and terre_endormie() and eau.pres(x, z):
+		return true
 	return construite and terre_endormie() and absf(z - CENTRE.z) < 2600.0 and absf(x - CENTRE.x) < 2600.0
 
 
@@ -800,9 +939,14 @@ func ride_tick(delta: float) -> void:
 		return
 	if not voyage.en_cours:
 		return
-	if lieu == "aller" and not voyage.carte_terre_prete:
+	if (lieu == "aller" or lieu == "aller_eau") and not voyage.carte_terre_prete:
 		voyage.preparer_terre(2.5)
+	# V268 : Maréa se construit dès qu'on embarque, une étape par image (au saut, tout est prêt)
+	if lieu == "aller_eau" and _saut_etape == 0 and not eau.construite:
+		eau.construire_une_etape()
 	var p: Vector3 = voyage.avancer(delta)
+	if eau != null and eau.montree:
+		eau.voyage_tick(delta, p, voyage.espace())
 	if construite and sol.visible:
 		var c: Vector3 = p
 		# (de haut, les anneaux se centrent sur le disque : on le voit en entier)
@@ -868,6 +1012,10 @@ func _physics_process(delta: float) -> void:
 		return
 	if not voyage.en_cours:
 		voyage.vaisseau.animer(delta)
+	# V268 : sur Maréa
+	if lieu == "eau" and eau != null and eau.construite:
+		eau.tick(delta, main._player_pos_v27() if main.has_method("_player_pos_v27") else Eau.AIRE)
+		return
 	if lieu != "ysmara" or not construite:
 		return
 	var p: Vector3 = main._player_pos_v27() if main.has_method("_player_pos_v27") else Vector3.ZERO
@@ -950,6 +1098,8 @@ func _naitre(delta: float) -> void:
 
 ## Un retour à la vie, un chargement de partie… sur Ysmara : on y reste, au cratère.
 func point_de_retour() -> Array:
+	if vers_eau() and eau != null:
+		return eau.point_de_retour()
 	return [AIRE + Vector3(0, 0.1, 9.0), Vector3.FORWARD]
 
 
@@ -966,6 +1116,8 @@ func point_de_reveil() -> Array:
 ## Ce que le joueur a trouvé sur Ysmara (pour les conversations des habitants).
 func trouvailles() -> Dictionary:
 	var t: Dictionary = {"ysmara": 1 if voyages > 0 else 0}
+	if eau != null:
+		t.merge(eau.trouvailles())
 	if nyctals != null:
 		t.merge(nyctals.trouvailles())
 	elif bool(_nyctals_data.get("recompense", false)):
@@ -1029,6 +1181,8 @@ func trouvailles() -> Dictionary:
 ## V224 : la musique sur Ysmara (musique_v51 le demande) : près de la Scène de Pogo-les-Glaces, le soir,
 ## le concert ; sinon ce qui était prévu.
 func musique(prevue: String) -> String:
+	if lieu == "eau" and eau != null:
+		return str(eau.musique(prevue))
 	if lieu == "ysmara" and givres != null and givres.concert_entendu():
 		return "concert_1"
 	# V263 : à Haute-Gelée, la fête le soir sur la place ; les tambours de la relève
@@ -1044,9 +1198,11 @@ func serialize() -> Dictionary:
 	# (une sauvegarde pendant le voyage : on la reprend à l'arrivée)
 	if l == "aller":
 		l = "ysmara"
-	elif l == "retour":
+	elif l == "retour" or l == "retour_eau":
 		l = "terre"
-	return {"lieu": l, "voyages": voyages, "nyctals": nyctals.serialize() if nyctals != null else _nyctals_data,
+	elif l == "aller_eau":
+		l = "eau"
+	return {"lieu": l, "voyages": voyages, "eau": eau.serialize() if eau != null else _eau_data, "nyctals": nyctals.serialize() if nyctals != null else _nyctals_data,
 		"givres": givres.serialize() if givres != null else _givres_data,
 		"trognes": trognes.serialize() if trognes != null else _trognes_data,
 		"eclats": eclats.serialize() if eclats != null else _eclats_data,
@@ -1090,6 +1246,12 @@ func load_data(d: Dictionary) -> void:
 		if construite:
 			rover.poser(GARAGE.x, GARAGE.z, 0.5)
 			rover.load_data(_rover_data)
+	var ed268: Variant = d.get("eau", {})
+	_eau_data = ed268 if ed268 is Dictionary else {}
+	if eau != null:
+		eau.load_data(_eau_data)
+	_saut_etape = 0
+	voyage.tenir_eclair = false
 	var l: String = str(d.get("lieu", "terre"))
 	if voyage.en_cours:
 		voyage.en_cours = false
@@ -1097,7 +1259,27 @@ func load_data(d: Dictionary) -> void:
 			if is_instance_valid(e[0]):
 				(e[0] as Camera3D).far = float(e[1])
 		_far.clear()
-	if l == "ysmara":
+	if l == "eau" and eau != null:
+		# V268 : la partie a été sauvée sur Maréa : on y retourne aussitôt
+		lieu = "eau"
+		montrer_ysmara(false)
+		endormir_terre()
+		eau.construire()
+		eau.montrer(true)
+		eau._echanger_bateau(true)
+		voyage.vaisseau.global_transform = Transform3D(Basis(Vector3.UP, 0.6), Eau.AIRE)
+		var pe: Vector3 = main._player_pos_v27() if main.has_method("_player_pos_v27") else Eau.AIRE
+		if not eau.pied_ok(pe) or pe.y < -30.0:
+			var re: Array = eau.point_de_retour()
+			main.place_player_v35(re[0], re[1])
+		if voyage.terre != null:
+			voyage.terre.visible = false
+		var bd268: Variant = _eau_data.get("bateau", {})
+		if bd268 is Dictionary and bool((bd268 as Dictionary).get("a_bord", false)) and main.has_method("_board_boat_v29"):
+			main._board_boat_v29()
+	elif l == "ysmara":
+		if eau != null:
+			eau.montrer(false)
 		lieu = "ysmara"
 		endormir_terre()
 		construire()
@@ -1122,8 +1304,38 @@ func load_data(d: Dictionary) -> void:
 			voyage.terre.visible = false
 	else:
 		lieu = "terre"
+		if eau != null:
+			eau.montrer(false)
 		montrer_ysmara(false)
 		reveiller_terre()
 		_poser_a_astralys()
 		if voyage.terre != null:
 			voyage.terre.visible = false
+
+
+## V268 : avant qu'une partie se charge : le bateau de chez nous reprend sa place (c'est à lui que la partie
+## rend sa position ; si elle a été sauvée sur Maréa, load_data refera l'échange).
+func avant_chargement_v268() -> void:
+	if eau != null:
+		eau._echanger_bateau(false)
+
+
+## V268 : le mode testeur va sur Maréa sans le voyage (et en revient).
+func testeur_marea_v268(aller: bool) -> void:
+	if eau == null or en_voyage():
+		return
+	if aller and lieu == "terre":
+		lieu = "eau"
+		endormir_terre()
+		eau.construire()
+		eau.montrer(true)
+		eau.voyages += 1
+		voyage.vaisseau.global_transform = Transform3D(Basis(Vector3.UP, 0.6), Eau.AIRE)
+		var r: Array = eau.point_de_retour()
+		main.place_player_v35(r[0], r[1])
+	elif not aller and lieu == "eau":
+		lieu = "terre"
+		eau.montrer(false)
+		reveiller_terre()
+		_poser_a_astralys()
+		main.place_player_v35(aire_terre() + Vector3(0, 0.2, 9.0), Vector3.FORWARD)

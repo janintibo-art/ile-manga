@@ -137,6 +137,9 @@ func _menu_voyage() -> void:
 	var ch: Array = [
 		{"id": "iles", "label": "Aller sur une île ou une grande place"},
 		{"id": "saut206", "label": "Le Saut des Nuées : devant un kiosque, le parachute dans le sac"},
+		{"id": "marea268", "label": "Maréa, la planète-océan : l'Escale des Lumens (sans le voyage)"},
+		{"id": "marea268v", "label": "Maréa : choisir un village"},
+		{"id": "marea268r", "label": "Rentrer de Maréa (à Astralys)"},
 		{"id": "lieux", "label": "Aller à un lieu de quête (carnet)"},
 		{"id": "pnj", "label": "Aller près d'un habitant"},
 		{"id": "maisons", "label": "Visiter une maison (choisir l'histoire)"},
@@ -444,6 +447,27 @@ func _pick(id: String) -> void:
 			_done("l'Alouette est au dernier niveau.", _menu_armes)
 		"a_parachute":
 			_done("le parachute est dans le sac." if _parachute_v206() else "tu as déjà le parachute.", _menu_armes)
+		"marea268":
+			# V268 : Maréa sans le voyage
+			var pl268: Node = main.get("planete_v222")
+			if pl268 == null or str(pl268.lieu) != "terre":
+				_done("on ne peut partir pour Maréa que de chez nous (là : %s)." % (str(pl268.lieu) if pl268 != null else "?"), _menu_voyage)
+			else:
+				pl268.testeur_marea_v268(true)
+				_done("te voilà sur Maréa, à l'Escale des Lumens. Ton bateau est au premier ponton de Grand-Ponton.", main._close_dialogue_v31)
+		"marea268v":
+			var ch268: Array = []
+			for v268 in preload("res://scripts/planete_v268/villages.gd").VILLAGES:
+				ch268.append({"id": "mv:" + str(v268["id"]), "label": str(v268["nom"])})
+			ch268.append({"id": "voyage", "label": "(Retour)"})
+			main.ask_v69(_anchor, "Mode testeur", "malin", "Maréa : quel village ?", ch268, _pick, true)
+		"marea268r":
+			var pl268r: Node = main.get("planete_v222")
+			if pl268r == null or str(pl268r.lieu) != "eau":
+				_done("tu n'es pas sur Maréa.", _menu_voyage)
+			else:
+				pl268r.testeur_marea_v268(false)
+				_done("de retour à Astralys.", main._close_dialogue_v31)
 		"saut206":
 			_parachute_v206()
 			_open_list("saut206", _kiosques_v206(), 0)
@@ -513,6 +537,20 @@ func _pick(id: String) -> void:
 				if t != null:
 					t.set_hour(float(id.substr(2)))
 				main._close_dialogue_v31()
+			elif id.begins_with("mv:"):
+				# V268 : un village de Maréa (on y va d'abord, s'il le faut) : au départ de son ponton
+				var plv: Node = main.get("planete_v222")
+				if plv != null and str(plv.lieu) == "terre":
+					plv.testeur_marea_v268(true)
+				if plv == null or str(plv.lieu) != "eau":
+					_done("on ne peut partir pour Maréa que de chez nous.", _menu_voyage)
+				else:
+					var vs268: Array = preload("res://scripts/planete_v268/villages.gd").VILLAGES
+					for iv268 in range(vs268.size()):
+						if str(vs268[iv268]["id"]) == id.substr(3):
+							var pt268: Dictionary = plv.eau.villages.pontons[iv268]
+							main.place_player_v35((pt268["start"] as Vector3) + Vector3.UP * 0.2, -(pt268["axis"] as Vector3))
+							_done("te voilà à %s." % str(vs268[iv268]["nom"]), main._close_dialogue_v31)
 			elif id.begins_with("qf:"):
 				_confirmer_v265(id.substr(3))
 			elif id.begins_with("qok:"):

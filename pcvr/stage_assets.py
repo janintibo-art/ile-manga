@@ -31,6 +31,7 @@ selected = [
     "textures/ui/chargement_affiche.jpg",
     "textures/ui/chargement_v131.png",
     "textures/ui/saut_ysmara.jpg",
+    "textures/ui/saut_marea.jpg",
     "textures/terrain/grass.jpg",
     "textures/terrain/sand.jpg",
     "textures/terrain/stone.jpg",

@@ -240,3 +240,25 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
   plus haut que large (toujours en entier, sinon le chapeau seul). Regarder chaque photo sur une planche
   avant de ranger. Après un redémarrage du serveur, la première copie des images dans la copie de test
   (`stage_assets.py`) peut se traîner plusieurs minutes : ce n'est pas bloqué.
+- (V268) Le serveur de test peut repartir de zéro (le 13 décembre : plus de dépôt, plus de Godot). Le
+  refaire : cloner `janintibo-art/ile-manga` dans `/root/ile-manga` ; Godot 4.7.2 officiel
+  (`Godot_v4.7.2-stable_linux.x86_64`, sur github.com/godotengine/godot, version `4.7.2.stable.official`) dans
+  `/root/gd/godot` ; la copie de travail `/root/t38` (une copie du dépôt, `python3 pcvr/stage_assets.py`, puis
+  `godot --headless --path pcvr --import`). Un nouveau dossier de shaders ou de scripts se recopie dans la
+  copie de travail la première fois (`analyser.sh` le fait pour les scripts qu'on lui donne).
+- (V268, `planete_v268/kit.gd`) Un quad se donne dans le sens inverse des aiguilles d'une montre, vu de
+  devant ; le kit retourne les indices pour Godot et calcule la normale (b−a)×(c−a). Donné dans l'autre sens,
+  tout est noir (les normales vers l'intérieur) ou invisible. Deux planchers au même niveau qui se
+  chevauchent scintillent : 4 mm d'écart de hauteur.
+- (V268, Maréa) Maréa emprunte à notre monde l'océan, la nage et le bateau : `marea.montrer(false)` et
+  `planete.reveiller_terre` doivent tout rendre (la couleur de la mer, `mer_v55.monde_v268`, `_env`, `_sun`,
+  ses fonds endormis, `main.boat_v29`). Avant de charger une partie, `planete.avant_chargement_v268()` remet
+  le bateau de chez nous à sa place (sinon la partie chargée écrirait dans celui de Maréa). `villages.bloque`
+  ne regarde un village qu'à moins de `rayon + 30` de son milieu : rien de ce qui arrête le bateau ne doit
+  être posé plus loin (les bateaux à l'ancre s'arrêtent à `rayon + 20`).
+- (V268, séries) `Langue` n'est pas connu de `main.gd` : dans une série,
+  `var lg = load("res://scripts/langue_v104.gd")` puis `lg.choisir(code, false)`, `lg.t(texte)`.
+- (V268, rendus d'atelier) sans carte graphique, une image de 640×360 prend 45 s avec la mer animée : une mer
+  de 2 400 m et 96 divisions suffit (6 000 m et 300 divisions : dix minutes pour quatre images) ; ne rendre
+  que les vues utiles (`rendu_marea.sh DOSSIER mot,mot`). La nuit y est plus noire que dans le jeu et la mer
+  n'a pas ses reflets : ne rien régler d'après ces images, seulement vérifier les formes.

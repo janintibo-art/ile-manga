@@ -124,7 +124,13 @@ func pearls_found() -> int:
 	return n
 
 
+## V268 : sur Maréa, la planète-océan, c'est elle qui dit où est la mer (marea.gd se déclare ici en arrivant).
+var monde_v268: Node = null
+
+
 func in_world(p: Vector3) -> bool:
+	if monde_v268 != null:
+		return bool(monde_v268.dans_la_mer(p))
 	# V59 : la mer s'étend aussi autour de la grande île de l'est
 	return GrandeIle.sea_contains(p.x, p.z, Vector2(WORLD_MID.x, WORLD_MID.z), WORLD_R)
 

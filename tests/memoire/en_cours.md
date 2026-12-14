@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 10 décembre 2026 : V267 livrée (catalogue et outils seulement, le jeu reste en V265) : les vraies photos du PC dans le catalogue (286 habitants, 7 îles ; une reprise pour les ratées), ravivées (choix de l'auteur).*
+*Mis à jour le 13 décembre 2026 : V268 livrée : Maréa, la planète-océan (la planète, ses dix villages sur pilotis, les bateaux à quai, le bateau du héros ; pas encore d'habitants). Le serveur de test a été remis à neuf ce jour-là (dépôt recloné, Godot 4.7.2 officiel, copie de travail refaite).*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -41,11 +41,36 @@
 | V262 | les monuments de Haute-Gelée (`docs/V262_MONUMENTS.md`, `planete_v222/monuments_v262.gd`, `pnj/blobs_monuments_v262.gd`) : l'avenue des Processions (14 rois d'or, l'Arche des Quatorze), l'Opéra de la Gelée (loges, scène, lustre de gelée ; Dame Praline chante de 20 h à 22 h), le musée de la dynastie (14 portraits, 4 vitrines, la Grande Toile), l'Académie royale (bibliothèque, salle de cours) et son observatoire (une rampe en spirale qu'on monte à pied, la grande lunette) ; 4 habitants (35 Blobs) ; 2 curiosités ; 147 textes traduits ; série `95_ysmara_monuments` ; `95_ysmara` : la distance « notre monde s'éloigne » se prend au saut |
 | V263 | la cour et les fêtes de Haute-Gelée (`docs/V263_COUR_FETES.md`, `planete_v222/cour_v263.gd`, `pnj/blobs_cour_v263.gd`) : la relève de la garde à 10 h et 16 h (le Corps de garde, 12 gardes, la cérémonie devant la grille), la grande fête de 22 h à 3 h (le kiosque, la fanfare, les lampions, les feux, 18 danseurs), l'audience du roi de 15 h à 17 h (l'Ordre de la Goutte), le Jardin des Jeux (trampoline de gelée, course de rebonds, record gardé) ; Berlingot (36 Blobs) ; 2 curiosités ; 56 textes traduits ; série `95_ysmara_cour` |
 | V264 | le royaume qui rayonne (`docs/V264_ROYAUME.md`, `planete_v222/port_v264.gd`, `pnj/blobs_port_v264.gd`) : le Port des Nuages (six passerelles, la capitainerie et son phare, l'entrepôt, la grue, le tableau des départs ; fermé sous les ronces de nuage), la quête du pot sans étiquette (Chantilly → l'Aïeul Agaragar → la page arrachée → le roi à l'audience → le port rouvre), les bulles volantes (vers Pogo, Mycélia, Lunegarde, Grouillebourg, Vertige, et le Grand Tour), l'allée des Ambassades (quatre ambassadeurs, chacun de son peuple, qui vendent et achètent) ; **Lunegarde v1 à v3** intégrée (`docs/EXT_LUNEGARDE.md`, série `96_lunegarde` ; ses textes pas encore traduits) ; 121 textes traduits ; série `95_ysmara_port` |
+| V268 | **Maréa, la planète-océan** (`docs/V268_MAREA.md`, `planete_v268/` : `marea.gd`, `villages.gd`, `bateaux.gd`, `kit.gd`, `ciel.gd`, `bateau_joueur.gd` ; `planete_v222/planete.gd` : `choisir_destination`, `lieu` « aller_eau », « eau », « retour_eau ») : le Vaisseau des Lumens propose Ysmara ou Maréa ; à 8 km au nord, une mer de 1 750 m de rayon, l'Escale des Lumens, dix villages sur pilotis de styles différents (Grand-Ponton, Lagon-Clair, Froidécume, Mille-Lanternes, Les Filets-Bleus, Cale-Sèche, Cordelune, Bois-Flotté, Les Roselières, Tourne-Phare), près de 150 bateaux à quai et à l'ancre (sept modèles), le bateau du héros (le même que chez nous) et un ponton par village, des poteaux indicateurs, un soleil et deux lunes ; la mer, la nage et le bateau de chez nous sont prêtés à Maréa ; mode testeur ; 40 textes traduits ; série `96_marea` |
 | V267 | catalogue et outils seulement (le jeu reste V265) : les vraies photos du PC dans le catalogue (`docs/catalogue/images/pc/` : 286 habitants et 7 îles — il ne reste que les deux ambassadeurs ; `photos_catalogue.py` reprise, ranger ravive et recadre) ; `photos_pc.gd` : chaque portrait figé au repos (« v28/idle » : ni le bras levé, ni le géant à genoux), les Givrés de plus loin, les Blobs toujours en entier |
 | V266 | outils seulement (le jeu reste V265) : les vraies photos du catalogue sur le PC (`photos_pc.gd` : « portraits », vues en repère « lieu », « ysmara »: « monde », « volcan » ; `tests/outils/catalogue/photos_catalogue.py` liste et ranger ; `faire_photos.py` part du paquet du casque) |
 | V265 | le mode testeur débloque les quêtes (`docs/V265_QUETES_TESTEUR.md`, `testeur_quetes_v265.gd`, `testeur_v78.gd`, `journal_v56.tout_dispo`, `pnj_brain_v31.tout_dispo_v265`) : « Toutes les quêtes disponibles » (le carnet sans la quête d'avant ni rang ni aéronef ; les habitants sans « sujet_min » ; gardé avec la partie), « Tout finir » (le carnet, les demandes d'habitants, les 23 grandes aventures, Arcanelle, la Balafre, les Moaïs, Pixelithique, Ombrelac et ses six fils, Ysmara : les quatre peuples, les Sondeurs, la Glacière, Haute-Gelée ; puis sauvegarde et rechargement), « Finir un seul chapitre » (34 chapitres) ; `nains_v46.quest_state` lit aussi la mémoire des nains pas encore nés ; les textures de Lunegarde importées dans la copie de test ; 25 textes traduits ; série `80_quetes_testeur` |
 | V253 | la Glacière, premier étage (`docs/V253_GLACIERE_CAVES.md`, `planete_v222/glaciere_caves.gd`, `monstre_v253.gd`) : la grille s'ouvre avec un chocolat chaud ; sept salles sous le quartier (y = −360) ; trois grilles de Sokoban (2, 3, 4 caisses ou blocs ; on pousse en marchant contre ou avec E ; la cloche remet tout en place ; un Grelottin se moque d'une caisse coincée ; coincé, on appelle les Grelottins) ; les Grelottins (ouille, pouf, ils boudent ; les lanceurs) ; le bonnet de Glagla (sa quête) ; le coffre, le titre « Dégeleur de la Glacière » ; le bouchon du deuxième étage ; sons `caisse_pousse`, `bloc_pousse`, `grelottin_ouille/pouf/boude` ; et le château d'Ombrelac v22 (reçu de l'auteur, fait ailleurs sur la V251 : se servir de l'objet tenu, les rideaux des lits, la Chambre de la Herse, la quête « La Berceuse de la Herse » ; le patch s'appliquait tel quel) |
 | V251 | les voitures flottantes de Néopolis (`docs/V251_VOITURES.md`) : six modèles sans roues sur leur coussin d'air, une vraie circulation (à droite, les feux qui comptent, sur la même horloge que les lentilles ; les piétons, le joueur, le klaxon), les Néo-Auto en libre-service (cinq stations, on conduit, on la laisse où l'on veut, elle rentre seule), le Boulevard piéton autour de Kira ; l'escalier de la Station du Quai adossé à la Tour Vertex |
+
+## Maréa, la planète-océan (demande du 13 décembre)
+« J'aimerais faire une nouvelle planète remplie d'eau avec des villages portuaires sur pilotis et beaucoup de
+bateaux ; il faudra une dizaine de villages plus ou moins grands. » Ses choix (les quatre recommandés) : on y
+va par **le Vaisseau des Lumens** (deux destinations à Astralys) ; **un nouveau peuple marin** ; les bateaux :
+**tout** (piloter le sien, des navettes, les bateaux des habitants qui naviguent) ; l'ambiance : **un mélange
+par village**.
+1. **V268 — fait** : la planète (`docs/V268_MAREA.md`). `planete_v268/marea.gd` est le chef d'orchestre
+   (`construire_une_etape`, `montrer`, `tick`, `voyage_tick`, `hauteur`, `pied_ok`, `navigable`,
+   `bloque_bateau`, `point_de_retour`, `serialize`) ; `planete_v222/planete.gd` mène le voyage et le sommeil de
+   notre monde (`lieu` : « aller_eau », « eau », « retour_eau » ; `eau` = Maréa ; `choisir_destination`,
+   `demander_retour_eau`, `testeur_marea_v268`, `avant_chargement_v268`). Maréa **emprunte** à notre monde
+   l'océan animé (`main.ocean`, teinté, qui suit le joueur), la nage (`mer_v55.monde_v268`) et le bateau
+   (`bateau_joueur.gd` hérite de `boat_v29.gd` et remplace `main.boat_v29` tant qu'on est là ; la sauvegarde
+   écrit le bateau de chez nous sous « bateau », celui de Maréa sous `planete.eau.bateau`).
+   Bâtir un village : `villages.gd` (`VILLAGES`, `STYLES`, un `_plan_<plan>` par village ; les pièces :
+   `_plancher`, `_allee`, `_rond`, `_ponton`, `_echelle`, `_maison`, `_rangee`, `_a_quai`, `_mouillage`,
+   `_phare`, `_halle`, `_pagode`, `_chantier`, `_pont_corde`…) avec `kit.gd` (tout par matière, un maillage
+   par matière et par village) ; les bateaux : `bateaux.gd` (sept modèles, un MultiMesh par modèle et par
+   village). Ce qui arrête le bateau du héros : `_info["rects"]`, `_info["ronds"]` (`villages.bloque`).
+   Images d'atelier : `bash tests/outils/rendu_marea.sh DOSSIER [tout | mots]`.
+2. **Ensuite** (annoncé à l'auteur) : les navettes et les bateaux qui naviguent ; le peuple de la mer, village
+   par village (et les maisons où l'on entre) ; les boutiques et les quêtes. À faire avec lui : de vraies
+   photos sur le PC, une balade au casque (la brume, la nuit, la mer se règlent avec et sans, mesurés).
 
 ## Le catalogue des Mondes de Travers (demande du 9 décembre)
 « J'ai fait une sorte de catalogue du jeu pour m'y repérer et savoir quoi modifier. C'est encore incomplet et
@@ -363,6 +388,7 @@ Depuis la V262 : `95_ysmara_monuments` (après `95_ysmara_capitale`) dans le qua
 Depuis la V263 : `95_ysmara_cour` (après `95_ysmara_monuments`) dans le quatrième morceau ; environ 3 min.
 Depuis la V264 : `95_ysmara_port` (après `95_ysmara_cour`) et `96_lunegarde` (après `96_chateau_sable`) dans le quatrième morceau ; environ 6 et 4 min.
 Depuis la V265 : `80_quetes_testeur` (après `80_sauvegarde`) dans le troisième morceau ; environ 2 min.
+Depuis la V268 : `96_marea` (après `96_lunegarde`) dans le quatrième morceau ; environ 3 min.
 `36_parachute` passe maintenant en groupe (elle échouait depuis la V240, voir `pieges.md`).
 `41_chemins` « ne se terminait pas » en groupe depuis longtemps : le système arrêtait le jeu faute de
 mémoire (`dmesg` : 6 Go) vers le 46ᵉ détour, parce que la série gardait jusqu'à la fin les triangles de

@@ -29,6 +29,8 @@ shutil.copy("/root/ile-manga/tests/memoire/outils/sonde_vr_ecoute.gd", dst + "/s
 # V239 : l'image du saut vers Ysmara (lue directement par voyage.gd si elle n'est pas importée)
 os.makedirs(dst + "/assets/textures/ui", exist_ok=True)
 shutil.copy("/root/ile-manga/www/assets/textures/ui/saut_ysmara.jpg", dst + "/assets/textures/ui/saut_ysmara.jpg")
+# V268 : l'image du saut vers Maréa (lue directement par voyage.gd si elle n'est pas importée)
+shutil.copy("/root/ile-manga/www/assets/textures/ui/saut_marea.jpg", dst + "/assets/textures/ui/saut_marea.jpg")
 # V249 : l'image des enseignes des boutiques de Néopolis (lue directement par neo/boutiques_v249.gd)
 os.makedirs(dst + "/assets/textures/neo", exist_ok=True)
 shutil.copy("/root/ile-manga/www/assets/textures/neo/boutiques_v249.png", dst + "/assets/textures/neo/boutiques_v249.png")

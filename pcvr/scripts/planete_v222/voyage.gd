@@ -122,6 +122,25 @@ func _creer_affiche() -> void:
 	affiche.add_child(_affiche_txt)
 
 
+## V268 : le vaisseau a deux destinations : le nom sous l'affiche, et son image (celle d'Ysmara si elle manque).
+func destination(nom: String, image: String) -> void:
+	if _affiche_txt != null:
+		_affiche_txt.text = "En route pour %s…" % nom
+	if _affiche_mat == null:
+		return
+	var tex: Texture2D = null
+	if ResourceLoader.exists(image):
+		tex = load(image) as Texture2D
+	if tex == null and FileAccess.file_exists(image):
+		var img := Image.load_from_file(ProjectSettings.globalize_path(image))
+		if img != null and not img.is_empty():
+			tex = ImageTexture.create_from_image(img)
+	if tex == null:
+		tex = texture_saut()
+	if tex != null:
+		_affiche_mat.albedo_texture = tex
+
+
 ## L'affiche suit l'éclair : posée devant le regard quand il devient plein, du même blanc que lui.
 func _regler_affiche(a: float) -> void:
 	if affiche == null:

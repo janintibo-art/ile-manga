@@ -247,6 +247,12 @@ func _vr_faint() -> void:
 func respawn_player() -> void:
 	var p: Vector3 = main._player_pos_v27()
 	# V237 : sur Ysmara (l'épreuve du nid de Vertige) : on se réveille à Vertige, ou au cratère des Arrivées
+	# V268 : sur Maréa, la planète-océan : on se réveille à l'Escale des Lumens
+	if main.get("planete_v222") != null and main.planete_v222 != null and str(main.planete_v222.lieu) == "eau":
+		var rm268: Array = main.planete_v222.point_de_retour()
+		main.place_player_v35(rm268[0], rm268[1])
+		_heal_player()
+		return
 	if main.get("planete_v222") != null and main.planete_v222 != null and str(main.planete_v222.lieu) == "ysmara":
 		# V238 : dans le Premier Palier du Gouffre : au point de reprise de la salle (V253 : ou dans la Glacière)
 		var dj: Node3D = main.planete_v222.donjon_de(p)

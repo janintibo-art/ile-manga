@@ -39,6 +39,9 @@
 ## Pour une vue sans habitant : "lieu" (un lieu du voyage rapide) : "oeil" et "cible" sont [à droite, en haut,
 ## en avant] depuis le point d'arrivée, tourné comme on arrive ; "ysmara": "monde" : des coordonnées du monde,
 ## sur Ysmara ; "volcan": true : en décalage du milieu du Parc du Volcan (l'Île Foraine).
+## V268 : "marea" : un village de Maréa (grand_ponton, lagon_clair, froidecume, mille_lanternes, filets_bleus,
+## cale_seche, cordelune, bois_flotte, roselieres, tourne_phare) ou "monde" (le repère de la planète) : on part
+## sur Maréa, "oeil" et "cible" sont dans le repère du village (les vues de tests/outils/rendu_marea.gd).
 ## V267 : chaque portrait est figé au repos (« v28/idle » : ni le salut, bras levé, quand le joueur arrive, ni
 ## le géant à genoux devant lui) ; un Givré (grosse tête) est pris de plus loin ; un Blob toujours en entier.
 ## V192 : la fluidité. Avant chaque photo, on mesure le jeu pendant "mesure" secondes (2 par défaut, en tête
@@ -202,6 +205,25 @@ func _pp_une(p: Dictionary) -> int:
 			await _att(1.0)
 			oeil = Vector3(o239.x, float(planete_v222.hauteur(o239.x, o239.z)) + oeil.y, o239.z)
 			cible = Vector3(c239.x, float(planete_v222.hauteur(c239.x, c239.z)) + cible.y, c239.z)
+		# V268 : "marea" : un village de Maréa (son identifiant : grand_ponton, lagon_clair, froidecume…) : on y
+		# part si on n'y est pas (la planète se construit) ; "oeil" et "cible" sont dans le repère du village
+		# (les mêmes que les vues d'atelier de rendu_marea.gd) ; "marea": "monde" : dans le repère de la
+		# planète (l'Escale des Lumens au milieu).
+		# Le joueur attend au sec, sur le ponton du village (à l'Escale pour "monde") : derrière l'œil, il
+		# tomberait à l'eau, et sa tête sous l'eau voilerait la photo.
+		var sec268: Variant = null
+		if p.has("marea") and planete_v222 != null and planete_v222.get("eau") != null:
+			await _pp_vers_marea()
+			var xf268 := Transform3D(Basis.IDENTITY, planete_v222.eau.CENTRE)
+			var vi268: Node3D = planete_v222.eau.villages
+			sec268 = planete_v222.eau.point_de_retour()[0]
+			for i268 in range(vi268.infos.size()):
+				if str(vi268.infos[i268]["id"]) == str(p["marea"]):
+					xf268 = (vi268.noeuds[i268] as Node3D).global_transform
+					if i268 < vi268.pontons.size():
+						sec268 = (vi268.pontons[i268]["start"] as Vector3) + (vi268.pontons[i268]["axis"] as Vector3) * 1.5
+			oeil = xf268 * oeil
+			cible = xf268 * cible
 		var nuit: Node = boucan_v75.get("nuit") if boucan_v75 != null else null
 		# V193 : "ombrelac" : un lieu du château d'Ombrelac (chateau.lieux) ; "oeil" et "cible" en décalage de ce lieu
 		if p.has("ombrelac") and ombrelac_ext != null and ombrelac_ext.chateau != null:
@@ -212,7 +234,10 @@ func _pp_une(p: Dictionary) -> int:
 			var xf: Transform3D = nuit.halle_xf if str(p["repere"]) == "halle" else nuit.conserverie_xf
 			oeil = xf * oeil
 			cible = xf * cible
-		_pp_joueur(oeil - (cible - oeil).normalized() * 2.0, cible - oeil)
+		if sec268 != null:
+			_pp_joueur(sec268 as Vector3, cible - oeil)
+		else:
+			_pp_joueur(oeil - (cible - oeil).normalized() * 2.0, cible - oeil)
 		await _att(float(p.get("attente", 4.0)))
 		if str(p.get("action", "")) == "trip" and nuit != null:
 			inventory_v28.add("champi_rieur", 1)
@@ -337,6 +362,16 @@ func _pp_vers_ysmara() -> void:
 		garde239 += 1
 	print("PHOTOS Ysmara construite : ", planete_v222.construite)
 	await _att(3.0)
+
+
+## V268 : on part sur Maréa si on n'y est pas (sans le voyage : la planète se construit d'un coup).
+func _pp_vers_marea() -> void:
+	if planete_v222 == null or str(planete_v222.lieu) == "eau":
+		return
+	print("PHOTOS en route pour Maréa")
+	planete_v222.testeur_marea_v268(true)
+	await _att(3.0)
+	print("PHOTOS Maréa construite : ", planete_v222.eau.construite)
 
 
 ## V266 : le milieu du Parc du Volcan (la moyenne de ses massifs et de ses bêtes de décor).

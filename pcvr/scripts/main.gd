@@ -1425,6 +1425,9 @@ func _start_save_slot(slot: int, new_game: bool) -> void:
 		if nains_v46 != null:
 			var dwarf_data: Variant = data.get("nains", {})
 			nains_v46.load_data(dwarf_data if dwarf_data is Dictionary else {})
+		# V268 : si l'on était sur Maréa, le bateau de chez nous reprend d'abord sa place (c'est le sien, ce « bateau »)
+		if planete_v222 != null:
+			planete_v222.avant_chargement_v268()
 		if boat_v29 != null:
 			var boat_data: Variant = data.get("bateau", {})
 			boat_v29.driving = false
@@ -1649,7 +1652,9 @@ func _save_slot(slot: int, a_part: bool = false) -> bool:
 	if hero_v28 != null:
 		extra["vie"] = hero_v28.hp
 	if boat_v29 != null:
-		extra["bateau"] = boat_v29.serialize()
+		# V268 : sur Maréa, « le bateau » est celui d'ici (gardé avec Maréa) ; celui de chez nous est resté à son ponton
+		var b268: Node = planete_v222.eau.bateau_terre() if planete_v222 != null and planete_v222.eau != null and planete_v222.eau.montree and planete_v222.eau.bateau_terre() != null else boat_v29
+		extra["bateau"] = b268.serialize()
 	var pnj := {}
 	for npc in npcs_v31:
 		pnj[str(npc.profile["id"])] = npc.serialize()
@@ -2146,7 +2151,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_N and game_started and aeronef_v76 != null and not game_menu.opened and (inventory_v28 == null or not inventory_v28.opened) and (dialogue_v31 == null or not dialogue_v31.opened):
 			# V76 : appeler son aéronef (ou déplier l'Alouette) ; V222 : il est resté chez nous
 			if planete_v222 != null and not planete_v222.sur_terre():
-				planete_v222.dire("Ton aéronef est resté chez nous : sur Ysmara, on marche (le Vaisseau des Lumens te ramène quand tu veux).", 5.0)
+				planete_v222.dire(planete_v222.dit_aeronef(), 5.0)
 			else:
 				aeronef_v76.call_vehicle()
 		elif event.keycode == KEY_T and game_started and teleport_v58 != null and not game_menu.opened and (inventory_v28 == null or not inventory_v28.opened) and (dialogue_v31 == null or not dialogue_v31.opened):
@@ -3063,7 +3068,7 @@ func _vr_actions_v28(delta: float) -> void:
 		if vr_x_hold_v76 >= 0.6 and not vr_buttons_v28.get("x_long", false):
 			vr_buttons_v28["x_long"] = true
 			if planete_v222 != null and not planete_v222.sur_terre():
-				planete_v222.dire("Ton aéronef est resté chez nous : sur Ysmara, on marche (le Vaisseau des Lumens te ramène quand tu veux).", 5.0)
+				planete_v222.dire(planete_v222.dit_aeronef(), 5.0)
 			elif aeronef_v76 != null:
 				aeronef_v76.call_vehicle()
 	else:
@@ -3463,6 +3468,9 @@ func _limit_on_foot_v29(body: CharacterBody3D) -> void:
 func pied_ok_v176(p: Vector3) -> bool:
 	if _in_dungeon_v35(p):
 		return true
+	# V268 : sur Maréa, la planète-océan : partout, à pied sur les planchers ou à la nage, jusqu'à la brume du large
+	if planete_v222 != null and str(planete_v222.lieu) == "eau" and planete_v222.eau != null:
+		return planete_v222.eau.pied_ok(p)
 	# V58 : au royaume des fées, on ne s'avance pas au-delà du bord (ni de la Couronne)
 	if feerie_v58 != null and feerie_v58.contains(p):
 		return feerie_v58.walkable_at(p)
