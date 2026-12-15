@@ -12,6 +12,8 @@ const DEMI := "ArmDemi64"
 
 static var _base: Dictionary = {}
 static var _stripped: bool = false
+## V272 : les cheveux et les barbes retouchés (faux : comme avant, pour comparer : tests/outils/rendu_visages.sh)
+static var poils_v272: bool = true
 
 
 static func read_bin(path: String) -> Dictionary:
@@ -339,6 +341,12 @@ static func skin_material(look: Dictionary) -> ShaderMaterial:
 	m.set_shader_parameter("barbe", Vector3(float(b[0]), float(b[1]), float(b[2])))
 	m.set_shader_parameter("cheveux", _col(look.get("cheveux"), Color(0.12, 0.08, 0.05)))
 	m.set_shader_parameter("crane", float(look.get("crane", 0.0)))
+	# V272 : la peau sous les mèches (build_full les donne, selon la coiffure et la barbe)
+	if look.has("sous_cheveux"):
+		m.set_shader_parameter("sous_cheveux", float(look["sous_cheveux"]))
+	if look.has("sous_barbe"):
+		var sb: Array = look["sous_barbe"]
+		m.set_shader_parameter("sous_barbe", Vector3(float(sb[0]), float(sb[1]), float(sb[2])))
 	m.set_shader_parameter("age", float(look.get("age", 0.0)))
 	m.set_shader_parameter("fard", _col(look.get("fard"), Color(0.45, 0.32, 0.4)))
 	m.set_shader_parameter("fard_force", float(look.get("fard_force", 0.0)))
@@ -587,6 +595,7 @@ static func hair_material(c: Color) -> ShaderMaterial:
 	m.shader = load("res://shaders/cheveux_v64.gdshader")
 	m.set_shader_parameter("tex", _tex("meches.png"))
 	m.set_shader_parameter("couleur", c)
+	m.set_shader_parameter("v272", poils_v272)
 	return m
 
 
@@ -695,6 +704,54 @@ static func cloth_material(g: Dictionary, ample: bool = false) -> ShaderMaterial
 
 # =================================================================== assemblage complet
 
+## V272 : sous une coiffure ou une barbe, la peau prend la teinte sombre des racines (une copie de « look » :
+## « sous_cheveux », « sous_barbe » [moustache, menton, joues], « poils » à la couleur de la barbe). Pas sous
+## une crête (les côtés rasés) ni une couronne (le dessus chauve). Rien si poils_v272 est faux.
+const SANS_SOUS_V272 := ["crete", "crete_courte", "chauve_couronne", "chauve"]
+const SOUS_BARBE_V272 := {"barbe_moustache": [1.0, 0.0, 0.0], "barbe_courte": [1.0, 1.0, 0.85],
+	"barbe_longue": [1.0, 1.0, 1.0], "barbe_nain_large": [1.0, 1.0, 1.0], "barbe_nain_tresse": [1.0, 1.0, 1.0],
+	"barbe_nain_fourche": [1.0, 1.0, 1.0]}
+
+
+## V272 : pour comparer sur le PC (photos_pc.gd, clé « poils ») : remet les mèches et la peau d'un habitant
+## déjà construit comme avant (on = faux) ou comme en V272 (on = vrai).
+static func poils_appliquer(parts: Dictionary, on: bool) -> void:
+	if not parts.has("look_v271"):
+		return
+	var garde: bool = poils_v272
+	poils_v272 = on
+	var look: Dictionary = _sous_poils(parts["look_v271"], {"sans_barbe": not parts.has("barbe")})
+	poils_v272 = garde
+	if parts.has("peau"):
+		var sm := skin_material(look)
+		(parts["peau"] as MeshInstance3D).material_override = sm
+		if parts.has("visage"):
+			(parts["visage"] as MeshInstance3D).material_override = sm
+	for k in ["cheveux", "barbe"]:
+		var mi: Variant = parts.get(k)
+		if mi is MeshInstance3D and (mi as MeshInstance3D).material_override is ShaderMaterial:
+			((mi as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("v272", on)
+
+
+static func _sous_poils(look: Dictionary, opts: Dictionary) -> Dictionary:
+	if not poils_v272:
+		return look
+	var hs: String = str(look.get("cheveux_style", ""))
+	var bs: String = str(look.get("barbe_style", ""))
+	var barbe: bool = bs != "" and not bool(opts.get("sans_barbe", false))
+	if (hs == "" or hs in SANS_SOUS_V272) and not barbe:
+		return look
+	var l2: Dictionary = look.duplicate()
+	if hs != "" and not (hs in SANS_SOUS_V272):
+		l2["sous_cheveux"] = 1.0
+	if barbe:
+		l2["sous_barbe"] = SOUS_BARBE_V272.get(bs, [1.0, 1.0, 1.0])
+		var hc: Color = _col(look.get("cheveux"), Color(0.2, 0.13, 0.08))
+		var pc: Color = _col(look.get("poils"), hc)
+		l2["poils"] = [pc.r, pc.g, pc.b]
+	return l2
+
+
 ## Construit tout le personnage <id> : corps, visage, cheveux, barbe, tenue, matières.
 ## opts : "coupe_cheveux" (hauteur, au-dessus de la tête, où un chapeau coupe les cheveux, m),
 ##        "sans_barbe", "tenue" (remplace celle de la fiche).
@@ -706,10 +763,13 @@ static func build_full(model: Node3D, skel: Skeleton3D, anim: AnimationPlayer, i
 	# (V224 : « look » dans opts : l'apparence retouchée d'un corps emprunté, pnj_v31._look64)
 	var look: Dictionary = opts.get("look", d.get("look", {}))
 	var outfit: Array = opts.get("tenue", look.get("tenue", []))
+	var look0: Dictionary = look
+	look = _sous_poils(look, opts)
 	var parts: Dictionary = build(model, skel, anim, id, outfit)
 	if parts.is_empty():
 		return {}
 	parts["look"] = look
+	parts["look_v271"] = look0
 	parts["scale"] = float(d.get("scale", 1.0))
 	apply_materials(parts, look)
 	for sh in parts["shells"]:

@@ -290,3 +290,10 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
   `tests/lancer.py`, puis recopier dans `/root/t38` tout ce qui diffère du dépôt (le lanceur ne recopie que ce
   qui change par rapport à `origin/main`). Ne pas écrire `git show REF:f > /root/t38/f` pour un fichier absent
   de REF : la redirection vide le fichier de la copie (« Cannot find member »).
+- (V272, cheveux) Des brins de 1 à 2 pixels découpés au seuil (alpha scissor) partent en lambeaux de loin : le mip
+  moyenne les brins en un gris à moitié transparent, sous le seuil. Garder la couverture par niveau de mip
+  (alpha × (1 + k × mip)), mais pas dès le premier niveau : de près, ça empâte les brins (essai 2 rejeté :
+  cheveux en aplat). Juger les mèches sur les photos du PC, de près ET de loin : le rendu de studio ne montre pas
+  l'anticrénelage par couverture (A2C).
+- (V272, photos du PC) `vise_h` s'ajoute au point visé du portrait (déjà vers le bas du visage) : 0,22 vise
+  au-dessus de la tête ; 0,05 avec `gros_plan` 0,5 cadre le visage.

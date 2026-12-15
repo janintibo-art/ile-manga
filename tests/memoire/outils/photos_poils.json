@@ -1,0 +1,78 @@
+{
+ "dossier": "poils272c",
+ "mesure": 0,
+ "photos": [
+  {
+   "nom": "poils_avant",
+   "portraits": [
+    "hilaire",
+    "crochet",
+    "barnabe_hf",
+    "octave_hf",
+    "eustache_gt",
+    "theophile_gt",
+    "colette",
+    "mireille"
+   ],
+   "poils": "avant",
+   "suffixe": "_avant",
+   "heure": 14.3,
+   "gros_plan": 0.5,
+   "vise_h": 0.05
+  },
+  {
+   "nom": "poils_apres",
+   "portraits": [
+    "hilaire",
+    "crochet",
+    "barnabe_hf",
+    "octave_hf",
+    "eustache_gt",
+    "theophile_gt",
+    "colette",
+    "mireille"
+   ],
+   "poils": "apres",
+   "suffixe": "_apres",
+   "heure": 14.3,
+   "gros_plan": 0.5,
+   "vise_h": 0.05
+  },
+  {
+   "nom": "poils_loin_avant",
+   "portraits": [
+    "hilaire",
+    "crochet",
+    "barnabe_hf",
+    "octave_hf",
+    "eustache_gt",
+    "theophile_gt",
+    "colette",
+    "mireille"
+   ],
+   "poils": "avant",
+   "suffixe": "_loin_avant",
+   "heure": 14.3,
+   "gros_plan": 2.2,
+   "vise_h": 0.0
+  },
+  {
+   "nom": "poils_loin_apres",
+   "portraits": [
+    "hilaire",
+    "crochet",
+    "barnabe_hf",
+    "octave_hf",
+    "eustache_gt",
+    "theophile_gt",
+    "colette",
+    "mireille"
+   ],
+   "poils": "apres",
+   "suffixe": "_loin_apres",
+   "heure": 14.3,
+   "gros_plan": 2.2,
+   "vise_h": 0.0
+  }
+ ]
+}

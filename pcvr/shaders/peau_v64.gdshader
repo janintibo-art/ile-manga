@@ -18,6 +18,10 @@ uniform vec3 poils : source_color = vec3(0.12, 0.08, 0.05);
 uniform vec3 barbe = vec3(0.0);          // densité (moustache, menton, joues)
 uniform vec3 cheveux : source_color = vec3(0.12, 0.08, 0.05);
 uniform float crane = 0.0;               // cheveux ras peints sur le crâne
+// V272 : sous une coiffure, le crâne a la teinte sombre des racines (entre deux mèches on ne voit plus la
+// peau) ; sous une barbe, le menton et les joues aussi (densité : moustache, menton, joues).
+uniform float sous_cheveux = 0.0;
+uniform vec3 sous_barbe = vec3(0.0);
 uniform float age = 0.0;                 // rides
 uniform vec3 fard : source_color = vec3(0.45, 0.32, 0.4);
 uniform float fard_force = 0.0;
@@ -73,6 +77,14 @@ void fragment() {
 	float sc = clamp(m2.g * crane, 0.0, 1.0);
 	float fol2 = follicles(UV + 0.37, 2300.0);
 	col = mix(col, cheveux * (0.75 + 0.35 * fol2), sc * (0.7 + 0.3 * fol2));
+	if (sous_cheveux > 0.0) {
+		float sc272 = clamp(m2.g * sous_cheveux * 1.5, 0.0, 1.0);
+		col = mix(col, cheveux * (0.28 + 0.12 * fol2), sc272);
+	}
+	if (dot(sous_barbe, vec3(1.0)) > 0.0) {
+		float sb272 = clamp(dot(sous_barbe, vec3(m1.b, m1.a, m2.r)) * 1.5, 0.0, 1.0);
+		col = mix(col, poils * (0.3 + 0.15 * fol), sb272);
+	}
 	// sourcils
 	float b = smoothstep(0.42 - 0.3 * sourcils_epais, 0.82 - 0.3 * sourcils_epais, m1.g);
 	col = mix(col, sourcils, b * 0.92);

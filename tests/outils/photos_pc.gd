@@ -32,6 +32,9 @@
 ## taille de la carte des ombres du soleil — pour cette photo et les suivantes.
 ## V235 : "recoins" : true ou false (l'ombrage des recoins, SSAO) ; "halo" : true ou false (le halo des lumières,
 ## glow) — pour cette photo et les suivantes.
+## V272 : avec "portraits" : "gros_plan" (la distance × ce nombre), "vise_h" (m : on vise plus haut, le visage),
+## "poils" : "avant" ou "apres" (les mèches comme avant la V272, ou retouchées : corps_v64.poils_appliquer),
+## "suffixe" : ajouté au nom de chaque photo.
 ## V266 (le catalogue) : "portraits" : une liste d'identifiants de fiches d'habitants ; chacun est pris en buste
 ## (de trois quarts, cadré d'après la taille de son corps : un corps rond, un Blob, est pris en entier), posé
 ## sur un plateau nu en plein ciel, au-dessus du joueur, puis remis où il était ; la photo porte son identifiant.
@@ -552,12 +555,19 @@ func _pp_portraits(p: Dictionary) -> int:
 			cadre = {"vise": c + Vector3.UP * 1.5, "dist": 0.8, "sorte": "par défaut", "h": 0.0}
 		var vise: Vector3 = cadre["vise"]
 		var dist: float = cadre["dist"]
+		# V272 : « gros_plan » (la distance × ce nombre) et « vise_h » (m, plus haut : le visage) ;
+		# « poils » : « avant » ou « apres » (les mèches et la peau comme avant la V272, ou retouchées)
+		dist *= float(p.get("gros_plan", 1.0))
+		vise += Vector3.UP * float(p.get("vise_h", 0.0))
+		if p.has("poils") and npc.get("v64") is Dictionary:
+			load("res://scripts/pnj/corps_v64.gd").poils_appliquer(npc.get("v64"), str(p["poils"]) != "avant")
+			await _images(2)
 		var av: Vector3 = _pp_avant(npc)
 		var cote: Vector3 = Vector3.UP.cross(av).normalized()
 		var dir: Vector3 = (av * cos(deg_to_rad(22.0)) + cote * sin(deg_to_rad(22.0))).normalized()
 		var oeil: Vector3 = vise + dir * dist + Vector3.UP * dist * 0.05
 		print("PORTRAIT_PNJ %s h %.2f %s" % [str(id), float(cadre["h"]), str(cadre["sorte"])])
-		if await _pp_photo(str(id), oeil, vise):
+		if await _pp_photo(str(id) + str(p.get("suffixe", "")), oeil, vise):
 			n += 1
 		if anim != null:
 			anim.play()
