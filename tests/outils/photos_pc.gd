@@ -46,6 +46,7 @@
 ## cale_seche, cordelune, bois_flotte, roselieres, tourne_phare) ou "monde" (le repère de la planète) : on part
 ## sur Maréa, "oeil" et "cible" sont dans le repère du village (les vues de tests/outils/rendu_marea.gd).
 ## V270 : un portrait avec "marea" (n'importe quelle valeur) : on part sur Maréa, ses Ondins y naissent.
+## V273 : avec "marea", "plonge": true : le joueur nage à l'œil (une vue sous l'eau, les fonds bâtis autour de lui).
 ## V267 : chaque portrait est figé au repos (« v28/idle » : ni le salut, bras levé, quand le joueur arrive, ni
 ## le géant à genoux devant lui) ; un Givré (grosse tête) est pris de plus loin ; un Blob toujours en entier.
 ## V192 : la fluidité. Avant chaque photo, on mesure le jeu pendant "mesure" secondes (2 par défaut, en tête
@@ -228,6 +229,13 @@ func _pp_une(p: Dictionary) -> int:
 						sec268 = (vi268.pontons[i268]["start"] as Vector3) + (vi268.pontons[i268]["axis"] as Vector3) * 1.5
 			oeil = xf268 * oeil
 			cible = xf268 * cible
+			# V273 : "plonge": true : le joueur nage là où est l'œil (sous l'eau : la brume, la lumière, les fonds
+			# bâtis autour de lui, la vie qui l'accompagne)
+			if bool(p.get("plonge", false)):
+				sec268 = oeil + Vector3.DOWN * 1.6
+				# (avec le masque : on ne remonte presque pas en attendant, et l'air ne manque pas)
+				if inventory_v28 != null and int(inventory_v28.count("masque_plongee")) == 0:
+					inventory_v28.add("masque_plongee", 1)
 		var nuit: Node = boucan_v75.get("nuit") if boucan_v75 != null else null
 		# V193 : "ombrelac" : un lieu du château d'Ombrelac (chateau.lieux) ; "oeil" et "cible" en décalage de ce lieu
 		if p.has("ombrelac") and ombrelac_ext != null and ombrelac_ext.chateau != null:

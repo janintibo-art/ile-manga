@@ -18,7 +18,9 @@ const Bateaux = preload("res://scripts/planete_v268/bateaux.gd")
 const Bancs = preload("res://scripts/pnj/bancs_v183.gd")
 const PONT: float = 1.0
 const MER: float = -0.42
-const FOND: float = -38.0
+const FOND: float = -38.0                 # (jusqu'à la V272 : le fond partout ailleurs)
+const GRANDS_FONDS: float = -60.0         # V273 : la plaine des grands fonds
+const RECIF: float = 165.0                # V273 : la largeur du récif autour d'un village (jusqu'au tombant)
 ## pos : par rapport au centre de la planète (x vers l'est, z vers le sud) ; cap : l'angle du village ;
 ## hf : la profondeur de son haut-fond.
 const VILLAGES := [
@@ -146,16 +148,49 @@ static func matieres() -> Dictionary:
 
 # =================================================================== le fond de la mer
 
-## La hauteur du fond en un point (par rapport au centre de la planète) : le grand fond, un haut-fond de sable
-## sous chaque village, et le rocher de Tourne-Phare (la seule terre de Maréa).
+## Le bruit de valeur (0..1), lisse, le même partout et à chaque partie (pour le relief du fond).
+static func bruit(x: float, z: float) -> float:
+	var ix: float = floorf(x)
+	var iz: float = floorf(z)
+	var fx: float = x - ix
+	var fz: float = z - iz
+	fx = fx * fx * (3.0 - 2.0 * fx)
+	fz = fz * fz * (3.0 - 2.0 * fz)
+	var a: float = _h2(ix, iz)
+	var b: float = _h2(ix + 1.0, iz)
+	var c: float = _h2(ix, iz + 1.0)
+	var d: float = _h2(ix + 1.0, iz + 1.0)
+	return lerpf(lerpf(a, b, fx), lerpf(c, d, fx), fz)
+
+
+static func _h2(x: float, z: float) -> float:
+	var h: float = sin(x * 127.1 + z * 311.7) * 43758.5453
+	return h - floorf(h)
+
+
+## V273 : les grands fonds, au large : une plaine de sable sombre vers 60 m, de longues ondulations (± 12 m)
+## et des dunes (± 3 m).
+static func large_rel(x: float, z: float) -> float:
+	var dunes: float = sin(x * 0.045 + sin(z * 0.013) * 2.0) * 1.6 + sin(z * 0.031 - x * 0.012) * 1.1
+	return GRANDS_FONDS + (bruit(x / 420.0, z / 420.0) - 0.5) * 24.0 + dunes
+
+
+## La hauteur du fond en un point (par rapport au centre de la planète).
+## V273 : sous chaque village, son haut-fond de sable ; autour, le récif : un plateau de 7 à 14 m, bosselé ; à
+## 165 m environ du bord du village (le bord est irrégulier), le tombant : une paroi qui plonge vers les grands
+## fonds. Et le rocher de Tourne-Phare (la seule terre de Maréa).
 static func fond_rel(x: float, z: float) -> float:
-	var h: float = FOND
+	var hl: float = large_rel(x, z)
+	var h: float = hl
 	for v in VILLAGES:
 		var p: Vector2 = v["pos"]
 		var d: float = Vector2(x - p.x, z - p.y).length()
 		var r: float = v["rayon"]
-		if d < r + 90.0:
-			h = maxf(h, lerpf(FOND, float(v["hf"]), smoothstep(r + 90.0, r * 0.7, d)))
+		if d < r + RECIF + 45.0:
+			var plateau: float = minf(-10.5 + (bruit(x / 23.0 + 7.0, z / 23.0 + 3.0) - 0.5) * 7.0, -2.6)
+			var hs: float = lerpf(float(v["hf"]), plateau, smoothstep(r * 0.7, r + 55.0, d))
+			var bord: float = (bruit(x / 60.0 + 31.0, z / 60.0 + 17.0) - 0.5) * 40.0
+			h = maxf(h, lerpf(hs, hl, smoothstep(r + RECIF + bord - 24.0, r + RECIF + bord + 22.0, d)))
 			if str(v["plan"]) == "rocher" and d < 24.0:
 				for q in range(ROCHER.size() - 1):
 					var r0: Vector2 = ROCHER[q]
@@ -163,6 +198,29 @@ static func fond_rel(x: float, z: float) -> float:
 					if d <= r0.x and d >= r1.x:
 						h = maxf(h, lerpf(r0.y, r1.y, (r0.x - d) / maxf(r0.x - r1.x, 0.001)))
 	return h
+
+
+## V273 : où est-on ? [zone, indice du village le plus proche] ; zone : « lagune » (sous le village), « recif »,
+## « tombant », « large ».
+static func zone_rel(x: float, z: float) -> Array:
+	var best: int = -1
+	var bd: float = INF
+	for i in range(VILLAGES.size()):
+		var p: Vector2 = VILLAGES[i]["pos"]
+		var d: float = Vector2(x - p.x, z - p.y).length() - float(VILLAGES[i]["rayon"])
+		if d < bd:
+			bd = d
+			best = i
+	var r: float = VILLAGES[best]["rayon"]
+	var dd: float = bd + r
+	if dd < r * 0.85:
+		return ["lagune", best]
+	var bord: float = (bruit(x / 60.0 + 31.0, z / 60.0 + 17.0) - 0.5) * 40.0
+	if dd < r + RECIF + bord - 20.0:
+		return ["recif", best]
+	if dd < r + RECIF + bord + 22.0:
+		return ["tombant", best]
+	return ["large", best]
 
 
 # =================================================================== la construction
@@ -188,7 +246,7 @@ func construire_un() -> bool:
 	noeud.name = "Village_%s" % str(v["id"])
 	add_child(noeud)
 	noeud.global_transform = _xf
-	_fond_sable(v)
+	# (V273 : plus de calotte de sable sous le village : le fond de Maréa, fonds.gd, est partout)
 	call("_plan_" + str(v["plan"]), v)
 	_mouillage(int(float(v["rayon"]) / 9.0))
 	var mis: Array = _k.maillages(noeud, matieres(), str(v["id"]), [])
@@ -218,7 +276,7 @@ func _v3(p: Vector2, y: float = PONT) -> Vector3:
 	return Vector3(p.x, y, p.y)
 
 
-## Le haut-fond de sable sous le village (une calotte), qu'on voit à travers l'eau.
+## Le haut-fond de sable sous le village (une calotte), qu'on voit à travers l'eau. (Plus appelée depuis la V273.)
 func _fond_sable(v: Dictionary) -> void:
 	var r: float = float(v["rayon"]) + 90.0
 	var pos: Vector2 = v["pos"]

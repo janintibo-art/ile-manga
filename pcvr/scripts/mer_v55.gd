@@ -135,9 +135,15 @@ func in_world(p: Vector3) -> bool:
 	return GrandeIle.sea_contains(p.x, p.z, Vector2(WORLD_MID.x, WORLD_MID.z), WORLD_R)
 
 
+## Plus bas, ce n'est plus la mer (les donjons, sous terre) : 40 m chez nous ; V273 : sur Maréa, les grands
+## fonds descendent vers 70 m (ses maisons, elles, sont bâties à 260 m sous la mer).
+func plancher() -> float:
+	return -140.0 if monde_v268 != null else -40.0
+
+
 ## Ce point est-il dans la mer (de l'eau au-dessus du fond) ?
 func is_sea(p: Vector3) -> bool:
-	return p.y > -40.0 and SEA_Y - main._height_at(p.x, p.z) > 0.5 and not atl.in_dome(p + Vector3.UP * 0.9)
+	return p.y > plancher() and SEA_Y - main._height_at(p.x, p.z) > 0.5 and not atl.in_dome(p + Vector3.UP * 0.9)
 
 
 ## V152 : la surface de l'eau ici : la mer, ou un lac perché (le Lac des Grenouilles…) que les îles
@@ -168,7 +174,7 @@ func water_ok(p: Vector3) -> bool:
 
 func should_swim(feet: Vector3) -> bool:
 	eau = niveau(feet)
-	if feet.y < -40.0 or feet.y > eau - 0.9:
+	if feet.y < plancher() or feet.y > eau - 0.9:
 		return false
 	if Time.get_ticks_msec() < _leap_until:
 		return false
@@ -1191,7 +1197,7 @@ func _process(delta: float) -> void:
 	if cam == null:
 		return
 	var cp: Vector3 = cam.global_position
-	under = cp.y < niveau(cp) - 0.08 and cp.y > -40.0 and not atl.in_dome(cp) and in_world(cp) and main._height_at(cp.x, cp.z) < cp.y + 0.5
+	under = cp.y < niveau(cp) - 0.08 and cp.y > plancher() and not atl.in_dome(cp) and in_world(cp) and main._height_at(cp.x, cp.z) < cp.y + 0.5
 	_update_fx(cam, delta)
 
 

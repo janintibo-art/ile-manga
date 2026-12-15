@@ -3566,7 +3566,13 @@ func _door_before_npc_v127(npc: Node3D) -> bool:
 
 ## V35 : le joueur est-il dans le souterrain (bien sous le niveau de la mer) ?
 func _in_dungeon_v35(p: Vector3) -> bool:
-	return p.y < -40.0
+	if p.y >= -40.0:
+		return false
+	# V273 : sur Maréa, la mer descend jusqu'aux grands fonds (vers 70 m) : un plongeur n'est pas sous terre
+	# (ses maisons, bâties à 260 m sous la mer, si)
+	if p.y > -140.0 and planete_v222 != null and str(planete_v222.lieu) == "eau":
+		return false
+	return true
 
 
 ## V35 : déplace le joueur (PC ou VR) d'un coup, pieds en « at », regard vers « facing ».

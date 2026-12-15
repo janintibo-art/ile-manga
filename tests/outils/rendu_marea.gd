@@ -8,6 +8,7 @@ const Villages = preload("res://scripts/planete_v268/villages.gd")
 const Lignes = preload("res://scripts/planete_v268/lignes.gd")
 const Marea = preload("res://scripts/planete_v268/marea.gd")
 const Ciel = preload("res://scripts/planete_v268/ciel.gd")
+const Fonds = preload("res://scripts/planete_v268/fonds.gd")
 const CENTRE := Vector3(0, 0, -8000)
 
 var out: String = ""
@@ -18,6 +19,8 @@ var ciel: Node3D
 var cam: Camera3D
 var mer: MeshInstance3D
 var lignes: Node3D
+var fonds: Node3D                     # V273 : les fonds de Maréa
+var dessous: MeshInstance3D
 
 ## [nom, village (indice, -1 : le centre de la planète ; V269 : -2 : la première navette ; -3 : le premier
 ## voilier des habitants), œil et cible (dans le repère du village ou du bateau), heure]
@@ -55,6 +58,15 @@ var VUES: Array = [
 	["navette_bord", -2, Vector3(-1.05, 4.45, -0.6), Vector3(-2.5, 3.2, -30.0), 11.5],
 	["navette_cote", -2, Vector3(-26, 3.0, -8), Vector3(0, 2.0, 0), 16.8],
 	["voilier_large", -3, Vector3(22, 3.5, -18), Vector3(0, 4.0, 0), 15.5],
+	# V273 : les fonds (sous l'eau : une brume bleu-vert, comme mer_v55 dans le jeu)
+	["fond_lagune", 0, Vector3(24, -2.2, 40), Vector3(4, -4.0, 18), 11.0],
+	["fond_recif", 0, Vector3(6, -5.5, 150), Vector3(16, -10.0, 172), 11.0],
+	["fond_recif_lagon", 1, Vector3(0, -4.5, 128), Vector3(14, -9.0, 150), 12.0],
+	["fond_froid", 2, Vector3(0, -5.0, 120), Vector3(12, -10.0, 142), 11.0],
+	["fond_tombant", 0, Vector3(0, -5.0, 240), Vector3(0, -30.0, 285), 11.0],
+	["fond_tombant_cote", 0, Vector3(40, -22.0, 275), Vector3(0, -24.0, 250), 11.0],
+	["fond_large", -1, Vector3(300, -44, 300), Vector3(325, -56, 330), 11.0],
+	["recif_du_bateau", 1, Vector3(0, 3.5, 115), Vector3(6, -8.0, 140), 12.0],
 ]
 
 
@@ -114,6 +126,26 @@ func _initialize() -> void:
 	loin.material_override = mm
 	loin.position.y = -0.6
 	mer.add_child(loin)
+	# V273 : les fonds (tout bâti d'un coup)
+	fonds = Fonds.new()
+	fonds.setup(null, ma, CENTRE)
+	racine.add_child(fonds)
+	var t2: int = Time.get_ticks_msec()
+	while fonds.construire_un():
+		pass
+	print("RENDU : fonds en %d ms" % (Time.get_ticks_msec() - t2))
+	# (sous l'eau : la surface vue d'en dessous, une nappe bleu-vert ; le jeu a la sienne, mer_v55)
+	dessous = MeshInstance3D.new()
+	var pd := PlaneMesh.new()
+	pd.size = Vector2(4000, 4000)
+	pd.flip_faces = true
+	dessous.mesh = pd
+	var md := StandardMaterial3D.new()
+	md.albedo_color = Color(0.25, 0.6, 0.62)
+	md.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dessous.material_override = md
+	dessous.visible = false
+	racine.add_child(dessous)
 	cam = Camera3D.new()
 	cam.far = 9000.0
 	cam.fov = 62.0
@@ -145,12 +177,23 @@ func _initialize() -> void:
 		var cible: Vector3 = xf * (v[3] as Vector3)
 		cam.look_at_from_position(oeil, cible, Vector3.UP)
 		mer.global_position = Vector3(snappedf(oeil.x, 20.0), -0.42, snappedf(oeil.z, 20.0))
+		dessous.global_position = Vector3(oeil.x, -0.45, oeil.z)
 		ciel.espace = 0.0
 		ciel.altitude = oeil.y
 		ciel.regler(float(v[4]))
 		villages.regler_nuit(1.0 - ciel.jour)
+		fonds.tout_autour(oeil)
+		var sous: bool = oeil.y < -0.42
+		dessous.visible = sous
 		for i2 in range(4):
 			ciel.avancer(0.033)
+			ciel.env.fog_enabled = sous
+			if sous:
+				ciel.env.fog_light_color = Color(0.04, 0.3, 0.36)
+				ciel.env.fog_light_energy = 1.0
+				ciel.env.fog_density = 0.045
+				ciel.env.fog_sky_affect = 1.0
+				ciel.env.fog_height_density = 0.0
 			villages.tick(0.033, oeil)
 			lignes._poser_trafic(oeil)
 			await process_frame

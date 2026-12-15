@@ -1,0 +1,184 @@
+{
+ "dossier": "fonds273",
+ "mesure": 0,
+ "photos": [
+  {
+   "nom": "fond_bateau_lagon",
+   "marea": "lagon_clair",
+   "oeil": [
+    0,
+    3.5,
+    115
+   ],
+   "cible": [
+    6,
+    -8,
+    140
+   ],
+   "heure": 12.0,
+   "attente": 6.0,
+   "fov": 62
+  },
+  {
+   "nom": "fond_bateau_gp",
+   "marea": "grand_ponton",
+   "oeil": [
+    10,
+    3.0,
+    150
+   ],
+   "cible": [
+    16,
+    -10,
+    172
+   ],
+   "heure": 11.0,
+   "attente": 6.0,
+   "fov": 62
+  },
+  {
+   "nom": "fond_lagune_gp",
+   "marea": "grand_ponton",
+   "oeil": [
+    24,
+    -2.2,
+    40
+   ],
+   "cible": [
+    4,
+    -4.0,
+    18
+   ],
+   "heure": 11.0,
+   "attente": 6.0,
+   "fov": 62,
+   "plonge": true
+  },
+  {
+   "nom": "fond_recif_gp",
+   "marea": "grand_ponton",
+   "oeil": [
+    6,
+    -5.5,
+    150
+   ],
+   "cible": [
+    16,
+    -10,
+    172
+   ],
+   "heure": 11.0,
+   "attente": 6.0,
+   "fov": 62,
+   "plonge": true
+  },
+  {
+   "nom": "fond_recif_lagon",
+   "marea": "lagon_clair",
+   "oeil": [
+    0,
+    -4.5,
+    128
+   ],
+   "cible": [
+    14,
+    -9,
+    150
+   ],
+   "heure": 12.0,
+   "attente": 6.0,
+   "fov": 62,
+   "plonge": true
+  },
+  {
+   "nom": "fond_froid",
+   "marea": "froidecume",
+   "oeil": [
+    0,
+    -5.0,
+    120
+   ],
+   "cible": [
+    12,
+    -10,
+    142
+   ],
+   "heure": 11.0,
+   "attente": 6.0,
+   "fov": 62,
+   "plonge": true
+  },
+  {
+   "nom": "fond_tombant",
+   "marea": "grand_ponton",
+   "oeil": [
+    0,
+    -5.0,
+    240
+   ],
+   "cible": [
+    0,
+    -30,
+    285
+   ],
+   "heure": 11.0,
+   "attente": 6.0,
+   "fov": 62,
+   "plonge": true
+  },
+  {
+   "nom": "fond_tombant_cote",
+   "marea": "grand_ponton",
+   "oeil": [
+    40,
+    -22.0,
+    275
+   ],
+   "cible": [
+    0,
+    -24,
+    250
+   ],
+   "heure": 11.0,
+   "attente": 6.0,
+   "fov": 62,
+   "plonge": true
+  },
+  {
+   "nom": "fond_large",
+   "marea": "grand_ponton",
+   "oeil": [
+    0,
+    -40,
+    420
+   ],
+   "cible": [
+    20,
+    -55,
+    450
+   ],
+   "heure": 11.0,
+   "attente": 6.0,
+   "fov": 62,
+   "plonge": true
+  },
+  {
+   "nom": "fond_recif_soir",
+   "marea": "grand_ponton",
+   "oeil": [
+    6,
+    -5.5,
+    150
+   ],
+   "cible": [
+    16,
+    -10,
+    172
+   ],
+   "heure": 18.5,
+   "attente": 6.0,
+   "fov": 62,
+   "plonge": true
+  }
+ ]
+}

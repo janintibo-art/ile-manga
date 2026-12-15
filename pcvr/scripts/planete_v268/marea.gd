@@ -6,7 +6,8 @@ extends Node3D
 ## Ce script est le chef d'orchestre de Maréa : il la construit (une étape par image, pendant le voyage), la
 ## montre et la cache, et prête à Maréa ce qui est à notre monde et dont elle a besoin :
 ##  - la mer elle-même (l'océan animé de main.gd : réveillé, teinté, il suit le joueur) ;
-##  - la nage (mer_v55 : réveillée, mais ses fonds, l'Atlantide et sa faune restent endormis) ;
+##  - la nage (mer_v55 : réveillée, mais ses fonds, l'Atlantide et sa faune restent endormis ; V273 : les fonds
+##    de Maréa sont les siens, fonds.gd) ;
 ##  - le bateau du héros (bateau_joueur.gd prend la place de main.boat_v29 tant qu'on est ici).
 ## Maréa est posée à 8 km au nord de notre monde : aucun de nos lieux ne s'y déclenche.
 
@@ -16,6 +17,7 @@ const Bateau = preload("res://scripts/planete_v268/bateau_joueur.gd")
 const Lignes = preload("res://scripts/planete_v268/lignes.gd")
 const Gens = preload("res://scripts/planete_v268/gens.gd")
 const MaisonsMarea = preload("res://scripts/planete_v268/maisons_marea.gd")
+const Fonds = preload("res://scripts/planete_v268/fonds.gd")
 const CENTRE := Vector3(0.0, 0.0, -8000.0)
 const AIRE := Vector3(0.0, 2.0, -8000.0)         # l'Escale des Lumens : le dessus de la plate-forme
 const RAYON: float = 1750.0                      # la mer où l'on navigue ; au-delà, la brume du large
@@ -41,6 +43,7 @@ var bateau: Node3D
 var poteaux: Node3D
 var lignes: Node3D                   # V269 : les navettes, les bateaux des habitants
 var gens: Node3D                     # V270 : les Ondins (le peuple de la mer)
+var fonds: Node3D                    # V273 : les fonds (récifs, tombants, grands fonds) et la vie qui y nage
 var construite: bool = false
 var montree: bool = false
 var etapes_faites: int = 0
@@ -73,7 +76,7 @@ func dire(texte: String, s: float = 6.0) -> void:
 # =================================================================== la construction
 
 func nb_etapes() -> int:
-	return Villages.VILLAGES.size() + 4
+	return Villages.VILLAGES.size() + 4 + Fonds.nb_etapes()
 
 
 func construire() -> void:
@@ -121,14 +124,23 @@ func construire_une_etape() -> bool:
 		add_child(lignes)
 		lignes.construire(main, self, villages)
 		lignes.visible = false
-	else:
+	elif gens == null:
 		# V270 : les Ondins (le plan de marche des villages peuplés ; ils naissent un par image, une fois là)
 		nom = "gens"
 		gens = Gens.new()
 		add_child(gens)
 		gens.construire(main, self, villages)
 		gens.visible = false
-		construite = true
+	else:
+		# V273 : les fonds (les outils, la grille des hauteurs par bandes, le grand fond, la vie)
+		if fonds == null:
+			fonds = Fonds.new()
+			fonds.setup(main, self, CENTRE)
+			add_child(fonds)
+			fonds.visible = false
+		nom = "fonds_%d" % fonds.faits
+		if not fonds.construire_un():
+			construite = true
 	etapes_ms.append([nom, float(Time.get_ticks_usec() - t0) / 1000.0])
 	etapes_faites += 1
 	if construite:
@@ -227,6 +239,8 @@ func montrer(oui: bool) -> void:
 	poteaux.visible = oui
 	lignes.visible = oui
 	gens.visible = oui
+	if fonds != null:
+		fonds.visible = oui
 	var we: WorldEnvironment = planete.get("_we") if planete != null else null
 	if oui:
 		if we != null:
@@ -401,6 +415,7 @@ func tick(delta: float, p: Vector3) -> void:
 	_ciel(delta)
 	villages.tick(delta, p)
 	lignes.tick(delta, p)
+	fonds.tick(delta, p)
 	var iv: int = villages.village_a(p)
 	if iv != _dans:
 		_dans = iv

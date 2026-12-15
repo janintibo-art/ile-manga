@@ -297,3 +297,9 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
   l'anticrénelage par couverture (A2C).
 - (V272, photos du PC) `vise_h` s'ajoute au point visé du portrait (déjà vers le bas du visage) : 0,22 vise
   au-dessus de la tête ; 0,05 avec `gros_plan` 0,5 cadre le visage.
+- (V273, Maréa) Sans écran (les tests), un MultiMesh ne garde pas ses transformations : `get_instance_transform`
+  rend l'identité. Lire ce qu'on y a mis ailleurs (les tampons de `fonds.decors`).
+- (V273, Maréa) Une caméra d'atelier posée sous le plateau du récif voit tout « par en dessous » : le sol est
+  coupé (faces arrière) et le décor semble flotter. Vérifier la hauteur du fond avant d'accuser le décor.
+- (V273, Maréa) La mer de chez nous s'arrête à 40 m (`mer_v55`, `main._in_dungeon_v35` : sous terre) ; sur
+  Maréa, `mer_v55.plancher()` descend à 140 m. Ne pas réécrire `-40.0` en dur dans un nouveau code de nage.
