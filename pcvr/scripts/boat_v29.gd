@@ -99,6 +99,11 @@ var accel: float = ACCEL
 var turn_rate: float = 0.85
 var passenger_seats: Array = []        # places des passagers (repère du bateau, regard vers l'avant)
 var stats: Dictionary = {"confettis": 0, "nuits": 0, "reconstructions": 0}
+# V275 : l'ancre (au large, à l'arrêt : E la jette, E ou Z la lève) ; pendant un combat de pêche à la traîne,
+# on coupe les gaz et c'est le poisson qui tire le bateau (fishing_v32)
+var ancre: bool = false
+var frein_peche: bool = false
+var _amarre_ancre: Node3D
 var _lay: Dictionary = {}              # points d'accroche du modèle courant
 var _batch: Dictionary = {}            # clé matériau -> SurfaceTool (pièces regroupées)
 var _mats: Dictionary = {}
@@ -1827,6 +1832,7 @@ func _dock_reach() -> float:
 func moor(n: int) -> void:
 	if n < 0 or n >= docks.size():
 		return
+	_ancre_hors()
 	var d: Dictionary = docks[n]
 	var pos: Vector3 = d["end"] - d["axis"] * (2.6 + (length - LENGTH) * 0.5) + d["side"] * (2.15 + (beam - BEAM) * 0.5)
 	hull.global_position = Vector3(pos.x, WATER - draft, pos.z)
@@ -1907,6 +1913,7 @@ func leave() -> bool:
 		main.sfx("pas_bois", hull.global_position + Vector3.UP * 0.5)
 	driving = false
 	speed = 0.0
+	_ancre_hors()
 	_spy_off_now()
 	# Arrivé au bout d'un ponton : la barque s'y amarre proprement.
 	for i in range(docks.size()):
@@ -1922,6 +1929,10 @@ func prompt(p: Vector3) -> String:
 			return "E : débarquer" + extra
 		if can_sleep_here():
 			return "E : dormir dans la couchette" + extra
+		if ancre:
+			return "À l'ancre  •  E ou Z : lever l'ancre" + extra
+		if peut_ancrer():
+			return "E : jeter l'ancre  •  Z / S : avancer, reculer  •  Q / D : barrer" + extra
 		return "Z / S : avancer, reculer  •  Q / D : barrer  •  approchez un ponton ou une plage pour débarquer" + extra
 	if can_board(p):
 		return "E : monter dans le bateau"
@@ -1947,6 +1958,20 @@ func _pad_active() -> bool:
 
 ## throttle : -1..1 (avant > 0) ; steer : -1..1 (droite > 0).
 func drive(delta: float, throttle: float, steer: float) -> void:
+	# V275 : à l'ancre, le bateau évite doucement au bout de sa chaîne ; pousser la barre en avant la lève
+	if ancre:
+		if throttle > 0.5:
+			lever_ancre()
+		else:
+			speed = move_toward(speed, 0.0, 3.0 * delta)
+			yaw += sin(_clock * 0.21) * 0.025 * delta
+			_float_motion(delta, 0.0)
+			return
+	# V275 : un poisson au bout de la ligne de traîne : les gaz sont coupés, on ne barre plus
+	if frein_peche:
+		throttle = 0.0
+		steer = 0.0
+		speed = move_toward(speed, 0.0, 1.6 * delta)
 	if throttle > 0.05:
 		speed = minf(speed + accel * throttle * delta, max_speed)
 	elif throttle < -0.05:
@@ -2126,6 +2151,103 @@ func fire_confetti() -> bool:
 
 
 ## La couchette : à l'arrêt, loin du rivage, avec une couchette : dormir jusqu'au matin.
+# =================================================================== V275 : l'ancre
+
+## Au large (ni ponton ni plage à portée), presque arrêté : on peut jeter l'ancre.
+func peut_ancrer() -> bool:
+	return driving and not ancre and absf(speed) < 1.5 and landing_spot() == null
+
+
+func jeter_ancre() -> bool:
+	if not peut_ancrer():
+		return false
+	ancre = true
+	frein_peche = false
+	if main != null and main.has_method("sfx"):
+		main.sfx("gros_plouf", hull.global_position + forward() * length * 0.5)
+	_corde_ancre(true)
+	if main != null and main.has_method("_show_message_v28"):
+		main._show_message_v28("Tu jettes l'ancre. Le bateau ne bouge plus : on peut pêcher (E ou Z : lever l'ancre)." if not bool(main.xr_active) else "Tu jettes l'ancre. On peut pêcher (stick en avant : lever l'ancre).")
+	return true
+
+
+func lever_ancre() -> void:
+	if not ancre:
+		return
+	ancre = false
+	_corde_ancre(false)
+	if main != null and main.has_method("sfx"):
+		main.sfx("pas_bois", hull.global_position + forward() * length * 0.5, -4.0)
+	if main != null and main.has_method("_show_message_v28"):
+		main._show_message_v28("Tu lèves l'ancre.")
+
+
+## E au large : jette ou lève l'ancre. Vrai si l'appui a servi.
+func basculer_ancre() -> bool:
+	if ancre:
+		lever_ancre()
+		return true
+	return jeter_ancre()
+
+
+func _ancre_hors() -> void:
+	ancre = false
+	frein_peche = false
+	_corde_ancre(false)
+
+
+## La chaîne de l'ancre : de la proue, elle plonge en biais dans l'eau.
+func _corde_ancre(oui: bool) -> void:
+	if hull == null:
+		return
+	if _amarre_ancre == null or not is_instance_valid(_amarre_ancre):
+		_amarre_ancre = Node3D.new()
+		_amarre_ancre.name = "Chaine_ancre_v275"
+		var mi := MeshInstance3D.new()
+		var cy := CylinderMesh.new()
+		cy.top_radius = 0.018
+		cy.bottom_radius = 0.018
+		cy.height = 1.0
+		cy.radial_segments = 6
+		mi.mesh = cy
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.32, 0.27, 0.2)
+		mat.roughness = 0.9
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_amarre_ancre.add_child(mi)
+		hull.add_child(_amarre_ancre)
+	if not oui:
+		_amarre_ancre.visible = false
+		return
+	# (repère de la coque : la proue vers -Z ; de l'étrave, à 0,7 m de haut, jusqu'à 2,5 m sous l'eau, 3 m devant)
+	var a: Vector3 = Vector3(0.0, depth * 0.95, -length * 0.5 + 0.1)
+	var b: Vector3 = Vector3(0.0, draft - 2.5, -length * 0.5 - 3.0)
+	var mi2: MeshInstance3D = _amarre_ancre.get_child(0) as MeshInstance3D
+	var dir: Vector3 = b - a
+	var up: Vector3 = dir.normalized()
+	var side: Vector3 = up.cross(Vector3.RIGHT).normalized()
+	mi2.transform = Transform3D(Basis(up.cross(side).normalized(), up * dir.length(), side), (a + b) * 0.5)
+	_amarre_ancre.visible = true
+
+
+## Un gros poisson au bout de la ligne de traîne tire le bateau vers lui (fishing_v32). Rend le pas fait.
+func remorquer(vers: Vector3, vitesse: float, delta: float) -> float:
+	if hull == null or ancre or vitesse <= 0.0:
+		return 0.0
+	var d: Vector3 = Vector3(vers.x - hull.global_position.x, 0.0, vers.z - hull.global_position.z)
+	if d.length() < 3.0:
+		return 0.0
+	var next: Vector3 = hull.global_position + d.normalized() * vitesse * delta
+	if _blocked(next):
+		return 0.0
+	hull.global_position = next
+	# la proue se tourne doucement vers le poisson
+	var cap: float = atan2(-d.x, -d.z)
+	yaw = lerp_angle(yaw, cap, clampf(delta * 0.35, 0.0, 1.0))
+	return vitesse * delta
+
+
 func can_sleep_here() -> bool:
 	return driving and accessoires.has("couchette") and absf(speed) < 0.8 and landing_spot() == null
 
@@ -2141,6 +2263,9 @@ func try_sleep() -> bool:
 		return true
 	var h: float = float(t.hour)
 	if h >= 6.0 and h < 19.0:
+		# V275 : le jour, au large, E sert à l'ancre
+		if ancre or peut_ancrer():
+			return false
 		main._show_message_v28("La couchette, c'est pour la nuit (à partir de 19 h)… Pour l'instant, le soleil te fait de l'œil !")
 		return true
 	speed = 0.0
@@ -2323,7 +2448,7 @@ func vr_tick(delta: float, stick: Vector2, trigger: float) -> void:
 
 
 func serialize() -> Dictionary:
-	return {"x": hull.global_position.x, "z": hull.global_position.z, "cap": yaw, "a_bord": driving}
+	return {"x": hull.global_position.x, "z": hull.global_position.z, "cap": yaw, "a_bord": driving, "ancre": ancre}
 
 
 func load_data(d: Dictionary) -> void:
@@ -2334,3 +2459,7 @@ func load_data(d: Dictionary) -> void:
 	yaw = float(d.get("cap", PI))
 	speed = 0.0
 	hull.rotation = Vector3(0, yaw, 0)
+	_ancre_hors()
+	if bool(d.get("ancre", false)) and landing_spot() == null:
+		ancre = true
+		_corde_ancre(true)

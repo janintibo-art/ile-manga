@@ -1,5 +1,5 @@
 {
- "dossier": "fonds273",
+ "dossier": "fonds275",
  "mesure": 0,
  "photos": [
   {
@@ -179,6 +179,42 @@
    "attente": 6.0,
    "fov": 62,
    "plonge": true
+  },
+  {
+   "nom": "chasse_loin",
+   "marea": "grand_ponton",
+   "oeil": [
+    40,
+    3.0,
+    380
+   ],
+   "cible": [
+    0,
+    6.0,
+    330
+   ],
+   "heure": 10.5,
+   "attente": 8.0,
+   "fov": 62,
+   "chasse": true
+  },
+  {
+   "nom": "chasse_pres",
+   "marea": "grand_ponton",
+   "oeil": [
+    12,
+    2.2,
+    345
+   ],
+   "cible": [
+    0,
+    6.0,
+    330
+   ],
+   "heure": 16.5,
+   "attente": 8.0,
+   "fov": 62,
+   "chasse": true
   }
  ]
 }

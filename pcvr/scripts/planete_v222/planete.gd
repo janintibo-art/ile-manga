@@ -38,7 +38,8 @@ const EVEILLES := ["Portee_v192", "Socle_VR_v205", "Joueur_ecran", "Heros_PC", "
 	"Heros_v28", "Dialogue_v31", "Trainee_v34", "Bruitages_v50", "Musique_v51", "Temps_v56", "Journal_v56",
 	"Teleportation_v58", "Progression_v63", "Pouvoirs_v63", "Bavardages_v65", "Sorts_v67", "Elements_v143",
 	"Cibles_v144", "Roue_v145", "Roue_armes_v220", "Testeur_v78", "Deblocage_v176", "Manette_v74", "Popularite_v120",
-	"Jeux_v147", "Chargement_v131", "Planete_v222", "Maisons_v81", "Monstres_v36", "Prises_v247"]
+	"Jeux_v147", "Chargement_v131", "Planete_v222", "Maisons_v81", "Monstres_v36", "Prises_v247",
+	"Peche_v32"]   # V275 : la pêche (sur Maréa, on pêche ; avant, elle dormait avec notre monde : la ligne restait en l'air)
 ## Éveillés, mais leurs décors s'endorment (ils tiennent des choses dont tout le jeu se sert).
 const EVEILLES_VIDES := {"Temple_englouti_v35": ["_vr_hint"]}
 ## Ces systèmes-là travaillent sur les décors de notre monde : ils s'endorment avec lui.

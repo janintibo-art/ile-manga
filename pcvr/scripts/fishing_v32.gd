@@ -14,6 +14,10 @@ extends Node3D
 ## « Accrocher »). Sur Maréa, ses espèces : selon la zone (lagune, récif, tombant, large, le froid du Nord),
 ## l'heure, la marée (montante : ça mord plus vite) et l'appât. Un appât s'use à chaque touche ; un leurre se
 ## perd si la ligne casse. Le carnet de pêche (le carnet de voyage, onglet Pêche) : chaque espèce, son record.
+## V275 : la pêche en bateau. À l'ancre (au large : E), on lance comme du quai ; en avançant doucement avec un leurre,
+## c'est la traîne : un clic laisse filer le leurre derrière le bateau ; ça mord, on ferre, les gaz se coupent et un
+## gros poisson tire le bateau. Sur Maréa, les chasses du large (des oiseaux qui plongent sur un banc,
+## planete_v268/chasses.gd) : ça mord bien plus vite, et ce sont les chasseurs du large qui mordent.
 
 signal caught(item_id: String, kg: float)
 
@@ -57,11 +61,16 @@ var slack: float = 0.0
 var pull: float = 0.0
 var pull_clock: float = 0.0
 var zone: String = "village"
-var stats := {"total": 0, "especes": {}, "record_id": "", "record_kg": 0.0, "records": {}}
+var stats := {"total": 0, "especes": {}, "record_id": "", "record_kg": 0.0, "records": {}, "traine": 0}
 var appat: String = ""                 # V274 : l'appât ou le leurre accroché (« » : rien)
 var marea_ici: Array = []              # V274 : sur Maréa, où est le flotteur : [zone, froid, village, profondeur]
 var _canne: Dictionary = {}            # V274 : la canne en main (peche_marea.CANNES)
 var _materiel: Dictionary = {}         # V274 : ce qu'apportent le moulinet et les fils, au lancer
+var en_traine: bool = false            # V275 : la ligne file derrière le bateau (états « traine », « touche », « combat »)
+var chasse_ici: bool = false           # V275 : le poisson qui mord était dans une chasse
+var _traine_long: float = 0.0
+var _traine_lent: float = 0.0
+var _traine_dit: float = 0.0
 var _clock: float = 0.0
 var _bobber: Node3D
 var _line: MeshInstance3D
@@ -240,6 +249,49 @@ func sur_marea() -> bool:
 	return pl != null and str(pl.get("lieu")) == "eau" and pl.get("eau") != null
 
 
+## V275 : à bord du bateau (à la barre) ?
+func _bateau() -> Node:
+	return main.get("boat_v29") if main != null else null
+
+
+func a_bord() -> bool:
+	var b: Node = _bateau()
+	return b != null and bool(b.driving)
+
+
+func _a_l_ancre() -> bool:
+	var b: Node = _bateau()
+	return a_bord() and bool(b.get("ancre"))
+
+
+## La bonne allure pour la traîne (ni arrêté, ni trop vite).
+func allure_traine() -> bool:
+	if not a_bord():
+		return false
+	var v: float = absf(float(_bateau().speed))
+	return v >= Peche.TRAINE_MIN and v <= Peche.TRAINE_MAX
+
+
+## V275 (casque, à la barre) : la gâchette sert-elle à pêcher ? (sinon : débarquer, l'ancre, la couchette)
+func gachette_a_bord() -> bool:
+	if not a_bord() or not rod_in_hand():
+		return false
+	return state != "repos" or _a_l_ancre() or allure_traine()
+
+
+## V275 : les chasses de Maréa (rien ailleurs).
+func _chasses() -> Node:
+	if not sur_marea():
+		return null
+	return main.planete_v222.eau.get("chasses")
+
+
+## V275 : dans une chasse, la touche vient bien plus vite.
+func _mult_chasse(p: Vector3) -> float:
+	var c: Node = _chasses()
+	return 3.0 if c != null and c.dans(p) else 1.0
+
+
 ## V274 : accrocher (ou décrocher) un appât, un leurre. Rend vrai (le sac n'a rien d'autre à faire).
 func choisir_appat(id: String) -> bool:
 	if appat == id:
@@ -267,8 +319,7 @@ func _can_fish() -> bool:
 		return false
 	if main.inventory_v28.opened or (main.dialogue_v31 != null and main.dialogue_v31.opened):
 		return false
-	if main.boat_v29 != null and main.boat_v29.driving:
-		return false
+	# (V275 : à bord, on pêche : à l'ancre, ou à la traîne — press() décide)
 	# V55 : pas de pêche en nageant
 	var sea: Node = main.get("mer_v55")
 	if sea != null and bool(sea.swimming):
@@ -280,7 +331,7 @@ func _can_fish() -> bool:
 	var ae: Node = main.get("aeronef_v76")
 	if ae != null and bool(ae.riding):
 		return false
-	if not main.xr_active and main.hero_v28 != null and not main.hero_v28.state in ["sol", "peche"]:
+	if not main.xr_active and main.hero_v28 != null and not main.hero_v28.state in ["sol", "peche"] and not (a_bord() and str(main.hero_v28.state) == "bateau"):
 		return false
 	return true
 
@@ -291,7 +342,10 @@ func _busy() -> bool:
 		return true
 	if main.inventory_v28.opened or (main.dialogue_v31 != null and main.dialogue_v31.opened):
 		return true
-	return main.boat_v29 != null and main.boat_v29.driving
+	# V275 : à bord, on pêche à l'ancre ou à la traîne ; l'ancre levée, la ligne lancée remonte
+	if a_bord():
+		return not (en_traine or _a_l_ancre())
+	return false
 
 
 func _player_pos() -> Vector3:
@@ -302,6 +356,9 @@ func _aim() -> Vector3:
 	var f: Vector3
 	if main.xr_active:
 		f = -main.right_hand.global_basis.z
+	elif a_bord() and get_viewport().get_camera_3d() != null:
+		# V275 : assis à la barre, on lance là où l'on regarde
+		f = -get_viewport().get_camera_3d().global_basis.z
 	else:
 		f = main.hero_v28.facing
 	f.y = 0.0
@@ -341,6 +398,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if not _can_fish() and state == "repos":
 			return
+		# V275 : à la barre, le clic ne pêche qu'avec la canne en main
+		if a_bord() and not rod_in_hand():
+			return
 		press(event.pressed)
 
 
@@ -353,11 +413,16 @@ func press(down: bool) -> void:
 		match state:
 			"repos":
 				if _can_fish():
-					state = "charge"
-					power = 0.0
-					_pose("peche_armer")
+					if a_bord() and not _a_l_ancre():
+						_demarrer_traine()
+					else:
+						state = "charge"
+						power = 0.0
+						_pose("peche_armer")
 			"attente":
 				_reel_in("Tu remontes la ligne.")
+			"traine":
+				_reel_in("Tu remontes la ligne de traîne.")
 			"touche":
 				_hook()
 	else:
@@ -384,12 +449,18 @@ func _process(delta: float) -> void:
 			_fly(delta)
 		"attente":
 			_wait(delta)
+		"traine":
+			_traine_tick(delta)
 		"touche":
+			if en_traine:
+				_traine_point(delta)
 			_bite(delta)
 		"combat":
 			_fight_tick(delta)
-	if state in ["attente", "touche", "combat"]:
-		if _player_pos().distance_to(cast_origin) > (1.6 if main.xr_active else 0.8):
+	if state in ["attente", "touche", "combat", "traine"]:
+		if a_bord():
+			cast_origin = _player_pos()      # V275 : on pêche du bateau, qui bouge un peu
+		elif _player_pos().distance_to(cast_origin) > (1.6 if main.xr_active else 0.8):
 			cancel("Tu t'es éloigné : la ligne remonte.")
 	_trophy_tick(delta)
 	_draw_line()
@@ -397,6 +468,9 @@ func _process(delta: float) -> void:
 
 
 func _pose(name: String) -> void:
+	# V275 : à bord, on reste assis à la barre
+	if a_bord():
+		return
 	if not main.xr_active and main.hero_v28 != null:
 		main.hero_v28.fishing_pose(name)
 
@@ -436,6 +510,88 @@ func _cast() -> void:
 	_pose("peche_lancer")
 
 
+# =================================================================== V275 : la traîne
+
+func _demarrer_traine() -> void:
+	var b: Node = _bateau()
+	_appat_ok()
+	if appat == "" or not Peche.est_leurre(appat):
+		_say("À la traîne, il faut un leurre au bout de la ligne : cuiller, poisson nageur, plume (dans le sac : Accrocher).", 4.0)
+		return
+	var v: float = absf(float(b.speed))
+	if v < Peche.TRAINE_MIN and b.has_method("landing_spot") and b.landing_spot() != null:
+		_say("Près du bord : débarque pour pêcher du ponton, ou gagne le large (l'ancre, la traîne).", 4.0)
+		return
+	if v < Peche.TRAINE_MIN:
+		_say(("Jette l'ancre pour pêcher ici (gâchette), ou avance doucement pour la traîne." if main.xr_active else "Jette l'ancre pour pêcher ici (E), ou avance doucement pour la traîne."), 4.0)
+		return
+	if v > Peche.TRAINE_MAX:
+		_say("Trop vite pour la traîne : ralentis.", 3.0)
+		return
+	_canne = Peche.canne(str(main.inventory_v28.equipped))
+	var mo: Dictionary = Peche.moulinet(main.inventory_v28)
+	var fi: Dictionary = Peche.fils(main.inventory_v28)
+	_materiel = {"prise": float(_canne["prise"]) * float(mo["prise"]), "tension": float(mo["tension"]) * float(fi["tension"]) / float(_canne["solide"]), "attente": float(fi["attente"])}
+	en_traine = true
+	_traine_long = 3.0
+	_traine_lent = 0.0
+	cast_origin = _player_pos()
+	state = "traine"
+	_bobber.visible = false
+	wait_clock = _rng.randf_range(8.0, 18.0) * float(_materiel.get("attente", 1.0))
+	var t56: Node = main.get("temps_v56")
+	if sur_marea() and t56 != null and str(Peche.maree(float(t56.hour), int(t56.day_count))[1]) == "montante":
+		wait_clock *= 0.75
+	_traine_point(0.0)
+	if main.has_method("sfx"):
+		main.sfx("moulinet", _player_pos() + Vector3.UP * 1.2)
+	_say("Tu laisses filer le leurre derrière le bateau. Garde une allure douce…", 3.0)
+
+
+## Le leurre file derrière le bateau (la ligne s'allonge jusqu'à TRAINE_LONG).
+func _traine_point(delta: float) -> void:
+	var b: Node = _bateau()
+	if b == null or b.get("hull") == null:
+		return
+	_traine_long = minf(_traine_long + delta * 6.0, Peche.TRAINE_LONG)
+	var f: Vector3 = b.forward()
+	var p: Vector3 = (b.hull as Node3D).global_position - f * (float(b.length) * 0.5 + _traine_long)
+	target = Vector3(p.x, WATER, p.z)
+	_bobber.global_position = Vector3(p.x, WATER - 0.05 + sin(_clock * 7.0) * 0.02, p.z)
+
+
+func _traine_tick(delta: float) -> void:
+	_traine_point(delta)
+	_traine_dit = maxf(_traine_dit - delta, 0.0)
+	var v: float = absf(float(_bateau().speed))
+	if v > Peche.TRAINE_MAX + 0.3:
+		if _traine_dit <= 0.0:
+			_traine_dit = 4.0
+			_say("Trop vite : le leurre saute hors de l'eau. Ralentis.", 3.0)
+		return
+	if v < Peche.TRAINE_MIN * 0.6:
+		_traine_lent += delta
+		if _traine_lent > 6.0:
+			_reel_in("Le bateau s'est arrêté : le leurre coule, tu remontes la ligne (à l'arrêt : jette l'ancre).")
+		return
+	_traine_lent = 0.0
+	if _traine_long < Peche.TRAINE_LONG * 0.8:
+		return
+	wait_clock -= delta * _mult_chasse(target)
+	if wait_clock > 0.0:
+		return
+	# ça mord : le moulinet crie
+	marea_ici = Peche.ou(main.planete_v222.eau.CENTRE, target) if sur_marea() else []
+	zone = _zone_at(target)
+	_choose_fish()
+	state = "touche"
+	wait_clock = 1.8 * float(_canne.get("sens", 1.0))
+	_splash(_bobber.global_position)
+	if main.has_method("sfx"):
+		main.sfx("moulinet", _player_pos() + Vector3.UP * 1.2, 4.0)
+	_say("Le moulinet crie : ÇA MORD ! Vite, %s" % ("gâchette !" if main.xr_active else "clic !"), 1.8)
+
+
 func _fly(delta: float) -> void:
 	var duration: float = 0.45 + fly_from.distance_to(target) * 0.03
 	fly_t += delta / duration
@@ -462,7 +618,7 @@ func _fly(delta: float) -> void:
 
 
 func _wait(delta: float) -> void:
-	wait_clock -= delta
+	wait_clock -= delta * _mult_chasse(target)
 	nibble_clock -= delta
 	dip = move_toward(dip, 0.0, delta * 0.5)
 	if nibble_clock <= 0.0 and wait_clock > 1.0:
@@ -487,18 +643,25 @@ func _bite(delta: float) -> void:
 	wait_clock -= delta
 	_float_bobber()
 	if wait_clock <= 0.0:
+		dip = 0.0
+		if en_traine:
+			state = "traine"
+			wait_clock = _rng.randf_range(6.0, 14.0)
+			_say("Raté… le poisson a lâché le leurre. Garde l'allure, il en viendra un autre.", 2.5)
+			return
 		state = "attente"
 		wait_clock = _rng.randf_range(4.0, 10.0)
-		dip = 0.0
 		_say("Raté… le poisson a filé avec l'appât. Il en reviendra un autre.", 2.5)
 
 
 func _choose_fish() -> void:
 	# V274 : sur Maréa, ses espèces (la zone, le froid, le village, l'heure, l'appât)
+	var ch: Node = _chasses()
+	chasse_ici = ch != null and ch.dans(target)
 	if not marea_ici.is_empty():
 		var t56: Node = main.get("temps_v56")
 		var h: float = float(t56.hour) if t56 != null else 12.0
-		var r0: Array = Peche.tirer(_rng, str(marea_ici[0]), bool(marea_ici[1]), str(marea_ici[2]), h, appat, float(_canne.get("petits", 1.0)))
+		var r0: Array = Peche.tirer(_rng, str(marea_ici[0]), bool(marea_ici[1]), str(marea_ici[2]), h, appat, float(_canne.get("petits", 1.0)), chasse_ici)
 		fish_id = str(r0[0])
 		fish_kg = float(r0[1])
 		force = float(r0[2])
@@ -530,6 +693,10 @@ func _hook() -> void:
 	pull_clock = 0.0
 	dip = 0.0
 	_pose("peche_mouliner")
+	if en_traine and _bateau() != null:
+		_bateau().frein_peche = true
+		_say("Ferré ! Les gaz sont coupés : le poisson tire le bateau. Garde la tension dans le vert.", 2.5)
+		return
 	_say("Ferré ! Garde la tension dans le vert.", 2.0)
 
 
@@ -565,6 +732,9 @@ func _fight_tick(delta: float) -> void:
 	var side: Vector3 = to_player.normalized().cross(Vector3.UP)
 	var p: Vector3 = target + to_player * progress * 0.8 + side * sin(_clock * 3.1) * pull * 0.8
 	_bobber.global_position = Vector3(p.x, WATER - 0.05 + sin(_clock * 9.0) * 0.04, p.z)
+	# V275 : à la traîne (pas à l'ancre), un gros poisson tire le bateau vers lui
+	if en_traine and a_bord() and not _a_l_ancre():
+		_bateau().remorquer(_bobber.global_position, pull * force * 2.4, delta)
 	if _rng.randf() < delta * 3.0:
 		_splash(_bobber.global_position)
 	if tension >= 1.0:
@@ -588,6 +758,10 @@ func _landed() -> void:
 	var got: int = main.inventory_v28.add(fish_id, 1)
 	var info: Dictionary = main.inventory_v28.ITEMS[fish_id]
 	stats["total"] = int(stats["total"]) + 1
+	if en_traine:
+		stats["traine"] = int(stats.get("traine", 0)) + 1
+	if chasse_ici and _chasses() != null:
+		_chasses().prise(target)
 	var esp: Dictionary = stats["especes"]
 	esp[fish_id] = int(esp.get(fish_id, 0)) + 1
 	var record: bool = fish_id != "vieille_botte" and fish_kg > float(stats["record_kg"])
@@ -618,6 +792,12 @@ func _landed() -> void:
 func _end(text: String) -> void:
 	state = "repos"
 	held = false
+	# V275 : la traîne finie, les gaz reviennent
+	if en_traine:
+		en_traine = false
+		var b: Node = _bateau()
+		if b != null and "frein_peche" in b:
+			b.frein_peche = false
 	_bobber.visible = false
 	_pose("")
 	if text != "":
@@ -651,7 +831,7 @@ func _splash(at: Vector3) -> void:
 
 func _draw_line() -> void:
 	_line_mesh.clear_surfaces()
-	if state in ["repos", "charge"] or not _bobber.visible:
+	if state in ["repos", "charge"] or (not _bobber.visible and not en_traine):
 		return
 	var a: Vector3 = _rod_tip()
 	var b: Vector3 = _bobber.global_position + Vector3.UP * 0.1
@@ -721,6 +901,8 @@ func _update_ui() -> void:
 			hint = "Relâche pour lancer"
 		"attente":
 			hint = "Attends la touche…  (clic : remonter)" if not main.xr_active else "Attends la touche…"
+		"traine":
+			hint = "Traîne : garde une allure douce…  (clic : remonter la ligne)" if not main.xr_active else "Traîne : garde une allure douce…"
 		"combat":
 			hint = "Maintiens pour mouliner, relâche si ça tire trop"
 	var text: String = _say_text if _say_clock > 0.0 else hint
@@ -757,7 +939,7 @@ func serialize() -> Dictionary:
 
 
 func load_data(d: Dictionary) -> void:
-	stats = {"total": 0, "especes": {}, "record_id": "", "record_kg": 0.0, "records": {}}
+	stats = {"total": 0, "especes": {}, "record_id": "", "record_kg": 0.0, "records": {}, "traine": 0}
 	appat = ""
 	if d.is_empty():
 		return
@@ -766,4 +948,5 @@ func load_data(d: Dictionary) -> void:
 	stats["record_id"] = str(d.get("record_id", ""))
 	stats["record_kg"] = float(d.get("record_kg", 0.0))
 	stats["records"] = d.get("records", {}) if d.get("records", {}) is Dictionary else {}
+	stats["traine"] = int(d.get("traine", 0))
 	appat = str(d.get("appat", ""))

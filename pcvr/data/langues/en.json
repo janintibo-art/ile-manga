@@ -1026,7 +1026,8 @@
   "{} décroché(e).": "{} unhooked.",
   "{} accroché(e) à l'hameçon.": "{} put on the hook.",
   "Crac ! La ligne a cassé… et {} est parti(e) avec.": "Snap! The line broke… and {} went with it.",
-  "Acheter : {} ×{n} — {n} pièces": "Buy: {} ×{n} — {n} coins"
+  "Acheter : {} ×{n} — {n} pièces": "Buy: {} ×{n} — {n} coins",
+  "Le moulinet crie : ÇA MORD ! Vite, {}": "The reel screams: A BITE! Quick, {}"
  },
  "textes": {
   "\n\n(Il te regarde de travers. Ses doigts tapotent la table.)": "\n\n(He gives you a sideways look. His fingers drum on the table.)",
@@ -60023,6 +60024,36 @@
   "Au Nord, à Froidécume, pas de coraux : des forêts d'algues et des morues. Le poisson-perroquet, lui, ne vit qu'autour de Lagon-Clair. Et la Lune d'argent… ne monte du tombant que la nuit. On dit. Moi, je ne l'ai jamais vue.": "Up North, at Froidécume, no coral: kelp forests and cod. The parrotfish only lives around Lagon-Clair. And the Silver Moon… only rises from the drop-off at night. So they say. I've never seen it.",
   "Mérou a cassé trois lignes sur le même congre. Il dit que c'est le même. Il l'appelle Grand-Père. Je lui ai vendu du fil tressé. Grand-Père n'a qu'à bien se tenir.": "Mérou broke three lines on the same conger eel. He says it's the same one. He calls it Grandpa. I sold him braided line. Grandpa had better watch out.",
   "Hé, Pied-Sec ! Tu pêches avec quoi, toi ? Viens voir une vraie canne !": "Hey, Dry-Foot! What do you fish with? Come and see a real rod!",
-  "{surnom} ! J'ai reçu des leurres neufs !": "{surnom}! I've got new lures in!"
+  "{surnom} ! J'ai reçu des leurres neufs !": "{surnom}! I've got new lures in!",
+  "À l'ancre  •  E ou Z : lever l'ancre": "At anchor  •  E or Z: weigh anchor",
+  "E : jeter l'ancre  •  Z / S : avancer, reculer  •  Q / D : barrer": "E: drop anchor  •  Z / S: forward, back  •  Q / D: steer",
+  "Tu jettes l'ancre. Le bateau ne bouge plus : on peut pêcher (E ou Z : lever l'ancre).": "You drop anchor. The boat holds still: you can fish (E or Z: weigh anchor).",
+  "Tu jettes l'ancre. On peut pêcher (stick en avant : lever l'ancre).": "You drop anchor. You can fish (stick forward: weigh anchor).",
+  "Tu lèves l'ancre.": "You weigh anchor.",
+  "Ralentis pour jeter l'ancre (ou approche un ponton, une plage pour débarquer).": "Slow down to drop anchor (or come up to a pontoon or a beach to go ashore).",
+  "Tu remontes la ligne de traîne.": "You reel in the trolling line.",
+  "À la traîne, il faut un leurre au bout de la ligne : cuiller, poisson nageur, plume (dans le sac : Accrocher).": "Trolling needs a lure on the line: spoon, swimbait, feather (in the bag: Put on the hook).",
+  "Près du bord : débarque pour pêcher du ponton, ou gagne le large (l'ancre, la traîne).": "Close to shore: go ashore to fish from the pontoon, or head out to sea (anchor, trolling).",
+  "Jette l'ancre pour pêcher ici (gâchette), ou avance doucement pour la traîne.": "Drop anchor to fish here (trigger), or move slowly to troll.",
+  "Jette l'ancre pour pêcher ici (E), ou avance doucement pour la traîne.": "Drop anchor to fish here (E), or move slowly to troll.",
+  "Trop vite pour la traîne : ralentis.": "Too fast for trolling: slow down.",
+  "Tu laisses filer le leurre derrière le bateau. Garde une allure douce…": "You let the lure run out behind the boat. Keep a gentle pace…",
+  "Trop vite : le leurre saute hors de l'eau. Ralentis.": "Too fast: the lure is skipping out of the water. Slow down.",
+  "Le bateau s'est arrêté : le leurre coule, tu remontes la ligne (à l'arrêt : jette l'ancre).": "The boat has stopped: the lure sinks, you reel in the line (when stopped: drop anchor).",
+  "Raté… le poisson a lâché le leurre. Garde l'allure, il en viendra un autre.": "Missed… the fish let go of the lure. Keep the pace, another one will come.",
+  "Ferré ! Les gaz sont coupés : le poisson tire le bateau. Garde la tension dans le vert.": "Hooked! Engine cut: the fish is towing the boat. Keep the tension in the green.",
+  "Traîne : garde une allure douce…  (clic : remonter la ligne)": "Trolling: keep a gentle pace…  (click: reel in)",
+  "Traîne : garde une allure douce…": "Trolling: keep a gentle pace…",
+  "À la traîne": "Trolling",
+  "En bateau": "By boat",
+  "À l'ancre, au large : on lance comme du quai, au-dessus des grands fonds.": "At anchor, out at sea: cast as you would from the quay, above the deep.",
+  "À la traîne : un leurre au bout de la ligne, une allure douce, le leurre file derrière le bateau.": "Trolling: a lure on the line, a gentle pace, the lure runs behind the boat.",
+  "Des oiseaux qui plongent au large : une chasse. Le banc est dessous : ça mord bien plus vite.": "Birds diving out at sea: a feeding frenzy. The shoal is below: they bite much faster.",
+  "Le banc plonge : les oiseaux se dispersent. Une autre chasse se lèvera ailleurs.": "The shoal dives: the birds scatter. Another frenzy will start somewhere else.",
+  "Des oiseaux plongent au large : une chasse ! Le banc est dessous : ça va mordre.": "Birds are diving out at sea: a feeding frenzy! The shoal is below: they're going to bite.",
+  "Plume de traîne": "Trolling feather",
+  "une plume de traîne": "a trolling feather",
+  "Une tête de plomb nacrée et une jupe de plumes blanches. Tirée derrière un bateau, au large : bonites, thons et coryphènes la prennent pour un poisson volant. Perdue si la ligne casse.": "A pearly lead head and a skirt of white feathers. Towed behind a boat out at sea: bonitos, tuna and mahi-mahi take it for a flying fish. Lost if the line breaks.",
+  "En bateau, deux façons. Jette l'ancre au-dessus des grands fonds et lance comme d'ici. Ou fais de la traîne : un leurre derrière toi, au ralenti, au large. Une plume de traîne, et les bonites deviennent folles. Et si tu vois des oiseaux plonger au loin : fonce. C'est une chasse, le banc est dessous.": "By boat, two ways. Drop anchor above the deep and cast like from here. Or go trolling: a lure behind you, slow, out at sea. A trolling feather, and the bonitos go wild. And if you see birds diving in the distance: go for it. That's a feeding frenzy, the shoal is below."
  }
 }

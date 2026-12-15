@@ -3668,7 +3668,10 @@ func _board_boat_v29() -> void:
 func _leave_boat_v29() -> void:
 	var spot: Variant = boat_v29.landing_spot()
 	if spot == null:
-		_show_message_v28("Trop loin du rivage : approchez un ponton ou une plage.")
+		# V275 : au large, E (la gâchette en VR) jette ou lève l'ancre
+		if boat_v29.has_method("basculer_ancre") and boat_v29.basculer_ancre():
+			return
+		_show_message_v28("Trop loin du rivage : approchez un ponton ou une plage." if absf(float(boat_v29.speed)) < 1.5 else "Ralentis pour jeter l'ancre (ou approche un ponton, une plage pour débarquer).")
 		return
 	boat_v29.leave()
 	var origin: Node3D = xr_origin if xr_active else pc_root
@@ -3714,7 +3717,14 @@ func _drive_boat_pc_v29(delta: float) -> void:
 
 
 func _drive_boat_vr_v29(delta: float) -> void:
-	boat_v29.vr_tick(delta, left_hand.get_vector2("primary"), right_hand.get_float("trigger"))
+	# V275 : canne en main, à l'ancre ou à la traîne, la gâchette pêche (sinon : débarquer, l'ancre, la couchette)
+	var trig275: float = right_hand.get_float("trigger")
+	var peche275: bool = fishing_v32 != null and fishing_v32.gachette_a_bord()
+	if peche275:
+		boat_v29._vr_trigger_ready = false     # (relâchée seulement, la gâchette revient au bateau)
+	boat_v29.vr_tick(delta, left_hand.get_vector2("primary"), trig275)
+	if peche275:
+		fishing_v32.vr_tick(trig275)
 	if not boat_v29.driving:
 		return
 	var seat: Transform3D = boat_v29.seat_transform()

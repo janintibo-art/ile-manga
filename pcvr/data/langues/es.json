@@ -1026,7 +1026,8 @@
   "{} décroché(e).": "{} desenganchado.",
   "{} accroché(e) à l'hameçon.": "{} puesto en el anzuelo.",
   "Crac ! La ligne a cassé… et {} est parti(e) avec.": "¡Crac! El sedal se rompió… y {} se fue con él.",
-  "Acheter : {} ×{n} — {n} pièces": "Comprar: {} ×{n} — {n} monedas"
+  "Acheter : {} ×{n} — {n} pièces": "Comprar: {} ×{n} — {n} monedas",
+  "Le moulinet crie : ÇA MORD ! Vite, {}": "El carrete chilla: ¡PICAN! Rápido, {}"
  },
  "textes": {
   "\n\n(Il te regarde de travers. Ses doigts tapotent la table.)": "\n\n(Te mira de reojo. Tamborilea con los dedos sobre la mesa.)",
@@ -60023,6 +60024,36 @@
   "Au Nord, à Froidécume, pas de coraux : des forêts d'algues et des morues. Le poisson-perroquet, lui, ne vit qu'autour de Lagon-Clair. Et la Lune d'argent… ne monte du tombant que la nuit. On dit. Moi, je ne l'ai jamais vue.": "Al Norte, en Froidécume, nada de corales: bosques de algas y bacalaos. El pez loro solo vive alrededor de Lagon-Clair. Y la Luna de plata… solo sube del cantil de noche. Eso dicen. Yo nunca la he visto.",
   "Mérou a cassé trois lignes sur le même congre. Il dit que c'est le même. Il l'appelle Grand-Père. Je lui ai vendu du fil tressé. Grand-Père n'a qu'à bien se tenir.": "Mérou rompió tres sedales con el mismo congrio. Dice que es el mismo. Lo llama Abuelo. Le vendí sedal trenzado. Que el Abuelo se prepare.",
   "Hé, Pied-Sec ! Tu pêches avec quoi, toi ? Viens voir une vraie canne !": "¡Eh, Pie-Seco! ¿Con qué pescas tú? ¡Ven a ver una caña de verdad!",
-  "{surnom} ! J'ai reçu des leurres neufs !": "¡{surnom}! ¡Me han llegado señuelos nuevos!"
+  "{surnom} ! J'ai reçu des leurres neufs !": "¡{surnom}! ¡Me han llegado señuelos nuevos!",
+  "À l'ancre  •  E ou Z : lever l'ancre": "Fondeado  •  E o Z: levar el ancla",
+  "E : jeter l'ancre  •  Z / S : avancer, reculer  •  Q / D : barrer": "E: echar el ancla  •  Z / S: avanzar, retroceder  •  Q / D: timonear",
+  "Tu jettes l'ancre. Le bateau ne bouge plus : on peut pêcher (E ou Z : lever l'ancre).": "Echas el ancla. El barco ya no se mueve: puedes pescar (E o Z: levar el ancla).",
+  "Tu jettes l'ancre. On peut pêcher (stick en avant : lever l'ancre).": "Echas el ancla. Puedes pescar (stick hacia delante: levar el ancla).",
+  "Tu lèves l'ancre.": "Levas el ancla.",
+  "Ralentis pour jeter l'ancre (ou approche un ponton, une plage pour débarquer).": "Frena para echar el ancla (o acércate a un pontón o una playa para desembarcar).",
+  "Tu remontes la ligne de traîne.": "Recoges el sedal de curricán.",
+  "À la traîne, il faut un leurre au bout de la ligne : cuiller, poisson nageur, plume (dans le sac : Accrocher).": "Para el curricán hace falta un señuelo en el sedal: cucharilla, pez nadador, pluma (en la bolsa: Enganchar).",
+  "Près du bord : débarque pour pêcher du ponton, ou gagne le large (l'ancre, la traîne).": "Cerca de la orilla: desembarca para pescar desde el pontón, o sal mar adentro (el ancla, el curricán).",
+  "Jette l'ancre pour pêcher ici (gâchette), ou avance doucement pour la traîne.": "Echa el ancla para pescar aquí (gatillo), o avanza despacio para el curricán.",
+  "Jette l'ancre pour pêcher ici (E), ou avance doucement pour la traîne.": "Echa el ancla para pescar aquí (E), o avanza despacio para el curricán.",
+  "Trop vite pour la traîne : ralentis.": "Demasiado rápido para el curricán: frena.",
+  "Tu laisses filer le leurre derrière le bateau. Garde une allure douce…": "Dejas correr el señuelo detrás del barco. Mantén un ritmo suave…",
+  "Trop vite : le leurre saute hors de l'eau. Ralentis.": "Demasiado rápido: el señuelo salta fuera del agua. Frena.",
+  "Le bateau s'est arrêté : le leurre coule, tu remontes la ligne (à l'arrêt : jette l'ancre).": "El barco se ha parado: el señuelo se hunde, recoges el sedal (parado: echa el ancla).",
+  "Raté… le poisson a lâché le leurre. Garde l'allure, il en viendra un autre.": "Fallado… el pez soltó el señuelo. Mantén el ritmo, vendrá otro.",
+  "Ferré ! Les gaz sont coupés : le poisson tire le bateau. Garde la tension dans le vert.": "¡Clavado! Motor parado: el pez remolca el barco. Mantén la tensión en el verde.",
+  "Traîne : garde une allure douce…  (clic : remonter la ligne)": "Curricán: mantén un ritmo suave…  (clic: recoger el sedal)",
+  "Traîne : garde une allure douce…": "Curricán: mantén un ritmo suave…",
+  "À la traîne": "Al curricán",
+  "En bateau": "En barco",
+  "À l'ancre, au large : on lance comme du quai, au-dessus des grands fonds.": "Fondeado, mar adentro: se lanza como desde el muelle, sobre los grandes fondos.",
+  "À la traîne : un leurre au bout de la ligne, une allure douce, le leurre file derrière le bateau.": "Al curricán: un señuelo en el sedal, un ritmo suave, el señuelo corre detrás del barco.",
+  "Des oiseaux qui plongent au large : une chasse. Le banc est dessous : ça mord bien plus vite.": "Aves que se zambullen mar adentro: una caza. El banco está debajo: pican mucho más rápido.",
+  "Le banc plonge : les oiseaux se dispersent. Une autre chasse se lèvera ailleurs.": "El banco se sumerge: las aves se dispersan. Otra caza empezará en otro lugar.",
+  "Des oiseaux plongent au large : une chasse ! Le banc est dessous : ça va mordre.": "¡Aves zambulléndose mar adentro: una caza! El banco está debajo: van a picar.",
+  "Plume de traîne": "Pluma de curricán",
+  "une plume de traîne": "una pluma de curricán",
+  "Une tête de plomb nacrée et une jupe de plumes blanches. Tirée derrière un bateau, au large : bonites, thons et coryphènes la prennent pour un poisson volant. Perdue si la ligne casse.": "Una cabeza de plomo nacarada y una falda de plumas blancas. Arrastrada detrás de un barco, mar adentro: bonitos, atunes y dorados la toman por un pez volador. Se pierde si el sedal se rompe.",
+  "En bateau, deux façons. Jette l'ancre au-dessus des grands fonds et lance comme d'ici. Ou fais de la traîne : un leurre derrière toi, au ralenti, au large. Une plume de traîne, et les bonites deviennent folles. Et si tu vois des oiseaux plonger au loin : fonce. C'est une chasse, le banc est dessous.": "En barco, dos maneras. Echa el ancla sobre los grandes fondos y lanza como desde aquí. O haz curricán: un señuelo detrás de ti, despacio, mar adentro. Una pluma de curricán, y los bonitos se vuelven locos. Y si ves aves zambullirse a lo lejos: ve a por ello. Es una caza, el banco está debajo."
  }
 }

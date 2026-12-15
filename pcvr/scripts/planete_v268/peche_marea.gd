@@ -8,6 +8,8 @@ extends RefCounted
 ##    les use) et des leurres (on les garde… sauf si la ligne casse) ;
 ##  - la marée de Maréa (ses deux lunes, Flux et Reflux) : quand elle monte, ça mord plus vite ;
 ##  - le tirage d'un poisson selon tout ça.
+## V275 : la pêche en bateau (à l'ancre, à la traîne) ; la plume de traîne ; les chasses du large (des oiseaux qui
+## plongent sur un banc : les chasseurs du large sont dessous, ça mord bien plus vite — chasses.gd).
 ## Ailleurs que sur Maréa, la pêche reste celle de chez nous (fishing_v32.FISH), mais le matériel compte aussi.
 
 const Villages = preload("res://scripts/planete_v268/villages.gd")
@@ -30,7 +32,12 @@ const FILS := {"fil_tresse": {"tension": 0.8, "attente": 1.0}, "fil_fluoro": {"t
 const APPATS := {
 	"ver_sable": {"leurre": false}, "crevette": {"leurre": false}, "calamar_appat": {"leurre": false},
 	"cuiller": {"leurre": true}, "leurre_nageur": {"leurre": true}, "turlutte": {"leurre": true},
+	"plume_traine": {"leurre": true},       # V275 : le leurre de la traîne (bonites, thons, coryphènes)
 }
+## V275 : la traîne : l'allure du bateau (m/s) et la longueur de ligne derrière lui.
+const TRAINE_MIN: float = 0.7
+const TRAINE_MAX: float = 4.2
+const TRAINE_LONG: float = 24.0
 
 ## Les espèces. zones : le poids de chaque zone (lagune, recif, tombant, large ; « froid » : le récif et le tombant
 ## des villages du Nord) ; heures : jour, nuit, aube (et le soir), tout ; appats : ce qui les fait mordre (× ce
@@ -46,17 +53,17 @@ const ESPECES := {
 	"chirurgien": {"zones": {"recif": 2.0}, "heures": "jour", "appats": {"crevette": 2.5}, "poids": [0.2, 0.8], "force": 0.35, "prix": 5, "chaud": true},
 	"poisson_perroquet": {"zones": {"recif": 1.2}, "heures": "jour", "appats": {"crevette": 2.0}, "poids": [0.6, 2.5], "force": 0.55, "prix": 7, "village": "lagon_clair"},
 	"baliste": {"zones": {"recif": 1.2}, "heures": "jour", "appats": {"crevette": 2.0, "calamar_appat": 2.0}, "poids": [0.5, 2.5], "force": 0.6, "prix": 7, "chaud": true},
-	"maquereau": {"zones": {"recif": 1.5, "tombant": 1.5, "large": 2.0}, "heures": "jour", "appats": {"cuiller": 3.5, "ver_sable": 1.0}, "poids": [0.3, 1.0], "force": 0.38, "prix": 2},
+	"maquereau": {"zones": {"recif": 1.5, "tombant": 1.5, "large": 2.0}, "heures": "jour", "appats": {"cuiller": 3.5, "plume_traine": 2.5, "ver_sable": 1.0}, "poids": [0.3, 1.0], "force": 0.38, "prix": 2, "chasse": true},
 	"bar": {"zones": {"recif": 1.0, "tombant": 1.5}, "heures": "aube", "appats": {"leurre_nageur": 3.0, "crevette": 1.5, "cuiller": 1.5}, "poids": [0.6, 3.0], "force": 0.58, "prix": 5},
 	"rascasse": {"zones": {"recif": 1.0, "tombant": 1.5}, "heures": "nuit", "appats": {"calamar_appat": 2.5, "crevette": 1.5}, "poids": [0.2, 1.2], "force": 0.4, "prix": 8},
 	"morue": {"zones": {"froid": 6.0}, "heures": "tout", "appats": {"calamar_appat": 2.5, "ver_sable": 1.5}, "poids": [1.0, 8.0], "force": 0.6, "prix": 6},
 	"merou": {"zones": {"tombant": 1.2, "recif": 0.3}, "heures": "tout", "appats": {"calamar_appat": 3.0}, "poids": [3.0, 14.0], "force": 0.82, "prix": 12},
 	"congre": {"zones": {"tombant": 1.5, "recif": 0.4}, "heures": "nuit", "appats": {"calamar_appat": 3.5}, "poids": [2.0, 15.0], "force": 0.8, "prix": 9},
 	"denti": {"zones": {"tombant": 1.2}, "heures": "aube", "appats": {"leurre_nageur": 3.0, "calamar_appat": 1.5}, "poids": [1.0, 8.0], "force": 0.7, "prix": 11},
-	"barracuda": {"zones": {"recif": 0.3, "tombant": 1.0, "large": 1.0}, "heures": "jour", "appats": {"cuiller": 2.5, "leurre_nageur": 3.0}, "poids": [1.5, 10.0], "force": 0.75, "prix": 10, "chaud": true},
-	"bonite": {"zones": {"large": 2.0, "tombant": 0.5}, "heures": "jour", "appats": {"cuiller": 3.0}, "poids": [1.0, 5.0], "force": 0.65, "prix": 9},
-	"coryphene": {"zones": {"large": 1.2}, "heures": "jour", "appats": {"leurre_nageur": 3.0}, "poids": [3.0, 15.0], "force": 0.8, "prix": 14, "chaud": true},
-	"thon_rouge": {"zones": {"large": 0.35}, "heures": "aube", "appats": {"leurre_nageur": 2.5, "calamar_appat": 1.5}, "poids": [20.0, 120.0], "force": 0.98, "prix": 60},
+	"barracuda": {"zones": {"recif": 0.3, "tombant": 1.0, "large": 1.0}, "heures": "jour", "appats": {"cuiller": 2.5, "leurre_nageur": 3.0, "plume_traine": 1.0}, "poids": [1.5, 10.0], "force": 0.75, "prix": 10, "chaud": true},
+	"bonite": {"zones": {"large": 2.0, "tombant": 0.5}, "heures": "jour", "appats": {"cuiller": 3.0, "plume_traine": 4.0}, "poids": [1.0, 5.0], "force": 0.65, "prix": 9, "chasse": true},
+	"coryphene": {"zones": {"large": 1.2}, "heures": "jour", "appats": {"leurre_nageur": 3.0, "plume_traine": 2.5}, "poids": [3.0, 15.0], "force": 0.8, "prix": 14, "chaud": true, "chasse": true},
+	"thon_rouge": {"zones": {"large": 0.35}, "heures": "aube", "appats": {"leurre_nageur": 2.5, "plume_traine": 3.0, "calamar_appat": 1.5}, "poids": [20.0, 120.0], "force": 0.98, "prix": 60, "chasse": true},
 	"espadon": {"zones": {"large": 0.08}, "heures": "nuit", "appats": {"calamar_appat": 3.0}, "poids": [50.0, 200.0], "force": 1.0, "prix": 90},
 	"lune_argent": {"zones": {"tombant": 0.05, "recif": 0.015}, "heures": "nuit", "appats": {"calamar_appat": 1.5, "turlutte": 1.5}, "poids": [5.0, 12.0], "force": 0.9, "prix": 0, "legende": true},
 	"vieille_botte": {"zones": {"lagune": 0.5, "recif": 0.3, "tombant": 0.2, "large": 0.1}, "heures": "tout", "appats": {}, "poids": [0.6, 1.2], "force": 0.08, "prix": 0, "sans_appat": true},
@@ -146,7 +153,8 @@ static func _mult_heure(pref: String, m: String) -> float:
 # =================================================================== le tirage
 
 ## Le poids de chaque espèce ici et maintenant : la zone (et le froid du Nord), l'heure, l'appât, le village.
-static func poids_especes(zone: String, froid: bool, village: String, heure: float, appat: String) -> Dictionary:
+## V275 : « chasse » : le flotteur, le leurre est dans une chasse (les chasseurs du large × 4, les bottes bien moins).
+static func poids_especes(zone: String, froid: bool, village: String, heure: float, appat: String, chasse: bool = false) -> Dictionary:
 	var out: Dictionary = {}
 	var m: String = moment(heure)
 	for id in ESPECES:
@@ -173,13 +181,15 @@ static func poids_especes(zone: String, froid: bool, village: String, heure: flo
 			w *= float(ap[appat])
 		else:
 			w *= 0.25 if est_leurre(appat) else 0.5
+		if chasse:
+			w *= 4.0 if bool(e.get("chasse", false)) else (0.2 if bool(e.get("sans_appat", false)) else 1.0)
 		out[id] = w
 	return out
 
 
 ## Tire un poisson : [id, kg, force]. « petits » (la canne de bambou) favorise les petits spécimens.
-static func tirer(rng: RandomNumberGenerator, zone: String, froid: bool, village: String, heure: float, appat: String, petits: float = 1.0) -> Array:
-	var w: Dictionary = poids_especes(zone, froid, village, heure, appat)
+static func tirer(rng: RandomNumberGenerator, zone: String, froid: bool, village: String, heure: float, appat: String, petits: float = 1.0, chasse: bool = false) -> Array:
+	var w: Dictionary = poids_especes(zone, froid, village, heure, appat, chasse)
 	var total: float = 0.0
 	for id in w:
 		total += float(w[id])
@@ -255,6 +265,8 @@ static func texte_carnet(main: Node) -> String:
 		if int(esp.get(id, 0)) > 0:
 			n_esp += 1
 	s += "[b]Poissons pêchés[/b] — %d\n" % int(st.get("total", 0))
+	if int(st.get("traine", 0)) > 0:
+		s += "[b]À la traîne[/b] — %d\n" % int(st.get("traine", 0))
 	s += "[b]Espèces de Maréa[/b] — %d sur %d\n" % [n_esp, ORDRE.size()]
 	if str(st.get("record_id", "")) != "" and inv != null and inv.ITEMS.has(str(st["record_id"])):
 		s += "[b]Le plus gros[/b] — %s — %s\n" % [str(inv.ITEMS[str(st["record_id"])]["name"]), _kg(float(st.get("record_kg", 0.0)))]
@@ -266,6 +278,11 @@ static func texte_carnet(main: Node) -> String:
 			s += "[color=#8fd18f]✓[/color] [b]%s[/b] — pris %d fois — record %s\n" % [str(inv.ITEMS[id2]["name"]), n, _kg(float(recs.get(id2, 0.0)))]
 		else:
 			s += "[color=#9aa7b0]?  %s — %s%s[/color]\n" % [_ou_texte(e), str(HEURES_MOTS[e["heures"]]), " — légende" if bool(e.get("legende", false)) else ""]
+	# V275 : en bateau
+	s += "\n[font_size=24]%s[b]En bateau[/b][/color][/font_size]\n" % or_c
+	s += "%s\n" % "À l'ancre, au large : on lance comme du quai, au-dessus des grands fonds."
+	s += "%s\n" % "À la traîne : un leurre au bout de la ligne, une allure douce, le leurre file derrière le bateau."
+	s += "%s\n" % "Des oiseaux qui plongent au large : une chasse. Le banc est dessous : ça mord bien plus vite."
 	s += "\n[font_size=24]%s[b]Les poissons de chez nous[/b][/color][/font_size]\n" % or_c
 	for id3 in ["sardine", "maquereau", "dorade", "bar", "poisson_perroquet", "merou", "poisson_lune"]:
 		var n3: int = int(esp.get(id3, 0))

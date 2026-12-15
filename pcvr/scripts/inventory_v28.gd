@@ -921,6 +921,8 @@ const ITEMS := {
 		"desc": "Un leurre de métal qui brille en tournant : maquereaux, bonites, barracudas. Il reste au bout de la ligne… tant qu'elle ne casse pas."},
 	"leurre_nageur": {"name": "Poisson nageur", "art": "un poisson nageur", "kind": "appat", "max": 5,
 		"desc": "Un faux poisson peint qui frétille comme un vrai : bars, dentis, coryphènes, et les grands chasseurs du large. Perdu si la ligne casse."},
+	"plume_traine": {"name": "Plume de traîne", "art": "une plume de traîne", "kind": "appat", "max": 5,
+		"desc": "Une tête de plomb nacrée et une jupe de plumes blanches. Tirée derrière un bateau, au large : bonites, thons et coryphènes la prennent pour un poisson volant. Perdue si la ligne casse."},
 	"turlutte": {"name": "Turlutte", "art": "une turlutte", "kind": "appat", "max": 5,
 		"desc": "Une petite crevette de bois couronnée d'aiguilles. La nuit, les seiches s'y jettent. Perdue si la ligne casse."},
 	"rouget": {"name": "Rouget", "art": "un rouget", "kind": "nourriture", "max": 20, "heal": 2,

@@ -387,7 +387,7 @@ static func _all() -> Array:
 			"aime": {"lune_argent": 3.0, "corde_chanvre": 2.0, "barracuda": 2.0, "the_vert": 1.5}, "deteste": {"vieille_botte": -0.3},
 			# (les appâts frais : chez Varech, à la criée)
 			"boutique": {"vend": {"canne_bambou": 25, "canne_lancer": 60, "canne_gros": 140, "moulinet_laiton": 40, "moulinet_nacre": 110, "fil_tresse": 35, "fil_fluoro": 45,
-				"cuiller": 15, "leurre_nageur": 30, "turlutte": 12}, "achete": {"vieille_botte": 1}},
+				"cuiller": 15, "leurre_nageur": 30, "turlutte": 12, "plume_traine": 18}, "achete": {"vieille_botte": 1}},
 			"repliques": {
 				"accueil": [
 					L("Belle eau ! Hameçon, articles de pêche : cannes, moulinets, fils, appâts, leurres. Tout ce qu'il faut pour parler aux poissons, sauf la patience. Celle-là, je ne la vends pas : personne n'en a assez pour m'en céder.", {"visites_max": 0}, "salut"),
@@ -401,6 +401,7 @@ static func _all() -> Array:
 				"ile": [
 					L("Retiens ça, Pied-Sec : le ver de sable pour les petits de la lagune, la crevette pour le récif, le calamar pour les gros du fond — les appâts frais, c'est chez Varech, à la criée. La cuiller brille pour les chasseurs du jour ; la turlutte, c'est pour les seiches, la nuit. Accroche-les depuis ton sac.", {}),
 					L("Quand la marée monte, ça mord plus vite : les poissons montent avec elle pour manger. Regarde ton carnet, il te dit la marée. Moi, je la sens dans mes nageoires.", {"sujet_min": ["ile", 1]}),
+					L("En bateau, deux façons. Jette l'ancre au-dessus des grands fonds et lance comme d'ici. Ou fais de la traîne : un leurre derrière toi, au ralenti, au large. Une plume de traîne, et les bonites deviennent folles. Et si tu vois des oiseaux plonger au loin : fonce. C'est une chasse, le banc est dessous.", {"sujet_min": ["ile", 1]}),
 					L("Au Nord, à Froidécume, pas de coraux : des forêts d'algues et des morues. Le poisson-perroquet, lui, ne vit qu'autour de Lagon-Clair. Et la Lune d'argent… ne monte du tombant que la nuit. On dit. Moi, je ne l'ai jamais vue.", {"sujet_min": ["ile", 2]}),
 				],
 				"rumeur": [L("Mérou a cassé trois lignes sur le même congre. Il dit que c'est le même. Il l'appelle Grand-Père. Je lui ai vendu du fil tressé. Grand-Père n'a qu'à bien se tenir.", {}, "rire")],

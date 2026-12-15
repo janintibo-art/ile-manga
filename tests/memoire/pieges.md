@@ -312,3 +312,9 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
 - (V274, tests) Une erreur d'analyse dans une série (deux `var` du même nom dans la même fonction, ex. `fr274`)
   ne fait pas échouer le groupe : Godot reste bloqué jusqu'à son délai (6800 s). Repasser la série SEULE après
   chaque retouche, et regarder `tests/sorties/_groupe_1.log` (« Parse Error ») si un groupe traîne.
+- (V275) Sur un autre monde que le nôtre (Maréa, Ysmara), tout nœud 3D de `main` qui n'est pas dans
+  `planete_v222/planete.gd` `EVEILLES` est ENDORMI (process désactivé). La pêche (`Peche_v32`) dormait sur Maréa :
+  le flotteur restait en l'air, et la V274 ne l'a pas vu parce que son test appelait `_wait` à la main. Un système
+  qui doit marcher ailleurs : l'ajouter à `EVEILLES`, et le tester par son `_process` (attendre l'état), pas à la main.
+- (V275, tests) En série, `await _images(n)` passe très vite (le jeu sans écran tourne à des centaines d'images par
+  seconde) : pour attendre un vol de flotteur ou un état, boucler avec `_att(0.1)`, pas avec `_images`.

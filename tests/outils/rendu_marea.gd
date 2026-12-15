@@ -9,6 +9,8 @@ const Lignes = preload("res://scripts/planete_v268/lignes.gd")
 const Marea = preload("res://scripts/planete_v268/marea.gd")
 const Ciel = preload("res://scripts/planete_v268/ciel.gd")
 const Fonds = preload("res://scripts/planete_v268/fonds.gd")
+const Chasses = preload("res://scripts/planete_v268/chasses.gd")
+const CHASSE := Vector3(320, -0.42, 320)   # V275 : une chasse au large (repère de la planète)
 const CENTRE := Vector3(0, 0, -8000)
 
 var out: String = ""
@@ -21,6 +23,7 @@ var mer: MeshInstance3D
 var lignes: Node3D
 var fonds: Node3D                     # V273 : les fonds de Maréa
 var dessous: MeshInstance3D
+var chasses: Node3D                   # V275 : les chasses du large
 
 ## [nom, village (indice, -1 : le centre de la planète ; V269 : -2 : la première navette ; -3 : le premier
 ## voilier des habitants), œil et cible (dans le repère du village ou du bateau), heure]
@@ -69,6 +72,10 @@ var VUES: Array = [
 	["fond_tombant_cote", 0, Vector3(40, -22.0, 275), Vector3(0, -24.0, 250), 11.0],
 	["fond_large", -1, Vector3(300, -44, 300), Vector3(325, -56, 330), 11.0],
 	["recif_du_bateau", 1, Vector3(0, 3.5, 115), Vector3(6, -8.0, 140), 12.0],
+	# V275 : une chasse du large (-4 : repère de la chasse)
+	["chasse_loin", -4, Vector3(38, 3.0, 46), Vector3(0, 5.0, 0), 10.0],
+	["chasse_pres", -4, Vector3(12, 2.2, 15), Vector3(0, 5.5, 0), 16.5],
+	["chasse_dessus", -4, Vector3(10, 24.0, 12), Vector3(0, 6.0, 0), 11.0],
 ]
 
 
@@ -136,6 +143,11 @@ func _initialize() -> void:
 	while fonds.construire_un():
 		pass
 	print("RENDU : fonds en %d ms" % (Time.get_ticks_msec() - t2))
+	# V275 : une chasse du large
+	chasses = Chasses.new()
+	racine.add_child(chasses)
+	chasses.setup(null, null, CENTRE)
+	chasses.forcer(CENTRE + CHASSE)
 	# (sous l'eau : la surface vue d'en dessous, une nappe bleu-vert ; le jeu a la sienne, mer_v55)
 	dessous = MeshInstance3D.new()
 	var pd := PlaneMesh.new()
@@ -169,6 +181,8 @@ func _initialize() -> void:
 		elif iv == -2:
 			xf = (lignes.navettes[0]["noeud"] as Node3D).global_transform
 			xf.basis = Basis(Vector3.UP, (lignes.navettes[0]["coque"] as RefCounted).cap)
+		elif iv == -4:
+			xf = Transform3D(Basis.IDENTITY, CENTRE + Vector3(CHASSE.x, 0.0, CHASSE.z))
 		elif iv == -3:
 			for t in lignes.trafic:
 				if str(t["modele"]) == "voilier_voile":
@@ -198,6 +212,7 @@ func _initialize() -> void:
 				ciel.env.fog_height_density = 0.0
 			villages.tick(0.033, oeil)
 			lignes._poser_trafic(oeil)
+			chasses.tick(0.033, oeil)
 			await process_frame
 		await _shot(str(v[0]))
 	quit()

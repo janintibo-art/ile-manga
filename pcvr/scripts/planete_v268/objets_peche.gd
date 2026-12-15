@@ -5,7 +5,7 @@ extends RefCounted
 ## turlutte) et les poissons de Maréa. I : l'inventaire (_part, _cyl, _sphere, _box_mesh, _mat).
 
 const CANNES := ["canne_bambou", "canne_lancer", "canne_gros"]
-const AUTRES := ["moulinet_laiton", "moulinet_nacre", "fil_tresse", "fil_fluoro", "ver_sable", "crevette", "calamar_appat", "cuiller", "leurre_nageur", "turlutte"]
+const AUTRES := ["moulinet_laiton", "moulinet_nacre", "fil_tresse", "fil_fluoro", "ver_sable", "crevette", "calamar_appat", "cuiller", "leurre_nageur", "turlutte", "plume_traine"]
 ## Les poissons : [dos, ventre, longueur (m), hauteur (× longueur), forme : « fuseau », « haut », « long », « plat »]
 const POISSONS := {
 	"rouget": [Color(0.86, 0.36, 0.3), Color(0.96, 0.82, 0.6), 0.24, 0.3, "fuseau"],
@@ -106,6 +106,15 @@ static func modele(I, m: Node3D, id: String) -> void:
 			I._part(m, I._sphere(0.028), I._mat("nageur_ventre274", Color(0.95, 0.9, 0.7), 0.3), Vector3(0, 0.008, 0), Vector3.ZERO, Vector3(2.3, 0.6, 0.66))
 			I._part(m, I._box_mesh(Vector3(0.02, 0.003, 0.018)), I._mat("nageur_bavette274", Color(0.85, 0.9, 0.95), 0.1), Vector3(-0.08, 0.004, 0), Vector3(0, 0, 25))
 			I._part(m, I._sphere(0.006), I._mat("oeil", Color(0.05, 0.05, 0.06), 0.2), Vector3(-0.055, 0.02, 0.015))
+		"plume_traine":
+			# V275 : la tête de plomb nacrée, l'œil, la jupe de plumes blanches (vers +X)
+			var nacre = I._mat("plume_tete275", Color(0.86, 0.9, 0.95), 0.15)
+			nacre.metallic = 0.7
+			I._part(m, I._sphere(0.014), nacre, Vector3(-0.04, 0.012, 0), Vector3.ZERO, Vector3(1.5, 1.0, 1.0))
+			I._part(m, I._sphere(0.004), I._mat("oeil", Color(0.05, 0.05, 0.06), 0.2), Vector3(-0.05, 0.016, 0.011))
+			for k in range(10):
+				var a: float = TAU * k / 10.0
+				I._part(m, I._box_mesh(Vector3(0.07, 0.002, 0.008)), (I._mat("plume275", Color(0.97, 0.96, 0.92), 0.8) if k % 3 != 0 else I._mat("plume_bleue275", Color(0.35, 0.6, 0.85), 0.8)), Vector3(0.0, 0.012 + sin(a) * 0.009, cos(a) * 0.009), Vector3(a * 57.3, 0, -4))
 		"turlutte":
 			I._part(m, I._sphere(0.012), I._mat("turlutte274", Color(0.95, 0.45, 0.2), 0.4), Vector3(0, 0.01, 0), Vector3.ZERO, Vector3(3.0, 0.9, 0.9))
 			for k in range(8):
