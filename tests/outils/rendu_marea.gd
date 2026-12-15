@@ -54,6 +54,8 @@ var VUES: Array = [
 	["gp_guichet", 0, Vector3(21.5, 2.7, -4.5), Vector3(25.4, 1.8, 4.6), 11.0],
 	["gp_criee", 0, Vector3(-2.0, 2.6, 5.5), Vector3(-6.0, 1.6, -3.0), 10.5],
 	["gp_veillee", 0, Vector3(3.5, 3.0, 13.0), Vector3(-5.0, 2.0, 6.5), 21.3],
+	["gp_peche_etal", 0, Vector3(13.5, 2.7, -2.2), Vector3(15.9, 1.7, 4.3), 10.5],
+	["gp_peche_haut", 0, Vector3(24.0, 9.0, -8.0), Vector3(15.5, 1.0, 4.0), 15.0],
 	["navette_quai", -2, Vector3(16, 4.5, 14), Vector3(0, 1.5, -1), 10.5],
 	["navette_bord", -2, Vector3(-1.05, 4.45, -0.6), Vector3(-2.5, 3.2, -30.0), 11.5],
 	["navette_cote", -2, Vector3(-26, 3.0, -8), Vector3(0, 2.0, 0), 16.8],

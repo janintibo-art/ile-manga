@@ -41,6 +41,9 @@
   puis trois séances cheveux et barbes (`photos\poils272`, `poils272b`, `poils272c` : avant / après, V272). Le
   `maj.zip` remis ensuite : le paquet du casque **V272** (22 h 35, pas encore déballé ; la copie de contrôle est
   celle du dernier paquet de photos, V272 « controle »).
+- **À faire au prochain branchement (après la V274)** : un paquet de photos des fonds de Maréa (liste
+  `tests/memoire/outils/photos_fonds.json`, dossier `fonds273`, clé `plonge`) pour `3_photos.bat`, puis remettre
+  le paquet du casque (V274). En casque, essayer : l'étal d'Hameçon, accrocher un appât, pêcher au récif.
 - (Relevé d'avant, le 8 décembre : copie en V241, `maj.zip` V259 déposé ; le PC n'avait pas répondu du 7 au 8.)
 - **Les lanceurs** du dossier de contrôle sont recopiés dans `outils/` (les neuf `.bat` et
   `LISEZMOI_du_PC.txt`) : de quoi refaire le dossier si on le perd. Aucun chemin personnel dedans (`%~dp0`).

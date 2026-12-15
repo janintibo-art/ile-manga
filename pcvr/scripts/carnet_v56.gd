@@ -5,6 +5,7 @@ extends Node
 ##   objectifs), Personnages (tous ceux qu'on a rencontrés : portrait, amitié, humeur,
 ##   souvenirs, où les trouver), Héros (cœurs, endurance, souffle, force, réputation,
 ##   titres, réductions, statistiques).
+## V274 : un sixième onglet, Pêche (le carnet de pêche).
 ## Sur PC, une grande fenêtre par-dessus le jeu ; en VR, la même fenêtre dessinée dans un
 ## panneau flottant que l'on vise avec un laser (gâchette pour cliquer, stick pour faire
 ## défiler). Touches : I / Tab (sac), J (quêtes), M (carte), P (personnages), 1 à 5.
@@ -15,7 +16,7 @@ const INK := Color(0.94, 0.95, 0.92)
 const DIM := Color(0.7, 0.8, 0.88)
 const BG := Color(0.025, 0.08, 0.125, 0.96)
 const PANEL := Color(0.04, 0.12, 0.17, 0.95)
-const TABS := ["🎒  Inventaire", "📜  Quêtes", "🗺  Carte", "👥  Personnages", "⭐  Héros"]
+const TABS := ["🎒  Inventaire", "📜  Quêtes", "🗺  Carte", "👥  Personnages", "⭐  Héros", "🎣  Pêche"]
 const UI_W: int = 1600
 const UI_H: int = 960
 const REGIONS := ["Tous", "Île du village", "Jungle", "Elfes", "Nains", "Ciel", "Atlantide", "Port-Azur", "Fées", "Carène", "Tazira", "Cliquetis", "Ramure", "Arcanelle", "Balafre", "Trois Soleils", "Braise", "Montjoie", "Boucan", "Astralys", "Larsen", "Néopolis", "Al Dente", "Crayonnée", "Hautefond", "Géants", "Perchée"]
@@ -223,7 +224,7 @@ func _build_ui() -> void:
 	col.add_child(tabs)
 	for i in range(TABS.size()):
 		var b := _button(TABS[i], 19)
-		b.custom_minimum_size = Vector2(250, 46)
+		b.custom_minimum_size = Vector2(212, 46)
 		b.pressed.connect(open_tab.bind(i))
 		tabs.add_child(b)
 		_tab_buttons.append(b)
@@ -243,7 +244,8 @@ func _build_ui() -> void:
 	_build_map(_pages[2])
 	_build_people(_pages[3])
 	_build_hero(_pages[4])
-	var help := _label("I / Tab : sac   •   J : quêtes   •   M : carte   •   P : personnages   •   H : héros   •   1-5 : onglets   •   Échap : fermer\nManette : croix ou stick pour viser   •   A : choisir   •   B : fermer   •   LB / RB : onglets   •   stick droit : défiler" if not xr else "Visez avec la main droite, gâchette pour cliquer, stick pour faire défiler   •   Y : fermer", 15, DIM)
+	_build_peche(_pages[5])
+	var help := _label("I / Tab : sac   •   J : quêtes   •   M : carte   •   P : personnages   •   H : héros   •   1-6 : onglets   •   Échap : fermer\nManette : croix ou stick pour viser   •   A : choisir   •   B : fermer   •   LB / RB : onglets   •   stick droit : défiler" if not xr else "Visez avec la main droite, gâchette pour cliquer, stick pour faire défiler   •   Y : fermer", 15, DIM)
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(help)
 
@@ -302,6 +304,8 @@ func refresh() -> void:
 			_refresh_people()
 		4:
 			_refresh_hero()
+		5:
+			_refresh_peche()
 
 
 func _process(delta: float) -> void:
@@ -327,6 +331,8 @@ func handle_key(k: Key) -> bool:
 			open_tab(3)
 		KEY_5, KEY_KP_5:
 			open_tab(4)
+		KEY_6, KEY_KP_6:
+			open_tab(5)
 		_:
 			return false
 	return true
@@ -859,6 +865,20 @@ func _refresh_hero() -> void:
 		pr.refresh_page()
 		return
 	_h_text.text = _hero_stats_text(true)
+
+
+## V274 : le carnet de pêche (planete_v268/peche_marea.texte_carnet) : la marée, le matériel, chaque espèce.
+var _p_text: RichTextLabel
+
+
+func _build_peche(pg: Control) -> void:
+	_p_text = _rich(19)
+	pg.add_child(_p_text)
+
+
+func _refresh_peche() -> void:
+	if _p_text != null:
+		_p_text.text = preload("res://scripts/planete_v268/peche_marea.gd").texte_carnet(main)
 
 
 ## Le texte des bonus, de la réputation, des titres et des statistiques.

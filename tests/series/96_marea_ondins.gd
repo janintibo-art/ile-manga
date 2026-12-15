@@ -19,12 +19,12 @@ func _serie() -> void:
 	while ge270.en_attente() > 0 and t270 < 5.0:
 		await _att(0.1)
 		t270 += 0.1
-	_ok(ge270.habitants.size() == 12, "douze Ondins à Grand-Ponton (%d)" % ge270.habitants.size())
+	_ok(ge270.habitants.size() == 13, "treize Ondins à Grand-Ponton (V274 : avec Hameçon) (%d)" % ge270.habitants.size())
 	var dans270: int = 0
 	for h270 in ge270.habitants:
 		if npcs_v31.has(h270):
 			dans270 += 1
-	_ok(dans270 == 12, "ils sont parmi les habitants du jeu (on leur parle, on les sauve)")
+	_ok(dans270 == 13, "ils sont parmi les habitants du jeu (on leur parle, on les sauve)")
 
 	# --- le plan de marche : sur les planches, sans traverser un mur
 	var space270 := get_world_3d().direct_space_state
@@ -84,7 +84,7 @@ func _serie() -> void:
 	for h5 in ge270.habitants:
 		if (h5 as Node).find_child("Ouies_ondin", true, false) != null:
 			ouies270 += 1
-	_ok(ouies270 == 12, "et ses ouïes (%d)" % ouies270)
+	_ok(ouies270 == 13, "et ses ouïes (%d)" % ouies270)
 
 	# --- la journée : chacun à son poste
 	var heure270: float = float(temps_v56.hour)
@@ -97,7 +97,7 @@ func _serie() -> void:
 	Engine.time_scale = 4.0
 	await _att(60.0)
 	Engine.time_scale = 1.0
-	var postes270: Dictionary = {"varech_ma": "criee_1", "ecume_ma": "gargote", "corail_ma": "guichet", "nacre_ma": "capitainerie", "perle_ma": "criee_3", "lagune_ma": "banc_1", "merou_ma": "peche_1", "bigorneau_ma": "peche_2"}
+	var postes270: Dictionary = {"varech_ma": "criee_1", "ecume_ma": "gargote", "corail_ma": "guichet", "nacre_ma": "capitainerie", "perle_ma": "criee_3", "lagune_ma": "banc_1", "merou_ma": "peche_1", "bigorneau_ma": "peche_2", "hamecon_ma": "peche_etal"}
 	var loin270: Array = []
 	for id270 in postes270:
 		var hh270: Node3D = ge270.by_id.get(id270, null)
@@ -108,7 +108,7 @@ func _serie() -> void:
 		var d270: float = Vector2(hh270.global_position.x - (sp270["pos"] as Vector3).x, hh270.global_position.z - (sp270["pos"] as Vector3).z).length()
 		if d270 > 1.6:
 			loin270.append("%s à %.1f m" % [id270, d270])
-	_ok(loin270.is_empty(), "à 10 h, chacun est à son poste (criée, gargote, guichet, capitainerie, banc, pontons) %s" % str(loin270))
+	_ok(loin270.is_empty(), "à 10 h, chacun est à son poste (criée, gargote, guichet, capitainerie, banc, pontons, étal de pêche) %s" % str(loin270))
 	var lagune270: Node3D = ge270.by_id.get("lagune_ma", null)
 	if lagune270 != null:
 		_ok(str(lagune270.get("pose")) == "assis" or str(lagune270.current_anim).contains("sit"), "Grand-mère Lagune est assise sur son banc (%s)" % str(lagune270.current_anim))
@@ -133,7 +133,7 @@ func _serie() -> void:
 			boutiques270.append(str(h7.profile["id"]))
 			for it270 in (h7.profile["boutique"]["vend"] as Dictionary):
 				_ok(inventory_v28.ITEMS.has(str(it270)) and str(it270) != "hydromel", "%s vend %s (un objet du jeu, sans alcool)" % [str(h7.profile["id"]), str(it270)])
-	_ok(boutiques270.size() == 3, "trois boutiques : la criée, la gargote, les perles %s" % str(boutiques270))
+	_ok(boutiques270.size() == 4, "quatre boutiques : la criée, la gargote, les perles, les articles de pêche (V274) %s" % str(boutiques270))
 	_ok(journal_v56.place_name(varech270.global_position if varech270 != null else Vector3.ZERO) == "Maréa, Grand-Ponton", "le journal dit « Maréa, Grand-Ponton »")
 
 	# --- le soir : la Veillée des Deux Lunes

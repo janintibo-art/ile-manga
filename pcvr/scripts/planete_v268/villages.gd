@@ -1007,6 +1007,10 @@ func _plan_croix(_v: Dictionary) -> void:
 	_lieu("phare", Vector2(-60.4, 1.3), Vector2(-1, 0), "bras_croises")
 	_lieu("place", Vector2(-1.0, 9.5), Vector2(0, -1), "debout")
 	_lampe(Vector3(-5, 4.2, 7), Color(1.0, 0.78, 0.5), 14.0, 1.2)
+	# V274 : l'étal d'Hameçon, les articles de pêche, au coin du grand quai (face à l'allée de l'est)
+	_plancher(Vector2(15.6, 4.85), Vector2(5.8, 5.3))   # (il mord sur la place et sur le quai : pas de joint)
+	_etal_peche(Vector2(15.75, 4.0), Vector2(0, -1))
+	_lieu("peche_etal", Vector2(15.75, 4.75), Vector2(0, -1), "comptoir")
 
 
 ## V270 : un lieu où un habitant se tient (repère du village) : sa place, la direction où il regarde, sa pose.
@@ -1081,6 +1085,51 @@ func _guichet(c: Vector2, face: Vector2, y: float = PONT) -> void:
 	_k.collision(Vector3(0, 1.25, -1.1), Vector3(2.6, 2.5, 0.14))
 	_k.collision(Vector3(1.25, 1.25, -0.4), Vector3(0.14, 2.5, 1.5))
 	_k.collision(Vector3(0, 0.56, 0.3), Vector3(2.6, 1.12, 0.14))
+	_k.origine = garde
+
+
+## V274 : l'étal des articles de pêche (Hameçon, à Grand-Ponton) : un comptoir peint, un auvent de toile rouge
+## sur quatre poteaux, au fond le râtelier des cannes (de toutes les longueurs), un filet tendu, des bouées, des
+## paniers d'appâts, et l'enseigne : un poisson de bois au bout d'une potence. « face » : le côté des clients.
+func _etal_peche(c: Vector2, face: Vector2, y: float = PONT) -> void:
+	var f := Vector3(face.x, 0, face.y).normalized()
+	var b := Basis(Vector3.UP, atan2(f.x, f.z))
+	var garde: Transform3D = _k.origine
+	_k.origine = Transform3D(b, Vector3(c.x, y, c.y))
+	# le comptoir (le devant vers les clients : +z ici)
+	_k.boite("bleu", Vector3(0, 0.52, 0.0), Vector3(3.0, 1.04, 0.5), Basis.IDENTITY, 0.5)
+	_k.boite("planches", Vector3(0, 1.07, 0.05), Vector3(3.1, 0.06, 0.66))
+	_k.collision(Vector3(0, 0.53, 0.0), Vector3(3.0, 1.06, 0.52))
+	# les poteaux et l'auvent (il penche vers les clients)
+	for px in [-1.65, 1.65]:
+		for pz in [0.55, -2.1]:
+			_k.pieu("planches", Vector3(px, 0.0, pz), Vector3(px, 2.6 if pz > 0.0 else 2.95, pz), 0.06, 0.05, 6)
+	_k.boite("toile_r", Vector3(0, 2.82, -0.78), Vector3(3.7, 0.05, 3.2), Basis(Vector3.RIGHT, -0.11))
+	for k in range(6):
+		_k.quad("toile_b", Vector3(-1.85 + k * 0.62, 2.65, 0.82), Vector3(-1.85 + (k + 1) * 0.62, 2.65, 0.82), Vector3(-1.85 + (k + 0.5) * 0.62, 2.42, 0.86), Vector3(-1.85 + k * 0.62, 2.65, 0.82))
+	# le râtelier : une barre, et les cannes debout, de toutes les longueurs
+	_k.boite("planches", Vector3(0, 0.25, -1.95), Vector3(3.0, 0.08, 0.18))
+	_k.boite("planches", Vector3(0, 1.6, -2.02), Vector3(3.0, 0.07, 0.08))
+	var longueurs: Array = [2.2, 2.55, 1.8, 2.4, 2.1, 2.6, 1.7, 2.3, 2.5]
+	for k2 in range(longueurs.size()):
+		var x: float = -1.35 + k2 * 0.34
+		var mat: String = ["bambou", "metal", "planches"][k2 % 3]
+		_k.pieu(mat, Vector3(x, 0.3, -1.95), Vector3(x + 0.02, 0.3 + float(longueurs[k2]), -2.05), 0.018, 0.006, 5)
+		_k.tour("metal", Vector3(x + 0.05, 0.52, -1.95), [Vector2(0.0, 0.0), Vector2(0.04, 0.0), Vector2(0.04, 0.04), Vector2(0.0, 0.04)], 8, 1.0)
+	# un filet tendu sur le côté, des bouées
+	_k.quad("filet", Vector3(1.62, 0.3, -1.9), Vector3(1.62, 0.3, 0.4), Vector3(1.62, 2.3, 0.4), Vector3(1.62, 2.3, -1.9), Vector2(0, 1.5), Vector2(1.5, 1.5), Vector2(1.5, 0), Vector2(0, 0))
+	for k3 in range(3):
+		_k.tour("rouge" if k3 % 2 == 0 else "blanc", Vector3(1.55, 1.0 + k3 * 0.42, -1.4 + k3 * 0.55), [Vector2(0.0, -0.13), Vector2(0.13, 0.0), Vector2(0.0, 0.13)], 10, 1.0)
+	# des paniers d'appâts sur le comptoir, une bobine, une boîte à leurres
+	for k4 in range(3):
+		_k.tour("natte", Vector3(-1.1 + k4 * 0.45, 1.1, 0.05), [Vector2(0.12, 0.0), Vector2(0.15, 0.14), Vector2(0.14, 0.15)], 10, 1.0)
+	_k.boite("laque_r", Vector3(0.7, 1.16, 0.0), Vector3(0.42, 0.1, 0.28))
+	_k.tour("vert", Vector3(1.2, 1.1, 0.05), [Vector2(0.05, 0.0), Vector2(0.05, 0.08)], 10, 1.0)
+	# l'enseigne : une potence, un poisson de bois peint
+	_k.pieu("planches", Vector3(-1.65, 2.3, 0.55), Vector3(-1.65, 2.3, 1.35), 0.04, 0.04, 6)
+	_k.pieu("corde", Vector3(-1.65, 2.3, 1.3), Vector3(-1.65, 2.05, 1.3), 0.008, 0.008, 4)
+	_k.boite("jaune", Vector3(-1.65, 1.86, 1.3), Vector3(0.06, 0.28, 0.7), Basis.IDENTITY, 0.5)
+	_k.tour("jaune", Vector3(-1.65, 1.86, 1.68), [Vector2(0.0, -0.18), Vector2(0.03, 0.0), Vector2(0.0, 0.18)], 4, 1.0)
 	_k.origine = garde
 
 

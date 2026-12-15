@@ -26,7 +26,7 @@ const PLANS := {
 			"place_o": Vector2(-11.0, 0.5), "place_so": Vector2(-7.5, 4.0), "place_s": Vector2(-1.0, 6.2), "place_se": Vector2(7.2, 6.2),
 			"place_e": Vector2(10.0, 0.5), "place_ne": Vector2(9.0, -9.5), "place_n": Vector2(0.0, -10.0), "place_no": Vector2(-11.0, -9.5),
 			"halle_o": Vector2(-10.2, -3.5), "halle_m": Vector2(-3.0, -3.5), "halle_e": Vector2(4.4, -3.5),
-			"veillee": Vector2(-5.0, 10.6), "terrasse": Vector2(7.0, 11.2), "gargote_cote": Vector2(12.3, 3.6),
+			"veillee": Vector2(-5.0, 10.6), "terrasse": Vector2(7.0, 11.2), "gargote_cote": Vector2(12.3, 3.6), "etal_quai": Vector2(18.0, 1.4), "etal_coin": Vector2(18.0, 4.75),
 			"o_1": Vector2(-14.0, 0.0), "o_2": Vector2(-23.0, 0.0), "o_3": Vector2(-32.0, 0.0), "o_4": Vector2(-41.0, 0.0), "o_5": Vector2(-50.0, 0.0), "o_6": Vector2(-57.0, 0.0),
 			"phare": Vector2(-60.0, 0.0), "phare_porte": Vector2(-62.0, 4.6),
 			"e_1": Vector2(14.0, 0.0), "e_2": Vector2(20.0, 0.0), "e_3": Vector2(27.2, 0.0), "e_4": Vector2(34.0, 0.0), "e_5": Vector2(41.0, 0.0),
@@ -41,7 +41,7 @@ const PLANS := {
 			["place_o", "place_so"], ["place_so", "place_s"], ["place_s", "place_se"], ["place_se", "place_e"], ["place_e", "place_ne"],
 			["place_ne", "place_n"], ["place_n", "place_no"], ["place_no", "place_o"],
 			["halle_o", "place_o"], ["halle_o", "place_no"], ["halle_o", "halle_m"], ["halle_m", "halle_e"], ["halle_e", "place_e"], ["halle_e", "place_ne"],
-			["veillee", "place_so"], ["veillee", "place_s"], ["terrasse", "place_se"], ["gargote_cote", "place_e"],
+			["veillee", "place_so"], ["veillee", "place_s"], ["terrasse", "place_se"], ["gargote_cote", "place_e"], ["e_1", "etal_quai"], ["etal_quai", "e_2"], ["etal_quai", "etal_coin"],
 			["place_o", "o_1"], ["o_1", "o_2"], ["o_2", "o_3"], ["o_3", "o_4"], ["o_4", "o_5"], ["o_5", "o_6"], ["o_6", "phare"], ["phare", "phare_porte"],
 			["place_e", "e_1"], ["e_1", "e_2"], ["e_2", "e_3"], ["e_3", "e_4"], ["e_4", "e_5"], ["e_5", "e_6"], ["e_6", "e_7"], ["e_7", "e_8"], ["e_8", "capit_coin"], ["capit_coin", "capitainerie"],
 			["e_3", "guichet_1"], ["guichet_1", "guichet_2"],
@@ -55,7 +55,7 @@ const PLANS := {
 		# (les lieux qui ne se rejoignent pas par le point le plus proche : par celui-ci)
 		"lieux_par": {"guichet": "guichet_2", "criee_1": "halle_o", "criee_2": "halle_m", "criee_3": "halle_o", "gargote": "gargote_cote",
 			"terrasse_1_a": "place_se", "terrasse_1_b": "terrasse", "terrasse_2_a": "place_e", "terrasse_2_b": "place_se",
-			"capitainerie": "capitainerie", "banc_3": "capitainerie", "phare": "phare", "peche_1": "p2_3", "peche_2": "p3_3", "ponton_2": "p2_2"},
+			"capitainerie": "capitainerie", "banc_3": "capitainerie", "phare": "phare", "peche_1": "p2_3", "peche_2": "p3_3", "ponton_2": "p2_2", "peche_etal": "etal_coin"},
 	},
 }
 

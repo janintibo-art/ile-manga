@@ -59,7 +59,7 @@ func _serie() -> void:
 	for p271 in maisons_v81.portes:
 		if bool(p271.get("marea", false)) and str(p271.get("owner", "")) != "":
 			chez271[str(p271["owner"])] = p271
-	_ok(chez271.size() == 12, "les douze Ondins de Grand-Ponton ont chacun leur maison (%d)" % chez271.size())
+	_ok(chez271.size() == 13, "les treize Ondins de Grand-Ponton ont chacun leur maison (%d)" % chez271.size())
 	_ok(chez271.has("balise_ma") and str((chez271["balise_ma"] as Dictionary).get("genre", "")) == "phare", "Vieux Balise habite son phare")
 
 	# --- la nuit, chez Varech

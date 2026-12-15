@@ -854,9 +854,13 @@ func _shop_choices(ctx: Dictionary) -> Array:
 	var place: Dictionary = ctx.get("place", {})
 	var noms: Dictionary = ctx.get("noms", {})
 	var list: Array = []
+	var lots: Dictionary = shop.get("lots", {})
 	for id in shop.get("vend", {}):
 		var p: int = prix(str(id))
 		var label: String = _tf("Acheter : %s — %d pièces" if p > 1 else "Acheter : %s — %d pièce", [_t(str(noms.get(id, id))), p])
+		# V274 : un lot (dix vers de sable d'un coup…)
+		if int(lots.get(id, 1)) > 1:
+			label = _tf("Acheter : %s ×%d — %d pièces", [_t(str(noms.get(id, id))), int(lots[id]), p])
 		if int(place.get(id, 1)) <= 0 and int(objets.get(id, 0)) > 0:
 			label += _t(" (déjà à toi)")
 		list.append({"id": "achat:" + str(id), "label": label})
@@ -927,6 +931,10 @@ func _buy(id: String, ctx: Dictionary) -> Dictionary:
 		return _shop_reply(intent, c, ctx)
 	if have < p:
 		return _shop_reply("achat_pauvre", c, ctx)
+	# V274 : un lot (« lots » de la boutique : combien on en donne pour ce prix), autant que le sac en prend
+	var lot: int = int(((data.get("boutique", {}) as Dictionary).get("lots", {}) as Dictionary).get(id, 1))
+	if lot > 1:
+		lot = mini(lot, maxi(1, int((ctx.get("place", {}) as Dictionary).get(id, lot))))
 	var achats: Dictionary = memoire["achats"]
 	achats[id] = int(achats.get(id, 0)) + 1
 	memoire["depense"] = int(memoire.get("depense", 0)) + p
@@ -936,9 +944,9 @@ func _buy(id: String, ctx: Dictionary) -> Dictionary:
 	# Une réplique propre à l'objet (achat_<objet>) si la fiche en a une.
 	var specific: String = "achat_" + id
 	var intent2: String = specific if ((data.get("repliques", {}) as Dictionary).get(specific, []) as Array).size() > 0 else "achat"
-	var out: Dictionary = _shop_reply(intent2, c, _with_change(ctx, {"piece": -p, id: 1}))
+	var out: Dictionary = _shop_reply(intent2, c, _with_change(ctx, {"piece": -p, id: lot}))
 	out["prendre"] = [["piece", p]]
-	out["donner"] = [[id, 1]]
+	out["donner"] = [[id, lot]]
 	return out
 
 

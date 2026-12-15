@@ -12,6 +12,7 @@ extends RefCounted
 ## cartographe des courants) ; la criée : Varech (le poissonnier), Perle (perles et coquillages) ; la gargote
 ## « La Bouée Tiède » : Mère Écume ; le guichet des navettes : Corail ; le phare : Vieux Balise ; les pêcheurs
 ## Mérou et Bigorneau ; Amarre, le docker du grand quai ; Ressac, le musicien ; Grand-mère Lagune, la conteuse.
+## V274 : Hameçon, la marchande d'articles de pêche (son étal au coin du grand quai).
 ## Les autres villages se peupleront dans les versions suivantes.
 ##
 ## Tous sont des adultes. Même cerveau et même vie réglée par l'heure que les autres habitants. Leur corps :
@@ -202,7 +203,11 @@ static func _all() -> Array:
 				"tenue": [T("chemise_courte", E_ECRU, "lin"), T("pantalon", E_GRIS), T("bottes", E_CUIR, "cuir"), T("tablier", E_CIRE, "toile"), {"v": "ch_bonnet", "c": E_BRIQUE, "tissu": "laine"}]},
 			"humeur_base": 0.65, "traits": {"bavard": 1.0, "humour": 0.8, "curiosite": 0.4, "susceptible": 0.3, "rancunier": 0.1},
 			"aime": {"dorade": 2.0, "bar": 2.5, "poisson_perroquet": 2.5, "galette_algue": 1.5}, "deteste": {"vieille_botte": -0.6},
-			"boutique": {"vend": {"sardine": 3, "maquereau": 5, "dorade": 9, "bar": 11}, "achete": {"sardine": 1, "maquereau": 2, "dorade": 4, "bar": 5, "poisson_perroquet": 7}},
+			# (V274 : la criée achète toute la pêche de Maréa, au prix du port : peche_marea.ESPECES)
+			# (V274 : et les appâts frais, par lots : dix vers de sable, dix crevettes, cinq lanières de calamar)
+			"boutique": {"vend": {"sardine": 3, "maquereau": 5, "dorade": 9, "bar": 11, "ver_sable": 8, "crevette": 15, "calamar_appat": 16}, "lots": {"ver_sable": 10, "crevette": 10, "calamar_appat": 5}, "achete": {"sardine": 1, "maquereau": 2, "dorade": 4, "bar": 5, "poisson_perroquet": 7,
+				"rouget": 3, "girelle": 2, "mulet": 4, "sar": 5, "seiche": 6, "chirurgien": 5, "baliste": 7, "rascasse": 8, "morue": 6, "merou": 12, "congre": 9, "denti": 11,
+				"barracuda": 10, "bonite": 9, "coryphene": 14, "thon_rouge": 60, "espadon": 90}},
 			"repliques": {
 				"accueil": [
 					L("Approchez, approchez ! Du frais, du brillant, du qui frétille encore ! Varech, poissonnier de la criée. Pied-Sec, toi ? Alors je te fais le prix des Pieds-Secs : le même, mais avec un sourire.", {"visites_max": 0}, "salut"),
@@ -371,6 +376,35 @@ static func _all() -> Array:
 				],
 				"rumeur": [L("Il paraît qu'à Mille-Lanternes, chaque lampion porte le nom de quelqu'un. Quand on meurt, on l'allume une dernière fois, et on le laisse partir sur l'eau. C'est triste. C'est beau aussi.", {})],
 				"interpelle": [L("Hé ! Pied-Sec ! Tu veux entendre une histoire de poisson ?", {"visites_max": 0}, "salut"), L("{surnom} ! J'en ai une nouvelle !", {"visites_min": 1}, "rire")],
+			}},
+		# V274 : l'étal des articles de pêche, au coin du grand quai
+		{"id": "hamecon_ma", "corps": "babette", "nom": "Hameçon", "titre": "marchande d'articles de pêche", "maison": GP + "porte_10", "depart": GP + "e_5",
+			"agenda": [[5, 12, GP + "peche_etal"], [12, 13, TERRASSE], [13, 20, GP + "peche_etal"], [20, 23, TERRASSE], [23, 5, "maison"]],
+			"teinte": SABLE_BLEU, "ondin": {"nageoires": N_CORAIL, "forme": "pointe", "taille_nageoires": 1.0},
+			"costume": {"cheveux": CH_CUIVRE, "coiffure": "tresse", "yeux": Y_AQUA,
+				"tenue": [T("chemise_courte", E_ECRU, "lin"), T("pantalon", E_VERT), T("bottes", E_CIRE, "cuir"), T("tablier", E_BRIQUE, "toile"), {"v": "ch_bonnet", "c": E_CIRE, "tissu": "laine"}]},
+			"humeur_base": 0.7, "traits": {"bavard": 0.9, "humour": 0.7, "curiosite": 0.6, "susceptible": 0.3, "rancunier": 0.1},
+			"aime": {"lune_argent": 3.0, "corde_chanvre": 2.0, "barracuda": 2.0, "the_vert": 1.5}, "deteste": {"vieille_botte": -0.3},
+			# (les appâts frais : chez Varech, à la criée)
+			"boutique": {"vend": {"canne_bambou": 25, "canne_lancer": 60, "canne_gros": 140, "moulinet_laiton": 40, "moulinet_nacre": 110, "fil_tresse": 35, "fil_fluoro": 45,
+				"cuiller": 15, "leurre_nageur": 30, "turlutte": 12}, "achete": {"vieille_botte": 1}},
+			"repliques": {
+				"accueil": [
+					L("Belle eau ! Hameçon, articles de pêche : cannes, moulinets, fils, appâts, leurres. Tout ce qu'il faut pour parler aux poissons, sauf la patience. Celle-là, je ne la vends pas : personne n'en a assez pour m'en céder.", {"visites_max": 0}, "salut"),
+					L("{surnom} ! Ça mord ? Raconte. Avec les poids. Je saurai si tu mens : tout le monde ment sur les poids.", {"visites_min": 1}, "rire"),
+				],
+				"humeur": [L("J'ai vendu trois turluttes ce matin. Ce soir, les seiches vont avoir une drôle de surprise.", {}, "rire")],
+				"lui": [
+					L("Je fabrique tout moi-même : les cannes de bambou viennent de Lagon-Clair, les moulinets de Cale-Sèche, et les leurres… de mes nuits sans sommeil. Chaque poisson nageur a un nom. Je ne te dirai pas lesquels.", {}),
+					L("Ma grand-mère disait : un pêcheur sans appât, c'est un Ondin qui regarde l'eau. Ça repose, mais ça ne nourrit pas.", {"sujet_min": ["lui", 1]}, "rire"),
+				],
+				"ile": [
+					L("Retiens ça, Pied-Sec : le ver de sable pour les petits de la lagune, la crevette pour le récif, le calamar pour les gros du fond — les appâts frais, c'est chez Varech, à la criée. La cuiller brille pour les chasseurs du jour ; la turlutte, c'est pour les seiches, la nuit. Accroche-les depuis ton sac.", {}),
+					L("Quand la marée monte, ça mord plus vite : les poissons montent avec elle pour manger. Regarde ton carnet, il te dit la marée. Moi, je la sens dans mes nageoires.", {"sujet_min": ["ile", 1]}),
+					L("Au Nord, à Froidécume, pas de coraux : des forêts d'algues et des morues. Le poisson-perroquet, lui, ne vit qu'autour de Lagon-Clair. Et la Lune d'argent… ne monte du tombant que la nuit. On dit. Moi, je ne l'ai jamais vue.", {"sujet_min": ["ile", 2]}),
+				],
+				"rumeur": [L("Mérou a cassé trois lignes sur le même congre. Il dit que c'est le même. Il l'appelle Grand-Père. Je lui ai vendu du fil tressé. Grand-Père n'a qu'à bien se tenir.", {}, "rire")],
+				"interpelle": [L("Hé, Pied-Sec ! Tu pêches avec quoi, toi ? Viens voir une vraie canne !", {"visites_max": 0}, "salut"), L("{surnom} ! J'ai reçu des leurres neufs !", {"visites_min": 1})],
 			}},
 		{"id": "amarre_ma", "corps": "rodrigue", "nom": "Amarre", "titre": "docker du grand quai", "maison": GP + "porte_8", "depart": GP + "e_5",
 			"agenda": [[6, 12, QUAI], [12, 13, TERRASSE], [13, 19, QUAI], [19, 20, GP + "place"], [20, 23, GP + "veillee_8"], [23, 6, "maison"]],

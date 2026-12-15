@@ -9,8 +9,15 @@ extends Node3D
 ##     poisson tire ; la garder dans la zone verte. Trop tendue : la ligne casse. Trop molle
 ##     trop longtemps : le poisson se décroche. La jauge de prise pleine : poisson attrapé !
 ## Les espèces dépendent de l'endroit : côte du village, baie de la jungle, eau profonde.
+## V274 : le matériel compte (planete_v268/peche_marea.gd) : la canne en main (portée, sensibilité,
+## solidité), le meilleur moulinet du sac, les fils du sac, l'appât ou le leurre accroché (dans le sac :
+## « Accrocher »). Sur Maréa, ses espèces : selon la zone (lagune, récif, tombant, large, le froid du Nord),
+## l'heure, la marée (montante : ça mord plus vite) et l'appât. Un appât s'use à chaque touche ; un leurre se
+## perd si la ligne casse. Le carnet de pêche (le carnet de voyage, onglet Pêche) : chaque espèce, son record.
 
 signal caught(item_id: String, kg: float)
+
+const Peche = preload("res://scripts/planete_v268/peche_marea.gd")
 
 const WATER: float = -0.42
 const MIN_DEPTH: float = 0.35
@@ -50,7 +57,11 @@ var slack: float = 0.0
 var pull: float = 0.0
 var pull_clock: float = 0.0
 var zone: String = "village"
-var stats := {"total": 0, "especes": {}, "record_id": "", "record_kg": 0.0}
+var stats := {"total": 0, "especes": {}, "record_id": "", "record_kg": 0.0, "records": {}}
+var appat: String = ""                 # V274 : l'appât ou le leurre accroché (« » : rien)
+var marea_ici: Array = []              # V274 : sur Maréa, où est le flotteur : [zone, froid, village, profondeur]
+var _canne: Dictionary = {}            # V274 : la canne en main (peche_marea.CANNES)
+var _materiel: Dictionary = {}         # V274 : ce qu'apportent le moulinet et les fils, au lancer
 var _clock: float = 0.0
 var _bobber: Node3D
 var _line: MeshInstance3D
@@ -88,6 +99,9 @@ func setup(main_node: Node) -> void:
 	_line.material_override = lm
 	_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_line)
+	# V274 : « Accrocher » un appât ou un leurre, depuis le sac
+	if main.inventory_v28 != null and "use_bait" in main.inventory_v28:
+		main.inventory_v28.use_bait = choisir_appat
 	if main.xr_active:
 		_vr_label = Label3D.new()
 		_vr_label.font_size = 34
@@ -215,7 +229,35 @@ func _bar(pos: Vector2, size: Vector2, col: Color, parent: Control = null) -> Co
 # =================================================================== état du joueur
 
 func rod_in_hand() -> bool:
-	return main.inventory_v28 != null and main.inventory_v28.equipped == "canne_peche"
+	if main.inventory_v28 == null or str(main.inventory_v28.equipped) == "":
+		return false
+	return str((main.inventory_v28.ITEMS.get(str(main.inventory_v28.equipped), {}) as Dictionary).get("kind", "")) == "canne"
+
+
+## V274 : sur Maréa ?
+func sur_marea() -> bool:
+	var pl: Node = main.get("planete_v222")
+	return pl != null and str(pl.get("lieu")) == "eau" and pl.get("eau") != null
+
+
+## V274 : accrocher (ou décrocher) un appât, un leurre. Rend vrai (le sac n'a rien d'autre à faire).
+func choisir_appat(id: String) -> bool:
+	if appat == id:
+		appat = ""
+		_say("Tu décroches %s." % str(main.inventory_v28.ITEMS[id]["art"]), 2.5)
+		main.inventory_v28.notify.emit("%s décroché(e)." % str(main.inventory_v28.ITEMS[id]["name"]))
+	else:
+		appat = id
+		main.inventory_v28.notify.emit("%s accroché(e) à l'hameçon." % str(main.inventory_v28.ITEMS[id]["name"]))
+	if main.has_method("sfx"):
+		main.sfx("equiper", _player_pos() + Vector3.UP * 1.2)
+	return true
+
+
+## V274 : l'appât accroché est-il encore dans le sac ? (sinon on le décroche)
+func _appat_ok() -> void:
+	if appat != "" and int(main.inventory_v28.count(appat)) <= 0:
+		appat = ""
 
 
 func _can_fish() -> bool:
@@ -364,7 +406,13 @@ func _cast() -> void:
 	if main.has_method("sfx"):
 		main.sfx("lancer", start + Vector3.UP * 1.5)
 	var aim: Vector3 = _aim()
-	var dist: float = lerpf(CAST_MIN, CAST_MAX, power)
+	# V274 : la canne en main (sa portée), le moulinet et les fils du sac
+	_canne = Peche.canne(str(main.inventory_v28.equipped))
+	var mo: Dictionary = Peche.moulinet(main.inventory_v28)
+	var fi: Dictionary = Peche.fils(main.inventory_v28)
+	_materiel = {"prise": float(_canne["prise"]) * float(mo["prise"]), "tension": float(mo["tension"]) * float(fi["tension"]) / float(_canne["solide"]), "attente": float(fi["attente"])}
+	_appat_ok()
+	var dist: float = lerpf(CAST_MIN, maxf(float(_canne["portee"]), CAST_MIN + 1.0), power)
 	# On cherche l'eau dans la direction visée, du plus loin au plus près.
 	var spot := Vector3.INF
 	var d: float = dist
@@ -400,6 +448,14 @@ func _fly(delta: float) -> void:
 		zone = _zone_at(target)
 		state = "attente"
 		wait_clock = _rng.randf_range(4.0, 12.0) * (0.75 if zone == "profond" else 1.0)
+		# V274 : sur Maréa, la zone du flotteur ; la marée montante, le fil invisible : ça mord plus vite
+		marea_ici = []
+		if sur_marea():
+			marea_ici = Peche.ou(main.planete_v222.eau.CENTRE, target)
+			var t56: Node = main.get("temps_v56")
+			if t56 != null and str(Peche.maree(float(t56.hour), int(t56.day_count))[1]) == "montante":
+				wait_clock *= 0.75
+		wait_clock *= float(_materiel.get("attente", 1.0))
 		nibble_clock = _rng.randf_range(1.5, 3.5)
 		_pose("peche_tenir")
 		_say("Le flotteur est à l'eau. Patience…", 2.5)
@@ -410,12 +466,17 @@ func _wait(delta: float) -> void:
 	nibble_clock -= delta
 	dip = move_toward(dip, 0.0, delta * 0.5)
 	if nibble_clock <= 0.0 and wait_clock > 1.0:
-		dip = 0.06                       # petite touche : le flotteur frétille
+		dip = 0.06 * float(_canne.get("sens", 1.0))   # petite touche : le flotteur frétille (V274 : plus, au bambou)
 		nibble_clock = _rng.randf_range(1.2, 3.5)
 	if wait_clock <= 0.0:
 		_choose_fish()
 		state = "touche"
-		wait_clock = BITE_WINDOW * (1.0 - force * 0.25)
+		wait_clock = BITE_WINDOW * (1.0 - force * 0.25) * float(_canne.get("sens", 1.0))
+		# V274 : l'appât est mangé (pris ou raté) ; un leurre, lui, reste
+		if appat != "" and not Peche.est_leurre(appat):
+			main.inventory_v28.remove(appat, 1)
+			if int(main.inventory_v28.count(appat)) <= 0:
+				appat = ""
 		dip = 0.28
 		_splash(_bobber.global_position)
 		_say("ÇA MORD ! Vite, " + ("gâchette !" if main.xr_active else "clic !"), BITE_WINDOW)
@@ -433,6 +494,15 @@ func _bite(delta: float) -> void:
 
 
 func _choose_fish() -> void:
+	# V274 : sur Maréa, ses espèces (la zone, le froid, le village, l'heure, l'appât)
+	if not marea_ici.is_empty():
+		var t56: Node = main.get("temps_v56")
+		var h: float = float(t56.hour) if t56 != null else 12.0
+		var r0: Array = Peche.tirer(_rng, str(marea_ici[0]), bool(marea_ici[1]), str(marea_ici[2]), h, appat, float(_canne.get("petits", 1.0)))
+		fish_id = str(r0[0])
+		fish_kg = float(r0[1])
+		force = float(r0[2])
+		return
 	var total: float = 0.0
 	for id in FISH:
 		total += float((FISH[id]["zones"] as Dictionary).get(zone, 0.0))
@@ -471,7 +541,9 @@ func _fight_tick(delta: float) -> void:
 		pull_clock = _rng.randf_range(0.4, 1.4)
 	var reel: bool = held
 	# Mouliner tend la ligne, relâcher la détend ; les à-coups du poisson la tendent aussi.
-	tension += ((0.3 if reel else -0.7) + pull * 0.9 - 0.15) * delta
+	# V274 : le moulinet, les fils et la canne (sa solidité) : la tension monte moins vite
+	var tm: float = float(_materiel.get("tension", 1.0))
+	tension += ((0.3 * tm if reel else -0.7) + pull * 0.9 * tm - 0.15) * delta
 	tension = clampf(tension, 0.0, 1.0)
 	var in_green: bool = tension > 0.2 and tension < 0.75
 	if reel:
@@ -481,7 +553,7 @@ func _fight_tick(delta: float) -> void:
 			_reel_clock = 0.16
 			if main.has_method("sfx"):
 				main.sfx("moulinet", _player_pos() + Vector3.UP * 1.2)
-		progress += delta * (0.2 - force * 0.1) * (1.0 if in_green else 0.35)
+		progress += delta * (0.2 - force * 0.1) * (1.0 if in_green else 0.35) * float(_materiel.get("prise", 1.0))
 	else:
 		progress -= delta * 0.03 * force
 	progress = clampf(progress, 0.0, 1.0)
@@ -496,7 +568,14 @@ func _fight_tick(delta: float) -> void:
 	if _rng.randf() < delta * 3.0:
 		_splash(_bobber.global_position)
 	if tension >= 1.0:
-		_end("Crac ! La ligne a cassé…")
+		# V274 : un leurre part avec le poisson
+		if appat != "" and Peche.est_leurre(appat):
+			var nom_l: String = str(main.inventory_v28.ITEMS[appat]["art"])
+			main.inventory_v28.remove(appat, 1)
+			_appat_ok()
+			_end("Crac ! La ligne a cassé… et %s est parti(e) avec." % nom_l)
+		else:
+			_end("Crac ! La ligne a cassé…")
 	elif slack > 2.8:
 		_end("Le poisson s'est décroché.")
 	elif progress >= 1.0:
@@ -515,12 +594,20 @@ func _landed() -> void:
 	if record:
 		stats["record_id"] = fish_id
 		stats["record_kg"] = fish_kg
+	# V274 : le record de chaque espèce (le carnet de pêche)
+	var recs: Dictionary = stats.get("records", {})
+	var rec_esp: bool = fish_id != "vieille_botte" and esp[fish_id] > 1 and fish_kg > float(recs.get(fish_id, 0.0))
+	if fish_id != "vieille_botte" and fish_kg > float(recs.get(fish_id, 0.0)):
+		recs[fish_id] = fish_kg
+	stats["records"] = recs
 	var kg_text: String = ("%.2f kg" % fish_kg).replace(".", ",")
 	var text: String
 	if fish_id == "vieille_botte":
 		text = "Une vieille botte… Bon. Ça compte quand même ?"
 	else:
-		text = str(info["name"]) + " ! " + kg_text + ("  — nouveau record !" if record else "")
+		text = str(info["name"]) + " ! " + kg_text + ("  — nouveau record !" if record else ("  — record de l'espèce !" if rec_esp else ""))
+		if int(esp[fish_id]) == 1:
+			text += "  (nouvelle espèce dans ton carnet)"
 	if got <= 0:
 		text += " (inventaire plein, tu le relâches)"
 	caught.emit(fish_id, fish_kg)
@@ -664,14 +751,19 @@ func _update_ui() -> void:
 # =================================================================== sauvegarde
 
 func serialize() -> Dictionary:
-	return stats.duplicate(true)
+	var d: Dictionary = stats.duplicate(true)
+	d["appat"] = appat
+	return d
 
 
 func load_data(d: Dictionary) -> void:
-	stats = {"total": 0, "especes": {}, "record_id": "", "record_kg": 0.0}
+	stats = {"total": 0, "especes": {}, "record_id": "", "record_kg": 0.0, "records": {}}
+	appat = ""
 	if d.is_empty():
 		return
 	stats["total"] = int(d.get("total", 0))
 	stats["especes"] = d.get("especes", {}) if d.get("especes", {}) is Dictionary else {}
 	stats["record_id"] = str(d.get("record_id", ""))
 	stats["record_kg"] = float(d.get("record_kg", 0.0))
+	stats["records"] = d.get("records", {}) if d.get("records", {}) is Dictionary else {}
+	appat = str(d.get("appat", ""))

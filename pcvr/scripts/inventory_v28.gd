@@ -896,8 +896,69 @@ const ITEMS := {
 		"desc": "Un gros œuf de chocolat moucheté, garni de praliné. Lola dit qu'il en sortira un dinosaure si on attend assez longtemps. Personne n'attend. Rend un cœur."},
 	"sorbet_glacier": {"name": "Sorbet du Glacier", "art": "un sorbet du Glacier", "kind": "nourriture", "max": 10, "heal": 2,
 		"desc": "Une boule de sorbet aux fruits, abricot ou pomme verte, « tout droit venue de l'ère glaciaire ». Rend un cœur."},
+	# V274 : la pêche de Maréa (planete_v268/peche_marea.gd ; modèles : planete_v268/objets_peche.gd)
+	"canne_bambou": {"name": "Canne de bambou", "art": "une canne de bambou", "kind": "canne", "max": 1,
+		"desc": "Légère et souple, taillée à Lagon-Clair. On sent la moindre touche, et les petits poissons l'adorent. Les gros, un peu moins : elle plie vite."},
+	"canne_lancer": {"name": "Canne de lancer", "art": "une canne de lancer", "kind": "canne", "max": 1,
+		"desc": "Longue, nerveuse, son moulinet chante. Elle envoie l'appât presque deux fois plus loin que la vieille canne : jusqu'au récif, depuis les planchers."},
+	"canne_gros": {"name": "Canne à gros", "art": "une canne à gros", "kind": "canne", "max": 1,
+		"desc": "Courte et épaisse comme un bras d'Ondin. Elle ne casse pas, elle ne plie presque pas : pour les mérous, les congres, et ce qui vit plus loin."},
+	"moulinet_laiton": {"name": "Moulinet de laiton", "art": "un moulinet de laiton", "kind": "outil", "max": 1,
+		"desc": "Il ramène plus vite, et son frein soulage la ligne. Il sert tout seul, dans le sac, sur n'importe quelle canne."},
+	"moulinet_nacre": {"name": "Moulinet de nacre", "art": "un moulinet de nacre", "kind": "outil", "max": 1,
+		"desc": "Le meilleur de Maréa : on ramène moitié plus vite, et la ligne tient mieux. Il sert tout seul, dans le sac."},
+	"fil_tresse": {"name": "Fil tressé", "art": "une bobine de fil tressé", "kind": "outil", "max": 1,
+		"desc": "Huit brins tressés : la ligne casse bien moins vite. Il sert tout seul, dans le sac."},
+	"fil_fluoro": {"name": "Fil invisible", "art": "une bobine de fil invisible", "kind": "outil", "max": 1,
+		"desc": "Dans l'eau claire de Maréa, les poissons ne le voient pas : ils mordent plus vite. Il sert tout seul, dans le sac."},
+	"ver_sable": {"name": "Ver de sable", "art": "un ver de sable", "kind": "appat", "max": 50,
+		"desc": "L'appât des petits : sardines, rougets, girelles, mulets. On l'accroche depuis le sac ; il part à chaque touche."},
+	"crevette": {"name": "Crevette", "art": "une crevette", "kind": "appat", "max": 50,
+		"desc": "Les poissons du récif ne lui résistent pas : dorades, sars, chirurgiens, balistes. On l'accroche depuis le sac ; elle part à chaque touche."},
+	"calamar_appat": {"name": "Lanière de calamar", "art": "une lanière de calamar", "kind": "appat", "max": 30,
+		"desc": "Ce qu'aiment les gros du fond : mérous, congres, rascasses, morues. On l'accroche depuis le sac ; elle part à chaque touche."},
+	"cuiller": {"name": "Cuiller tournante", "art": "une cuiller tournante", "kind": "appat", "max": 5,
+		"desc": "Un leurre de métal qui brille en tournant : maquereaux, bonites, barracudas. Il reste au bout de la ligne… tant qu'elle ne casse pas."},
+	"leurre_nageur": {"name": "Poisson nageur", "art": "un poisson nageur", "kind": "appat", "max": 5,
+		"desc": "Un faux poisson peint qui frétille comme un vrai : bars, dentis, coryphènes, et les grands chasseurs du large. Perdu si la ligne casse."},
+	"turlutte": {"name": "Turlutte", "art": "une turlutte", "kind": "appat", "max": 5,
+		"desc": "Une petite crevette de bois couronnée d'aiguilles. La nuit, les seiches s'y jettent. Perdue si la ligne casse."},
+	"rouget": {"name": "Rouget", "art": "un rouget", "kind": "nourriture", "max": 20, "heal": 2,
+		"desc": "Rose et doré, deux barbillons sous le menton pour fouiller le sable. Rend un cœur."},
+	"girelle": {"name": "Girelle", "art": "une girelle", "kind": "nourriture", "max": 20, "heal": 1,
+		"desc": "Un petit poisson du récif peint de toutes les couleurs. Il dort enfoui dans le sable. Rend un demi-cœur."},
+	"mulet": {"name": "Mulet", "art": "un mulet", "kind": "nourriture", "max": 20, "heal": 3,
+		"desc": "Il broute les algues des pieux, sous les villages, et saute hors de l'eau quand il est content. Rend un cœur et demi."},
+	"sar": {"name": "Sar", "art": "un sar", "kind": "nourriture", "max": 20, "heal": 3,
+		"desc": "Argenté, rayé de noir, il mord à l'aube et au crépuscule. Rend un cœur et demi."},
+	"seiche": {"name": "Seiche", "art": "une seiche", "kind": "nourriture", "max": 10, "heal": 3,
+		"desc": "Elle change de couleur quand on la regarde, et crache son encre quand on la sort de l'eau. On la pêche la nuit, à la turlutte. Rend un cœur et demi."},
+	"chirurgien": {"name": "Poisson-chirurgien", "art": "un poisson-chirurgien", "kind": "nourriture", "max": 10, "heal": 2,
+		"desc": "Bleu vif, une queue jaune, et deux scalpels cachés près de la queue. Attention aux doigts. Rend un cœur."},
+	"baliste": {"name": "Baliste", "art": "un baliste", "kind": "nourriture", "max": 10, "heal": 3,
+		"desc": "Il défend son trou de récif comme un chien sa niche, et ses dents coupent le fil. Rend un cœur et demi."},
+	"rascasse": {"name": "Rascasse", "art": "une rascasse", "kind": "nourriture", "max": 10, "heal": 3,
+		"desc": "Rouge, hérissée d'épines, laide à faire peur et délicieuse en soupe. On la pêche la nuit. Rend un cœur et demi."},
+	"morue": {"name": "Morue", "art": "une morue", "kind": "nourriture", "max": 10, "heal": 4,
+		"desc": "Le poisson des eaux froides du Nord. À Froidécume, on la sèche sur des claies. Rend deux cœurs."},
+	"congre": {"name": "Congre", "art": "un congre", "kind": "nourriture", "max": 5, "heal": 5,
+		"desc": "Long comme un homme, gris comme une ombre, il sort de son trou la nuit. Il tire très fort. Rend deux cœurs et demi."},
+	"denti": {"name": "Denti", "art": "un denti", "kind": "nourriture", "max": 5, "heal": 5,
+		"desc": "Un chasseur du tombant, rose et bleu, aux grandes dents. Il mord à l'aube. Rend deux cœurs et demi."},
+	"barracuda": {"name": "Barracuda", "art": "un barracuda", "kind": "nourriture", "max": 5, "heal": 5,
+		"desc": "Une flèche d'argent qui sourit avec toutes ses dents. Il chasse ce qui brille. Rend deux cœurs et demi."},
+	"bonite": {"name": "Bonite", "art": "une bonite", "kind": "nourriture", "max": 10, "heal": 4,
+		"desc": "Une cousine du thon, rayée de bleu, qui chasse en bande au large. Rend deux cœurs."},
+	"coryphene": {"name": "Coryphène", "art": "une coryphène", "kind": "nourriture", "max": 5, "heal": 6,
+		"desc": "Vert et or, le front haut, elle saute derrière les bateaux au large. Rend trois cœurs."},
+	"thon_rouge": {"name": "Thon rouge", "art": "un thon rouge", "kind": "nourriture", "max": 3, "heal": 10,
+		"desc": "Le seigneur du large : il peut peser plus qu'un Ondin et tirer une barque. Il faut une canne à gros. Rend cinq cœurs."},
+	"espadon": {"name": "Espadon", "art": "un espadon", "kind": "tresor", "max": 2,
+		"desc": "Son épée fend la nuit au-dessus des grands fonds. Les pêcheurs de Maréa en parlent à voix basse."},
+	"lune_argent": {"name": "Lune d'argent", "art": "une Lune d'argent", "kind": "tresor", "max": 3,
+		"desc": "Légendaire. Ronde et plate comme la lune Flux, elle ne monte du tombant que les nuits où les deux lunes brillent. Bigorneau dit qu'elle lui a parlé."},
 }
-const KIND_LABEL := {"nourriture": "Nourriture", "materiau": "Matériau", "tresor": "Trésor", "arme": "Arme", "outil": "Outil", "canne": "Outil de pêche", "quete": "Objet de quête", "curiosite": "Curiosité de Cliquetis"}
+const KIND_LABEL := {"nourriture": "Nourriture", "materiau": "Matériau", "tresor": "Trésor", "arme": "Arme", "outil": "Outil", "canne": "Outil de pêche", "appat": "Appât, leurre", "quete": "Objet de quête", "curiosite": "Curiosité de Cliquetis"}
 
 var main: Node
 var xr_mode: bool = false
@@ -916,6 +977,7 @@ var _clock: float = 0.0
 var use_food: Callable                  # (demi-cœurs) -> bool : soigne, false si déjà plein
 var drop_point: Callable                # () -> Vector3 : où poser un objet jeté
 var use_tool: Callable                  # V54 : (objet) -> bool : un outil qui agit (la plume de Ventaile)
+var use_bait: Callable                  # V274 : (objet) -> bool : accrocher (ou décrocher) un appât, un leurre (fishing_v32)
 var on_drink: Callable                  # V66 : (objet, soigné) -> bool : vrai si c'est une boisson (bue pour de bon)
 
 # Fenêtre PC
@@ -1162,8 +1224,17 @@ func use_slot(i: int) -> void:
 		"curiosite":
 			_sfx("equiper")
 			notify.emit(str(info.get("effet", info["desc"])))
+		"appat":
+			if not (use_bait.is_valid() and bool(use_bait.call(id))):
+				notify.emit(str(info["desc"]))
 		_:
 			notify.emit("Cet objet servira plus tard.")
+
+
+## V274 : l'appât ou le leurre accroché à la ligne (fishing_v32), « » sinon.
+func bait_now() -> String:
+	var f: Variant = main.get("fishing_v32") if main != null else null
+	return str(f.get("appat")) if f != null else ""
 
 
 func equip_item(id: String) -> void:
@@ -1444,6 +1515,7 @@ const ObjetsCapitale261 := preload("res://scripts/planete_v222/objets_capitale_v
 const ObjetsMonuments262 := preload("res://scripts/planete_v222/objets_monuments_v262.gd")
 const ObjetsCour263 := preload("res://scripts/planete_v222/objets_cour_v263.gd")
 const ObjetsPort264 := preload("res://scripts/planete_v222/objets_port_v264.gd")
+const ObjetsPeche274 := preload("res://scripts/planete_v268/objets_peche.gd")
 
 
 ## Maillage 3D d'un objet (au sol, dans la main ou à la ceinture). Taille réelle, en mètres.
@@ -2241,6 +2313,9 @@ func make_model(id: String) -> Node3D:
 	elif ObjetsPort264.a(id):
 		# V264 : le pot des Anciens, la page arrachée (Haute-Gelée)
 		ObjetsPort264.modele(self, m, id)
+	elif ObjetsPeche274.a(id):
+		# V274 : la pêche de Maréa (les cannes, les moulinets, les fils, les appâts, les leurres, les poissons)
+		ObjetsPeche274.modele(self, m, id)
 	elif id == "parapluie_rainville":
 		var toile := _mat("parapluie_noir", Color(0.06, 0.06, 0.07), 0.5)
 		_part(m, _cyl(0.008, 0.008, 0.75, 6), _mat("parapluie_manche", Color(0.3, 0.18, 0.1), 0.6), Vector3(0, 0.375, 0))
@@ -2694,6 +2769,8 @@ func _refresh_pc() -> void:
 			_use_button.text = ("Ranger" if equipped == sid else "Équiper") if bool(info.get("equip", false)) else ("Croquer" if sid == "champignon_magique" or sid.begins_with("champi_") else ("Donner" if sid == "os_sardine" else ("Siffler" if sid == "sifflet_compagnons" else "Examiner")))
 		"curiosite":
 			_use_button.text = "Essayer"
+		"appat":
+			_use_button.text = "Décrocher" if bait_now() == sid else "Accrocher"
 		_:
 			_use_button.text = "Examiner"
 

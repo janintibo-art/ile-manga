@@ -303,3 +303,12 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
   coupé (faces arrière) et le décor semble flotter. Vérifier la hauteur du fond avant d'accuser le décor.
 - (V273, Maréa) La mer de chez nous s'arrête à 40 m (`mer_v55`, `main._in_dungeon_v35` : sous terre) ; sur
   Maréa, `mer_v55.plancher()` descend à 140 m. Ne pas réécrire `-40.0` en dur dans un nouveau code de nage.
+- (V274, pêche de Maréa) Une espèce de récif ou de lagune sans le drapeau `"chaud"` mord aussi au Nord
+  (Froidécume, zone froide) : marquer `"chaud": true` les poissons des mers chaudes dans `peche_marea.ESPECES`.
+- (V274, boutiques) Avec `"lots"`, le prix de `"vend"` est celui du lot entier (10 vers pour 8 pièces) ;
+  le rachat (`"achete"`) reste à la pièce.
+- (V274, pêche) L'appât s'use à la touche (`fishing_v32.appat = ""`), un leurre ne s'use pas mais se perd
+  quand la ligne casse. Tester les deux cas si on touche à `_wait` (la touche) ou `_fight_tick` (la casse).
+- (V274, tests) Une erreur d'analyse dans une série (deux `var` du même nom dans la même fonction, ex. `fr274`)
+  ne fait pas échouer le groupe : Godot reste bloqué jusqu'à son délai (6800 s). Repasser la série SEULE après
+  chaque retouche, et regarder `tests/sorties/_groupe_1.log` (« Parse Error ») si un groupe traîne.
