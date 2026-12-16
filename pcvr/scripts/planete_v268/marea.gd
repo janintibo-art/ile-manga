@@ -20,6 +20,7 @@ const MaisonsMarea = preload("res://scripts/planete_v268/maisons_marea.gd")
 const Fonds = preload("res://scripts/planete_v268/fonds.gd")
 const Chasses = preload("res://scripts/planete_v268/chasses.gd")
 const ChasseSM = preload("res://scripts/planete_v268/chasse_sous_marine.gd")
+const Concours = preload("res://scripts/planete_v268/concours.gd")
 const CENTRE := Vector3(0.0, 0.0, -8000.0)
 const AIRE := Vector3(0.0, 2.0, -8000.0)         # l'Escale des Lumens : le dessus de la plate-forme
 const RAYON: float = 1750.0                      # la mer où l'on navigue ; au-delà, la brume du large
@@ -48,6 +49,7 @@ var gens: Node3D                     # V270 : les Ondins (le peuple de la mer)
 var fonds: Node3D                    # V273 : les fonds (récifs, tombants, grands fonds) et la vie qui y nage
 var chasses: Node3D                  # V275 : les chasses du large (des oiseaux qui plongent sur un banc)
 var chasse_sm: Node3D                # V276 : la chasse sous-marine (le fusil harpon) et les dangers de la mer
+var concours: Node3D                 # V277 : les concours de pêche de Grand-Ponton (Hameçon)
 var construite: bool = false
 var montree: bool = false
 var etapes_faites: int = 0
@@ -130,6 +132,11 @@ func construire_une_etape() -> bool:
 		add_child(chasse_sm)
 		chasse_sm.setup(main, self, CENTRE)
 		chasse_sm.visible = false
+		# V277 : les concours de pêche (le tableau, à côté de l'étal d'Hameçon)
+		concours = Concours.new()
+		add_child(concours)
+		concours.setup(main, self, CENTRE)
+		concours.preparer()
 	elif lignes == null:
 		# V269 : les navettes et les bateaux des habitants (leurs routes autour des villages)
 		nom = "lignes"
@@ -259,6 +266,10 @@ func montrer(oui: bool) -> void:
 		chasses.visible = oui
 	if chasse_sm != null:
 		chasse_sm.visible = oui
+	if concours != null:
+		concours.visible = oui
+		if not oui:
+			concours.abandonner("Tu as quitté Maréa : ton concours est abandonné.")
 	var we: WorldEnvironment = planete.get("_we") if planete != null else null
 	if oui:
 		if we != null:
@@ -413,6 +424,9 @@ func point_de_retour() -> Array:
 func tick(delta: float, p: Vector3) -> void:
 	if not construite:
 		return
+	# V277 : le concours de pêche court aussi quand on est dans une maison
+	if concours != null:
+		concours.tick(delta)
 	# V270 : un Ondin naît à chaque image, tant qu'il en reste ; V271 : ensuite, on inscrit les portes des maisons
 	# (les habitants nés, chacun retrouve la sienne)
 	if gens.en_attente() > 0:

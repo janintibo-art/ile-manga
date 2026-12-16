@@ -323,3 +323,8 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
   le faire ignorer par `attack()` (par sa sorte ou son genre), sinon il frappe aussi.
 - (V276, tests) Au PC, un nageur posé en eau profonde remonte respirer tout seul : pour tester sous l'eau au large,
   tenir la touche de plongée (`_touche(KEY_CTRL, true)`, la relâcher après) et attendre que `mer_v55.under` vienne.
+- (V277) Un texte composé (un modèle et des morceaux : le nom d'une épreuve, d'un poisson) ne se traduit pas
+  tout seul à l'écran : traduire le modèle exact et chaque morceau, puis `Langue.marque()` (voir `_tf` dans
+  `planete_v268/concours.gd`, comme `pnj_brain_v31._tf`). Un classement sur plusieurs lignes : `\n`, pas des espaces.
+- (V277) Les noms des Ondins passent par la traduction comme le reste : « Mérou » devient « Grouper » et « Perle »
+  « Pearl » en anglais (déjà le cas dans leurs répliques). À décider avec l'auteur s'il veut des noms propres fixes.

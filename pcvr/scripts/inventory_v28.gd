@@ -921,6 +921,8 @@ const ITEMS := {
 		"desc": "Un leurre de métal qui brille en tournant : maquereaux, bonites, barracudas. Il reste au bout de la ligne… tant qu'elle ne casse pas."},
 	"leurre_nageur": {"name": "Poisson nageur", "art": "un poisson nageur", "kind": "appat", "max": 5,
 		"desc": "Un faux poisson peint qui frétille comme un vrai : bars, dentis, coryphènes, et les grands chasseurs du large. Perdu si la ligne casse."},
+	"coupe_peche": {"name": "Coupe du concours de Grand-Ponton", "art": "la coupe du concours de Grand-Ponton", "kind": "tresor", "max": 1,
+		"desc": "Une coupe de laiton martelé, deux anses en nageoires, un poisson d'argent sur le couvercle. Gravé dessous : « Au meilleur pêcheur du jour. Les Ondins de Grand-Ponton. »"},
 	"fusil_harpon": {"name": "Fusil harpon", "art": "un fusil harpon", "kind": "outil", "equip": true, "max": 1, "sorte": "Chasse sous-marine",
 		"desc": "Un fusil de 75 cm à sandows et sa flèche au bout d'un fil. En plongée : vise et tire. Portée 5 m, pour les poissons jusqu'à 8 kg."},
 	"fusil_harpon_long": {"name": "Fusil harpon long", "art": "un fusil harpon long", "kind": "outil", "equip": true, "max": 1, "sorte": "Chasse sous-marine",

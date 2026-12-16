@@ -4206,6 +4206,10 @@ func _on_dialogue_choice_v31(id: String) -> void:
 			_brain_reply_v48(npc, func(): return conversation_v102.repondre(npc, id, _npc_ctx_v31()))
 			return
 		conversation_v102.retenir(npc, id)
+	# V277 : les concours de pêche de Grand-Ponton (Hameçon)
+	if id.begins_with("c277:") and planete_v222 != null and planete_v222.get("eau") != null and planete_v222.eau.get("concours") != null:
+		_brain_reply_v48(npc, func(): return planete_v222.eau.concours.choose(npc, id))
+		return
 	# V56 : les quêtes et services du carnet
 	if id.begins_with("q56:") and journal_v56 != null:
 		_brain_reply_v48(npc, func(): return journal_v56.choose(npc, id))

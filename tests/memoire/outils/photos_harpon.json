@@ -1,7 +1,24 @@
 {
- "dossier": "harpon276",
+ "dossier": "soir277",
  "mesure": 0,
  "photos": [
+  {
+   "nom": "concours_tableau",
+   "marea": "grand_ponton",
+   "oeil": [
+    11.2,
+    2.1,
+    -0.6
+   ],
+   "cible": [
+    13.6,
+    1.5,
+    3.6
+   ],
+   "heure": 10.0,
+   "attente": 4.0,
+   "fov": 62
+  },
   {
    "nom": "harpon_recif",
    "marea": "grand_ponton",

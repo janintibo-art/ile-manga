@@ -20,6 +20,8 @@ extends Node3D
 ## planete_v268/chasses.gd) : ça mord bien plus vite, et ce sont les chasseurs du large qui mordent.
 
 signal caught(item_id: String, kg: float)
+## V277 : une prise et sa manière (« ligne », « traine », « harpon ») : les concours de Grand-Ponton l'écoutent.
+signal prise(item_id: String, kg: float, mode: String)
 
 const Peche = preload("res://scripts/planete_v268/peche_marea.gd")
 
@@ -785,6 +787,7 @@ func _landed() -> void:
 	if got <= 0:
 		text += " (inventaire plein, tu le relâches)"
 	caught.emit(fish_id, fish_kg)
+	prise.emit(fish_id, fish_kg, "traine" if en_traine else "ligne")
 	_show_trophy(fish_id)
 	_end(text)
 
@@ -810,6 +813,7 @@ func prise_externe(id: String, kg: float, mode: String) -> String:
 	if int(esp[id]) == 1:
 		suite += "  (nouvelle espèce dans ton carnet)"
 	caught.emit(id, kg)
+	prise.emit(id, kg, mode)
 	return suite
 
 
@@ -974,4 +978,6 @@ func load_data(d: Dictionary) -> void:
 	stats["records"] = d.get("records", {}) if d.get("records", {}) is Dictionary else {}
 	stats["traine"] = int(d.get("traine", 0))
 	stats["harpon"] = int(d.get("harpon", 0))
+	if d.get("concours", null) is Dictionary:
+		stats["concours"] = (d["concours"] as Dictionary).duplicate()
 	appat = str(d.get("appat", ""))

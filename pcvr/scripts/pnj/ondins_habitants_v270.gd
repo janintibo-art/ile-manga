@@ -388,6 +388,8 @@ static func _all() -> Array:
 			# (les appâts frais : chez Varech, à la criée)
 			"boutique": {"vend": {"canne_bambou": 25, "canne_lancer": 60, "canne_gros": 140, "moulinet_laiton": 40, "moulinet_nacre": 110, "fil_tresse": 35, "fil_fluoro": 45,
 				"cuiller": 15, "leurre_nageur": 30, "turlutte": 12, "plume_traine": 18, "fusil_harpon": 70, "fusil_harpon_long": 160, "combinaison": 50}, "achete": {"vieille_botte": 1}},
+			# V277 : les concours de pêche (planete_v268/concours.gd)
+			"sujets_speciaux": [{"id": "c277:menu", "label": "Le concours de pêche ?", "si": {}}],
 			"repliques": {
 				"accueil": [
 					L("Belle eau ! Hameçon, articles de pêche : cannes, moulinets, fils, appâts, leurres. Tout ce qu'il faut pour parler aux poissons, sauf la patience. Celle-là, je ne la vends pas : personne n'en a assez pour m'en céder.", {"visites_max": 0}, "salut"),

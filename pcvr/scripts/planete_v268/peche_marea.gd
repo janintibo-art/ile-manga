@@ -269,6 +269,10 @@ static func texte_carnet(main: Node) -> String:
 		s += "[b]À la traîne[/b] — %d\n" % int(st.get("traine", 0))
 	if int(st.get("harpon", 0)) > 0:
 		s += "[b]Au harpon[/b] — %d\n" % int(st.get("harpon", 0))
+	# V277 : les concours de Grand-Ponton
+	var co: Dictionary = st.get("concours", {}) if st.get("concours", {}) is Dictionary else {}
+	if int(co.get("joues", 0)) > 0:
+		s += "[b]Concours[/b] — %s\n" % ("%d joués, %d gagnés, %d podiums" % [int(co.get("joues", 0)), int(co.get("gagnes", 0)), int(co.get("podiums", 0))])
 	s += "[b]Espèces de Maréa[/b] — %d sur %d\n" % [n_esp, ORDRE.size()]
 	if str(st.get("record_id", "")) != "" and inv != null and inv.ITEMS.has(str(st["record_id"])):
 		s += "[b]Le plus gros[/b] — %s — %s\n" % [str(inv.ITEMS[str(st["record_id"])]["name"]), _kg(float(st.get("record_kg", 0.0)))]

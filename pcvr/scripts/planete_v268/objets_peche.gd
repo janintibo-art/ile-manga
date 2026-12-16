@@ -5,7 +5,7 @@ extends RefCounted
 ## turlutte) et les poissons de Maréa. I : l'inventaire (_part, _cyl, _sphere, _box_mesh, _mat).
 
 const CANNES := ["canne_bambou", "canne_lancer", "canne_gros"]
-const AUTRES := ["moulinet_laiton", "moulinet_nacre", "fil_tresse", "fil_fluoro", "ver_sable", "crevette", "calamar_appat", "cuiller", "leurre_nageur", "turlutte", "plume_traine", "fusil_harpon", "fusil_harpon_long", "combinaison"]
+const AUTRES := ["moulinet_laiton", "moulinet_nacre", "fil_tresse", "fil_fluoro", "ver_sable", "crevette", "calamar_appat", "cuiller", "leurre_nageur", "turlutte", "plume_traine", "fusil_harpon", "fusil_harpon_long", "combinaison", "coupe_peche"]
 ## Les poissons : [dos, ventre, longueur (m), hauteur (× longueur), forme : « fuseau », « haut », « long », « plat »]
 const POISSONS := {
 	"rouget": [Color(0.86, 0.36, 0.3), Color(0.96, 0.82, 0.6), 0.24, 0.3, "fuseau"],
@@ -120,6 +120,19 @@ static func modele(I, m: Node3D, id: String) -> void:
 				I._part(m, I._box_mesh(Vector3(0.012, 0.012, 0.32)), I._mat("sandow276", Color(0.55, 0.12, 0.08), 0.6), Vector3(-0.025 + k * 0.05, 0.02, -lg + 0.25))
 			I._part(m, I._box_mesh(Vector3(0.007, 0.007, lg + 0.12)), acier, Vector3(0, 0.03, -lg * 0.5 + 0.06))
 			I._part(m, I._box_mesh(Vector3(0.02, 0.02, 0.04)), acier, Vector3(0, 0.03, -lg - 0.01))
+		"coupe_peche":
+			# V277 : la coupe de laiton : le pied, la vasque, deux anses en nageoires, le poisson d'argent dessus
+			var laiton = I._mat("coupe_laiton277", Color(0.85, 0.66, 0.3), 0.28)
+			laiton.metallic = 0.85
+			var argent = I._mat("coupe_argent277", Color(0.85, 0.87, 0.9), 0.25)
+			argent.metallic = 0.85
+			I._part(m, I._cyl(0.05, 0.065, 0.025), laiton, Vector3(0, 0.0125, 0))
+			I._part(m, I._cyl(0.012, 0.016, 0.08), laiton, Vector3(0, 0.065, 0))
+			I._part(m, I._cyl(0.06, 0.03, 0.09), laiton, Vector3(0, 0.15, 0))
+			for sx in [-1.0, 1.0]:
+				I._part(m, I._box_mesh(Vector3(0.035, 0.05, 0.008)), laiton, Vector3(sx * 0.075, 0.16, 0), Vector3(0, 0, sx * 25.0))
+			I._part(m, I._sphere(0.018), argent, Vector3(0, 0.21, 0), Vector3.ZERO, Vector3(1.8, 0.8, 0.7))
+			I._part(m, I._box_mesh(Vector3(0.012, 0.018, 0.004)), argent, Vector3(0.035, 0.215, 0))
 		"combinaison":
 			# V276 : la combinaison pliée : un torse plat noir, bandes bleues
 			var neo = I._mat("neo276", Color(0.07, 0.07, 0.08), 0.75)
