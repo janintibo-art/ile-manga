@@ -3107,6 +3107,9 @@ func _vr_actions_v28(delta: float) -> void:
 		if bell_side != "":
 			azur_v56.ferry.ring_bell(bell_side)
 	vr_buttons_v28["cloche"] = trig_now
+	# V276 : sous l'eau de Maréa, le fusil harpon en main : la gâchette tire
+	if planete_v222 != null and planete_v222.get("eau") != null and planete_v222.eau.get("chasse_sm") != null:
+		planete_v222.eau.chasse_sm.vr_tick(right_hand.get_float("trigger"))
 	if fishing_v32 != null:
 		# Près d'une porte ou d'un habitant, la gâchette garde son usage ; sinon elle pêche.
 		var free_hand: bool = fishing_v32.state != "repos" or (_door_distance_v28() > 2.0 and _nearest_npc_v31() == null)

@@ -61,7 +61,7 @@ var slack: float = 0.0
 var pull: float = 0.0
 var pull_clock: float = 0.0
 var zone: String = "village"
-var stats := {"total": 0, "especes": {}, "record_id": "", "record_kg": 0.0, "records": {}, "traine": 0}
+var stats := {"total": 0, "especes": {}, "record_id": "", "record_kg": 0.0, "records": {}, "traine": 0, "harpon": 0}
 var appat: String = ""                 # V274 : l'appât ou le leurre accroché (« » : rien)
 var marea_ici: Array = []              # V274 : sur Maréa, où est le flotteur : [zone, froid, village, profondeur]
 var _canne: Dictionary = {}            # V274 : la canne en main (peche_marea.CANNES)
@@ -789,6 +789,30 @@ func _landed() -> void:
 	_end(text)
 
 
+## V276 : une prise faite autrement qu'à la ligne (le fusil harpon : planete_v268/chasse_sous_marine.gd) : elle
+## compte au carnet (l'espèce, son record, le total). Rend la fin du message (« record… », « nouvelle espèce… »).
+func prise_externe(id: String, kg: float, mode: String) -> String:
+	stats["total"] = int(stats["total"]) + 1
+	stats[mode] = int(stats.get(mode, 0)) + 1
+	var esp: Dictionary = stats["especes"]
+	esp[id] = int(esp.get(id, 0)) + 1
+	var suite: String = ""
+	if kg > float(stats["record_kg"]):
+		stats["record_id"] = id
+		stats["record_kg"] = kg
+		suite = "  — nouveau record !"
+	var recs: Dictionary = stats.get("records", {})
+	if kg > float(recs.get(id, 0.0)):
+		if suite == "" and int(esp[id]) > 1:
+			suite = "  — record de l'espèce !"
+		recs[id] = kg
+	stats["records"] = recs
+	if int(esp[id]) == 1:
+		suite += "  (nouvelle espèce dans ton carnet)"
+	caught.emit(id, kg)
+	return suite
+
+
 func _end(text: String) -> void:
 	state = "repos"
 	held = false
@@ -939,7 +963,7 @@ func serialize() -> Dictionary:
 
 
 func load_data(d: Dictionary) -> void:
-	stats = {"total": 0, "especes": {}, "record_id": "", "record_kg": 0.0, "records": {}, "traine": 0}
+	stats = {"total": 0, "especes": {}, "record_id": "", "record_kg": 0.0, "records": {}, "traine": 0, "harpon": 0}
 	appat = ""
 	if d.is_empty():
 		return
@@ -949,4 +973,5 @@ func load_data(d: Dictionary) -> void:
 	stats["record_kg"] = float(d.get("record_kg", 0.0))
 	stats["records"] = d.get("records", {}) if d.get("records", {}) is Dictionary else {}
 	stats["traine"] = int(d.get("traine", 0))
+	stats["harpon"] = int(d.get("harpon", 0))
 	appat = str(d.get("appat", ""))

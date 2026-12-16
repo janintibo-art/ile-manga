@@ -48,6 +48,9 @@
 ## V270 : un portrait avec "marea" (n'importe quelle valeur) : on part sur Maréa, ses Ondins y naissent.
 ## V273 : avec "marea", "plonge": true : le joueur nage à l'œil (une vue sous l'eau, les fonds bâtis autour de lui).
 ## V275 : avec "marea", "chasse": true : une chasse du large se lève sur la cible (les oiseaux, le banc).
+## V276 : avec "marea" et "plonge" : "harpon": true : une murène, une méduse, un requin et trois poissons autour de
+## la cible (planete_v268/chasse_sous_marine.gd). Pour chercher un défaut de l'image sous l'eau, pour cette photo et
+## les suivantes : "bancs": false (les bancs autour du plongeur cachés), "brume_vol": false (la brume volumétrique).
 ## V267 : chaque portrait est figé au repos (« v28/idle » : ni le salut, bras levé, quand le joueur arrive, ni
 ## le géant à genoux devant lui) ; un Givré (grosse tête) est pris de plus loin ; un Blob toujours en entier.
 ## V192 : la fluidité. Avant chaque photo, on mesure le jeu pendant "mesure" secondes (2 par défaut, en tête
@@ -158,6 +161,17 @@ func _pp_une(p: Dictionary) -> int:
 		else:
 			print("PHOTOS recoins / halo : pas d'environnement trouvé")
 		await _images(10)
+	if p.has("brume_vol"):
+		var env276: Environment = get_viewport().find_world_3d().environment
+		if env276 != null:
+			env276.volumetric_fog_enabled = bool(p["brume_vol"])
+			print("PHOTOS brume volumétrique : ", env276.volumetric_fog_enabled)
+	if p.has("bancs") and planete_v222 != null and planete_v222.get("eau") != null and planete_v222.eau.get("fonds") != null:
+		var vie276: Node3D = planete_v222.eau.fonds.get("vie")
+		if vie276 != null:
+			vie276.visible = bool(p["bancs"])
+			vie276.process_mode = Node.PROCESS_MODE_INHERIT if bool(p["bancs"]) else Node.PROCESS_MODE_DISABLED
+			print("PHOTOS bancs autour du plongeur : ", vie276.visible)
 	if p.has("tour"):
 		return await _pp_tour(p)
 	if p.has("salles"):
@@ -254,6 +268,19 @@ func _pp_une(p: Dictionary) -> int:
 			_pp_joueur(sec268 as Vector3, cible - oeil)
 		else:
 			_pp_joueur(oeil - (cible - oeil).normalized() * 2.0, cible - oeil)
+		# V276 : "harpon": true : les bêtes de la chasse sous-marine autour de la cible
+		if bool(p.get("harpon", false)) and planete_v222.eau.get("chasse_sm") != null:
+			await _att(1.0)
+			var sm276: Node3D = planete_v222.eau.chasse_sm
+			var fy276: float = planete_v222.eau.hauteur(cible.x, cible.z)
+			sm276._nouvelle_murene(Vector3(cible.x, fy276, cible.z))
+			var mu276: Node3D = sm276.murenes[sm276.murenes.size() - 1]["node"]
+			var vers276: Vector3 = oeil - cible
+			mu276.rotation = Vector3(0, atan2(-vers276.x, -vers276.z), 0)
+			sm276._nouvelle_meduse(cible + Vector3(-1.6, 1.8, 0.8))
+			sm276._nouveau_requin(cible + Vector3(4.0, 2.5, 5.0))
+			for k276 in range(3):
+				sm276._nouvelle_proie(["sar", "dorade", "rouget"][k276], cible + Vector3(1.0 + k276 * 0.8, 1.0 + k276 * 0.4, -0.5))
 		await _att(float(p.get("attente", 4.0)))
 		if str(p.get("action", "")) == "trip" and nuit != null:
 			inventory_v28.add("champi_rieur", 1)

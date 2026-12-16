@@ -1262,6 +1262,11 @@ func attack() -> void:
 	# V32 : canne en main, le clic sert à pêcher (voir fishing_v32.gd).
 	if weapon == "canne_peche":
 		return
+	# V274-V276 : toute canne (fishing_v32), le fusil harpon (planete_v268/chasse_sous_marine.gd)
+	if main != null and main.get("inventory_v28") != null:
+		var info: Dictionary = main.inventory_v28.ITEMS.get(weapon, {})
+		if str(info.get("kind", "")) == "canne" or str(info.get("sorte", "")) == "Chasse sous-marine":
+			return
 	# V33 : pelle en main, le clic sert à creuser (voir digging_v33.gd).
 	if weapon == "pelle":
 		if state == "sol" and not blocking and main.digging_v33 != null:

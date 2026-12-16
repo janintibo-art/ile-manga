@@ -267,6 +267,8 @@ static func texte_carnet(main: Node) -> String:
 	s += "[b]Poissons pêchés[/b] — %d\n" % int(st.get("total", 0))
 	if int(st.get("traine", 0)) > 0:
 		s += "[b]À la traîne[/b] — %d\n" % int(st.get("traine", 0))
+	if int(st.get("harpon", 0)) > 0:
+		s += "[b]Au harpon[/b] — %d\n" % int(st.get("harpon", 0))
 	s += "[b]Espèces de Maréa[/b] — %d sur %d\n" % [n_esp, ORDRE.size()]
 	if str(st.get("record_id", "")) != "" and inv != null and inv.ITEMS.has(str(st["record_id"])):
 		s += "[b]Le plus gros[/b] — %s — %s\n" % [str(inv.ITEMS[str(st["record_id"])]["name"]), _kg(float(st.get("record_kg", 0.0)))]
@@ -283,6 +285,11 @@ static func texte_carnet(main: Node) -> String:
 	s += "%s\n" % "À l'ancre, au large : on lance comme du quai, au-dessus des grands fonds."
 	s += "%s\n" % "À la traîne : un leurre au bout de la ligne, une allure douce, le leurre file derrière le bateau."
 	s += "%s\n" % "Des oiseaux qui plongent au large : une chasse. Le banc est dessous : ça mord bien plus vite."
+	# V276 : sous l'eau
+	s += "\n[font_size=24]%s[b]Sous l'eau[/b][/color][/font_size]\n" % or_c
+	s += "%s\n" % "Au fusil harpon : approche doucement, reste immobile, les poissons viennent voir. Fonce, ils filent."
+	s += "%s\n" % "Les méduses piquent près de la surface (la combinaison protège). Les murènes mordent qui frôle leur trou."
+	s += "%s\n" % "Au large, les requins viennent quand un poisson saigne. Un coup de harpon les fait fuir."
 	s += "\n[font_size=24]%s[b]Les poissons de chez nous[/b][/color][/font_size]\n" % or_c
 	for id3 in ["sardine", "maquereau", "dorade", "bar", "poisson_perroquet", "merou", "poisson_lune"]:
 		var n3: int = int(esp.get(id3, 0))

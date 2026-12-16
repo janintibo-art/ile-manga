@@ -5,7 +5,7 @@ extends RefCounted
 ## turlutte) et les poissons de Maréa. I : l'inventaire (_part, _cyl, _sphere, _box_mesh, _mat).
 
 const CANNES := ["canne_bambou", "canne_lancer", "canne_gros"]
-const AUTRES := ["moulinet_laiton", "moulinet_nacre", "fil_tresse", "fil_fluoro", "ver_sable", "crevette", "calamar_appat", "cuiller", "leurre_nageur", "turlutte", "plume_traine"]
+const AUTRES := ["moulinet_laiton", "moulinet_nacre", "fil_tresse", "fil_fluoro", "ver_sable", "crevette", "calamar_appat", "cuiller", "leurre_nageur", "turlutte", "plume_traine", "fusil_harpon", "fusil_harpon_long", "combinaison"]
 ## Les poissons : [dos, ventre, longueur (m), hauteur (× longueur), forme : « fuseau », « haut », « long », « plat »]
 const POISSONS := {
 	"rouget": [Color(0.86, 0.36, 0.3), Color(0.96, 0.82, 0.6), 0.24, 0.3, "fuseau"],
@@ -106,6 +106,28 @@ static func modele(I, m: Node3D, id: String) -> void:
 			I._part(m, I._sphere(0.028), I._mat("nageur_ventre274", Color(0.95, 0.9, 0.7), 0.3), Vector3(0, 0.008, 0), Vector3.ZERO, Vector3(2.3, 0.6, 0.66))
 			I._part(m, I._box_mesh(Vector3(0.02, 0.003, 0.018)), I._mat("nageur_bavette274", Color(0.85, 0.9, 0.95), 0.1), Vector3(-0.08, 0.004, 0), Vector3(0, 0, 25))
 			I._part(m, I._sphere(0.006), I._mat("oeil", Color(0.05, 0.05, 0.06), 0.2), Vector3(-0.055, 0.02, 0.015))
+		"fusil_harpon", "fusil_harpon_long":
+			# V276 : le fût de bois, la poignée, les sandows, la flèche par-dessus (vers -Z, la poignée sous le fût)
+			var lg: float = 0.75 if id == "fusil_harpon" else 1.1
+			var bois = I._mat("fusil_bois276", Color(0.36, 0.22, 0.12), 0.5)
+			var noir = I._mat("fusil_noir276", Color(0.08, 0.08, 0.09), 0.6)
+			var acier = I._mat("fusil_acier276", Color(0.72, 0.74, 0.76), 0.3)
+			acier.metallic = 0.8
+			I._part(m, I._box_mesh(Vector3(0.035, 0.04, lg)), bois, Vector3(0, 0.0, -lg * 0.5 + 0.12))
+			I._part(m, I._box_mesh(Vector3(0.03, 0.11, 0.035)), noir, Vector3(0, -0.07, 0.04), Vector3(-12, 0, 0))
+			I._part(m, I._box_mesh(Vector3(0.01, 0.03, 0.05)), noir, Vector3(0, -0.035, -0.02))
+			for k in range(1 if id == "fusil_harpon" else 2):
+				I._part(m, I._box_mesh(Vector3(0.012, 0.012, 0.32)), I._mat("sandow276", Color(0.55, 0.12, 0.08), 0.6), Vector3(-0.025 + k * 0.05, 0.02, -lg + 0.25))
+			I._part(m, I._box_mesh(Vector3(0.007, 0.007, lg + 0.12)), acier, Vector3(0, 0.03, -lg * 0.5 + 0.06))
+			I._part(m, I._box_mesh(Vector3(0.02, 0.02, 0.04)), acier, Vector3(0, 0.03, -lg - 0.01))
+		"combinaison":
+			# V276 : la combinaison pliée : un torse plat noir, bandes bleues
+			var neo = I._mat("neo276", Color(0.07, 0.07, 0.08), 0.75)
+			var bleu = I._mat("neo_bleu276", Color(0.15, 0.35, 0.7), 0.7)
+			I._part(m, I._box_mesh(Vector3(0.36, 0.05, 0.42)), neo, Vector3(0, 0.025, 0))
+			I._part(m, I._box_mesh(Vector3(0.37, 0.052, 0.05)), bleu, Vector3(0, 0.026, -0.1))
+			I._part(m, I._box_mesh(Vector3(0.12, 0.05, 0.3)), neo, Vector3(-0.2, 0.06, 0.05), Vector3(0, 0, 18))
+			I._part(m, I._box_mesh(Vector3(0.12, 0.05, 0.3)), neo, Vector3(0.2, 0.06, 0.05), Vector3(0, 0, -18))
 		"plume_traine":
 			# V275 : la tête de plomb nacrée, l'œil, la jupe de plumes blanches (vers +X)
 			var nacre = I._mat("plume_tete275", Color(0.86, 0.9, 0.95), 0.15)

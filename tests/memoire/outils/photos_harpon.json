@@ -1,0 +1,142 @@
+{
+ "dossier": "harpon276",
+ "mesure": 0,
+ "photos": [
+  {
+   "nom": "harpon_recif",
+   "marea": "grand_ponton",
+   "oeil": [
+    11,
+    -7.5,
+    163
+   ],
+   "cible": [
+    16,
+    -10,
+    172
+   ],
+   "heure": 11.0,
+   "attente": 3.0,
+   "fov": 62,
+   "plonge": true,
+   "harpon": true
+  },
+  {
+   "nom": "harpon_large",
+   "marea": "grand_ponton",
+   "oeil": [
+    0,
+    -30,
+    420
+   ],
+   "cible": [
+    8,
+    -33,
+    432
+   ],
+   "heure": 11.0,
+   "attente": 3.0,
+   "fov": 62,
+   "plonge": true,
+   "harpon": true
+  },
+  {
+   "nom": "taches_normal",
+   "marea": "grand_ponton",
+   "oeil": [
+    6,
+    -5.5,
+    150
+   ],
+   "cible": [
+    16,
+    -10,
+    172
+   ],
+   "heure": 11.0,
+   "attente": 6.0,
+   "fov": 62,
+   "plonge": true
+  },
+  {
+   "nom": "taches_sans_bancs",
+   "marea": "grand_ponton",
+   "oeil": [
+    6,
+    -5.5,
+    150
+   ],
+   "cible": [
+    16,
+    -10,
+    172
+   ],
+   "heure": 11.0,
+   "attente": 6.0,
+   "fov": 62,
+   "plonge": true,
+   "bancs": false
+  },
+  {
+   "nom": "taches_sans_halo",
+   "marea": "grand_ponton",
+   "oeil": [
+    6,
+    -5.5,
+    150
+   ],
+   "cible": [
+    16,
+    -10,
+    172
+   ],
+   "heure": 11.0,
+   "attente": 6.0,
+   "fov": 62,
+   "plonge": true,
+   "bancs": true,
+   "halo": false
+  },
+  {
+   "nom": "taches_sans_brume",
+   "marea": "grand_ponton",
+   "oeil": [
+    6,
+    -5.5,
+    150
+   ],
+   "cible": [
+    16,
+    -10,
+    172
+   ],
+   "heure": 11.0,
+   "attente": 6.0,
+   "fov": 62,
+   "plonge": true,
+   "halo": true,
+   "brume_vol": false
+  },
+  {
+   "nom": "taches_sans_rien",
+   "marea": "grand_ponton",
+   "oeil": [
+    6,
+    -5.5,
+    150
+   ],
+   "cible": [
+    16,
+    -10,
+    172
+   ],
+   "heure": 11.0,
+   "attente": 6.0,
+   "fov": 62,
+   "plonge": true,
+   "bancs": false,
+   "halo": false,
+   "brume_vol": false
+  }
+ ]
+}

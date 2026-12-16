@@ -318,3 +318,8 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
   qui doit marcher ailleurs : l'ajouter à `EVEILLES`, et le tester par son `_process` (attendre l'état), pas à la main.
 - (V275, tests) En série, `await _images(n)` passe très vite (le jeu sans écran tourne à des centaines d'images par
   seconde) : pour attendre un vol de flotteur ou un état, boucler avec `_att(0.1)`, pas avec `_images`.
+- (V276) `hero_v28.attack()` ne savait que `weapon == "canne_peche"` : avec les cannes de la V274 en main, le clic au
+  PC pêchait ET donnait un coup d'épée. Un nouvel objet tenu en main qui a son propre clic (canne, fusil harpon) :
+  le faire ignorer par `attack()` (par sa sorte ou son genre), sinon il frappe aussi.
+- (V276, tests) Au PC, un nageur posé en eau profonde remonte respirer tout seul : pour tester sous l'eau au large,
+  tenir la touche de plongée (`_touche(KEY_CTRL, true)`, la relâcher après) et attendre que `mer_v55.under` vienne.

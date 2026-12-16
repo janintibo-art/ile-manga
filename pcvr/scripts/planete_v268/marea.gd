@@ -19,6 +19,7 @@ const Gens = preload("res://scripts/planete_v268/gens.gd")
 const MaisonsMarea = preload("res://scripts/planete_v268/maisons_marea.gd")
 const Fonds = preload("res://scripts/planete_v268/fonds.gd")
 const Chasses = preload("res://scripts/planete_v268/chasses.gd")
+const ChasseSM = preload("res://scripts/planete_v268/chasse_sous_marine.gd")
 const CENTRE := Vector3(0.0, 0.0, -8000.0)
 const AIRE := Vector3(0.0, 2.0, -8000.0)         # l'Escale des Lumens : le dessus de la plate-forme
 const RAYON: float = 1750.0                      # la mer où l'on navigue ; au-delà, la brume du large
@@ -46,6 +47,7 @@ var lignes: Node3D                   # V269 : les navettes, les bateaux des habi
 var gens: Node3D                     # V270 : les Ondins (le peuple de la mer)
 var fonds: Node3D                    # V273 : les fonds (récifs, tombants, grands fonds) et la vie qui y nage
 var chasses: Node3D                  # V275 : les chasses du large (des oiseaux qui plongent sur un banc)
+var chasse_sm: Node3D                # V276 : la chasse sous-marine (le fusil harpon) et les dangers de la mer
 var construite: bool = false
 var montree: bool = false
 var etapes_faites: int = 0
@@ -123,6 +125,11 @@ func construire_une_etape() -> bool:
 		add_child(chasses)
 		chasses.setup(main, self, CENTRE)
 		chasses.visible = false
+		# V276 : la chasse sous-marine et les dangers de la mer (rien ne se construit avant la plongée)
+		chasse_sm = ChasseSM.new()
+		add_child(chasse_sm)
+		chasse_sm.setup(main, self, CENTRE)
+		chasse_sm.visible = false
 	elif lignes == null:
 		# V269 : les navettes et les bateaux des habitants (leurs routes autour des villages)
 		nom = "lignes"
@@ -250,6 +257,8 @@ func montrer(oui: bool) -> void:
 		fonds.visible = oui
 	if chasses != null:
 		chasses.visible = oui
+	if chasse_sm != null:
+		chasse_sm.visible = oui
 	var we: WorldEnvironment = planete.get("_we") if planete != null else null
 	if oui:
 		if we != null:
@@ -427,6 +436,8 @@ func tick(delta: float, p: Vector3) -> void:
 	fonds.tick(delta, p)
 	if chasses != null:
 		chasses.tick(delta, p)
+	if chasse_sm != null:
+		chasse_sm.tick(delta)
 	var iv: int = villages.village_a(p)
 	if iv != _dans:
 		_dans = iv

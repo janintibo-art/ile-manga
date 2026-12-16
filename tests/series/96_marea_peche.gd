@@ -152,7 +152,7 @@ func _serie() -> void:
 	_ok(not ge274.spot("grand_ponton:peche_etal").is_empty(), "son étal, au coin du grand quai")
 	if ham274 != null:
 		var vend274: Dictionary = ham274.profile["boutique"]["vend"]
-		_ok(vend274.has("canne_gros") and vend274.has("moulinet_nacre") and vend274.has("turlutte") and vend274.size() <= 11, "elle vend les cannes, les moulinets, les fils, les leurres (%d articles)" % vend274.size())
+		_ok(vend274.has("canne_gros") and vend274.has("moulinet_nacre") and vend274.has("turlutte") and vend274.size() <= 14, "elle vend les cannes, les moulinets, les fils, les leurres (%d articles)" % vend274.size())
 	var va274: Node3D = ge274.by_id.get("varech_ma", null)
 	if va274 != null:
 		var f274: Vector3 = -va274.global_transform.basis.z
