@@ -119,3 +119,7 @@ func _serie() -> void:
 	pl273.testeur_marea_v268(false)
 	await _att(0.5)
 	_ok(mer_v55.plancher() == -40.0 and _in_dungeon_v35(Vector3(0, -45, 0)), "de retour chez nous : la mer s'arrête de nouveau à 40 m")
+	# V279 : les taches blanches sous l'eau : le shader du fond ne prend plus la racine d'un nombre négatif
+	# (sqrt(COLOR.r) sur le sable plat de Maréa, COLOR.r = 0 : NaN le long des arêtes, étalé par le halo)
+	var sh279: String = FileAccess.get_file_as_string("res://shaders/fond_marin_v55.gdshader")
+	_ok(sh279.contains("sqrt(max(COLOR.r, 0.0))") and not sh279.contains("sqrt(COLOR.r)"), "le fond de la mer ne fabrique plus de NaN (les taches blanches)")

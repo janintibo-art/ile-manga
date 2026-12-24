@@ -1,0 +1,130 @@
+{
+ "dossier": "jour279",
+ "mesure": 0,
+ "photos": [
+  {
+   "nom": "taches_corrige",
+   "marea": "grand_ponton",
+   "oeil": [
+    6,
+    -5.5,
+    150
+   ],
+   "cible": [
+    16,
+    -10,
+    172
+   ],
+   "heure": 11.0,
+   "attente": 6.0,
+   "fov": 62,
+   "plonge": true
+  },
+  {
+   "nom": "large_corrige",
+   "marea": "grand_ponton",
+   "oeil": [
+    0,
+    -30,
+    420
+   ],
+   "cible": [
+    8,
+    -33,
+    432
+   ],
+   "heure": 11.0,
+   "attente": 3.0,
+   "fov": 62,
+   "plonge": true,
+   "harpon": true
+  },
+  {
+   "nom": "recif_corrige",
+   "marea": "grand_ponton",
+   "oeil": [
+    11,
+    -7.5,
+    163
+   ],
+   "cible": [
+    16,
+    -10,
+    172
+   ],
+   "heure": 11.0,
+   "attente": 3.0,
+   "fov": 62,
+   "plonge": true,
+   "harpon": true
+  },
+  {
+   "nom": "lagon_fare_10h",
+   "marea": "lagon_clair",
+   "oeil": [
+    0,
+    2.7,
+    -21
+   ],
+   "cible": [
+    0,
+    1.4,
+    0
+   ],
+   "heure": 10.0,
+   "attente": 6.0,
+   "fov": 62
+  },
+  {
+   "nom": "lagon_marche_10h",
+   "marea": "lagon_clair",
+   "oeil": [
+    5.0,
+    2.4,
+    1.0
+   ],
+   "cible": [
+    10.0,
+    1.5,
+    4.3
+   ],
+   "heure": 10.5,
+   "attente": 6.0,
+   "fov": 62
+  },
+  {
+   "nom": "lagon_ponton_ouest",
+   "marea": "lagon_clair",
+   "oeil": [
+    -46,
+    3.0,
+    13
+   ],
+   "cible": [
+    -54,
+    1.2,
+    22
+   ],
+   "heure": 11.0,
+   "attente": 6.0,
+   "fov": 62
+  },
+  {
+   "nom": "lagon_veillee_21h",
+   "marea": "lagon_clair",
+   "oeil": [
+    0,
+    2.5,
+    -9.5
+   ],
+   "cible": [
+    0,
+    1.1,
+    2
+   ],
+   "heure": 21.0,
+   "attente": 6.0,
+   "fov": 62
+  }
+ ]
+}

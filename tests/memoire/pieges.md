@@ -335,3 +335,7 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
   assise sans banc (une natte, une caisse) : l'inscrire dans `bancs_v183` (`Bancs.ajouter`), sinon l'habitant
   s'assied dans le vide. Derrière un étal, le chemin du vendeur contourne la table par le côté (`lieux_par`).
   `96_marea_ondins` vérifie le plan de TOUS les villages peuplés (planchers, murs) : la lancer après chaque plan neuf.
+- (V279) Dans un shader, jamais `sqrt()` ni `pow()` d'une valeur qui peut valoir 0 pile (COLOR, une donnée de
+  sommet) : l'interpolation la rend parfois très légèrement négative, le résultat est NaN (un pixel noir) et le
+  halo (glow, Forward+) l'étale en grande tache blanche. Toujours `sqrt(max(x, 0.0))`. Pour trouver ce genre de
+  défaut au PC : la même vue avec et sans halo, sans brume, sans bancs (`photos_pc.gd`), puis agrandir.

@@ -32,7 +32,10 @@ void fragment() {
 	ruv = mix(ruv, wpos.xz / 7.0, smoothstep(0.75, 0.95, wnrm.y));
 	vec3 rock = texture(rock_tex, ruv).rgb;
 	vec3 rn = texture(rock_n, ruv).rgb;
-	float rk = clamp(sqrt(COLOR.r) + (rock.r - 0.4) * 0.5, 0.0, 1.0);
+	// V279 : max(…, 0.0) : sur Maréa, le sable plat a COLOR.r = 0 pile ; l'interpolation le long d'une arête
+	// donne parfois -0,0000001, sqrt() rend NaN : des points noirs en ligne, que le halo (glow) étalait en
+	// grandes taches blanches lumineuses sous l'eau (défaut vu depuis la V273, photos « soir277 »).
+	float rk = clamp(sqrt(max(COLOR.r, 0.0)) + (rock.r - 0.4) * 0.5, 0.0, 1.0);
 	rk = smoothstep(0.3, 0.55, rk);
 	vec3 albedo = mix(sand * 0.82, rock, rk) * mix(0.55, 1.0, COLOR.g);
 	ALBEDO = albedo;

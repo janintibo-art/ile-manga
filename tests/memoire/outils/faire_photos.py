@@ -6,7 +6,7 @@ V266 : avec VR.zip (le paquet du casque, faire_vr.py), on part de lui : le jeu e
 compris (la copie de contrôle peut ne pas avoir déballé le dernier paquet du casque), puis main.gd,
 project.godot et la liste des photos par-dessus. Après les photos, redéposer le paquet du casque."""
 import os, shutil, subprocess, sys, zipfile
-S = "/tmp/claude-0/-home-claude/c04ef94c-736f-5d07-973d-ac07388850cd/scratchpad"
+S = "/home/claude/photos_travail"   # V279 : un dossier de travail à soi, plus celui d'une ancienne conversation
 liste, out = sys.argv[1], sys.argv[2]
 vr = sys.argv[3] if len(sys.argv) > 3 else ""
 src = "/root/ile-manga/pcvr"

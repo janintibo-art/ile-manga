@@ -43,6 +43,11 @@
   `soir277` : le tableau du concours, le récif et le large au harpon, et les six vues des taches : normal, sans
   bancs, sans halo, sans brume, sans rien). **Pas encore lancé au 23 décembre** (pas de dossier `photos\soir277`).
   Après la séance : lire les photos, puis remettre le paquet du casque (à refaire pour la dernière version, V278).
+- **Le 24 décembre (matin)** : séance `soir277` faite (8 photos). Le tableau du concours, le récif et le large
+  (méduse, requin, poissons) vont bien. **Les taches blanches : trouvées** : elles disparaissent sans le halo ;
+  agrandies, une ligne de pixels noirs (NaN) sur le sable ; cause : `sqrt(COLOR.r)` du shader du fond, COLOR.r = 0
+  sur le sable plat de Maréa. Corrigé en V279. Déposé ensuite `photos_jour279.zip` (dossier `jour279`) pour
+  vérifier et voir Lagon-Clair habité ; après : redéposer le paquet du casque `vr279.zip`.
 - **V278 (Lagon-Clair)** : à voir au PC ou au casque quand on y passera : les habitants au Faré, le marché, la
   Veillée du soir sous le Faré, le parc à perles et les nasses (les images d'atelier n'ont pas les habitants).
 
