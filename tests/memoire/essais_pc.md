@@ -48,6 +48,10 @@
   agrandies, une ligne de pixels noirs (NaN) sur le sable ; cause : `sqrt(COLOR.r)` du shader du fond, COLOR.r = 0
   sur le sable plat de Maréa. Corrigé en V279. Déposé ensuite `photos_jour279.zip` (dossier `jour279`) pour
   vérifier et voir Lagon-Clair habité ; après : redéposer le paquet du casque `vr279.zip`.
+- **Le 24 décembre (après-midi)** : séance `jour279` (7 photos). Lagon-Clair habité : très bien (le Faré à
+  10 h, l'étal d'Écaille, la Veillée à 21 h). **Les taches étaient toujours là** : la V279 (le fond) n'était
+  pas la cause. Vraie cause : les rayons de soleil (`rayons_v55.gdshader`), reproduite ici puis corrigée en
+  V280 ; déposé `photos_jour280.zip` (dossier `jour280`) pour confirmer.
 - **V278 (Lagon-Clair)** : à voir au PC ou au casque quand on y passera : les habitants au Faré, le marché, la
   Veillée du soir sous le Faré, le parc à perles et les nasses (les images d'atelier n'ont pas les habitants).
 

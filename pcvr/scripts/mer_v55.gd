@@ -944,7 +944,7 @@ func _update_fx(cam: Camera3D, delta: float) -> void:
 			wz += 44.0
 		var top := Vector3(wx, SEA_Y, wz)
 		var floor_y: float = main._height_at(wx, wz)
-		var length: float = clampf(SEA_Y - floor_y, 4.0, 36.0)
+		var length: float = clampf(SEA_Y - floor_y + 0.8, 4.0, 36.0)   # (V279 : le bas du rayon sous le sable, jamais au-dessus)
 		var to_cam := Vector3(cp.x - wx, 0, cp.z - wz)
 		var yaw: float = atan2(to_cam.x, to_cam.z)
 		var b := Basis(Vector3.UP, yaw) * Basis(Vector3.FORWARD, 0.08)

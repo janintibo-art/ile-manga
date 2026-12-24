@@ -123,3 +123,7 @@ func _serie() -> void:
 	# (sqrt(COLOR.r) sur le sable plat de Maréa, COLOR.r = 0 : NaN le long des arêtes, étalé par le halo)
 	var sh279: String = FileAccess.get_file_as_string("res://shaders/fond_marin_v55.gdshader")
 	_ok(sh279.contains("sqrt(max(COLOR.r, 0.0))") and not sh279.contains("sqrt(COLOR.r)"), "le fond de la mer ne fabrique plus de NaN (les taches blanches)")
+	# V280 : la vraie cause des taches : les rayons de soleil sous l'eau prenaient pow() d'un nombre négatif au
+	# bord de leur quad (NaN au bas du rayon, au-dessus du sable de Maréa) ; reproduit et vérifié hors du jeu
+	var ry280: String = FileAccess.get_file_as_string("res://shaders/rayons_v55.gdshader")
+	_ok(ry280.contains("pow(max(sin(UV.x * 3.14159), 0.0), 2.0)") and ry280.contains("pow(clamp(1.0 - down, 0.0, 1.0), 1.6)"), "les rayons de soleil sous l'eau ne fabriquent plus de NaN (les taches blanches)")

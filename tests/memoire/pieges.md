@@ -339,3 +339,11 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
   sommet) : l'interpolation la rend parfois très légèrement négative, le résultat est NaN (un pixel noir) et le
   halo (glow, Forward+) l'étale en grande tache blanche. Toujours `sqrt(max(x, 0.0))`. Pour trouver ce genre de
   défaut au PC : la même vue avec et sans halo, sans brume, sans bancs (`photos_pc.gd`), puis agrandir.
+- (V280) Un défaut de rendu du PC (Forward+) se reproduit ici : `apt-get install -y mesa-vulkan-drivers`
+  (Vulkan logiciel), puis une petite scène SceneTree lancée avec `--rendering-method forward_plus
+  --rendering-driver vulkan` sous xvfb (le jeu entier, lui, manque de mémoire). Le faire AVANT de corriger
+  « à l'aveugle » : la V279 avait corrigé un suspect qui n'était pas le coupable.
+- (V280) `61_coups_spectacle` échoue maintenant à chaque fois, seule aussi (« elle se dessine, puis s'efface » :
+  l'entaille a déjà disparu après 4 images), Y COMPRIS avec le code de la V279 remis en place : ce n'est pas la
+  V280, c'est la machine de test (le test dépend de la durée d'une image ; depuis l'installation du Vulkan
+  logiciel ce jour-là ?). À revoir : attendre l'état avec `_att()` plutôt que `_images(4)`.

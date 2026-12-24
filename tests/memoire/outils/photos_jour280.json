@@ -1,0 +1,62 @@
+{
+ "dossier": "jour280",
+ "mesure": 0,
+ "photos": [
+  {
+   "nom": "taches_corrige",
+   "marea": "grand_ponton",
+   "oeil": [
+    6,
+    -5.5,
+    150
+   ],
+   "cible": [
+    16,
+    -10,
+    172
+   ],
+   "heure": 11.0,
+   "attente": 6.0,
+   "fov": 62,
+   "plonge": true
+  },
+  {
+   "nom": "large_corrige",
+   "marea": "grand_ponton",
+   "oeil": [
+    0,
+    -30,
+    420
+   ],
+   "cible": [
+    8,
+    -33,
+    432
+   ],
+   "heure": 11.0,
+   "attente": 3.0,
+   "fov": 62,
+   "plonge": true,
+   "harpon": true
+  },
+  {
+   "nom": "recif_corrige",
+   "marea": "grand_ponton",
+   "oeil": [
+    11,
+    -7.5,
+    163
+   ],
+   "cible": [
+    16,
+    -10,
+    172
+   ],
+   "heure": 11.0,
+   "attente": 3.0,
+   "fov": 62,
+   "plonge": true,
+   "harpon": true
+  }
+ ]
+}

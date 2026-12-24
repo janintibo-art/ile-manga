@@ -14,8 +14,11 @@ void vertex() {
 
 void fragment() {
 	float down = UV.y;                               // 0 en haut (surface), 1 en bas
-	float edge = pow(sin(UV.x * 3.14159), 2.0);
-	float fade = pow(1.0 - down, 1.6) * smoothstep(0.0, 0.05, down);
+	// V279 : jamais pow() d'un nombre négatif : au bord du quad (UV un rien hors de 0..1), sin() et 1 - down
+	// passent sous zéro, pow() rend NaN : une ligne de pixels noirs au bas du rayon, que le halo étalait en
+	// grande tache blanche (sur Maréa, le bas du rayon tombe un peu au-dessus du fond dessiné).
+	float edge = pow(max(sin(UV.x * 3.14159), 0.0), 2.0);
+	float fade = pow(clamp(1.0 - down, 0.0, 1.0), 1.6) * smoothstep(0.0, 0.05, down);
 	float flick = 0.65 + 0.35 * sin(TIME * 0.7 + seed) * sin(TIME * 1.3 + seed * 1.7);
 	float a = edge * fade * flick * intensity;
 	// adoucir quand on est dedans (évite un voile plein écran)
