@@ -39,6 +39,12 @@
   bancs autour du plongeur (`vie_ambiante_v202`, poissons `poisson_v55.gdshader`) qui « fleurissent » dans la
   brume et le halo de `mer_v55` (`sous_marin` : brume volumétrique, halo 0,55) — pas prouvé. À faire : une séance
   avec et sans les bancs, avec et sans halo, pour trouver le coupable avant de toucher à quoi que ce soit.
+- **Le 16 décembre au soir** : déposé le paquet de photos `photos_soir277.zip` (liste `photos_harpon.json`, dossier
+  `soir277` : le tableau du concours, le récif et le large au harpon, et les six vues des taches : normal, sans
+  bancs, sans halo, sans brume, sans rien). **Pas encore lancé au 23 décembre** (pas de dossier `photos\soir277`).
+  Après la séance : lire les photos, puis remettre le paquet du casque (à refaire pour la dernière version, V278).
+- **V278 (Lagon-Clair)** : à voir au PC ou au casque quand on y passera : les habitants au Faré, le marché, la
+  Veillée du soir sous le Faré, le parc à perles et les nasses (les images d'atelier n'ont pas les habitants).
 
 ## Relevé du 14 décembre au soir (pendant la V271)
 - **La copie de contrôle** (`jeu`) était en **V265** au relevé ; le soir même, les paquets de photos V271 puis V272

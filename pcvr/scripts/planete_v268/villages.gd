@@ -1189,6 +1189,122 @@ func _plan_arc(_v: Dictionary) -> void:
 	_a_quai(b0, b0 + Vector2(-14, 10), -1.0, 2)
 	for q2 in range(3):
 		_bateau("pirogue", Vector2(-10.0 + q2 * 9.0, 22.0 + _rng.randf() * 6.0), _rng.randf() * TAU)
+	# V278 : la vie de Lagon-Clair (après les tirages au sort : les maisons et les pirogues restent où elles étaient)
+	_vie_lagon(b0, b1)
+
+
+## V278 : les lieux des habitants de Lagon-Clair (gens.gd, PLANS["lagon_clair"]) et ce qui va avec : les
+## nattes du Grand Faré (on s'y assied : bancs_v183), la veillée autour de la lampe, les deux étals du marché
+## sous le grand toit (Natte la tisserande, Écaille la guérisseuse), le bord du Faré côté lagon, le chantier
+## des pirogues et le parc à perles au ponton de l'ouest (ses bouées sur l'eau), les nasses de Vieux Tortue
+## au ponton de l'est. « b0 », « b1 » : les deux bouts de l'arc. Aucun tirage au sort ici.
+func _vie_lagon(b0: Vector2, b1: Vector2) -> void:
+	for q in range(5):
+		var a3: float = TAU * q / 5.0 + 0.3
+		var c := Vector2(cos(a3), sin(a3)) * 4.5
+		var vers: Vector2 = -c.normalized()
+		var bn := Basis(Vector3.UP, atan2(vers.x, vers.y))
+		Bancs.ajouter(_xf * Transform3D(bn, _v3(c)), 0.42, 0.9, -0.4, 0.4)
+		_lieu("fare_%d" % (q + 1), c, vers, "assis")
+	for v in range(3):
+		var p4: Vector2 = Vector2(cos(deg_to_rad(30.0 + 60.0 * v)), sin(deg_to_rad(30.0 + 60.0 * v))) * 2.3
+		_lieu("veillee_%d" % (v + 1), p4, -p4, "debout")
+	_lieu("fare_chef", Vector2(0, -2.6), Vector2(0, -1), "bras_croises")
+	# le marché du Faré : entre les poteaux, sous le bord du grand toit, les clients du côté de la lampe
+	for e in [["etal_ecaille", 22.5, "ecaille"], ["etal_natte", 157.5, "natte"]]:
+		var dir := Vector2(cos(deg_to_rad(float(e[1]))), sin(deg_to_rad(float(e[1]))))
+		_etal_lagon(dir * 10.15, -dir, str(e[2]))
+		_lieu(str(e[0]), dir * 10.9, -dir, "comptoir")
+	# le bord du Faré, côté lagon : on y regarde l'eau (le jardin de corail est dessous)
+	_lieu("bord_1", Vector2(cos(deg_to_rad(67.5)), sin(deg_to_rad(67.5))) * 11.0, Vector2(cos(deg_to_rad(67.5)), sin(deg_to_rad(67.5))), "debout")
+	_lieu("bord_2", Vector2(cos(deg_to_rad(112.5)), sin(deg_to_rad(112.5))) * 11.0, Vector2(cos(deg_to_rad(112.5)), sin(deg_to_rad(112.5))), "bras_croises")
+	# le ponton de l'ouest : le chantier des pirogues (Pagaie), le parc à perles au bout (Huître)
+	var aw: Vector2 = Vector2(-14, 10).normalized()
+	var cw := Vector2(-aw.y, aw.x)
+	_lieu("chantier", b0 + aw * 9.0 + cw * 0.75, cw, "bras_croises")
+	_lieu("ponton_o", b0 + aw * 6.0 - cw * 0.75, -cw, "debout")
+	_lieu("parc_perles", b0 + aw * 16.4, aw, "bras_croises")
+	# (des planches et une pagaie neuve sur deux tréteaux, au bord du chantier)
+	var t0: Vector2 = b0 + aw * 11.2 + cw * 0.8
+	for s in [-0.45, 0.45]:
+		var ts: Vector2 = t0 + aw * s
+		_k.pieu("planches", _v3(ts - cw * 0.25), _v3(ts, PONT + 0.62), 0.03, 0.03, 5)
+		_k.pieu("planches", _v3(ts + cw * 0.25), _v3(ts, PONT + 0.62), 0.03, 0.03, 5)
+	var bt := Basis(Vector3.UP, atan2(aw.x, aw.y))
+	_k.boite("flotte", _v3(t0, PONT + 0.66), Vector3(0.36, 0.05, 1.5), bt)
+	_k.boite("bordage", _v3(t0, PONT + 0.72), Vector3(0.3, 0.04, 1.3), bt)
+	_k.collision(_v3(t0, PONT + 0.37), Vector3(0.6, 0.74, 1.4), bt)
+	# le parc à perles : deux lignes de bouées blanches au-delà du bout du ponton (les huîtres pendent dessous)
+	var bout_o: Vector2 = b0 + Vector2(-14, 10)
+	for rg in range(2):
+		var l0: Vector2 = bout_o + aw * 3.0 + cw * (rg * 3.2 - 1.6)
+		_k.pieu("corde", _v3(l0, MER + 0.12), _v3(l0 + aw * 10.0, MER + 0.12), 0.015, 0.015, 4)
+		for k in range(5):
+			var pb: Vector2 = l0 + aw * (k * 2.5)
+			_k.tour("blanc", _v3(pb, MER - 0.12), [Vector2(0.0, 0.0), Vector2(0.22, 0.08), Vector2(0.27, 0.26), Vector2(0.2, 0.46), Vector2(0.0, 0.52)], 12, 1.0)
+	# le ponton de l'est : la caisse et les nasses de Vieux Tortue (du côté où personne n'amarre)
+	var ae: Vector2 = Vector2(14, 10).normalized()
+	var ce := Vector2(-ae.y, ae.x)
+	_caisse(b1 + ae * 4.0 - ce * 0.82, -ce, "nasses")
+	_lieu("ponton_e", b1 + ae * 12.0 - ce * 0.6, -ce, "debout")
+	var pn: Vector2 = b1 + ae * 2.8 - ce * 0.82
+	var bnz := Basis(Vector3.UP, atan2(ae.x, ae.y))
+	for k2 in range(3):
+		var cn: Vector3 = _v3(pn + ae * (0.31 if k2 == 2 else (k2 % 2) * 0.62), PONT + 0.2 + (0.36 if k2 == 2 else 0.0))
+		_k.pieu("paille", cn - Vector3(ce.x, 0, ce.y) * 0.3, cn + Vector3(ce.x, 0, ce.y) * 0.3, 0.19, 0.12, 8)
+		_k.tour("natte", cn + Vector3(ce.x, 0, ce.y) * 0.3, [Vector2(0.12, 0.0), Vector2(0.0, 0.02)], 8, 1.0)
+	_k.collision(_v3(pn + ae * 0.31, PONT + 0.38), Vector3(0.62, 0.76, 1.1), bnz)
+
+
+## V278 : un étal du marché de Lagon-Clair : une table de bambou à nattes tressées, un petit auvent de
+## palmes sur deux perches, et ce qu'on y vend (« sorte » : « natte », les chapeaux, les paniers, les nattes
+## roulées ; « ecaille », les bols de bouillon, les fioles, les bottes d'algues, les noix de coco).
+## « face » : le côté des clients.
+func _etal_lagon(c: Vector2, face: Vector2, sorte: String, y: float = PONT) -> void:
+	var f := Vector3(face.x, 0, face.y).normalized()
+	var b := Basis(Vector3.UP, atan2(f.x, f.z))
+	var garde: Transform3D = _k.origine
+	_k.origine = Transform3D(b, Vector3(c.x, y, c.y))
+	for px in [-0.92, 0.92]:
+		for pz in [-0.24, 0.24]:
+			_k.pieu("bambou", Vector3(px, 0.0, pz), Vector3(px, 0.86, pz), 0.035, 0.035, 6)
+	_k.boite("planches", Vector3(0, 0.89, 0), Vector3(2.0, 0.06, 0.6))
+	_k.boite("natte", Vector3(0, 0.88, 0.02), Vector3(2.04, 0.02, 0.66), Basis.IDENTITY, 1.8)
+	_k.boite("natte", Vector3(0, 0.46, 0.27), Vector3(1.9, 0.8, 0.03), Basis.IDENTITY, 1.8)
+	_k.collision(Vector3(0, 0.46, 0), Vector3(2.0, 0.92, 0.6))
+	# l'auvent : deux perches derrière la vendeuse, des palmes qui penchent vers les clients
+	for px2 in [-1.05, 1.05]:
+		_k.pieu("bambou", Vector3(px2, 0.0, -1.3), Vector3(px2, 2.4, -1.3), 0.04, 0.035, 6)
+		_k.pieu("bambou", Vector3(px2, 2.4, -1.3), Vector3(px2, 2.1, 0.3), 0.03, 0.03, 5)
+	_k.quad("palmes", Vector3(-1.25, 2.05, 0.4), Vector3(1.25, 2.05, 0.4), Vector3(1.25, 2.45, -1.4), Vector3(-1.25, 2.45, -1.4))
+	_k.quad("palmes", Vector3(-1.25, 2.45, -1.4), Vector3(1.25, 2.45, -1.4), Vector3(1.25, 2.05, 0.4), Vector3(-1.25, 2.05, 0.4))
+	if sorte == "natte":
+		# des chapeaux de palme empilés, des paniers, des nattes roulées
+		for k in range(3):
+			_k.tour("paille", Vector3(-0.62, 0.92 + k * 0.05, 0.0), [Vector2(0.24, 0.0), Vector2(0.22, 0.03), Vector2(0.11, 0.06), Vector2(0.1, 0.16), Vector2(0.0, 0.18)], 12, 1.0)
+		for k2 in range(2):
+			_k.tour("natte", Vector3(0.05 + k2 * 0.36, 0.92, 0.05), [Vector2(0.1, 0.0), Vector2(0.15, 0.18), Vector2(0.16, 0.2)], 10, 1.0)
+		for k3 in range(3):
+			_k.pieu("natte", Vector3(0.72, 0.99 + k3 * 0.11, -0.18 + (k3 % 2) * 0.06), Vector3(0.72, 0.99 + k3 * 0.11, 0.2 + (k3 % 2) * 0.06), 0.06, 0.06, 8)
+		# une natte suspendue à l'auvent, en enseigne
+		_k.quad("natte", Vector3(-0.5, 1.3, -1.27), Vector3(0.5, 1.3, -1.27), Vector3(0.5, 2.2, -1.27), Vector3(-0.5, 2.2, -1.27), Vector2(0, 1.6), Vector2(1.8, 1.6), Vector2(1.8, 0), Vector2(0, 0))
+		_k.quad("natte", Vector3(0.5, 1.3, -1.27), Vector3(-0.5, 1.3, -1.27), Vector3(-0.5, 2.2, -1.27), Vector3(0.5, 2.2, -1.27), Vector2(0, 1.6), Vector2(1.8, 1.6), Vector2(1.8, 0), Vector2(0, 0))
+	else:
+		# des bols de bouillon, des fioles, des bottes d'algues, des noix de coco
+		for k4 in range(3):
+			_k.tour("planches", Vector3(-0.7 + k4 * 0.22, 0.92, 0.08), [Vector2(0.04, 0.0), Vector2(0.09, 0.05), Vector2(0.08, 0.06)], 10, 1.0)
+		for k5 in range(4):
+			_k.tour("vitre", Vector3(-0.05 + k5 * 0.1, 0.92, -0.1), [Vector2(0.03, 0.0), Vector2(0.035, 0.1), Vector2(0.012, 0.14), Vector2(0.012, 0.17)], 8, 1.0)
+		for k6 in range(3):
+			_k.boite("vert", Vector3(0.55 + k6 * 0.14, 0.95, 0.0), Vector3(0.08, 0.06, 0.42))
+		for k7 in range(3):
+			_k.tour("flotte", Vector3(-0.45 + k7 * 0.13, 0.92, -0.18), [Vector2(0.0, 0.0), Vector2(0.06, 0.02), Vector2(0.065, 0.07), Vector2(0.0, 0.13)], 8, 1.0)
+		# des bottes d'algues qui sèchent à l'auvent
+		for k8 in range(5):
+			var x8: float = -0.8 + k8 * 0.4
+			_k.pieu("corde", Vector3(x8, 2.18, -0.6), Vector3(x8, 1.95, -0.6), 0.006, 0.006, 4)
+			_k.pieu("vert", Vector3(x8, 1.95, -0.6), Vector3(x8, 1.55, -0.6), 0.05, 0.02, 6)
+	_k.origine = garde
 
 
 ## Froidécume : un long quai, les cabanes peintes en rang d'un côté, les pontons en peigne de l'autre, les

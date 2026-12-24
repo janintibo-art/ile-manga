@@ -1,5 +1,5 @@
 ## V270 : les Ondins, le peuple de la mer de Maréa (gens.gd, pnj_ondin_v270.gd, ondins_habitants_v270.gd). À
-## Grand-Ponton : douze habitants naissent un par image ; leur plan de marche est sur les planches (sous chaque
+## Grand-Ponton : douze habitants naissent un par image (V278 : vingt et un, avec Lagon-Clair) ; leur plan de marche est sur les planches (sous chaque
 ## point et chaque bout de chemin, un plancher ; aucun chemin ne traverse une maison, un pilier ou un
 ## comptoir) ; chacun a sa porte et ses lieux ; ils ont leurs nageoires et leurs ouïes ; à 10 h chacun est à son
 ## poste (la criée, la gargote, le guichet des navettes, le phare…) ; à 21 h, la Veillée des Deux Lunes autour de
@@ -19,12 +19,12 @@ func _serie() -> void:
 	while ge270.en_attente() > 0 and t270 < 5.0:
 		await _att(0.1)
 		t270 += 0.1
-	_ok(ge270.habitants.size() == 13, "treize Ondins à Grand-Ponton (V274 : avec Hameçon) (%d)" % ge270.habitants.size())
+	_ok(ge270.habitants.size() == 21, "vingt et un Ondins sur Maréa : treize à Grand-Ponton (V274 : avec Hameçon), huit à Lagon-Clair (V278) (%d)" % ge270.habitants.size())
 	var dans270: int = 0
 	for h270 in ge270.habitants:
 		if npcs_v31.has(h270):
 			dans270 += 1
-	_ok(dans270 == 13, "ils sont parmi les habitants du jeu (on leur parle, on les sauve)")
+	_ok(dans270 == 21, "ils sont parmi les habitants du jeu (on leur parle, on les sauve)")
 
 	# --- le plan de marche : sur les planches, sans traverser un mur
 	var space270 := get_world_3d().direct_space_state
@@ -84,7 +84,7 @@ func _serie() -> void:
 	for h5 in ge270.habitants:
 		if (h5 as Node).find_child("Ouies_ondin", true, false) != null:
 			ouies270 += 1
-	_ok(ouies270 == 13, "et ses ouïes (%d)" % ouies270)
+	_ok(ouies270 == 21, "et ses ouïes (%d)" % ouies270)
 
 	# --- la journée : chacun à son poste
 	var heure270: float = float(temps_v56.hour)
@@ -133,7 +133,7 @@ func _serie() -> void:
 			boutiques270.append(str(h7.profile["id"]))
 			for it270 in (h7.profile["boutique"]["vend"] as Dictionary):
 				_ok(inventory_v28.ITEMS.has(str(it270)) and str(it270) != "hydromel", "%s vend %s (un objet du jeu, sans alcool)" % [str(h7.profile["id"]), str(it270)])
-	_ok(boutiques270.size() == 4, "quatre boutiques : la criée, la gargote, les perles, les articles de pêche (V274) %s" % str(boutiques270))
+	_ok(boutiques270.size() == 7, "sept boutiques : la criée, la gargote, les perles, les articles de pêche (V274) ; à Lagon-Clair, Natte, Écaille, Huître (V278) %s" % str(boutiques270))
 	_ok(journal_v56.place_name(varech270.global_position if varech270 != null else Vector3.ZERO) == "Maréa, Grand-Ponton", "le journal dit « Maréa, Grand-Ponton »")
 
 	# --- le soir : la Veillée des Deux Lunes
@@ -161,7 +161,7 @@ func _serie() -> void:
 	for h11 in ge270.habitants:
 		if bool(h11.hidden_home):
 			dorment270 += 1
-	_ok(dorment270 >= 10, "à 2 h, presque tous dorment chez eux (%d ; Vieux Balise veille au phare)" % dorment270)
+	_ok(dorment270 >= 17, "à 2 h, presque tous dorment chez eux (%d ; Vieux Balise veille au phare)" % dorment270)
 	var balise270: Node3D = ge270.by_id.get("balise_ma", null)
 	_ok(balise270 != null and not bool(balise270.hidden_home), "Vieux Balise veille au phare")
 	temps_v56.set_hour(heure270)

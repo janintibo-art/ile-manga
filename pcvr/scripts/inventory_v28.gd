@@ -921,6 +921,15 @@ const ITEMS := {
 		"desc": "Un leurre de métal qui brille en tournant : maquereaux, bonites, barracudas. Il reste au bout de la ligne… tant qu'elle ne casse pas."},
 	"leurre_nageur": {"name": "Poisson nageur", "art": "un poisson nageur", "kind": "appat", "max": 5,
 		"desc": "Un faux poisson peint qui frétille comme un vrai : bars, dentis, coryphènes, et les grands chasseurs du large. Perdu si la ligne casse."},
+	# V278 : Lagon-Clair (l'étal de Natte, celui d'Écaille ; modèles : planete_v268/objets_lagon.gd)
+	"chapeau_palme": {"name": "Chapeau de palme", "art": "un chapeau de palme", "kind": "curiosite", "sorte": "Tressé à Lagon-Clair", "max": 1,
+		"desc": "Un large chapeau tressé par Natte, à Lagon-Clair, dans des palmes venues de par-delà la brume. Double bord : contre le soleil, et contre les mouettes.",
+		"effet": "Tu mets le chapeau de palme. L'ombre est fraîche, le bord est large. Une mouette passe au-dessus de toi, hésite, et renonce."},
+	"panier_palme": {"name": "Panier de palme", "art": "un panier de palme", "kind": "curiosite", "sorte": "Tressé à Lagon-Clair", "max": 3,
+		"desc": "Un panier rond tressé par Natte, avec une anse. Une natte bien faite flotte une heure ; ce panier-là, deux. Natte a compté.",
+		"effet": "Tu regardes au fond du panier. Il est vide, mais il sent bon la palme et le lagon."},
+	"bouillon_algues": {"name": "Bouillon d'algues", "art": "un bouillon d'algues", "kind": "nourriture", "max": 10, "heal": 6,
+		"desc": "Le bouillon d'Écaille, la guérisseuse de Lagon-Clair : sept algues du lagon cueillies à marée basse, et rien d'autre. Ça réchauffe jusqu'aux nageoires. Rend trois cœurs."},
 	"coupe_peche": {"name": "Coupe du concours de Grand-Ponton", "art": "la coupe du concours de Grand-Ponton", "kind": "tresor", "max": 1,
 		"desc": "Une coupe de laiton martelé, deux anses en nageoires, un poisson d'argent sur le couvercle. Gravé dessous : « Au meilleur pêcheur du jour. Les Ondins de Grand-Ponton. »"},
 	"fusil_harpon": {"name": "Fusil harpon", "art": "un fusil harpon", "kind": "outil", "equip": true, "max": 1, "sorte": "Chasse sous-marine",
@@ -1526,6 +1535,7 @@ const ObjetsMonuments262 := preload("res://scripts/planete_v222/objets_monuments
 const ObjetsCour263 := preload("res://scripts/planete_v222/objets_cour_v263.gd")
 const ObjetsPort264 := preload("res://scripts/planete_v222/objets_port_v264.gd")
 const ObjetsPeche274 := preload("res://scripts/planete_v268/objets_peche.gd")
+const ObjetsLagon278 := preload("res://scripts/planete_v268/objets_lagon.gd")
 
 
 ## Maillage 3D d'un objet (au sol, dans la main ou à la ceinture). Taille réelle, en mètres.
@@ -2323,6 +2333,9 @@ func make_model(id: String) -> Node3D:
 	elif ObjetsPort264.a(id):
 		# V264 : le pot des Anciens, la page arrachée (Haute-Gelée)
 		ObjetsPort264.modele(self, m, id)
+	elif ObjetsLagon278.a(id):
+		# V278 : Lagon-Clair (le chapeau et le panier de palme de Natte, le bouillon d'Écaille)
+		ObjetsLagon278.modele(self, m, id)
 	elif ObjetsPeche274.a(id):
 		# V274 : la pêche de Maréa (les cannes, les moulinets, les fils, les appâts, les leurres, les poissons)
 		ObjetsPeche274.modele(self, m, id)

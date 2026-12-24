@@ -54,12 +54,12 @@ func _serie() -> void:
 	_ok(dans_leau271.is_empty(), "chaque porte est posée sur un plancher %s" % str(dans_leau271.slice(0, 5)))
 	_ok(sans_mur271.is_empty(), "et devant le mur de sa maison %s" % str(sans_mur271.slice(0, 5)))
 
-	# --- les Ondins de Grand-Ponton ont chacun la leur
+	# --- les Ondins de Grand-Ponton et de Lagon-Clair ont chacun la leur
 	var chez271: Dictionary = {}
 	for p271 in maisons_v81.portes:
 		if bool(p271.get("marea", false)) and str(p271.get("owner", "")) != "":
 			chez271[str(p271["owner"])] = p271
-	_ok(chez271.size() == 13, "les treize Ondins de Grand-Ponton ont chacun leur maison (%d)" % chez271.size())
+	_ok(chez271.size() == 21, "les vingt et un Ondins (treize à Grand-Ponton, huit à Lagon-Clair depuis la V278) ont chacun leur maison (%d)" % chez271.size())
 	_ok(chez271.has("balise_ma") and str((chez271["balise_ma"] as Dictionary).get("genre", "")) == "phare", "Vieux Balise habite son phare")
 
 	# --- la nuit, chez Varech

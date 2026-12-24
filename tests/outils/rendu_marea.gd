@@ -35,6 +35,12 @@ var VUES: Array = [
 	["grand_ponton_nuit", 0, Vector3(40, 14, 60), Vector3(0, 3, 0), 22.0],
 	["lagon_haut", 1, Vector3(40, 50, 110), Vector3(0, 0, 0), 11.0],
 	["lagon_pres", 1, Vector3(-6, 2.7, -34), Vector3(20, 3.5, -52), 15.0],
+	# V278 : la vie de Lagon-Clair (le Grand Faré, ses nattes et ses deux étals ; le parc à perles ; les nasses)
+	["lagon_fare", 1, Vector3(15, 4.0, 14), Vector3(0, 1.6, 0), 10.5],
+	["lagon_etal_ecaille", 1, Vector3(5.2, 2.5, 1.2), Vector3(10.0, 1.6, 4.3), 11.0],
+	["lagon_etal_natte", 1, Vector3(-5.2, 2.5, 1.2), Vector3(-10.0, 1.6, 4.3), 15.5],
+	["lagon_perles", 1, Vector3(-48, 3.2, 14), Vector3(-60, 0.2, 29), 16.5],
+	["lagon_nasses", 1, Vector3(52, 2.6, 15), Vector3(46.5, 1.0, 19.5), 9.5],
 	["froidecume_haut", 2, Vector3(50, 40, 80), Vector3(0, 0, -5), 10.0],
 	["froidecume_quai", 2, Vector3(-22, 2.7, 6), Vector3(10, 3.0, -8), 17.5],
 	["lanternes_haut", 3, Vector3(60, 48, 95), Vector3(0, 0, 0), 10.0],

@@ -327,4 +327,11 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
   tout seul à l'écran : traduire le modèle exact et chaque morceau, puis `Langue.marque()` (voir `_tf` dans
   `planete_v268/concours.gd`, comme `pnj_brain_v31._tf`). Un classement sur plusieurs lignes : `\n`, pas des espaces.
 - (V277) Les noms des Ondins passent par la traduction comme le reste : « Mérou » devient « Grouper » et « Perle »
-  « Pearl » en anglais (déjà le cas dans leurs répliques). À décider avec l'auteur s'il veut des noms propres fixes.
+  « Pearl » en anglais. Décidé avec l'auteur (V278) : on TRADUIT les noms (Natte → Mat / Estera, Vieux Tortue → Old
+  Turtle / Viejo Tortuga). Les prénoms d'un seul mot sans accent : `textes_neufs.py` les saute, les ajouter à la main.
+- (V278) Peupler un village de Maréa : son plan de marche va dans `gens.gd` `PLANS[id]` (un village absent de
+  PLANS n'est ni tracé ni peuplé) ; ses lieux se posent dans `villages.gd` APRÈS les tirages au sort du plan
+  (`_rng`) : sinon les maisons et les bateaux de ce village, et de tous les suivants, changent de place. Une place
+  assise sans banc (une natte, une caisse) : l'inscrire dans `bancs_v183` (`Bancs.ajouter`), sinon l'habitant
+  s'assied dans le vide. Derrière un étal, le chemin du vendeur contourne la table par le côté (`lieux_par`).
+  `96_marea_ondins` vérifie le plan de TOUS les villages peuplés (planchers, murs) : la lancer après chaque plan neuf.

@@ -5,7 +5,8 @@ extends Node3D
 ## chacun : pas de saccade), tient leurs places, et la Veillée des Deux Lunes (20 h – 23 h, autour de la
 ## lanterne de la place).
 ##
-## Les villages se peuplent l'un après l'autre (une version chacun) : PLANS dit lesquels le sont.
+## Les villages se peuplent l'un après l'autre (une version chacun) : PLANS dit lesquels le sont (V270 :
+## Grand-Ponton ; V278 : Lagon-Clair).
 ## Les noms des points, des lieux et des portes commencent par l'identifiant du village (« grand_ponton: ») :
 ## d'un village à l'autre, les noms ne se mélangent pas.
 ## Les habitants vivent sous ce nœud : quand Maréa se cache, ils s'endorment avec elle.
@@ -56,6 +57,46 @@ const PLANS := {
 		"lieux_par": {"guichet": "guichet_2", "criee_1": "halle_o", "criee_2": "halle_m", "criee_3": "halle_o", "gargote": "gargote_cote",
 			"terrasse_1_a": "place_se", "terrasse_1_b": "terrasse", "terrasse_2_a": "place_e", "terrasse_2_b": "place_se",
 			"capitainerie": "capitainerie", "banc_3": "capitainerie", "phare": "phare", "peche_1": "p2_3", "peche_2": "p3_3", "ponton_2": "p2_2", "peche_etal": "etal_coin"},
+	},
+	# V278 : Lagon-Clair (villages.gd, _plan_arc et _vie_lagon) : l'arc des planches (ses treize coudes « a_ »,
+	# le milieu de chaque tronçon « m_ », le bout de chaque passerelle de bungalow « pa_ »), l'allée du Grand
+	# Faré (« fa_ »), le tour du Faré entre les nattes et les poteaux (« fr_ », un point entre deux poteaux),
+	# son milieu (la lampe), le bord du Faré côté lagon (« fo_ »), le passage derrière les deux étals, et les
+	# deux pontons, aux bouts de l'arc.
+	"lagon_clair": {
+		"points": {
+			"a_0": Vector2(-43.53, 14.87), "a_1": Vector2(-46.0, 0.58), "a_2": Vector2(-43.89, -13.78), "a_3": Vector2(-37.42, -26.76),
+			"a_4": Vector2(-27.22, -37.08), "a_5": Vector2(-14.32, -43.71), "a_6": Vector2(0.0, -46.0), "a_7": Vector2(14.32, -43.71),
+			"a_8": Vector2(27.22, -37.08), "a_9": Vector2(37.42, -26.76), "a_10": Vector2(43.89, -13.78), "a_11": Vector2(46.0, 0.58), "a_12": Vector2(43.53, 14.87),
+			"m_1": Vector2(-44.76, 7.72), "m_2": Vector2(-44.94, -6.6), "m_3": Vector2(-40.65, -20.27), "m_4": Vector2(-32.32, -31.92),
+			"m_5": Vector2(-20.77, -40.4), "m_6": Vector2(-7.16, -44.86), "m_7": Vector2(7.16, -44.86), "m_8": Vector2(20.77, -40.4),
+			"m_9": Vector2(32.32, -31.92), "m_10": Vector2(40.65, -20.27), "m_11": Vector2(44.94, -6.6), "m_12": Vector2(44.76, 7.72),
+			"pa_1": Vector2(-48.7, 8.4), "pa_2": Vector2(-48.9, -7.18), "pa_3": Vector2(-44.23, -22.05), "pa_4": Vector2(-35.17, -34.73), "pa_5": Vector2(-22.6, -43.95),
+			"pa_7": Vector2(7.79, -48.81), "pa_8": Vector2(22.6, -43.95), "pa_9": Vector2(35.17, -34.73), "pa_10": Vector2(44.23, -22.05), "pa_11": Vector2(48.9, -7.18),
+			"fa_1": Vector2(0.0, -36.0), "fa_2": Vector2(0.0, -24.0), "fa_3": Vector2(0.0, -11.0),
+			"fr_0": Vector2(5.73, 2.37), "fr_1": Vector2(2.37, 5.73), "fr_2": Vector2(-2.37, 5.73), "fr_3": Vector2(-5.73, 2.37),
+			"fr_4": Vector2(-5.73, -2.37), "fr_5": Vector2(-2.37, -5.73), "fr_6": Vector2(2.37, -5.73), "fr_7": Vector2(5.73, -2.37),
+			"fare_c": Vector2(0.0, 0.0),
+			"fo_0": Vector2(8.68, 3.6), "fo_1": Vector2(3.6, 8.68), "fo_2": Vector2(-3.6, 8.68), "fo_3": Vector2(-8.68, 3.6),
+			"ec_in": Vector2(8.03, 5.17), "ec_out": Vector2(9.42, 5.74), "na_in": Vector2(-9.34, 2.03), "na_out": Vector2(-10.72, 2.6),
+			"w_1": Vector2(-47.6, 17.78), "w_2": Vector2(-51.67, 20.68), "w_3": Vector2(-56.14, 23.88),
+			"e_1": Vector2(47.6, 17.78), "e_2": Vector2(51.67, 20.68), "e_3": Vector2(55.74, 23.59),
+		},
+		"liens": [
+			["a_0", "m_1"], ["m_1", "a_1"], ["a_1", "m_2"], ["m_2", "a_2"], ["a_2", "m_3"], ["m_3", "a_3"], ["a_3", "m_4"], ["m_4", "a_4"],
+			["a_4", "m_5"], ["m_5", "a_5"], ["a_5", "m_6"], ["m_6", "a_6"], ["a_6", "m_7"], ["m_7", "a_7"], ["a_7", "m_8"], ["m_8", "a_8"],
+			["a_8", "m_9"], ["m_9", "a_9"], ["a_9", "m_10"], ["m_10", "a_10"], ["a_10", "m_11"], ["m_11", "a_11"], ["a_11", "m_12"], ["m_12", "a_12"],
+			["m_1", "pa_1"], ["m_2", "pa_2"], ["m_3", "pa_3"], ["m_4", "pa_4"], ["m_5", "pa_5"],
+			["m_7", "pa_7"], ["m_8", "pa_8"], ["m_9", "pa_9"], ["m_10", "pa_10"], ["m_11", "pa_11"],
+			["a_6", "fa_1"], ["fa_1", "fa_2"], ["fa_2", "fa_3"], ["fa_3", "fr_5"], ["fa_3", "fr_6"],
+			["fr_0", "fr_1"], ["fr_1", "fr_2"], ["fr_2", "fr_3"], ["fr_3", "fr_4"], ["fr_4", "fr_5"], ["fr_5", "fr_6"], ["fr_6", "fr_7"], ["fr_7", "fr_0"],
+			["fare_c", "fr_1"], ["fare_c", "fr_2"], ["fare_c", "fr_4"], ["fare_c", "fr_7"],
+			["fr_0", "fo_0"], ["fr_1", "fo_1"], ["fr_2", "fo_2"], ["fr_3", "fo_3"],
+			["fo_0", "ec_in"], ["ec_in", "ec_out"], ["fo_3", "na_in"], ["na_in", "na_out"],
+			["a_0", "w_1"], ["w_1", "w_2"], ["w_2", "w_3"], ["a_12", "e_1"], ["e_1", "e_2"], ["e_2", "e_3"],
+		],
+		"lieux_par": {"etal_ecaille": "ec_out", "etal_natte": "na_out", "bord_1": "fo_1", "bord_2": "fo_2",
+			"chantier": "w_2", "ponton_o": "w_1", "parc_perles": "w_3", "nasses": "e_1", "ponton_e": "e_2"},
 	},
 }
 
