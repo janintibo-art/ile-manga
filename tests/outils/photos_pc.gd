@@ -42,6 +42,8 @@
 ## Pour une vue sans habitant : "lieu" (un lieu du voyage rapide) : "oeil" et "cible" sont [à droite, en haut,
 ## en avant] depuis le point d'arrivée, tourné comme on arrive ; "ysmara": "monde" : des coordonnées du monde,
 ## sur Ysmara ; "volcan": true : en décalage du milieu du Parc du Volcan (l'Île Foraine).
+## V281 : dans la liste, "casque": true : tout se fait en casque simulé (main.demarrer_casque_simule_v281) ;
+## les photos montrent alors les deux yeux côte à côte, les mesures le temps de la carte pour les deux.
 ## V268 : "marea" : un village de Maréa (grand_ponton, lagon_clair, froidecume, mille_lanternes, filets_bleus,
 ## cale_seche, cordelune, bois_flotte, roselieres, tourne_phare) ou "monde" (le repère de la planète) : on part
 ## sur Maréa, "oeil" et "cible" sont dans le repère du village (les vues de tests/outils/rendu_marea.gd).
@@ -85,6 +87,11 @@ func _serie() -> void:
 		if (liste as Dictionary).get("corps", false):
 			_pp_corps()
 		_pp_mesure = float((liste as Dictionary).get("mesure", 2.0))
+		# V281 : "casque": true : la tournée se fait en casque simulé (les deux yeux à la taille du casque, ses
+		# réglages) : les mesures disent ce que la carte graphique ferait dans le casque
+		if (liste as Dictionary).get("casque", false):
+			demarrer_casque_simule_v281()
+			print("PHOTOS casque simulé : ", simulateur_v281 != null)
 		liste = (liste as Dictionary).get("photos", [])
 	if not (liste is Array):
 		print("PHOTOS liste illisible")
@@ -932,8 +939,13 @@ func _pp_mesurer(nom: String) -> void:
 		var t: int = Time.get_ticks_usec()
 		dts.append(float(t - prec) / 1000.0)
 		prec = t
-		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
-		cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(rid))
+		var g281: float = RenderingServer.viewport_get_measured_render_time_gpu(rid)
+		var c281: float = RenderingServer.viewport_get_measured_render_time_cpu(rid)
+		if simulateur_v281 != null:
+			g281 += float(simulateur_v281.call("gpu_ms"))
+			c281 += float(simulateur_v281.call("cpu_ms"))
+		gpu.append(g281)
+		cpu.append(c281)
 		scr.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
 		phy.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
 	if dts.is_empty():

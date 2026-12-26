@@ -149,6 +149,11 @@ func _process(delta: float) -> void:
 		_budget = 1000.0 / float((xr as OpenXRInterface).display_refresh_rate)
 	var g_ms: float = RenderingServer.viewport_get_measured_render_time_gpu(_vp_rid)
 	var c_ms: float = RenderingServer.viewport_get_measured_render_time_cpu(_vp_rid)
+	# V281 : le casque simulé (« --casque-simule ») : les deux yeux sont dessinés à part ; on les ajoute
+	var sim: Node = get_tree().root.find_child("Casque_simule_v281", true, false)
+	if sim != null and sim.has_method("gpu_ms"):
+		g_ms += float(sim.call("gpu_ms"))
+		c_ms += float(sim.call("cpu_ms"))
 	var verdict: String = "la carte freine" if g_ms > _budget * 0.92 else ("le processeur freine" if _travail / maxf(float(_images), 1.0) > _budget * 0.92 else "dans le temps")
 	veille += " ; carte graphique %.1f ms, rendu préparé %.1f ms, budget %.1f ms : %s" % [g_ms, c_ms, _budget, verdict]
 	var im: float = maxf(float(_images), 1.0)

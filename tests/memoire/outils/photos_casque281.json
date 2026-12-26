@@ -1,0 +1,430 @@
+{
+ "dossier": "casque281",
+ "mesure": 5.0,
+ "casque": true,
+ "photos": [
+  {
+   "nom": "village_000",
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    2.0,
+    11.5,
+    -292.0
+   ],
+   "heure": 14.3,
+   "attente": 8.0,
+   "fov": 75
+  },
+  {
+   "nom": "village_090",
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    302.0,
+    11.5,
+    7.999999999999981
+   ],
+   "heure": 14.3,
+   "attente": 4.0,
+   "fov": 75
+  },
+  {
+   "nom": "village_180",
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    2.000000000000037,
+    11.5,
+    308.0
+   ],
+   "heure": 14.3,
+   "attente": 4.0,
+   "fov": 75
+  },
+  {
+   "nom": "village_270",
+   "oeil": [
+    2,
+    8.5,
+    8
+   ],
+   "cible": [
+    -298.0,
+    11.5,
+    8.000000000000055
+   ],
+   "heure": 14.3,
+   "attente": 4.0,
+   "fov": 75
+  },
+  {
+   "nom": "montjoie_000",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    9,
+    165.0
+   ],
+   "heure": 14.3,
+   "attente": 8.0,
+   "fov": 75
+  },
+  {
+   "nom": "montjoie_090",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    861.0,
+    9,
+    465.0
+   ],
+   "heure": 14.3,
+   "attente": 4.0,
+   "fov": 75
+  },
+  {
+   "nom": "montjoie_180",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    561.0,
+    9,
+    765.0
+   ],
+   "heure": 14.3,
+   "attente": 4.0,
+   "fov": 75
+  },
+  {
+   "nom": "montjoie_270",
+   "oeil": [
+    561,
+    6,
+    465
+   ],
+   "cible": [
+    261.0,
+    9,
+    465.00000000000006
+   ],
+   "heure": 14.3,
+   "attente": 4.0,
+   "fov": 75
+  },
+  {
+   "nom": "ombrelac_000",
+   "oeil": [
+    0,
+    25.6,
+    -1250
+   ],
+   "cible": [
+    0.0,
+    28.6,
+    -1550.0
+   ],
+   "heure": 14.3,
+   "attente": 8.0,
+   "fov": 75
+  },
+  {
+   "nom": "ombrelac_090",
+   "oeil": [
+    0,
+    25.6,
+    -1250
+   ],
+   "cible": [
+    300.0,
+    28.6,
+    -1250.0
+   ],
+   "heure": 14.3,
+   "attente": 4.0,
+   "fov": 75
+  },
+  {
+   "nom": "ombrelac_180",
+   "oeil": [
+    0,
+    25.6,
+    -1250
+   ],
+   "cible": [
+    3.6739403974420595e-14,
+    28.6,
+    -950.0
+   ],
+   "heure": 14.3,
+   "attente": 4.0,
+   "fov": 75
+  },
+  {
+   "nom": "ombrelac_270",
+   "oeil": [
+    0,
+    25.6,
+    -1250
+   ],
+   "cible": [
+    -300.0,
+    28.6,
+    -1250.0
+   ],
+   "heure": 14.3,
+   "attente": 4.0,
+   "fov": 75
+  },
+  {
+   "nom": "hautefond_port_000",
+   "oeil": [
+    -859,
+    4.1,
+    1299
+   ],
+   "cible": [
+    -859.0,
+    7.1,
+    999.0
+   ],
+   "heure": 14.3,
+   "attente": 8.0,
+   "fov": 75
+  },
+  {
+   "nom": "hautefond_port_090",
+   "oeil": [
+    -859,
+    4.1,
+    1299
+   ],
+   "cible": [
+    -559.0,
+    7.1,
+    1299.0
+   ],
+   "heure": 14.3,
+   "attente": 4.0,
+   "fov": 75
+  },
+  {
+   "nom": "hautefond_port_180",
+   "oeil": [
+    -859,
+    4.1,
+    1299
+   ],
+   "cible": [
+    -859.0,
+    7.1,
+    1599.0
+   ],
+   "heure": 14.3,
+   "attente": 4.0,
+   "fov": 75
+  },
+  {
+   "nom": "hautefond_port_270",
+   "oeil": [
+    -859,
+    4.1,
+    1299
+   ],
+   "cible": [
+    -1159.0,
+    7.1,
+    1299.0
+   ],
+   "heure": 14.3,
+   "attente": 4.0,
+   "fov": 75
+  },
+  {
+   "nom": "nuees_000",
+   "oeil": [
+    -1000,
+    18.7,
+    1500
+   ],
+   "cible": [
+    -1000.0,
+    21.7,
+    1200.0
+   ],
+   "heure": 14.3,
+   "attente": 8.0,
+   "fov": 75
+  },
+  {
+   "nom": "nuees_090",
+   "oeil": [
+    -1000,
+    18.7,
+    1500
+   ],
+   "cible": [
+    -700.0,
+    21.7,
+    1500.0
+   ],
+   "heure": 14.3,
+   "attente": 4.0,
+   "fov": 75
+  },
+  {
+   "nom": "nuees_180",
+   "oeil": [
+    -1000,
+    18.7,
+    1500
+   ],
+   "cible": [
+    -1000.0,
+    21.7,
+    1800.0
+   ],
+   "heure": 14.3,
+   "attente": 4.0,
+   "fov": 75
+  },
+  {
+   "nom": "nuees_270",
+   "oeil": [
+    -1000,
+    18.7,
+    1500
+   ],
+   "cible": [
+    -1300.0,
+    21.7,
+    1500.0
+   ],
+   "heure": 14.3,
+   "attente": 4.0,
+   "fov": 75
+  },
+  {
+   "nom": "marea_grand_ponton_place",
+   "marea": "grand_ponton",
+   "oeil": [
+    11.0,
+    2.7,
+    9.0
+   ],
+   "cible": [
+    -6.0,
+    3.0,
+    -6.0
+   ],
+   "heure": 11.0,
+   "attente": 12.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_grand_ponton_quai",
+   "marea": "grand_ponton",
+   "oeil": [
+    27.0,
+    2.7,
+    26.0
+   ],
+   "cible": [
+    40.0,
+    2.0,
+    2.0
+   ],
+   "heure": 11.0,
+   "attente": 6.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_lagon_fare",
+   "marea": "lagon_clair",
+   "oeil": [
+    0,
+    2.7,
+    -21
+   ],
+   "cible": [
+    0,
+    1.4,
+    0
+   ],
+   "heure": 10.0,
+   "attente": 6.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_lagon_veillee",
+   "marea": "lagon_clair",
+   "oeil": [
+    0,
+    2.5,
+    -9.5
+   ],
+   "cible": [
+    0,
+    1.1,
+    2
+   ],
+   "heure": 21.0,
+   "attente": 6.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_lanternes_rue",
+   "marea": "mille_lanternes",
+   "oeil": [
+    -30.0,
+    2.7,
+    -15.5
+   ],
+   "cible": [
+    10.0,
+    4.0,
+    -17.0
+   ],
+   "heure": 18.05,
+   "attente": 6.0,
+   "fov": 62
+  },
+  {
+   "nom": "marea_sous_l_eau",
+   "marea": "grand_ponton",
+   "oeil": [
+    6,
+    -5.5,
+    150
+   ],
+   "cible": [
+    16,
+    -10,
+    172
+   ],
+   "heure": 11.0,
+   "attente": 6.0,
+   "fov": 62,
+   "plonge": true
+  }
+ ]
+}

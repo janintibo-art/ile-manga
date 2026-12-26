@@ -82,3 +82,14 @@ deux donjons (375 carrés de moins sur 21 777, une fois l'île visitée).)
 - `cache_v215.gd` : ce que cachent les Racines et le dessus des îles flottantes.
 - `veille_v218.gd` : la mise en veille de ce qui est loin.
 - `occlusion_v232.gd` : le relief qui cache ; V248 : troué aussi par ce qui arrive sous terre après sa pose.
+
+## Le casque simulé (V281) et l'état des lieux du 25 décembre
+- `audit_fluidite.py` (sans carte graphique) : 55 à 68 millions de triangles « autour du joueur » partout,
+  parce qu'il compte la végétation de toutes les îles sans savoir ce que la distance cache : il ne tranche pas.
+- Les seuls modèles importés lourds (huit .glb faits par une IA, 0,6 à 2,1 millions de triangles chacun, au
+  village) ont déjà leur version « casque » (V203, `res://allege/`). Blender n'aiderait que la version PC et le
+  chargement ; tout le reste est bâti par le code (son poids vient du nombre, pas du détail).
+- Pour mesurer sans le casque : le casque simulé (`10_casque_simule.bat`, ou la tournée `photos_casque281.json`).
+  Ses chiffres de carte graphique sont proches du casque ; le processeur de rendu travaille un peu plus (deux
+  passes au lieu d'une). Le recaler sur une vraie balade au casque.
+

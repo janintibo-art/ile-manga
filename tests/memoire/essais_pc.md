@@ -52,6 +52,11 @@
   10 h, l'étal d'Écaille, la Veillée à 21 h). **Les taches étaient toujours là** : la V279 (le fond) n'était
   pas la cause. Vraie cause : les rayons de soleil (`rayons_v55.gdshader`), reproduite ici puis corrigée en
   V280 ; déposé `photos_jour280.zip` (dossier `jour280`) pour confirmer.
+- **Le 25 décembre** : séance `jour280` (3 photos sous l'eau) : **plus aucune tache blanche**, la V280 (les
+  rayons de soleil) est confirmée. Déposé ensuite le paquet du casque V280 (`vr280.zip`, avec la sonde) pour une
+  balade de mesure de la fluidité (Maréa : Grand-Ponton, Lagon-Clair, sous l'eau ; Ombrelac ; le village).
+  Blender : l'état des lieux (`audit_fluidite.py`) dit que les seuls modèles importés lourds ont déjà leur
+  version « casque » (V203) ; attendre la balade avant tout chantier.
 - **V278 (Lagon-Clair)** : à voir au PC ou au casque quand on y passera : les habitants au Faré, le marché, la
   Veillée du soir sous le Faré, le parc à perles et les nasses (les images d'atelier n'ont pas les habitants).
 

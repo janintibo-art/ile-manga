@@ -70,8 +70,8 @@ func setup(main_node: Node) -> void:
 	if cfg.load(REGLAGES) == OK:
 		fluide = bool(cfg.get_value("vr", "fluide", true))
 		priorite = fluide and bool(cfg.get_value("vr", "priorite", false))
-	priorite_lancee = priorite and bool(main.get("xr_active"))
-	recoins_lances = not (fluide and bool(main.get("xr_active")))
+	priorite_lancee = priorite and _vr()
+	recoins_lances = not (fluide and _vr())
 	for c in main.get_children():
 		if c is WorldEnvironment and (c as WorldEnvironment).environment != null:
 			(c as WorldEnvironment).environment.ssao_enabled = recoins_lances
@@ -83,13 +83,18 @@ func setup(main_node: Node) -> void:
 	print("ILE_MANGA_V199: fluidité VR ", nom_mode(), " ; ombrage des recoins ", "allumé" if recoins_lances else "coupé")
 
 
+## Le casque, ou le casque simulé (V281, casque_simule_v281.gd) : mêmes choix.
+func _vr() -> bool:
+	return bool(main.get("xr_active")) or bool(main.get("casque_simule_v281"))
+
+
 func nom_mode() -> String:
 	return "priorité fluidité" if priorite else ("optimisée" if fluide else "au détail maximum")
 
 
 func libelle() -> String:
 	var change: bool = priorite != priorite_lancee or recoins_lances == fluide
-	var plus_tard: String = " (au prochain lancement)" if change and bool(main.get("xr_active")) else ""
+	var plus_tard: String = " (au prochain lancement)" if change and _vr() else ""
 	if priorite:
 		return "Fluidité VR : priorité fluidité" + plus_tard
 	return ("Fluidité VR : optimisée" if fluide else "Fluidité VR : détail maximum") + plus_tard

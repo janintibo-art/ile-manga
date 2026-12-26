@@ -16,6 +16,9 @@ const SNAP_TURN: float = PI / 6.0
 const ROTATION_DOUCE: float = deg_to_rad(120.0)   # V199 : la rotation continue, joystick à fond
 
 var xr_active: bool = false
+## V281 : le casque simulé (casque_simule_v281.gd) : le jeu sur l'écran dessine comme le casque
+var casque_simule_v281: bool = false
+var simulateur_v281: Node = null
 var xr_origin: XROrigin3D
 var xr_camera: XRCamera3D
 var left_hand: XRController3D
@@ -276,6 +279,19 @@ func _ready() -> void:
 # V24 : profils de qualité réglés pour une RTX 4070 ou mieux.
 # PC : éclairage global, anticrénelage temporel, ombres 8K très douces.
 # VR : même ciel et mêmes matériaux, effets d'écran lourds coupés pour tenir 90 i/s par œil.
+## V281 : le casque simulé (casque_simule_v281.gd) : au lancement avec « --casque-simule », ou par la tournée de
+## mesure des photos de contrôle (photos_pc.gd, "casque": true).
+func demarrer_casque_simule_v281() -> void:
+	if xr_active or simulateur_v281 != null:
+		return
+	casque_simule_v281 = true
+	if fluidite_v199 == null:
+		fluidite_v199 = preload("res://scripts/vr_fluidite_v199.gd").new()
+		fluidite_v199.setup(self)
+	simulateur_v281 = preload("res://scripts/casque_simule_v281.gd").new()
+	simulateur_v281.setup(self)
+
+
 func _configure_quality() -> void:
 	var vp := get_viewport()
 	vp.msaa_3d = Viewport.MSAA_4X
@@ -1170,6 +1186,8 @@ func _init_native_xr() -> void:
 		message.visible = false
 		xr_restart_button.visible = false
 		print("ILE_MANGA_OPENXR: SESSION_OK, interface=", native_vr.get_name())
+		# V281 : la taille d'image que demande le casque, pour le casque simulé (casque_simule_v281.gd)
+		preload("res://scripts/casque_simule_v281.gd").noter_casque(native_vr)
 	else:
 		get_viewport().use_xr = false
 		pc_camera.current = true
@@ -1227,6 +1245,10 @@ func _create_game_menu_v8() -> void:
 		# V205 : jouer debout ou assis (assis, le joueur est rehaussé à hauteur d'adulte debout)
 		posture_v205 = preload("res://scripts/vr_posture_v205.gd").new()
 		posture_v205.setup(self)
+	elif not OS.has_feature("ile_manga_pc") and preload("res://scripts/casque_simule_v281.gd").demande():
+		# V281 : le casque simulé (« --casque-simule ») : le jeu sur l'écran dessine les deux yeux du casque, avec
+		# les réglages du casque (la fluidité VR comprise), pour mesurer sans le porter
+		demarrer_casque_simule_v281()
 	# Caméra cinématique PC indépendante du joueur. En VR le monde reste stable.
 	if OS.has_feature("ile_manga_pc"):
 		menu_panorama = Camera3D.new()

@@ -12,4 +12,9 @@ Cette copie garde ses sauvegardes a part (AppData\Roaming\IleManga_controle) : l
                        n'est pas touche) et les donnees de MakeHuman et de MPFB2 (licence CC0, corps\mh).
 5_corps.bat          : fabrique les corps (corps\www\assets\models\pnj64) et les range dans
                        journaux\corps_resultat.zip.
+8_vr.bat             : lance la copie du jeu dans le casque (Quest Link), avec la sonde de fluidite
+                       (journaux\vr.txt).
+10_casque_simule.bat : lance la copie du jeu SANS le casque, en casque simule : la fenetre montre les
+                       deux yeux du casque, dessines a sa taille et avec ses reglages ; on joue au clavier
+                       et a la souris ; la sonde note la fluidite comme au casque (journaux\casque_simule.txt).
 journaux       : ce que chaque etape a ecrit.
