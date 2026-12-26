@@ -26,7 +26,7 @@ extends Translation
 const CODES := ["fr", "en", "es"]
 const NOMS := {"fr": "Français", "en": "English", "es": "Español"}
 const FICHIER := "user://langue_v104.cfg"
-const DECOR_DEBUT := " \u00a0\u202f\t([«\"'✦✧▸➤◉★●⚔•✓▶○◆◇✹⚑☀☠⌖🎒📜🗺👥⭐♥♡▲⚓➶◔-–:"
+const DECOR_DEBUT := " \u00a0\u202f\t([«\"'✦✧▸➤◉★●⚔•✓▶○◆◇✹⚑☀☠⌖🎒📜🗺👥⭐♥♡▲⚓➶◔-–:❂"
 const DECOR_FIN := " \u00a0\u202f\t)]»\"'.!?…✦✧◆:,;"
 const Public = preload("res://scripts/public_v111.gd")
 const FICHIER_PUBLIC := "res://data/langues/public.json"

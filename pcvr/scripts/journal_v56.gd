@@ -21,6 +21,19 @@ signal changed
 const REP_LEVELS := [[0, "Touriste", 0.0], [20, "Visiteur apprécié", 0.05], [50, "Habitué", 0.1], [90, "Ami de Port-Azur", 0.15], [140, "Enfant du pays", 0.2]]
 
 const QUETES := [
+	# V282 : LA GRANDE HISTOIRE, « Le Fil des Lumières » (histoire_v282.gd ; un chapitre par version). En tête
+	# de liste : épinglée en haut des quêtes en cours. Elle commence toute seule (start_quest), sans offre.
+	{"id": "histoire_prologue", "titre": "La nuit où la teuf s'est éteinte", "donneur": "mistral", "lieu": "L'île du village, la plage", "sorte": "Grande histoire",
+		"si": {"sans_offre": true},
+		"resume": "Ce soir, DJ Mistral fait la teuf sur la plage du village. Tout le monde y sera : les projecteurs, les guirlandes, les flambeaux de bambou… Il ne faut pas rater ça.",
+		"etapes": [
+			{"type": "etat", "cle": "prologue_teuf", "objectif": "Ce soir, quand les lampes s'allument, rejoindre la teuf de DJ Mistral, sur la plage du village (dormir fait passer le temps)"},
+			{"type": "etat", "cle": "prologue_robot", "objectif": "Suivre le robot voleur de lumières le long de la plage : Mèche s'occupe du reste"},
+			{"type": "ramasser", "objets": {"etiquette_lueurs": 1}, "lieux": ["etiquette_lueurs"], "objectif": "Ramasser ce que le robot a laissé tomber dans le sable, au pied du ponton de L'Hirondelle"},
+			{"type": "rendre", "pnj": "lyra", "label": "Mèche et moi, on a trouvé ça sur la plage…", "objectif": "Montrer l'étiquette à Lyra, l'elfe, au cœur de l'île"},
+		],
+		"fin": "Une flamme qui parle… Bonsoir, petite Mèche. (Elle prend l'étiquette et la tourne vers la lune.) « Lueurs & Cie. Service des Lueurs. Livraison : Entrepôt 9. » Les miens racontent qu'au commencement, chaque monde avait sa lumière à lui, et que c'est le fil de ces lumières qui les relie tous, par-dessus la mer et le ciel. Si quelqu'un les ramasse comme on cueille des pommes, les mondes se dénouent, et chacun dérive de travers. Ton robot n'est pas d'ici, voyageur : un « entrepôt », c'est un mot des villes des humains. Va à Port-Azur. Du haut du phare, on voit passer tout ce qui vole et tout ce qui navigue. Et garde Mèche au sec.",
+		"recompense": {"pieces": 30, "titre": "Ami de Mèche", "flag": "prologue_fini"}},
 	{"id": "bienvenue", "titre": "Bienvenue à Port-Azur", "donneur": "aristide", "lieu": "Port-Azur, la mairie",
 		"resume": "Le maire veut que je fasse connaissance avec la ville : la capitainerie, l'hôtel et la taverne.",
 		"offre_label": "Que puis-je faire pour Port-Azur ?",
@@ -2073,6 +2086,14 @@ func listing() -> Dictionary:
 			continue
 		var e := {"id": qid, "titre": str(q["titre"]), "lieu": str(q["lieu"]), "qui": npc_name(giver), "texte": str(q["resume"]),
 			"recompense": _reward_text(q.get("recompense", {})), "sorte": str(q.get("sorte", "Port-Azur"))}
+		# V282 : la grande histoire : le résumé de ce qui s'est passé jusqu'ici (histoire_v282.gd)
+		if str(e["sorte"]) == "Grande histoire":
+			e["qui"] = "Le Fil des Lumières"
+			var hi: Node = main.get("histoire_v282")
+			if hi != null:
+				var rc: String = hi.recap(qid, st)
+				if rc != "":
+					e["texte"] = rc
 		match st:
 			"finie":
 				e["objectif"] = "Accomplie."

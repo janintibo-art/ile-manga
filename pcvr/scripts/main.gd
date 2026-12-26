@@ -1619,6 +1619,10 @@ func _start_save_slot(slot: int, new_game: bool) -> void:
 			progression_v63.load_data(pd63 if pd63 is Dictionary else {})
 	if pouvoirs_v63 != null:
 		pouvoirs_v63.reset()
+	# V282 : la grande histoire (une partie neuve : rien n'est arrivé ; avant les objets de quête du carnet)
+	if histoire_v282 != null:
+		var hdata282: Variant = {} if new_game else SaveStore.read_slot(slot).get("histoire", {})
+		histoire_v282.load_data(hdata282 if hdata282 is Dictionary else {})
 	if journal_v56 != null:
 		journal_v56.respawn_pickups()
 	# V72 : la vie sauvée, rendue une fois les cœurs maximum connus (le chargement soignait le héros)
@@ -1763,6 +1767,8 @@ func _save_slot(slot: int, a_part: bool = false) -> bool:
 		extra["jeux"] = jeux_v147.serialize()
 	if compagnons_animaux_v76 != null:
 		extra["compagnons"] = compagnons_animaux_v76.serialize()
+	if histoire_v282 != null:
+		extra["histoire"] = histoire_v282.serialize()
 	if aeronef_v76 != null:
 		extra["aeronef"] = aeronef_v76.serialize()
 	if chantier_v76 != null:
@@ -4131,7 +4137,7 @@ func _trouvailles_v218() -> Dictionary:
 			"perles_3": 1 if mer_v55 != null and mer_v55.pearls_found() >= 3 else 0,
 			"cristal": 1 if mer_v55 != null and bool(mer_v55.state["cristal"]) else 0,
 			"palmes": 1 if mer_v55 != null and mer_v55.has_fins() else 0,
-			"azur": 1 if azur_v56 != null and bool(azur_v56.state.get("visite", false)) else 0}.merged(feerie_v58.trouvailles() if feerie_v58 != null else {}).merged(grande_v59.trouvailles() if grande_v59 != null else {}).merged(arcanelle_v67.trouvailles() if arcanelle_v67 != null and arcanelle_v67.bourg != null else {}).merged(pirates_v68.trouvailles() if pirates_v68 != null and pirates_v68.port != null else {}).merged(soleils_v69.trouvailles() if soleils_v69 != null and soleils_v69.egypte != null else {}).merged(braise_v70.trouvailles() if braise_v70 != null and braise_v70.city != null else {}).merged(montjoie_v71.trouvailles() if montjoie_v71 != null and montjoie_v71.city != null else {}).merged(boucan_v75.trouvailles() if boucan_v75 != null and boucan_v75.city != null else {}).merged(astralys_v76.trouvailles() if astralys_v76 != null and astralys_v76.city != null else {}).merged(moai_v87.trouvailles() if moai_v87 != null and moai_v87.ile != null else {}).merged(pixel_v90.trouvailles() if pixel_v90 != null and pixel_v90.ile != null else {}).merged(larsen_v91.trouvailles() if larsen_v91 != null and larsen_v91.ile != null else {}).merged(neo_v94.trouvailles() if neo_v94 != null and neo_v94.ile != null else {}).merged(pasta_v97.trouvailles() if pasta_v97 != null and pasta_v97.ile != null else {}).merged(crayon_v99.trouvailles() if crayon_v99 != null and crayon_v99.ile != null else {}).merged(hautefond_v112.trouvailles() if hautefond_v112 != null and hautefond_v112.ile != null else {}).merged(sombreval_v121.trouvailles() if sombreval_v121 != null and sombreval_v121.ile != null else {}).merged(geants_v142.trouvailles() if geants_v142 != null and geants_v142.ile != null else {}).merged(perchee_v146.trouvailles() if perchee_v146 != null and perchee_v146.ile != null else {}).merged(foraine_v209.trouvailles() if foraine_v209 != null and foraine_v209.ile != null else {}).merged(compagnons_animaux_v76.trouvailles() if compagnons_animaux_v76 != null else {}).merged(aeronef_v76.trouvailles() if aeronef_v76 != null else {}).merged(atelier_ailes_v76.trouvailles() if atelier_ailes_v76 != null else {}).merged(chantier_v76.trouvailles() if chantier_v76 != null and chantier_v76.built else {}).merged(planete_v222.trouvailles() if planete_v222 != null else {})
+			"azur": 1 if azur_v56 != null and bool(azur_v56.state.get("visite", false)) else 0}.merged(feerie_v58.trouvailles() if feerie_v58 != null else {}).merged(grande_v59.trouvailles() if grande_v59 != null else {}).merged(arcanelle_v67.trouvailles() if arcanelle_v67 != null and arcanelle_v67.bourg != null else {}).merged(pirates_v68.trouvailles() if pirates_v68 != null and pirates_v68.port != null else {}).merged(soleils_v69.trouvailles() if soleils_v69 != null and soleils_v69.egypte != null else {}).merged(braise_v70.trouvailles() if braise_v70 != null and braise_v70.city != null else {}).merged(montjoie_v71.trouvailles() if montjoie_v71 != null and montjoie_v71.city != null else {}).merged(boucan_v75.trouvailles() if boucan_v75 != null and boucan_v75.city != null else {}).merged(astralys_v76.trouvailles() if astralys_v76 != null and astralys_v76.city != null else {}).merged(moai_v87.trouvailles() if moai_v87 != null and moai_v87.ile != null else {}).merged(pixel_v90.trouvailles() if pixel_v90 != null and pixel_v90.ile != null else {}).merged(larsen_v91.trouvailles() if larsen_v91 != null and larsen_v91.ile != null else {}).merged(neo_v94.trouvailles() if neo_v94 != null and neo_v94.ile != null else {}).merged(pasta_v97.trouvailles() if pasta_v97 != null and pasta_v97.ile != null else {}).merged(crayon_v99.trouvailles() if crayon_v99 != null and crayon_v99.ile != null else {}).merged(hautefond_v112.trouvailles() if hautefond_v112 != null and hautefond_v112.ile != null else {}).merged(sombreval_v121.trouvailles() if sombreval_v121 != null and sombreval_v121.ile != null else {}).merged(geants_v142.trouvailles() if geants_v142 != null and geants_v142.ile != null else {}).merged(perchee_v146.trouvailles() if perchee_v146 != null and perchee_v146.ile != null else {}).merged(foraine_v209.trouvailles() if foraine_v209 != null and foraine_v209.ile != null else {}).merged(compagnons_animaux_v76.trouvailles() if compagnons_animaux_v76 != null else {}).merged(aeronef_v76.trouvailles() if aeronef_v76 != null else {}).merged(atelier_ailes_v76.trouvailles() if atelier_ailes_v76 != null else {}).merged(chantier_v76.trouvailles() if chantier_v76 != null and chantier_v76.built else {}).merged(planete_v222.trouvailles() if planete_v222 != null else {}).merged(histoire_v282.trouvailles() if histoire_v282 != null else {})
 
 
 ## V218 : les noms et les articles des objets ne changent jamais : on les range une fois.
@@ -4394,6 +4400,7 @@ var temps_v56: Node                        # V56 : l'heure, le jour et la nuit
 var azur_v56: Node3D                       # V56 : Port-Azur, la grande île touristique
 var journal_v56: Node                      # V56 : le carnet de quêtes, les bonus, la réputation
 var teuf_v57: Node3D                       # V57 : la teuf de la plage (DJ, teufeurs, sono)
+var histoire_v282: Node                    # V282 : la grande histoire, « Le Fil des Lumières » (histoire_v282.gd)
 var feerie_v58: Node3D                     # V58 : le royaume des fées, Yggdrasil et son donjon
 var teleport_v58: Node                     # V58 : la magie de téléportation
 var progression_v63: Node                  # V63 : niveaux, talents, forge, sceaux du héros
@@ -4569,6 +4576,12 @@ func _create_v56() -> void:
 		if boat_v29 != null:
 			var ad: Array = azur_v56.dock()
 			boat_v29._make_dock("Ponton_azur", ad[0], ad[1])
+	# V282 : la grande histoire (le prologue à la teuf, Mèche, le robot collecteur) : après le carnet et ses
+	# « lieux » (l'étiquette du robot y est posée)
+	histoire_v282 = preload("res://scripts/histoire_v282.gd").new()
+	histoire_v282.name = "Histoire_v282"
+	add_child(histoire_v282)
+	histoire_v282.setup(self)
 
 
 ## V59 : Carène, ses habitants, la végétation de la grande île (après l'heure du jour) ;

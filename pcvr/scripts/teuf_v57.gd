@@ -34,6 +34,16 @@ var _chat_clock: float = 6.0
 var _chat_i: int = 0
 var chats_said: int = 0                   # V58 : pour les tests
 var decor_v163: Node3D                     # V163 : le décor de la teuf (teuf_decor_v163.gd)
+## V282 : la nuit de la panne (la grande histoire, histoire_v282.gd règle ces valeurs) : les projecteurs
+## éteints un à un (les eteints_v282 premiers), la lumière de la piste, la musique qui ralentit puis se tait,
+## les teufeurs qui ne dansent plus et regardent le robot ; pas de bavardages pendant la panne.
+var eteints_v282: int = 0
+var piste_v282: bool = false
+var silence_v282: bool = false
+var ralenti_v282: float = 1.0
+var stupeur_v282: bool = false
+var panne_v282: bool = false
+var regard_v282 := Vector3(2.0, 9.0, 53.0)
 
 
 func setup(main_node: Node) -> void:
@@ -290,10 +300,14 @@ func _process(delta: float) -> void:
 	_tick_chats(delta)
 	var p: Vector3 = main._player_pos_v27()
 	var d: float = Vector2(p.x - WALL.x, p.z - WALL.z).length()
-	if music.stream != null and not music.playing and d < 160.0:
+	if silence_v282:
+		if music.playing:
+			music.stop()
+	elif music.stream != null and not music.playing and d < 160.0:
 		music.play()
 	elif music.playing and d > 180.0:
 		music.stop()
+	music.pitch_scale = ralenti_v282
 	heard = music.playing and d < 32.0 and bool(main.game_started)
 	# les projecteurs, la nuit, au rythme du kick
 	var t: Node = main.get("temps_v56")
@@ -301,16 +315,16 @@ func _process(delta: float) -> void:
 	var ph: float = fmod(music_time(), BEAT) / BEAT
 	var bar: int = int(music_time() / (BEAT * 4.0))
 	if floor_light != null:
-		floor_light.light_energy = 0.9 if night and d < 120.0 else 0.0
+		floor_light.light_energy = 0.9 if night and d < 120.0 and not piste_v282 else 0.0
 	for i in range(lights.size()):
 		var l: OmniLight3D = lights[i]
-		if not night or d > 120.0:
+		if not night or d > 120.0 or i < eteints_v282:
 			l.light_energy = 0.0
 			continue
 		var on: bool = (bar + i) % 2 == 0 or i == bar % 4
 		l.light_energy = (3.5 * exp(-ph * 5.0) + 0.4) if on else 0.25
 	if decor_v163 != null:
-		decor_v163.suivre(lights, night and d <= 120.0)
+		decor_v163.suivre(lights, night and d <= 120.0 and eteints_v282 < lights.size())
 
 
 # =================================================================== V58 : les teufeurs discutent
@@ -341,7 +355,7 @@ func _people() -> Dictionary:
 
 
 func _tick_chats(delta: float) -> void:
-	if not bool(main.get("game_started")):
+	if not bool(main.get("game_started")) or panne_v282:
 		return
 	var p: Vector3 = main._player_pos_v27()
 	if Vector2(p.x - PISTE.x, p.z - PISTE.y).length() > 26.0:

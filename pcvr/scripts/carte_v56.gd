@@ -306,6 +306,10 @@ func _quest_targets(id: String) -> Array:
 				if j.lieux.has(k):
 					out.append(j.lieux[k])
 		"etat":
+			# V282 : la grande histoire (histoire_v282.gd sait où aller : la teuf, le robot voleur…)
+			var hi282: Node = main.get("histoire_v282")
+			if hi282 != null:
+				out.append_array(hi282.cibles(str(e.get("cle", ""))))
 			if str(e.get("cle", "")) == "cristal":
 				out.append(Vector3(-220, -30, 260))
 			if str(e.get("cle", "")) in ["porte_sceaux", "porte_ouverte"]:

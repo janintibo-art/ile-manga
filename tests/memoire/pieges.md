@@ -347,3 +347,19 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
   l'entaille a déjà disparu après 4 images), Y COMPRIS avec le code de la V279 remis en place : ce n'est pas la
   V280, c'est la machine de test (le test dépend de la durée d'une image ; depuis l'installation du Vulkan
   logiciel ce jour-là ?). À revoir : attendre l'état avec `_att()` plutôt que `_images(4)`.
+- (V282) Les messages de l'écran (`main._show_message_v28`) sont un CanvasLayer : **ils ne se voient pas dans le
+  casque**. Pour la VR : des Label3D (les bulles de Mèche, la parole du robot) ou `combat_v28.float_text`
+  devant les yeux (`histoire_v282._dire_vr`, comme `donjon_v35._say`).
+- (V282) Une flamme en `blend_add` devient blanche, presque invisible, en plein jour sur le sable clair : Mèche
+  a son propre shader en `blend_mix` (`meche_v282.gdshader`) ; ses yeux, opaques, se dessinent APRÈS la flamme
+  (`render_priority` plus grand), sinon le feu les efface.
+- (V282) Les flammes des flambeaux de la teuf sont des MeshInstance3D qui partagent `decor_v163.flamme_mat` : on
+  les retrouve par leur matériau, pas par leur nom (Godot renomme les doubles). Les guirlandes : le MultiMesh
+  « Ampoules_guinguette » et `ampoules_mat` (inscrit chez `temps_v56.register_glow` : il est remis à chaque
+  allumage des lampes ; l'histoire le force à 0 deux fois par seconde pendant la panne).
+- (V282) Pour un enchaînement daté (une scène), des méthodes et `Callable.bind` : une lambda de plusieurs lignes
+  au milieu des arguments d'un appel (suivie d'autres arguments) est fragile à lire et à analyser.
+- (V282) La musique de la teuf redémarrait toute seule (`not music.playing and d < 160` → `play()`) : pour la
+  couper, `teuf_v57.silence_v282` (et `ralenti_v282` pour le disque qui freine : `pitch_scale`).
+- (V282) Le robot de la poursuite ne s'arrête pas à chaque point si on le suit de près (moins de 13 m du point
+  suivant quand il arrive) : c'est voulu ; la série compte seulement qu'on l'a rejoint plusieurs fois.

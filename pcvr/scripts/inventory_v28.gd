@@ -180,6 +180,9 @@ const ITEMS := {
 		"desc": "Lait de coco, jus de mangue et une ombrelle en papier. La recette de Toni (ou de Kiki, selon à qui on demande). Rend deux cœurs."},
 	"bouillabaisse": {"name": "Bouillabaisse de Paulo", "art": "une bouillabaisse", "kind": "nourriture", "max": 5, "heal": 20,
 		"desc": "Dix poissons, du safran et le secret de la nonna de Paulo. Rend tous les cœurs."},
+	# V282 : la grande histoire (le prologue : l'étiquette tombée du robot collecteur ; modèle : histoire/objets_histoire_v282.gd)
+	"etiquette_lueurs": {"name": "Étiquette de livraison", "art": "une étiquette de livraison", "kind": "quete", "max": 1,
+		"desc": "Une étiquette de carton tombée du robot voleur de lumières. Imprimé dessus : « LUEURS & CIE — Service des Lueurs. Collecte n° 4812. Livraison : Entrepôt 9. Fragile : contient de la lumière. »"},
 	"carte_postale": {"name": "Carte postale", "art": "une carte postale", "kind": "quete", "max": 10,
 		"desc": "Une carte postale de Port-Azur : le phare, la baie, et au dos, l'écriture ronde de Nadine."},
 	"partition": {"name": "Page de partition", "art": "une page de partition", "kind": "quete", "max": 3,
@@ -1536,6 +1539,7 @@ const ObjetsCour263 := preload("res://scripts/planete_v222/objets_cour_v263.gd")
 const ObjetsPort264 := preload("res://scripts/planete_v222/objets_port_v264.gd")
 const ObjetsPeche274 := preload("res://scripts/planete_v268/objets_peche.gd")
 const ObjetsLagon278 := preload("res://scripts/planete_v268/objets_lagon.gd")
+const ObjetsHistoire282 := preload("res://scripts/histoire/objets_histoire_v282.gd")
 
 
 ## Maillage 3D d'un objet (au sol, dans la main ou à la ceinture). Taille réelle, en mètres.
@@ -2336,6 +2340,9 @@ func make_model(id: String) -> Node3D:
 	elif ObjetsLagon278.a(id):
 		# V278 : Lagon-Clair (le chapeau et le panier de palme de Natte, le bouillon d'Écaille)
 		ObjetsLagon278.modele(self, m, id)
+	elif ObjetsHistoire282.a(id):
+		# V282 : la grande histoire (l'étiquette tombée du robot collecteur)
+		ObjetsHistoire282.modele(self, m, id)
 	elif ObjetsPeche274.a(id):
 		# V274 : la pêche de Maréa (les cannes, les moulinets, les fils, les appâts, les leurres, les poissons)
 		ObjetsPeche274.modele(self, m, id)

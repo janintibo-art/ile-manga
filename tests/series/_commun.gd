@@ -21,6 +21,9 @@ func _lancer() -> void:
 	await _att(6.0)
 	game_started = true
 	testeur_v78.invincible = true
+	# V282 : la grande histoire ne commence pas toute seule pendant les séries (ses messages, sa scène)
+	if histoire_v282 != null:
+		histoire_v282.demarrage_auto = false
 	await _att(1.0)
 	await _serie()
 	print("SERIE_FINIE %s erreurs %s (%.0f s)" % [NOM, str(_errs), (Time.get_ticks_msec() - _t_serie) / 1000.0])

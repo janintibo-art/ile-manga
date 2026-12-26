@@ -92,4 +92,6 @@ deux donjons (375 carrés de moins sur 21 777, une fois l'île visitée).)
 - Pour mesurer sans le casque : le casque simulé (`10_casque_simule.bat`, ou la tournée `photos_casque281.json`).
   Ses chiffres de carte graphique sont proches du casque ; le processeur de rendu travaille un peu plus (deux
   passes au lieu d'une). Le recaler sur une vraie balade au casque.
-
+- (V282) Mèche ajoute une OmniLight sans ombre qui suit le joueur dès le prologue (portée 3 à 6,5 m) ; le robot
+  du prologue une autre, et ses comètes une petite lampe chacune le temps de leur vol (au plus 5 à la fois).
+  À surveiller au casque, mais c'est le prix d'une lumière éclairée : pas d'ombre, peu de pixels couverts.

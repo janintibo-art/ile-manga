@@ -319,6 +319,25 @@
  "pas_des_habitants": [],
  "quests": [
   {
+   "id": "histoire_prologue",
+   "title": "La nuit où la teuf s'est éteinte",
+   "island": "village",
+   "town": null,
+   "giver": "mistral",
+   "where": "L'île du village, la plage, puis Lyra au cœur de l'île",
+   "sum": "Le prologue de la grande histoire, « Le Fil des Lumières » (elle arrive toute seule au début d'une partie). La nuit, à la teuf de DJ Mistral, un robot collecteur de « Lueurs & Cie » aspire toutes les lumières de la plage ; Mèche, la flamme d'un flambeau, lui échappe et nous suit depuis. La poursuite le long de la plage, l'étincelle de Mèche, l'étiquette « Livraison : Entrepôt 9 », Lyra. Les flambeaux de la teuf restent éteints jusqu'à la fin de l'histoire.",
+   "steps": [
+    "Ce soir, quand les lampes s'allument, rejoindre la teuf de DJ Mistral, sur la plage du village",
+    "Suivre le robot voleur de lumières le long de la plage (Mèche s'occupe du reste)",
+    "Ramasser ce que le robot a laissé tomber, au pied du ponton de L'Hirondelle",
+    "Montrer l'étiquette à Lyra, l'elfe"
+   ],
+   "reward": "30 pièces, le titre « Ami de Mèche » (on garde l'étiquette)",
+   "kind": "quete",
+   "src": "histoire_v282.gd",
+   "v": 282
+  },
+  {
    "id": "ys_lanternes",
    "title": "Les lanternes de Mycélia",
    "island": "mycelia",

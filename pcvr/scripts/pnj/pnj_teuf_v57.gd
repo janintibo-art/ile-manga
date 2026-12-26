@@ -143,6 +143,12 @@ func _process(delta: float) -> void:
 			say_bubble(line, 3.5)
 		called_clock = 60.0
 	player_was_near = near
+	# V282 : la nuit de la panne (histoire_v282.gd) : plus de musique, on ne danse plus, on regarde le robot
+	if teuf != null and bool(teuf.get("stupeur_v282")):
+		_face(Vector3(teuf.regard_v282) - global_position, delta, 3.0)
+		if current_anim != "v28/idle":
+			_play("v28/idle", 0.4)
+		return
 	# le DJ lève le poing de temps en temps, sur deux temps
 	if dj:
 		if _dj_fist > 0.0:

@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 26 décembre 2026 : V281 : le casque simulé (`docs/V281_CASQUE_SIMULE.md` : `10_casque_simule.bat`, et la tournée de mesure `photos_casque281.json` avec "casque": true). V280 confirmée au PC (plus de taches blanches). Au PC : déposer 10_casque_simule.bat et le LISEZMOI, puis le paquet de la tournée ; la balade au casque (V280, sonde) reste à faire. Blender : rien à refaire tant que les mesures ne désignent pas un objet. Ensuite : les autres villages de Maréa.*
+*Mis à jour le 26 décembre 2026 : V282 : la grande histoire « Le Fil des Lumières » commence (la bible : `docs/TRAME_FIL_DES_LUMIERES.md`) avec le prologue (`docs/V282_PROLOGUE.md` : la panne de la teuf, Mèche, la poursuite du robot collecteur, l'étiquette, Lyra). Prochain chapitre : « Les pannes de Port-Azur » (le phare). Au PC (occupé à entraîner une IA) : la tournée du casque simulé `photos_casque281.json` attend en maj.zip ; ensuite redéposer le paquet du casque (vr281.zip, ou celui de la V282). Ensuite : les autres villages de Maréa.*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -41,6 +41,7 @@
 | V262 | les monuments de Haute-Gelée (`docs/V262_MONUMENTS.md`, `planete_v222/monuments_v262.gd`, `pnj/blobs_monuments_v262.gd`) : l'avenue des Processions (14 rois d'or, l'Arche des Quatorze), l'Opéra de la Gelée (loges, scène, lustre de gelée ; Dame Praline chante de 20 h à 22 h), le musée de la dynastie (14 portraits, 4 vitrines, la Grande Toile), l'Académie royale (bibliothèque, salle de cours) et son observatoire (une rampe en spirale qu'on monte à pied, la grande lunette) ; 4 habitants (35 Blobs) ; 2 curiosités ; 147 textes traduits ; série `95_ysmara_monuments` ; `95_ysmara` : la distance « notre monde s'éloigne » se prend au saut |
 | V263 | la cour et les fêtes de Haute-Gelée (`docs/V263_COUR_FETES.md`, `planete_v222/cour_v263.gd`, `pnj/blobs_cour_v263.gd`) : la relève de la garde à 10 h et 16 h (le Corps de garde, 12 gardes, la cérémonie devant la grille), la grande fête de 22 h à 3 h (le kiosque, la fanfare, les lampions, les feux, 18 danseurs), l'audience du roi de 15 h à 17 h (l'Ordre de la Goutte), le Jardin des Jeux (trampoline de gelée, course de rebonds, record gardé) ; Berlingot (36 Blobs) ; 2 curiosités ; 56 textes traduits ; série `95_ysmara_cour` |
 | V264 | le royaume qui rayonne (`docs/V264_ROYAUME.md`, `planete_v222/port_v264.gd`, `pnj/blobs_port_v264.gd`) : le Port des Nuages (six passerelles, la capitainerie et son phare, l'entrepôt, la grue, le tableau des départs ; fermé sous les ronces de nuage), la quête du pot sans étiquette (Chantilly → l'Aïeul Agaragar → la page arrachée → le roi à l'audience → le port rouvre), les bulles volantes (vers Pogo, Mycélia, Lunegarde, Grouillebourg, Vertige, et le Grand Tour), l'allée des Ambassades (quatre ambassadeurs, chacun de son peuple, qui vendent et achètent) ; **Lunegarde v1 à v3** intégrée (`docs/EXT_LUNEGARDE.md`, série `96_lunegarde` ; ses textes pas encore traduits) ; 121 textes traduits ; série `95_ysmara_port` |
+| V282 | **la grande histoire, le prologue** (`docs/TRAME_FIL_DES_LUMIERES.md`, `docs/V282_PROLOGUE.md`) : `histoire_v282.gd` (l'état sauvé « histoire », le démarrage tout seul, la scène de la panne en événements datés, la poursuite sur `ROUTE`, l'étincelle, le résumé `recap`, les `cibles` de la carte, les `trouvailles` prologue_teuf / prologue_robot / meche) ; `histoire/meche_v282.gd` (Mèche : `shaders/meche_v282.gdshader`, halo, yeux, bulle à taille constante, remarques) ; `histoire/collecteur_v282.gd` (le robot, ses comètes) ; quête `histoire_prologue` en tête de QUETES (sorte « Grande histoire », ❂) ; `teuf_v57` (eteints/piste/silence/ralenti/stupeur/panne_v282) ; objet `etiquette_lueurs` ; `_commun.gd` coupe le démarrage ; série `98_trame_prologue` |
 | V281 | **le casque simulé** (`docs/V281_CASQUE_SIMULE.md`) : `casque_simule_v281.gd` (`--casque-simule` : deux yeux à la taille du casque, notée par `main._init_native_xr` dans `user://casque_reel.cfg`, réglages du casque, rendu fovéal) ; `main.demarrer_casque_simule_v281` ; `vr_fluidite_v199._vr()` ; la sonde additionne les deux yeux ; `photos_pc.gd` "casque": true ; `10_casque_simule.bat` ; série `97_casque_simule` |
 | V280 | **les taches blanches, la vraie cause** (`docs/V280_RAYONS_SOUS_L_EAU.md`) : `rayons_v55.gdshader`, `pow(max(sin(…), 0.0), 2.0)` et `pow(clamp(1.0 - down, 0.0, 1.0), 1.6)` ; `mer_v55.gd` : le bas des rayons 0,8 m plus bas ; contrôle dans `96_marea_fonds` ; reproduit hors du jeu (Forward+ sur Vulkan logiciel) |
 | V279 | **les taches blanches sous l'eau** (`docs/V279_TACHES_SOUS_L_EAU.md`) : `fond_marin_v55.gdshader`, `sqrt(max(COLOR.r, 0.0))` (le sable plat de Maréa a COLOR.r = 0 : NaN le long des arêtes, étalé par le halo) ; contrôle dans `96_marea_fonds` ; `faire_photos.py` hors de l'ancien dossier de travail |
@@ -60,6 +61,20 @@
 | V265 | le mode testeur débloque les quêtes (`docs/V265_QUETES_TESTEUR.md`, `testeur_quetes_v265.gd`, `testeur_v78.gd`, `journal_v56.tout_dispo`, `pnj_brain_v31.tout_dispo_v265`) : « Toutes les quêtes disponibles » (le carnet sans la quête d'avant ni rang ni aéronef ; les habitants sans « sujet_min » ; gardé avec la partie), « Tout finir » (le carnet, les demandes d'habitants, les 23 grandes aventures, Arcanelle, la Balafre, les Moaïs, Pixelithique, Ombrelac et ses six fils, Ysmara : les quatre peuples, les Sondeurs, la Glacière, Haute-Gelée ; puis sauvegarde et rechargement), « Finir un seul chapitre » (34 chapitres) ; `nains_v46.quest_state` lit aussi la mémoire des nains pas encore nés ; les textures de Lunegarde importées dans la copie de test ; 25 textes traduits ; série `80_quetes_testeur` |
 | V253 | la Glacière, premier étage (`docs/V253_GLACIERE_CAVES.md`, `planete_v222/glaciere_caves.gd`, `monstre_v253.gd`) : la grille s'ouvre avec un chocolat chaud ; sept salles sous le quartier (y = −360) ; trois grilles de Sokoban (2, 3, 4 caisses ou blocs ; on pousse en marchant contre ou avec E ; la cloche remet tout en place ; un Grelottin se moque d'une caisse coincée ; coincé, on appelle les Grelottins) ; les Grelottins (ouille, pouf, ils boudent ; les lanceurs) ; le bonnet de Glagla (sa quête) ; le coffre, le titre « Dégeleur de la Glacière » ; le bouchon du deuxième étage ; sons `caisse_pousse`, `bloc_pousse`, `grelottin_ouille/pouf/boude` ; et le château d'Ombrelac v22 (reçu de l'auteur, fait ailleurs sur la V251 : se servir de l'objet tenu, les rideaux des lits, la Chambre de la Herse, la quête « La Berceuse de la Herse » ; le patch s'appliquait tel quel) |
 | V251 | les voitures flottantes de Néopolis (`docs/V251_VOITURES.md`) : six modèles sans roues sur leur coussin d'air, une vraie circulation (à droite, les feux qui comptent, sur la même horloge que les lentilles ; les piétons, le joueur, le klaxon), les Néo-Auto en libre-service (cinq stations, on conduit, on la laisse où l'on veut, elle rentre seule), le Boulevard piéton autour de Kira ; l'escalier de la Station du Quai adossé à la Tour Vertex |
+
+## La grande histoire, « Le Fil des Lumières » (demande du 26 décembre)
+« On a plein de petites quêtes mais on n'a jamais fait une grande histoire à suivre. » Ses choix (les quatre
+recommandés) : le cœur **« Le fil des lumières »**, le ton **aventure et humour**, l'adversaire **un pouvoir
+caché** (OPTIMUS-LISSE réveillé, la société fantôme « Lueurs & Cie »), le début **dès le début du jeu**. Il a
+aimé le plan ; « pas d'inquiétude pour les joueurs qui ont déjà commencé, je crois que je suis le seul ». La
+bible : `docs/TRAME_FIL_DES_LUMIERES.md`. Un chapitre par version.
+1. **V282 — fait** : le prologue (`docs/V282_PROLOGUE.md`). Pour un chapitre de plus : une quête en tête de
+   QUETES (sorte « Grande histoire », `si.sans_offre`), ses étapes « etat » sur les `trouvailles()` de
+   `histoire_v282.gd`, ses `cibles()` pour la carte, son paragraphe dans `recap()` ; les scènes en événements
+   datés (`_evts`, des méthodes + `bind`, pas de lambdas multi-lignes au milieu des arguments) ; Mèche parle
+   par `meche.dire` ; rien ne prend la caméra.
+2. Ensuite : Acte I, chapitre 1, « Les pannes de Port-Azur » (le phare ; l'étiquette « Entrepôt 9 » reste dans
+   le sac pour le chapitre 4, Néopolis).
 
 ## Maréa, la planète-océan (demande du 13 décembre)
 « J'aimerais faire une nouvelle planète remplie d'eau avec des villages portuaires sur pilotis et beaucoup de
@@ -257,6 +272,8 @@ V238 ; V239 : quatre vues d'Ysmara la nuit (l'outil photo sait y aller). Reste :
 **Dernière partie au casque : le 3 décembre (copie en V241)** : rien de ce qui suit n'a été vu au casque
 avec la sonde. La copie de contrôle est en V265 depuis le 10 décembre (photos du catalogue), le `maj.zip` du
 casque V265 attend sur le PC (relevé du 14 décembre, `essais_pc.md`).
+- V282 : le prologue au casque : Mèche à droite du regard (assez près ? trop ? sa bulle lisible quand elle vient
+  devant ?), la parole du robot (assez grande ?), les comètes, les teufeurs qui se figent ; Mèche en plein jour.
 - V264 : une bulle volante au casque (assis dans la nacelle, l'horizon droit, le cap fixe : agréable ou pas ?
   la descente vers une ville, le fondu à l'arrivée), le Grand Tour sous l'île ; Lunegarde (l'extension) au casque.
 - V263 : la cour au casque : la course de rebonds (sauter de colonne en colonne, le saut est-il agréable ou
@@ -432,6 +449,7 @@ Depuis la V274 : `96_marea_peche` dans le quatrième morceau ; environ 2 min.
 Depuis la V273 : `96_marea_fonds` dans le quatrième morceau ; environ 2 min.
 Depuis la V272 : `58_poils` (après `58_corps`) dans le deuxième morceau ; environ 2 min.
 Depuis la V271 : `96_marea_maisons` (après `96_marea_ondins`) dans le quatrième morceau ; environ 3 min.
+Depuis la V282 : `98_trame_prologue` (avant `98_bras`) dans le quatrième morceau ; environ 2 min.
 `36_parachute` passe maintenant en groupe (elle échouait depuis la V240, voir `pieges.md`).
 `41_chemins` « ne se terminait pas » en groupe depuis longtemps : le système arrêtait le jeu faute de
 mémoire (`dmesg` : 6 Go) vers le 46ᵉ détour, parce que la série gardait jusqu'à la fin les triangles de

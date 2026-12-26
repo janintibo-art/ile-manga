@@ -57,6 +57,15 @@
   balade de mesure de la fluidité (Maréa : Grand-Ponton, Lagon-Clair, sous l'eau ; Ombrelac ; le village).
   Blender : l'état des lieux (`audit_fluidite.py`) dit que les seuls modèles importés lourds ont déjà leur
   version « casque » (V203) ; attendre la balade avant tout chantier.
+- **Le 26 décembre** : V281 (le casque simulé). Déposés : `10_casque_simule.bat`, le LISEZMOI.txt à jour, et en
+  `maj.zip` le paquet de la tournée `photos_casque281.zip` (dossier `casque281` : 26 vues en casque simulé, avec
+  mesures). Le paquet du casque V280 (pas encore utilisé) a été remplacé. Après la tournée : redéposer
+  `vr281.zip` (le jeu V281 avec la sonde), pour `10_casque_simule.bat` et `8_vr.bat`. La taille d'image du casque
+  n'est pas encore notée (le vrai casque ne l'écrit qu'au premier lancement en V281) : la tournée prend 2064 × 2208.
+- **V282 (le prologue de la grande histoire)** : rien de spécial à déposer ; la version se joue telle quelle (la
+  quête arrive une douzaine de secondes après le chargement d'une partie). Après la tournée `casque281`, redéposer
+  plutôt le paquet du casque de la V282 (`vr282.zip`) que celui de la V281. À voir au PC ou au casque : la soirée
+  de la teuf (le robot, les comètes, Mèche de jour et de nuit, sa bulle au casque).
 - **V278 (Lagon-Clair)** : à voir au PC ou au casque quand on y passera : les habitants au Faré, le marché, la
   Veillée du soir sous le Faré, le parc à perles et les nasses (les images d'atelier n'ont pas les habitants).
 

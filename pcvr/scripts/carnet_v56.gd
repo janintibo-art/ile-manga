@@ -416,13 +416,16 @@ func _refresh_quests() -> void:
 		l.custom_minimum_size = Vector2(520, 0)
 		_q_list.add_child(l)
 	for e in list:
-		var icon: String = {"Port-Azur": "★", "Habitants": "●", "Aventure": "⚔", "Royaume des fées": "✦", "Arcanelle": "✧", "Balafre": "☠", "Trois Soleils": "☀", "Île de Braise": "✹", "Île de Montjoie": "⚑"}.get(str(e["sorte"]), "•")
+		var icon: String = {"Port-Azur": "★", "Habitants": "●", "Aventure": "⚔", "Royaume des fées": "✦", "Arcanelle": "✧", "Balafre": "☠", "Trois Soleils": "☀", "Île de Braise": "✹", "Île de Montjoie": "⚑", "Grande histoire": "❂"}.get(str(e["sorte"]), "•")
 		var b := _button("%s  %s\n     %s" % [icon, str(e["titre"]), str(e["lieu"])], 16)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size = Vector2(530, 58)
 		var sel: bool = str(e["id"]) == _q_selected
 		if sel:
 			b.add_theme_stylebox_override("normal", _style(Color(0.18, 0.32, 0.4, 1.0), GOLD, 9, 2, 8))
+		elif str(e["sorte"]) == "Grande histoire":
+			# V282 : la grande histoire se reconnaît de loin (un cadre de braise)
+			b.add_theme_stylebox_override("normal", _style(Color(0.2, 0.12, 0.08, 0.95), Color(1.0, 0.55, 0.2), 9, 2, 8))
 		b.pressed.connect(_select_quest.bind(str(e["id"])))
 		_q_list.add_child(b)
 		_q_entries[str(e["id"])] = e
