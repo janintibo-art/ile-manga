@@ -9,7 +9,7 @@ extends Node
 ##  - V123 : le héros (niveau, caractéristiques, talents, sceaux, sorts), les armes, les outils,
 ##    la forge, l'Alouette, et « tout remplir » (cœurs, endurance, air, magie).
 ##  - V265 : les quêtes : toutes disponibles (oui / non), tout finir, ou finir un seul chapitre
-##    (testeur_quetes_v265.gd).
+##    (testeur_quetes_v265.gd) ; V283 : la grande histoire, un moment tout de suite (histoire_v282.testeur).
 ## Tout passe par la fenêtre de dialogue (souris, chiffres, manette) ; rien n'est enregistré
 ## avec la partie, sauf ce qu'on y gagne (pièces, lieux visités).
 
@@ -122,7 +122,7 @@ func open_menu() -> void:
 		{"id": "voyage", "label": "Voyager : îles, lieux de quête, habitants, maisons…"},
 		{"id": "heros", "label": "Le héros : niveau, caractéristiques, talents, sceaux, sorts"},
 		{"id": "armes_menu", "label": "Armes, outils, forge et Alouette"},
-		{"id": "quetes", "label": "Les quêtes : toutes disponibles, tout finir"},
+		{"id": "quetes", "label": "Les quêtes : la grande histoire, toutes disponibles, tout finir"},
 		{"id": "remplir", "label": "Tout remplir : cœurs, endurance, air, magie"},
 		{"id": "heure", "label": "Changer l'heure"},
 		{"id": "invincible", "label": "Invincible : " + ("OUI (désactiver)" if invincible else "non (activer)")},
@@ -221,10 +221,23 @@ func _menu_heros() -> void:
 	main.ask_v69(_anchor, "Mode testeur", "malin", "Le héros", ch, _pick, true)
 
 
+## V283 : la grande histoire (« Le Fil des Lumières ») : un moment, tout de suite (histoire_v282.testeur).
+func _menu_histoire_v283() -> void:
+	var ch: Array = [
+		{"id": "hi:prologue", "label": "Le prologue : ce soir, à la teuf"},
+		{"id": "hi:ch1", "label": "Chapitre 1 : Port-Azur, au pied du phare"},
+		{"id": "hi:garde", "label": "Chapitre 1 : la garde du phare, tout de suite"},
+		{"id": "hi:fin1", "label": "Chapitre 1 : fini (Mèche a son monocle, le phare est ouvert)"},
+		{"id": "quetes", "label": "(Retour)"},
+	]
+	main.ask_v69(_anchor, "Mode testeur", "malin", "« Le Fil des Lumières ». L'histoire de cette partie repart du moment choisi.", ch, _pick, true)
+
+
 ## V265 : les quêtes : toutes disponibles, tout finir, un seul chapitre.
 func _menu_quetes() -> void:
 	var q: RefCounted = Quetes265.new(main)
 	var ch: Array = [
+		{"id": "histoire283", "label": "La grande histoire : jouer un moment, tout de suite"},
 		{"id": "q_dispo", "label": "Toutes les quêtes disponibles : " + ("OUI (désactiver)" if q.disponibles() else "non (activer)")},
 		{"id": "q_tout", "label": "Tout finir : toutes les quêtes du jeu"},
 		{"id": "q_une", "label": "Finir un seul chapitre (une aventure, une île, un peuple d'Ysmara)…"},
@@ -388,6 +401,8 @@ func _pick(id: String) -> void:
 			_menu_armes()
 		"quetes":
 			_menu_quetes()
+		"histoire283":
+			_menu_histoire_v283()
 		"q_dispo":
 			var q265: RefCounted = Quetes265.new(main)
 			q265.rendre_disponibles(not q265.disponibles())
@@ -551,6 +566,10 @@ func _pick(id: String) -> void:
 							var pt268: Dictionary = plv.eau.villages.pontons[iv268]
 							main.place_player_v35((pt268["start"] as Vector3) + Vector3.UP * 0.2, -(pt268["axis"] as Vector3))
 							_done("te voilà à %s." % str(vs268[iv268]["nom"]), main._close_dialogue_v31)
+			elif id.begins_with("hi:"):
+				main._close_dialogue_v31()
+				if main.get("histoire_v282") != null:
+					main.histoire_v282.call_deferred("testeur", id.substr(3))
 			elif id.begins_with("qf:"):
 				_confirmer_v265(id.substr(3))
 			elif id.begins_with("qok:"):

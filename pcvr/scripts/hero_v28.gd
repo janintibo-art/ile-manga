@@ -1259,6 +1259,10 @@ func _start_roll() -> void:
 
 
 func attack() -> void:
+	# V283 : pendant la garde du phare (la grande histoire), le clic lance l'étincelle de Mèche
+	if main != null and main.get("histoire_v282") != null and main.histoire_v282.capte_tir():
+		_lmb_down = false
+		return
 	# V32 : canne en main, le clic sert à pêcher (voir fishing_v32.gd).
 	if weapon == "canne_peche":
 		return

@@ -17,11 +17,14 @@ extends Node
 ##     la sono s'échappent du bocal et rentrent chez elles, une étiquette tombe dans le sable, et le robot
 ##     s'enfuit au sud-est avec les flammes des flambeaux (ils restent éteints jusqu'à la fin de l'histoire) ;
 ##  4. l'étiquette (« LUEURS & CIE — Service des Lueurs. Livraison : Entrepôt 9. ») : la montrer à Lyra.
+## LE CHAPITRE 1, « Les pannes de Port-Azur » (V283, quête histoire_ch1) : histoire/chapitre1_v283.gd, et la garde
+## du phare (histoire/garde_phare_v283.gd). Il commence tout seul quand le prologue est fini.
 ## Rien ne prend la caméra (la VR) : tout se passe dans le monde, en bulles, en lumières et en sons.
 ## Les séries de tests coupent le démarrage tout seul (demarrage_auto, tests/series/_commun.gd).
 
 const Meche = preload("res://scripts/histoire/meche_v282.gd")
 const Collecteur = preload("res://scripts/histoire/collecteur_v282.gd")
+const Chapitre1 = preload("res://scripts/histoire/chapitre1_v283.gd")
 const QID := "histoire_prologue"
 const TITRE := "La nuit où la teuf s'est éteinte"
 const PISTE := Vector2(2.0, 51.5)
@@ -43,6 +46,7 @@ var etat: Dictionary = {}
 var demarrage_auto: bool = true
 var meche: Node3D
 var robot: Node3D
+var ch1: Node                                  # V283 : le chapitre 1
 var phase: String = ""                         # "", "scene", "poursuite", "etincelle", "fuite"
 var scenes_jouees: int = 0                     # (pour les tests)
 var _t: float = 0.0
@@ -77,10 +81,15 @@ func setup(m: Node) -> void:
 	_rng.randomize()
 	etat = _neuf()
 	_lieu_etiquette()
+	ch1 = Chapitre1.new()
+	ch1.name = "Chapitre1_v283"
+	add_child(ch1)
+	ch1.setup(main, self)
 
 
 func _neuf() -> Dictionary:
-	return {"panne": false, "etincelle": false, "meche": false, "flambeaux": false, "dit_lyra": false, "dit_fin": false}
+	return {"panne": false, "etincelle": false, "meche": false, "flambeaux": false, "dit_lyra": false, "dit_fin": false,
+		"c1_reverbere": false, "c1_garde": false, "dit_c1": false}
 
 
 ## L'endroit où tombe l'étiquette : le carnet y pose l'objet à ramasser (journal_v56 « lieux »).
@@ -111,10 +120,14 @@ func load_data(d: Dictionary) -> void:
 	if bool(etat["panne"]) and not bool(etat["etincelle"]):
 		_reprendre_poursuite()
 	_appliquer_teuf()
+	if ch1 != null:
+		ch1.charger()
 
 
 ## Tout ce que la partie d'avant avait en cours : la scène, le robot, Mèche, la teuf remise comme avant.
 func _arreter_tout() -> void:
+	if ch1 != null:
+		ch1.arreter()
 	phase = ""
 	_evts.clear()
 	_ralenti.clear()
@@ -140,9 +153,12 @@ func _arreter_tout() -> void:
 
 ## Pour le carnet (les étapes « etat ») et les habitants (« a_trouve » : prologue_teuf, prologue_robot, meche).
 func trouvailles() -> Dictionary:
-	return {"prologue_teuf": 1 if bool(etat.get("panne", false)) else 0,
+	var out := {"prologue_teuf": 1 if bool(etat.get("panne", false)) else 0,
 		"prologue_robot": 1 if bool(etat.get("etincelle", false)) else 0,
 		"meche": 1 if bool(etat.get("meche", false)) else 0}
+	if ch1 != null:
+		out.merge(ch1.trouvailles())
+	return out
 
 
 ## Pour la carte : où aller (étapes « etat » de la grande histoire).
@@ -154,11 +170,13 @@ func cibles(cle: String) -> Array:
 			if robot != null and is_instance_valid(robot):
 				return [robot.global_position]
 			return [_route_pos(0)]
-	return []
+	return ch1.cibles(cle) if ch1 != null else []
 
 
 ## Le résumé de l'histoire jusqu'ici (le carnet, à la place du résumé de la quête).
 func recap(qid: String, st: String) -> String:
+	if qid == "histoire_ch1" and ch1 != null:
+		return ch1.recap(st)
 	if qid != QID:
 		return ""
 	var parts: Array = ["Ce soir, DJ Mistral fait la teuf sur la plage du village. Tout le monde y sera : les projecteurs, les guirlandes, les flambeaux de bambou… Il ne faut pas rater ça."]
@@ -168,7 +186,6 @@ func recap(qid: String, st: String) -> String:
 		parts.append("Au bout de la plage, Mèche a lancé une étincelle au robot. Les lumières de la sono sont rentrées chez elles, mais il s'est enfui vers le sud-est avec les flammes des flambeaux. Il a laissé tomber une étiquette.")
 	if st == "finie":
 		parts.append("Lyra a lu l'étiquette : « Lueurs & Cie — Service des Lueurs. Livraison : Entrepôt 9. » Elle dit que la lumière de chaque monde est le fil qui les relie tous. Quelqu'un tire sur le fil. Prochaine étape : Port-Azur, et son phare.")
-		parts.append("[i]La suite de l'histoire arrive dans une prochaine version.[/i]")
 	return "\n\n".join(parts)
 
 
@@ -201,10 +218,15 @@ func _process(delta: float) -> void:
 		if phase == "fuite":
 			phase = ""
 	_appliquer_teuf_image()
+	if ch1 != null:
+		ch1.image(delta)
 	_clock -= delta
 	if _clock <= 0.0:
 		_clock = 0.5
 		_tick()
+		if ch1 != null:
+			ch1.tick(0.5)
+			_tick_chapitre1()
 
 
 func _tick() -> void:
@@ -253,6 +275,106 @@ func _tick() -> void:
 	if meche != null and is_instance_valid(meche) and st == "finie" and not bool(etat["dit_fin"]) and not _occupe():
 		etat["dit_fin"] = true
 		meche.dire("Port-Azur ! Le phare ! On y va ? … C'est loin ? Il y a de l'eau, sur le chemin ? Beaucoup d'eau ?", 6.5)
+
+
+## V283 : le chapitre 1 commence quand le prologue est fini (et que Mèche a dit son mot) ; fini, elle a son monocle.
+func _tick_chapitre1() -> void:
+	var j: Node = main.get("journal_v56")
+	if j == null:
+		return
+	var st: String = j.state("histoire_ch1")
+	if st == "":
+		if demarrage_auto and phase == "" and j.state(QID) == "finie" and bool(etat["dit_fin"]) and _session > 12.0 and not _occupe() \
+				and meche != null and is_instance_valid(meche) and float(meche.parle_t) <= 0.0:
+			j.start_quest("histoire_ch1")
+			_dire_vr("Nouvelle quête : " + ch1.TITRE)
+		return
+	if st != "finie":
+		return
+	for k in ["c1_reverbere", "c1_garde"]:
+		etat[k] = true
+	if meche == null or not is_instance_valid(meche):
+		return
+	if float(meche.portee) <= 1.0:
+		meche.monocle(true)
+	if not bool(etat["dit_c1"]) and not _occupe():
+		etat["dit_c1"] = true
+		meche.dire("Un monocle ! J'ai un MONOCLE ! … Attends. Ne bouge plus. Oui… Je vois TOUT. Tu as du sable derrière l'oreille.", 6.5)
+
+
+## V283 : l'étincelle de Mèche (pendant la garde du phare) : E, le clic (main, hero_v28), la gâchette droite.
+func capte_tir() -> bool:
+	return ch1 != null and ch1.garde != null and ch1.garde.actif() and ch1.garde.tirer()
+
+
+func invite_v283() -> String:
+	return ch1.garde.invite() if ch1 != null and ch1.garde != null else ""
+
+
+var _gachette: bool = true
+
+
+## Vrai pendant la garde : la main droite ne sert qu'à viser.
+func vr_tick(trigger: float) -> bool:
+	if ch1 == null or ch1.garde == null or not ch1.garde.actif():
+		_gachette = trigger < 0.3
+		return false
+	if trigger > 0.6 and _gachette:
+		_gachette = false
+		ch1.garde.tirer()
+	elif trigger < 0.3:
+		_gachette = true
+	return true
+
+
+# =================================================================== le mode testeur
+
+## V283 : F8, « La grande histoire » : un moment de l'histoire, tout de suite. Les quêtes de l'histoire et leurs
+## objets repartent de là (« prologue », « ch1 », « garde », « fin1 »).
+func testeur(quoi: String) -> void:
+	var j: Node = main.get("journal_v56")
+	var inv: Node = main.get("inventory_v28")
+	var t: Node = main.get("temps_v56")
+	if j == null or inv == null or t == null or ch1 == null:
+		return
+	for q in [[QID, "etiquette_lueurs"], ["histoire_ch1", "registre_lueurs"]]:
+		j.states.erase(str(q[0]))
+		var uid: String = "q56_%s_%s" % [str(q[0]), str(q[1])]
+		inv.taken.erase(uid)
+		for i in range(inv.pickups.size() - 1, -1, -1):
+			if str(inv.pickups[i]["uid"]) == uid:
+				if is_instance_valid(inv.pickups[i]["node"]):
+					(inv.pickups[i]["node"] as Node).queue_free()
+				inv.pickups.remove_at(i)
+		inv.remove(str(q[1]), 9)
+	var e: Dictionary = {}
+	if quoi != "prologue":
+		for k in ["panne", "etincelle", "meche", "flambeaux", "dit_lyra", "dit_fin"]:
+			e[k] = true
+		j.states[QID] = {"etat": "finie", "etape": 4, "debut": j._now(), "fin": j._now()}
+		inv.add("etiquette_lueurs", 1)
+	if quoi in ["garde", "fin1"]:
+		e["c1_reverbere"] = true
+		j.states["histoire_ch1"] = {"etat": "en_cours", "etape": 5, "debut": j._now()}
+	if quoi == "fin1":
+		e["c1_garde"] = true
+		j.states["histoire_ch1"] = {"etat": "finie", "etape": 8, "debut": j._now(), "fin": j._now()}
+	load_data(e)
+	match quoi:
+		"prologue":
+			t.set_hour(21.3)
+			j.start_quest(QID)
+			main.place_player_v35(Vector3(0.0, _sol(0.0, 44.0) + 0.1, 44.0), Vector3(0, 0, 1))
+		"ch1":
+			t.set_hour(18.6)
+			j.start_quest("histoire_ch1")
+			ch1.testeur_pied()
+		"garde":
+			ch1.testeur_garde()
+		"fin1":
+			t.set_hour(21.0)
+			ch1.testeur_pied()
+	j.changed.emit()
 
 
 # =================================================================== la scène de la panne

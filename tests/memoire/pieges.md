@@ -363,3 +363,21 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
   couper, `teuf_v57.silence_v282` (et `ralenti_v282` pour le disque qui freine : `pitch_scale`).
 - (V282) Le robot de la poursuite ne s'arrête pas à chaque point si on le suit de près (moins de 13 m du point
   suivant quand il arrive) : c'est voulu ; la série compte seulement qu'on l'a rejoint plusieurs fois.
+- (V283) Le vrai Port-Azur (l'île, la ville, le phare, ses lampes) se rend ici en Forward+ (Vulkan logiciel), avec
+  un faux `main` et un faux `temps_v56` : `tests/outils/rendu_azur.sh`. Ça a montré trois vieux défauts que
+  personne n'avait vus (les faisceaux du phare à l'envers, la porte et les fenêtres dans l'épaisseur du mur). La
+  première image d'une vue coûte 20 s à 2 min (les shaders se compilent), les suivantes quelques secondes ;
+  `RenderingServer.render_loop_enabled = false` pour simuler sans dessiner ; `--fixed-fps 10`.
+- (V283) Un mur en cône (`kit.cyl`, rayon du bas plus grand) : un panneau vertical posé au rayon moyen disparaît
+  dans le mur en bas. Prendre le rayon du mur à la hauteur du panneau, plus quelques centimètres.
+- (V283) `kit.cyl` met une normale par facette : pour une tour qu'on voit de près, 40 à 48 côtés, pas 16 à 20.
+- (V283) Toutes les lampes d'une ville partagent la matière « lampe » : pour en éteindre une seule, une coque
+  sombre par-dessus le verre, et la lumière coupée deux fois par seconde (`temps_v56` la rallume au crépuscule).
+- (V283) Un habitant de Port-Azur va à pied à son nouveau lieu quand l'heure saute (cent mètres : plus d'une
+  minute). Dans une série : `npc._start_slot(npc._slot_now(), true)` le pose tout de suite.
+- (V283) `smoothstep(a, b, x)` avec a > b n'est pas défini en GLSL : écrire `1.0 - smoothstep(b, a, x)`.
+- (V283) Le menu F8 n'a que dix touches (1 à 0) : un onzième choix n'aurait pas la sienne ; ranger dans un
+  sous-menu.
+- (V283) `61_coups_spectacle`, relancée seule trois fois : un succès, deux échecs (« elle se dessine, puis s'efface »
+  une fois, « un éclat et une vague au sol » avec elle ; l'autre fois un autre contrôle) sans que la V283 touche aux
+  coups. Elle compte des images (`_images(4)`) : toujours à revoir avec `_att()`.

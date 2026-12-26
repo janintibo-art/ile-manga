@@ -1,6 +1,6 @@
 # Où on en est
 
-*Mis à jour le 26 décembre 2026 : V282 : la grande histoire « Le Fil des Lumières » commence (la bible : `docs/TRAME_FIL_DES_LUMIERES.md`) avec le prologue (`docs/V282_PROLOGUE.md` : la panne de la teuf, Mèche, la poursuite du robot collecteur, l'étiquette, Lyra). Prochain chapitre : « Les pannes de Port-Azur » (le phare). Au PC (occupé à entraîner une IA) : la tournée du casque simulé `photos_casque281.json` attend en maj.zip ; ensuite redéposer le paquet du casque (vr281.zip, ou celui de la V282). Ensuite : les autres villages de Maréa.*
+*Mis à jour le 26 décembre 2026 : V283 : le chapitre 1 de la grande histoire « Le Fil des Lumières », « Les pannes de Port-Azur » (`docs/V283_PANNES_DE_PORT_AZUR.md` : les douze réverbères volés, les témoins, la garde sur la galerie du phare, le registre, le monocle de Mèche ; le phare refait : on y monte). Prochain chapitre : « Les cristaux qui se souviennent » (l'Atlantide, le Cœur-de-Pierre, Astralys). Au PC (occupé à entraîner une IA) : la tournée du casque simulé `photos_casque281.json` attend en maj.zip ; ensuite redéposer le paquet du casque (celui de la V283). Ensuite : les autres villages de Maréa.*
 
 ## Les dernières versions
 | Version | Contenu |
@@ -41,6 +41,7 @@
 | V262 | les monuments de Haute-Gelée (`docs/V262_MONUMENTS.md`, `planete_v222/monuments_v262.gd`, `pnj/blobs_monuments_v262.gd`) : l'avenue des Processions (14 rois d'or, l'Arche des Quatorze), l'Opéra de la Gelée (loges, scène, lustre de gelée ; Dame Praline chante de 20 h à 22 h), le musée de la dynastie (14 portraits, 4 vitrines, la Grande Toile), l'Académie royale (bibliothèque, salle de cours) et son observatoire (une rampe en spirale qu'on monte à pied, la grande lunette) ; 4 habitants (35 Blobs) ; 2 curiosités ; 147 textes traduits ; série `95_ysmara_monuments` ; `95_ysmara` : la distance « notre monde s'éloigne » se prend au saut |
 | V263 | la cour et les fêtes de Haute-Gelée (`docs/V263_COUR_FETES.md`, `planete_v222/cour_v263.gd`, `pnj/blobs_cour_v263.gd`) : la relève de la garde à 10 h et 16 h (le Corps de garde, 12 gardes, la cérémonie devant la grille), la grande fête de 22 h à 3 h (le kiosque, la fanfare, les lampions, les feux, 18 danseurs), l'audience du roi de 15 h à 17 h (l'Ordre de la Goutte), le Jardin des Jeux (trampoline de gelée, course de rebonds, record gardé) ; Berlingot (36 Blobs) ; 2 curiosités ; 56 textes traduits ; série `95_ysmara_cour` |
 | V264 | le royaume qui rayonne (`docs/V264_ROYAUME.md`, `planete_v222/port_v264.gd`, `pnj/blobs_port_v264.gd`) : le Port des Nuages (six passerelles, la capitainerie et son phare, l'entrepôt, la grue, le tableau des départs ; fermé sous les ronces de nuage), la quête du pot sans étiquette (Chantilly → l'Aïeul Agaragar → la page arrachée → le roi à l'audience → le port rouvre), les bulles volantes (vers Pogo, Mycélia, Lunegarde, Grouillebourg, Vertige, et le Grand Tour), l'allée des Ambassades (quatre ambassadeurs, chacun de son peuple, qui vendent et achètent) ; **Lunegarde v1 à v3** intégrée (`docs/EXT_LUNEGARDE.md`, série `96_lunegarde` ; ses textes pas encore traduits) ; 121 textes traduits ; série `95_ysmara_port` |
+| V283 | **la grande histoire, chapitre 1 : « Les pannes de Port-Azur »** (`docs/V283_PANNES_DE_PORT_AZUR.md`) : `histoire/chapitre1_v283.gd` (quête `histoire_ch1`, les douze réverbères `VOLES` : lumière coupée, coque sombre, autocollant ; la porte, `monter` / `descendre`, le ciel qui s'accélère `_ciel`, `_pile`) ; `histoire/garde_phare_v283.gd` (la garde : 8 Ramasseurs, le grand collecteur et son bocal, l'éclat ; `tirer`, `vise`, `vr_tick`) ; `port_azur_v56.gd` (la galerie `galerie(angle, r, dy)`, la lentille de Fresnel, la porte et ses marches, les faisceaux doux et à l'endroit, `phare_force`) ; `collecteur_v282` (`echelle`, `boire`, `tomber`, `casser_bocal`, traînes d'un seul tenant) ; `meche_v282` (`etincelle`, `monocle`) ; shaders `faisceau_phare_v283`, `filet_lumiere_v283` ; objet `registre_lueurs` ; F8 « La grande histoire » (`histoire_v282.testeur`) ; 122 textes ; série `98_trame_chapitre1` |
 | V282 | **la grande histoire, le prologue** (`docs/TRAME_FIL_DES_LUMIERES.md`, `docs/V282_PROLOGUE.md`) : `histoire_v282.gd` (l'état sauvé « histoire », le démarrage tout seul, la scène de la panne en événements datés, la poursuite sur `ROUTE`, l'étincelle, le résumé `recap`, les `cibles` de la carte, les `trouvailles` prologue_teuf / prologue_robot / meche) ; `histoire/meche_v282.gd` (Mèche : `shaders/meche_v282.gdshader`, halo, yeux, bulle à taille constante, remarques) ; `histoire/collecteur_v282.gd` (le robot, ses comètes) ; quête `histoire_prologue` en tête de QUETES (sorte « Grande histoire », ❂) ; `teuf_v57` (eteints/piste/silence/ralenti/stupeur/panne_v282) ; objet `etiquette_lueurs` ; `_commun.gd` coupe le démarrage ; série `98_trame_prologue` |
 | V281 | **le casque simulé** (`docs/V281_CASQUE_SIMULE.md`) : `casque_simule_v281.gd` (`--casque-simule` : deux yeux à la taille du casque, notée par `main._init_native_xr` dans `user://casque_reel.cfg`, réglages du casque, rendu fovéal) ; `main.demarrer_casque_simule_v281` ; `vr_fluidite_v199._vr()` ; la sonde additionne les deux yeux ; `photos_pc.gd` "casque": true ; `10_casque_simule.bat` ; série `97_casque_simule` |
 | V280 | **les taches blanches, la vraie cause** (`docs/V280_RAYONS_SOUS_L_EAU.md`) : `rayons_v55.gdshader`, `pow(max(sin(…), 0.0), 2.0)` et `pow(clamp(1.0 - down, 0.0, 1.0), 1.6)` ; `mer_v55.gd` : le bas des rayons 0,8 m plus bas ; contrôle dans `96_marea_fonds` ; reproduit hors du jeu (Forward+ sur Vulkan logiciel) |
@@ -73,8 +74,14 @@ bible : `docs/TRAME_FIL_DES_LUMIERES.md`. Un chapitre par version.
    `histoire_v282.gd`, ses `cibles()` pour la carte, son paragraphe dans `recap()` ; les scènes en événements
    datés (`_evts`, des méthodes + `bind`, pas de lambdas multi-lignes au milieu des arguments) ; Mèche parle
    par `meche.dire` ; rien ne prend la caméra.
-2. Ensuite : Acte I, chapitre 1, « Les pannes de Port-Azur » (le phare ; l'étiquette « Entrepôt 9 » reste dans
-   le sac pour le chapitre 4, Néopolis).
+2. **V283 — fait** : Acte I, chapitre 1, « Les pannes de Port-Azur » (`docs/V283_PANNES_DE_PORT_AZUR.md`). Chaque
+   chapitre a maintenant son fichier dans `histoire/` (`setup(main, H)`, `image`, `tick`, `arreter`, `charger`,
+   `trouvailles`, `cibles`, `recap`), que `histoire_v282.gd` appelle ; ses clés dans `_neuf()` (`c1_…`) ; il
+   s'enchaîne dans `_tick_chapitre1` ; un moment à jouer tout de suite dans `testeur` (F8). L'étiquette et le
+   registre restent dans le sac (Entrepôt 9 : le chapitre 4, Néopolis). Rendu d'atelier du vrai Port-Azur :
+   `bash tests/outils/rendu_azur.sh DOSSIER [phare | boire | grand | eclat | monocle | loin]`.
+3. Ensuite : Acte I, chapitre 2, « Les cristaux qui se souviennent » (le registre donne les trois « lumières
+   anciennes » : le Grand Cristal d'Atlantide, le Cœur-de-Pierre, la Flèche d'Astralys).
 
 ## Maréa, la planète-océan (demande du 13 décembre)
 « J'aimerais faire une nouvelle planète remplie d'eau avec des villages portuaires sur pilotis et beaucoup de
@@ -450,6 +457,7 @@ Depuis la V273 : `96_marea_fonds` dans le quatrième morceau ; environ 2 min.
 Depuis la V272 : `58_poils` (après `58_corps`) dans le deuxième morceau ; environ 2 min.
 Depuis la V271 : `96_marea_maisons` (après `96_marea_ondins`) dans le quatrième morceau ; environ 3 min.
 Depuis la V282 : `98_trame_prologue` (avant `98_bras`) dans le quatrième morceau ; environ 2 min.
+Depuis la V283 : `98_trame_chapitre1` (avant `98_trame_prologue`) dans le quatrième morceau ; environ 4 min.
 `36_parachute` passe maintenant en groupe (elle échouait depuis la V240, voir `pieges.md`).
 `41_chemins` « ne se terminait pas » en groupe depuis longtemps : le système arrêtait le jeu faute de
 mémoire (`dmesg` : 6 Go) vers le 46ᵉ détour, parce que la série gardait jusqu'à la fin les triangles de

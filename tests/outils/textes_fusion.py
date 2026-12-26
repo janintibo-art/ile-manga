@@ -6,7 +6,7 @@
 Trois listes JSON alignées (français, anglais, espagnol). Vérifie le même nombre d'entrées et les mêmes
 trous ({…}, %s, %d) de chaque côté, puis écrit pcvr/data/langues/en.json et es.json (json.dumps(ensure_ascii=False,
 indent=1) et le saut de ligne final d'origine). Un texte sans trou va dans « textes » ; un texte à trous de format
-(%s, %d : le jeu le remplit avant de l'afficher) va dans « motifs », écrit avec {} (un texte) et {n} (un nombre),
+(%s, %d, %.1f : le jeu le remplit avant de l'afficher) va dans « motifs », écrit avec {} (un texte) et {n} (un nombre),
 dans le même ordre des deux côtés. (V237)
 """
 import json
@@ -19,7 +19,8 @@ TROU = re.compile(r"\{[a-z_]+\}|%[sd]|%\.\d+f|%\d*d")
 
 
 def motif(s: str) -> str:
-    return s.replace("%s", "{}").replace("%d", "{n}")
+    # (V283 : « %.1f » est un nombre aussi, et « %% » s'affiche « % » : ces motifs-là ne tombaient jamais juste)
+    return re.sub(r"%\.\d+f", "{n}", s.replace("%s", "{}").replace("%d", "{n}")).replace("%%", "%")
 
 
 def charger(p: str) -> list:
@@ -42,7 +43,7 @@ def main() -> None:
         brut = chemin.read_text(encoding="utf-8")
         d = json.loads(brut)
         for a, b in zip(fr, liste):
-            if re.search(r"%[sd]", a):
+            if re.search(r"%[sd]|%\.\d+f", a):
                 d.setdefault("motifs", {})[motif(a)] = motif(b)
             else:
                 d["textes"][a] = b

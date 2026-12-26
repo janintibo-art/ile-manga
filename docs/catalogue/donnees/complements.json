@@ -338,6 +338,29 @@
    "v": 282
   },
   {
+   "id": "histoire_ch1",
+   "title": "Les pannes de Port-Azur",
+   "island": "azur",
+   "town": null,
+   "giver": "anselme",
+   "where": "Port-Azur, le phare",
+   "sum": "Le chapitre 1 de la grande histoire, « Le Fil des Lumières » (il commence tout seul après le prologue). Depuis neuf nuits, Port-Azur perd ses lumières : douze réverbères sont éteints, de la plage au bout du quai. On enquête (Anselme, le brigadier Lefort, Toni, Hortense), puis on monte la garde sur la galerie du phare : le ciel s'accélère jusqu'à vingt-deux heures, huit Ramasseurs à jeter à l'eau d'une étincelle de Mèche, puis le grand collecteur, à viser quand son bocal est plein. Toutes les lumières rentrent chez elles. Le registre du robot dit que les sœurs de Mèche sont à l'Entrepôt 9.",
+   "steps": [
+    "Aller à Port-Azur et trouver Anselme, le gardien du phare",
+    "Examiner le dernier réverbère éteint, au bout du quai",
+    "Faire son rapport au brigadier Lefort (le jour)",
+    "Interroger Toni sur ses guirlandes disparues",
+    "Demander à Hortense l'heure exacte des pannes",
+    "Le soir, à partir de dix-huit heures, monter à la galerie du phare et monter la garde avec Mèche",
+    "Ramasser le registre du robot, sur la galerie",
+    "Montrer le registre à Anselme"
+   ],
+   "reward": "40 pièces, 15 de réputation, + 1 d'endurance, le titre « Veilleur de Port-Azur », le monocle de Mèche (on garde le registre) ; la galerie du phare reste ouverte",
+   "kind": "quete",
+   "src": "histoire/chapitre1_v283.gd",
+   "v": 283
+  },
+  {
    "id": "ys_lanternes",
    "title": "Les lanternes de Mycélia",
    "island": "mycelia",

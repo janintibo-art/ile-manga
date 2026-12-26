@@ -26,6 +26,18 @@ var objets: Dictionary = {}          # objets de quête : nom -> Vector3 monde
 var clock_hands: Array = []          # [[Node3D aiguille des heures, Node3D minutes], ...]
 var lighthouse_head: Node3D          # le feu tournant du phare
 var lighthouse_light: OmniLight3D
+## V283 : le phare où l'on monte (la grande histoire, chapitre 1 : histoire/chapitre1_v283.gd). Hauteurs
+## au-dessus de son pied (phare_pied) ; phare_dir : de l'axe vers la porte, côté ville.
+const GALERIE_Y: float = 16.62         # le dessus de la galerie
+const GALERIE_R: float = 2.95          # son bord
+const LANTERNE_R: float = 1.35         # la cage de verre, au milieu
+const FAISCEAU_L: float = 190.0        # la longueur des deux faisceaux
+var phare_pied := Vector3.ZERO
+var phare_dir := Vector3.FORWARD
+var phare_force: float = 1.0            # 1 : il brille comme d'habitude ; moins : on lui vole sa lumière ; plus : il éblouit
+var _lentille_mat: StandardMaterial3D
+var _faisceau_mat: ShaderMaterial
+var _faisceaux: Array = []
 var fountain: Vector3
 var bell_pos: Vector3
 var ferry_berth: Transform3D         # où s'amarre L'Hirondelle (avant vers la mer)
@@ -717,59 +729,106 @@ func _headland() -> void:
 	kit.cyl(xf * Transform3D(Basis(), Vector3(0, -1.0, 0)), 3.2, 3.0, 2.2, "moellons", 20)
 	kit.cyl(xf * Transform3D(Basis(), Vector3(0, 1.2, 0)), 3.1, 3.1, 0.2, "pierre", 20)
 	# la tour blanche, une bande rouge, la galerie, la lanterne, le dôme
-	kit.cyl(xf * Transform3D(Basis(), Vector3(0, 1.4, 0)), 2.1, 1.55, 15.0, "peinture_blanc", 20)
-	kit.cyl(xf * Transform3D(Basis(), Vector3(0, 11.0, 0)), 1.72, 1.68, 1.6, "peinture_rouge", 20, false)
-	kit.cyl(xf * Transform3D(Basis(), Vector3(0, 16.4, 0)), 2.25, 2.25, 0.22, "pierre", 24)
-	kit.ring(xf * Transform3D(Basis(), Vector3(0, 17.4, 0)), 2.15, 2.22, 0.06, "fer", 40)
-	for k in range(16):
-		var a: float = TAU * k / 16.0
-		kit.cyl(xf * Transform3D(Basis(), Vector3(cos(a) * 2.18, 16.6, sin(a) * 2.18)), 0.025, 0.025, 0.85, "fer", 4, false)
-	kit.cyl(xf * Transform3D(Basis(), Vector3(0, 16.6, 0)), 1.3, 1.3, 0.5, "peinture_rouge", 16)
-	kit.cyl(xf * Transform3D(Basis(), Vector3(0, 17.1, 0)), 1.25, 1.25, 1.7, "verre", 16, false)
-	kit.cyl(xf * Transform3D(Basis(), Vector3(0, 18.8, 0)), 1.45, 0.25, 0.9, "peinture_rouge", 16)
+	kit.cyl(xf * Transform3D(Basis(), Vector3(0, 1.4, 0)), 2.1, 1.55, 15.0, "peinture_blanc", 48)
+	kit.cyl(xf * Transform3D(Basis(), Vector3(0, 11.0, 0)), 1.765, 1.706, 1.6, "peinture_rouge", 48, false)
+	# V283 : la galerie est une vraie coursive, où l'on monte : plus large, portée par des corbeaux de pierre,
+	# un garde-corps à deux lisses, et la trappe de l'escalier (côté ville)
+	kit.cyl(xf * Transform3D(Basis(), Vector3(0, 16.4, 0)), GALERIE_R, GALERIE_R, 0.22, "pierre", 32)
+	kit.ring(xf * Transform3D(Basis(), Vector3(0, 16.32, 0)), 1.5, GALERIE_R - 0.12, 0.08, "pierre", 32)
+	kit.disc(xf * Transform3D(Basis(), Vector3(0, GALERIE_Y + 0.004, 0)), GALERIE_R - 0.03, "dalles", 40, 2.4)
+	kit.disc(xf * Transform3D(Basis(), Vector3(0, 1.404, 0)), 3.07, "dalles", 32, 2.4)
+	for k in range(12):
+		var ac: Transform3D = xf * Transform3D(Basis(Vector3.UP, TAU * k / 12.0), Vector3.ZERO)
+		kit.box(ac * Transform3D(Basis(Vector3.RIGHT, -0.62), Vector3(0, 15.86, 2.12)), Vector3(0.2, 0.2, 1.35), "pierre", 1.0)
+		kit.box(ac * Transform3D(Basis(), Vector3(0, 15.55, 1.72)), Vector3(0.24, 0.9, 0.2), "pierre", 1.0)
+	kit.ring(xf * Transform3D(Basis(), Vector3(0, 17.58, 0)), GALERIE_R - 0.13, GALERIE_R - 0.05, 0.05, "fer", 40)
+	kit.ring(xf * Transform3D(Basis(), Vector3(0, 17.12, 0)), GALERIE_R - 0.105, GALERIE_R - 0.075, 0.03, "fer", 40)
+	for k in range(24):
+		var a: float = TAU * k / 24.0
+		kit.cyl(xf * Transform3D(Basis(), Vector3(cos(a) * (GALERIE_R - 0.09), GALERIE_Y, sin(a) * (GALERIE_R - 0.09))), 0.022, 0.022, 0.98, "fer", 5, false)
+	var pf: Transform3D = xf * Transform3D(Basis(Vector3.UP, PI * 0.75), Vector3.ZERO)     # la porte : devant, en -Z
+	kit.box(pf * Transform3D(Basis(), Vector3(0, GALERIE_Y + 0.025, -2.15)), Vector3(0.86, 0.05, 0.86), "bois_sombre", 1.0)
+	kit.ring(pf * Transform3D(Basis(), Vector3(0, GALERIE_Y + 0.05, -2.42)), 0.06, 0.085, 0.02, "fer", 14)
+	for sx in [-0.36, 0.36]:
+		kit.box(pf * Transform3D(Basis(), Vector3(sx, GALERIE_Y + 0.055, -1.9)), Vector3(0.07, 0.02, 0.3), "fer", 1.0)
+	kit.cyl(xf * Transform3D(Basis(), Vector3(0, 16.6, 0)), 1.3, 1.3, 0.5, "peinture_rouge", 40)
+	kit.cyl(xf * Transform3D(Basis(), Vector3(0, 17.1, 0)), 1.25, 1.25, 1.7, "verre", 24, false)
+	for k in range(8):
+		var am: float = TAU * k / 8.0
+		kit.cyl(xf * Transform3D(Basis(), Vector3(cos(am) * 1.26, 17.1, sin(am) * 1.26)), 0.025, 0.025, 1.72, "peinture_rouge", 6, false)
+	kit.cyl(xf * Transform3D(Basis(), Vector3(0, 18.8, 0)), 1.45, 0.25, 0.9, "peinture_rouge", 40)
 	kit.cyl(xf * Transform3D(Basis(), Vector3(0, 19.7, 0)), 0.08, 0.02, 0.8, "laiton", 6)
-	# porte et petites fenêtres
-	kit.quad(xf * Transform3D(Basis(Vector3.UP, PI * 0.75), Vector3(0, 2.6, 0)) * Transform3D(Basis(), Vector3(0, 0, -2.06)), 1.0, 2.2, "porte_vert")
-	for y in [6.0, 9.0, 13.5]:
-		kit.quad(xf * Transform3D(Basis(Vector3.UP, PI * 0.75 + y), Vector3(0, y, 0)) * Transform3D(Basis(), Vector3(0, 0, -1.92 + (y - 6.0) * 0.035)), 0.45, 0.8, "fenetre_nuit")
-	kit.col_cyl(lp + Vector3.DOWN * 1.0, 3.2, 20.0)
+	# la porte (V283 : dans un encadrement de pierre ; avant, le mur, plus large en bas, passait devant elle)
+	kit.quad(pf * Transform3D(Basis(), Vector3(0, 2.6, -2.17)), 1.0, 2.2, "porte_vert")
+	for sx in [-0.59, 0.59]:
+		kit.box(pf * Transform3D(Basis(), Vector3(sx, 2.57, -2.06)), Vector3(0.18, 2.34, 0.3), "pierre", 1.0)
+	kit.box(pf * Transform3D(Basis(), Vector3(0, 3.83, -2.06)), Vector3(1.5, 0.22, 0.36), "pierre", 1.0)
+	kit.box(pf * Transform3D(Basis(), Vector3(0, 1.45, -2.3)), Vector3(1.24, 0.1, 0.4), "pierre", 1.0)
+	# les petites fenêtres montent en tournant avec l'escalier (V283 : avant, elles étaient dans l'épaisseur du mur)
+	for wf in [[0.0, 6.2], [1.25, 8.0], [2.5, 9.9], [3.9, 13.4]]:
+		var ry: float = 2.1 - 0.55 * (float(wf[1]) - 1.4) / 15.0
+		var wt: Transform3D = pf * Transform3D(Basis(Vector3.UP, float(wf[0])), Vector3(0, float(wf[1]), 0))
+		kit.box(wt * Transform3D(Basis(), Vector3(0, 0, -ry)), Vector3(0.64, 1.0, 0.16), "pierre", 1.0)
+		kit.quad(wt * Transform3D(Basis(), Vector3(0, 0, -ry - 0.09)), 0.45, 0.8, "fenetre_nuit")
+	# V283 : les marches de la porte (elle était à un mètre au-dessus du sol), la lanterne au-dessus
+	for i in range(4):
+		var ht: float = 1.2 - 0.2 * i
+		var mt: Transform3D = pf * Transform3D(Basis(), Vector3(0, ht * 0.5 - 0.4, -3.3 - 0.34 * i))
+		kit.box(mt, Vector3(1.7, ht + 0.8, 0.36), "pierre", 1.4)
+		kit.col_box(mt, Vector3(1.7, ht + 0.8, 0.36))
+	kit.box(pf * Transform3D(Basis(), Vector3(0, 4.12, -2.2)), Vector3(0.05, 0.05, 0.4), "fer", 1.0)
+	kit.cyl(pf * Transform3D(Basis(), Vector3(0, 3.86, -2.36)), 0.07, 0.09, 0.2, "lampe", 8)
+	kit.cyl(pf * Transform3D(Basis(), Vector3(0, 4.06, -2.36)), 0.12, 0.02, 0.08, "fer", 8)
+	if main.get("temps_v56") != null:
+		var lpo := OmniLight3D.new()
+		lpo.name = "Lampe_porte_phare"
+		lpo.light_color = Color(1.0, 0.78, 0.5)
+		lpo.omni_range = 7.0
+		lpo.shadow_enabled = false
+		lpo.position = pf * Vector3(0, 3.8, -2.7)
+		add_child(lpo)
+		main.temps_v56.register_lamp(lpo, 1.4)
+	# V283 : on monte sur la galerie : les collisions suivent la vraie forme (avant : un seul gros cylindre)
+	kit.col_cyl(lp + Vector3.DOWN * 1.0, 3.2, 2.4)
+	kit.col_cyl(lp + Vector3.UP * 1.4, 2.1, 15.0)
+	kit.col_cyl(lp + Vector3.UP * 16.4, GALERIE_R, 0.22)
+	kit.col_cyl(lp + Vector3.UP * GALERIE_Y, LANTERNE_R, 3.1)
+	for k in range(20):
+		kit.col_box(xf * Transform3D(Basis(Vector3.UP, TAU * k / 20.0), Vector3.ZERO) * Transform3D(Basis(), Vector3(0, GALERIE_Y + 0.55, GALERIE_R - 0.07)), Vector3(0.95, 1.1, 0.08))
+	phare_pied = lp
+	phare_dir = (pf.basis * Vector3(0, 0, -1)).normalized()
 	# le feu tournant : deux faisceaux et une lumière
 	lighthouse_head = Node3D.new()
 	lighthouse_head.name = "Feu_du_phare"
 	lighthouse_head.position = lp + Vector3(0, 17.9, 0)
 	add_child(lighthouse_head)
-	var beam_mat := StandardMaterial3D.new()
-	beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	beam_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	beam_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	beam_mat.albedo_color = Color(1.0, 0.92, 0.7, 0.0)
-	beam_mat.disable_receive_shadows = true
-	beam_mat.no_depth_test = false
-	if main.get("temps_v56") != null:
-		main.temps_v56.register_glow(beam_mat, 0.0, 0.0)
-	lighthouse_head.set_meta("beam_mat", beam_mat)
+	# V283 : des faisceaux doux, de la lanterne vers le large (avant : des cônes unis, et à l'envers, larges à la
+	# lanterne et pointus au loin)
+	_faisceau_mat = ShaderMaterial.new()
+	_faisceau_mat.shader = load("res://shaders/faisceau_phare_v283.gdshader")
+	_faisceau_mat.set_shader_parameter("force", 0.0)
+	var cone: ArrayMesh = _cone_faisceau(FAISCEAU_L, 0.34, 9.0)
 	for s in [0.0, PI]:
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.25
-		cm.bottom_radius = 7.0
-		cm.height = 90.0
-		cm.radial_segments = 16
-		cm.cap_top = false
-		cm.cap_bottom = false
 		var mi := MeshInstance3D.new()
-		mi.mesh = cm
-		mi.material_override = beam_mat
+		mi.name = "Faisceau_v283"
+		mi.mesh = cone
+		mi.material_override = _faisceau_mat
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.transform = Transform3D(Basis(Vector3.UP, s) * Basis(Vector3.RIGHT, PI / 2.0 + 0.04), Basis(Vector3.UP, s) * Vector3(0, 0, 45.0))
+		mi.visible = false
+		# (l'axe du cône, +Y, vers l'avant ; un peu incliné vers la mer)
+		mi.transform = Transform3D(Basis(Vector3.UP, s) * Basis(Vector3.RIGHT, PI / 2.0 + 0.015), Vector3.ZERO)
 		lighthouse_head.add_child(mi)
+		_faisceaux.append(mi)
 	var lens := MeshInstance3D.new()
 	var sm := SphereMesh.new()
 	sm.radius = 0.55
 	sm.height = 1.1
 	lens.mesh = sm
-	lens.material_override = kit.mat("lampe")
+	# V283 : sa propre matière (on lui vole sa lumière), et la vraie lentille de Fresnel autour, qu'on voit de près
+	_lentille_mat = (kit.mat("lampe") as StandardMaterial3D).duplicate() as StandardMaterial3D
+	lens.material_override = _lentille_mat
 	lighthouse_head.add_child(lens)
+	_fresnel()
 	lighthouse_light = OmniLight3D.new()
 	lighthouse_light.light_color = Color(1.0, 0.9, 0.7)
 	lighthouse_light.omni_range = 28.0
@@ -781,8 +840,101 @@ func _headland() -> void:
 	var cg: Vector3 = TG(88.0, -14.0, -0.1)
 	var r: Dictionary = kit.building(TFW(cg, 90.0), {"w": 7.0, "d": 6.0, "floors": [3.2], "color": "blanc", "volets": "vert", "rdc": "porte", "roof": "gable"})
 	doors["gardien"] = r.get("door", cg)
-	_spot_w("phare_porte", lp + _town_dir(-2.4, 2.6) + Vector3.UP * 1.4, lp + _town_dir(-10.0, 10.0), "debout")
+	# V283 : Anselme se tient au pied des marches, sur le sol (avant : à un mètre en l'air, devant la porte)
+	var pa: Vector3 = lp + _town_dir(-0.66, 4.86)
+	pa.y = ile.height(pa.x, pa.z)
+	_spot_w("phare_porte", pa, lp + _town_dir(-10.0, 10.0), "debout")
 	objets["lentille_phare"] = TG(120.0, -50.0, 0.1)
+
+
+## V283 : un cône le long de +Y (de r0 en 0 à r1 en L), sans fonds ; v = 0 à la lanterne, 1 au bout.
+func _cone_faisceau(L: float, r0: float, r1: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n: int = 28
+	var t: int = 6
+	for i in range(t):
+		var v0: float = pow(float(i) / t, 1.6)
+		var v1: float = pow(float(i + 1) / t, 1.6)
+		for j in range(n):
+			var a0: float = TAU * j / n
+			var a1: float = TAU * (j + 1) / n
+			var c := [[a0, v0, float(j) / n], [a0, v1, float(j) / n], [a1, v0, float(j + 1) / n], [a1, v0, float(j + 1) / n], [a0, v1, float(j) / n], [a1, v1, float(j + 1) / n]]
+			for e in c:
+				var nn := Vector3(cos(float(e[0])), 0, sin(float(e[0])))
+				st.set_normal(nn)
+				st.set_uv(Vector2(float(e[2]), float(e[1])))
+				st.add_vertex(nn * lerpf(r0, r1, float(e[1])) + Vector3.UP * L * float(e[1]))
+	return st.commit()
+
+
+## V283 : la lentille de Fresnel du phare (des anneaux de verre taillé, une armature de laiton) : elle tourne
+## avec le feu ; on ne la dessine que de près (depuis la galerie).
+func _fresnel() -> void:
+	var verre := StandardMaterial3D.new()
+	verre.albedo_color = Color(0.86, 0.95, 1.0, 0.28)
+	verre.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	verre.roughness = 0.04
+	verre.metallic_specular = 0.95
+	verre.rim_enabled = true
+	verre.rim = 0.5
+	var laiton := StandardMaterial3D.new()
+	laiton.albedo_color = Color(0.78, 0.6, 0.28)
+	laiton.metallic = 0.9
+	laiton.roughness = 0.32
+	for k in range(9):
+		var y: float = -0.64 + 0.16 * k
+		var r: float = 0.84 * sqrt(maxf(1.0 - pow(y / 1.05, 2.0), 0.05))
+		var tm := TorusMesh.new()
+		tm.inner_radius = r - 0.055
+		tm.outer_radius = r + 0.055
+		tm.rings = 56
+		tm.ring_segments = 10
+		_piece_feu(tm, verre, Vector3(0, y, 0))
+	for k2 in range(6):
+		var a: float = TAU * k2 / 6.0
+		for s in range(4):
+			var y0: float = -0.72 + 0.36 * s
+			var y1: float = y0 + 0.36
+			var r0: float = 0.92 * sqrt(maxf(1.0 - pow(y0 / 1.08, 2.0), 0.1))
+			var r1: float = 0.92 * sqrt(maxf(1.0 - pow(y1 / 1.08, 2.0), 0.1))
+			var p0 := Vector3(cos(a) * r0, y0, sin(a) * r0)
+			var p1 := Vector3(cos(a) * r1, y1, sin(a) * r1)
+			var cm := CylinderMesh.new()
+			cm.top_radius = 0.014
+			cm.bottom_radius = 0.014
+			cm.height = p0.distance_to(p1) + 0.01
+			cm.radial_segments = 6
+			cm.rings = 1
+			var mi: MeshInstance3D = _piece_feu(cm, laiton, (p0 + p1) * 0.5)
+			var up: Vector3 = (p1 - p0).normalized()
+			var side: Vector3 = up.cross(Vector3(-sin(a), 0, cos(a))).normalized()
+			mi.basis = Basis(side, up, side.cross(up)).orthonormalized()
+	for y2 in [-0.78, 0.78]:
+		var pl := CylinderMesh.new()
+		pl.top_radius = 0.6
+		pl.bottom_radius = 0.66
+		pl.height = 0.07
+		pl.radial_segments = 24
+		pl.rings = 1
+		_piece_feu(pl, laiton, Vector3(0, y2, 0))
+
+
+func _piece_feu(mesh: Mesh, mat: Material, pos: Vector3) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 45.0
+	lighthouse_head.add_child(mi)
+	return mi
+
+
+## V283 : un endroit de la galerie : l'angle (0 : du côté de la porte et de la ville ; PI : vers le large), à r m
+## de l'axe, dy au-dessus du sol de la galerie.
+func galerie(angle: float, r: float = 2.15, dy: float = 0.0) -> Vector3:
+	return phare_pied + Basis(Vector3.UP, angle) * phare_dir * r + Vector3.UP * (GALERIE_Y + dy)
 
 
 # =================================================================== la jetée
@@ -1240,8 +1392,17 @@ func _process(delta: float) -> void:
 			(hands[1] as Node3D).rotation.z = -fmod(h, 1.0) * TAU
 		if lighthouse_head != null:
 			lighthouse_head.rotation.y += delta * 0.6
-			var bm: StandardMaterial3D = lighthouse_head.get_meta("beam_mat")
-			bm.albedo_color.a = 0.07 if bool(t.lamps_on) else 0.0
+			# V283 : sa force (la grande histoire : on lui vole sa lumière) ; de tout près, sur la galerie, la
+			# lentille éblouit moins
+			var pj: Vector3 = main._player_pos_v27()
+			var pres: bool = pj.y > phare_pied.y + 13.0 and Vector2(pj.x - phare_pied.x, pj.z - phare_pied.z).length() < 6.0
+			var fb: float = 0.26 * minf(phare_force, 2.4) if bool(t.lamps_on) else 0.0
+			_faisceau_mat.set_shader_parameter("force", fb)
+			for mf in _faisceaux:
+				(mf as MeshInstance3D).visible = fb > 0.005
+			lighthouse_light.light_energy = 3.0 * phare_force * (0.45 if pres else 1.0)
+			if _lentille_mat != null:
+				_lentille_mat.emission_energy_multiplier = (4.0 if bool(t.lamps_on) else 0.15) * minf(phare_force, 1.8) * (0.4 if pres else 1.0)
 	for b in boats:
 		var n: Node3D = b[0]
 		var ph: float = float(b[1])

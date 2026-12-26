@@ -108,7 +108,10 @@ static func _all() -> Array:
 					L("Ohé ! Capitaine Léon, pour vous servir. L'Hirondelle fait la traversée entre l'île du village et Port-Azur. Cinq pièces l'aller, et la vue est offerte !", {"visites_max": 1}, "salut"),
 					L("Te revoilà, {surnom} ! Le vent est bon, la mer est d'huile. On largue les amarres quand tu veux.", {"visites_min": 2}),
 				],
-				"humeur": [L("Comme un capitaine qui a trente ans de mer et pas une seule panne. Touchons du bois.", {}), L("La nuit, je navigue au phare d'Anselme. Quand il marche.", {"soir": true})],
+				"humeur": [
+					L("J'accoste à l'oreille, en ce moment. Quand Lucas crie « aïe », c'est que je suis à quai.", {"q56": "histoire_ch1=en_cours", "pas_trouve": "ch1_garde"}, "rire"),
+					L("Le phare d'Anselme porte plus loin que jamais. L'autre nuit, j'ai lu mon journal à dix milles de la côte.", {"a_trouve": "ch1_garde"}, "rire"),
+					L("Comme un capitaine qui a trente ans de mer et pas une seule panne. Touchons du bois.", {}), L("La nuit, je navigue au phare d'Anselme. Quand il marche.", {"soir": true})],
 				"lui": [
 					L("J'ai commencé mousse sur un trois-mâts. Aujourd'hui je fais la navette, et je dors dans mon lit tous les soirs. C'est ça, la vraie richesse.", {}),
 					L("L'Hirondelle a quarante ans. Je l'ai repeinte six fois. Elle a vu passer des rois, des mariés et une chèvre. La chèvre a été malade.", {"sujet_min": ["lui", 1]}, "rire"),
@@ -161,7 +164,10 @@ static func _all() -> Array:
 			"aime": {"bouillabaisse": 2.0, "punch_coco": 1.5, "croissant": 1.5}, "deteste": {},
 			"repliques": {
 				"accueil": [L("Salut. Pousse-toi, la caisse est lourde.", {"visites_max": 1}), L("Hé, salut !", {"visites_min": 2}, "salut")],
-				"humeur": [L("Fatigué, mais content. La caisse numéro douze est arrivée entière. Elle s'appelle Gertrude.", {}, "rire")],
+				"humeur": [
+					L("Hier soir, j'ai dit bonne nuit à Gertrude. C'était Odette. On n'y voit plus rien, sur ce quai.", {"q56": "histoire_ch1=en_cours", "pas_trouve": "ch1_garde"}, "rire"),
+					L("J'ai vu les lumières rentrer, de mon lit. Un feu d'artifice à l'envers. J'ai fait un vœu. … Non, je ne le dirai pas. Il s'appelle Lola.", {"a_trouve": "ch1_garde"}),
+					L("Fatigué, mais content. La caisse numéro douze est arrivée entière. Elle s'appelle Gertrude.", {}, "rire")],
 				"lui": [L("Je décharge les bateaux. Toute la journée. Le soir je joue aux cartes au Perroquet. Je perds, mais je joue.", {}), L("Je donne des noms aux caisses. Ça passe le temps. Ne le dis pas à Odette.", {"affinite_min": 25})],
 				"ile": [L("Tout ce qui arrive sur l'île passe par mes bras. Le pain de Margaux, les bouteilles de Toni, les robes de la bijouterie.", {})],
 				"rumeur": [L("Quelqu'un vole des croissants à la boulangerie, la nuit. Le brigadier enquête. Moi je dis rien, mais j'ai vu un museau.", {"q56": "voleur="}), L("Lola, la serveuse du Perroquet… elle est gentille, hein ? … Rien. Oublie.", {"affinite_min": 20})],
@@ -181,7 +187,10 @@ static func _all() -> Array:
 				"humeur": [L("En pleine forme ! J'ai vendu tout le mérou avant neuf heures.", {"matin": true}), L("J'ai les pieds en compote, mais le cœur léger.", {})],
 				"lui": [L("Ma mère vendait du poisson, sa mère vendait du poisson… et ma fille veut être danseuse. La vie, hein.", {}), L("Tu sais, je chante en vidant le poisson. Paulo dit que c'est pour ça que sa bouillabaisse a du cœur.", {"affinite_min": 25}, "rire")],
 				"ile": [L("Le meilleur moment à Port-Azur ? Six heures du matin, quand les barques rentrent et que le soleil se lève derrière le phare.", {})],
-				"rumeur": [L("Inès, la bijoutière, a un amoureux secret. Je le sais parce qu'elle achète deux daurades le vendredi.", {}), L("Le brigadier Lefort fait des rondes, mais il s'arrête toujours devant le glacier. Toujours.", {}, "rire"), L("Les jeunes mariés de l'hôtel se sont disputés sur la plage. Elle pleurait. Il a dû perdre quelque chose…", {"q56": "alliance="})],
+				"rumeur": [
+					L("Plus un réverbère sur le quai ! Hier soir, j'ai essayé de vendre une daurade à un poteau. Il a marchandé longtemps.", {"q56": "histoire_ch1=en_cours", "pas_trouve": "ch1_garde"}, "rire"),
+					L("Quand les réverbères se sont rallumés, tout le quai a applaudi. Même les mouettes. Surtout les mouettes.", {"a_trouve": "ch1_garde"}, "rire"),
+					L("Inès, la bijoutière, a un amoureux secret. Je le sais parce qu'elle achète deux daurades le vendredi.", {}), L("Le brigadier Lefort fait des rondes, mais il s'arrête toujours devant le glacier. Toujours.", {}, "rire"), L("Les jeunes mariés de l'hôtel se sont disputés sur la plage. Elle pleurait. Il a dû perdre quelque chose…", {"q56": "alliance="})],
 				"interpelle": [L("Poisson frais ! Poisson frais !", {}), L("{surnom} ! Viens voir ma daurade !", {"visites_min": 1})],
 			}},
 		{"id": "yannick", "nom": "Yannick", "titre": "loueur de bateaux", "maison": "porte_location",
@@ -205,7 +214,9 @@ static func _all() -> Array:
 			"aime": {"lanterne_fee": 3.0, "tisane_lune": 2.0, "lentille_phare": 3.0}, "deteste": {},
 			"repliques": {
 				"accueil": [L("… Bonsoir. Ou bonjour. Les heures se ressemblent, quand on veille un phare.", {"visites_max": 1}), L("Ah. C'est vous.", {"visites_min": 2, "q56": "lentille="}), L("Mon ami ! Regardez-le tourner, mon phare. Grâce à vous.", {"q56": "lentille=finie"}, "rire")],
-				"humeur": [L("Inquiet. Mon phare n'éclaire plus aussi loin. Un bateau pourrait se briser sur la jetée.", {"q56": "lentille="}), L("Apaisé. Le faisceau porte à vingt milles. Les marins dorment tranquilles.", {"q56": "lentille=finie"})],
+				"humeur": [
+					L("J'ai recompté, cette nuit. Toutes là. Toutes, sauf cinq petites. (Il regarde Mèche.) On les retrouvera.", {"a_trouve": "ch1_garde"}),
+					L("Inquiet. Mon phare n'éclaire plus aussi loin. Un bateau pourrait se briser sur la jetée.", {"q56": "lentille="}), L("Apaisé. Le faisceau porte à vingt milles. Les marins dorment tranquilles.", {"q56": "lentille=finie"})],
 				"lui": [L("Quarante ans là-haut. Trois cent vingt marches, deux fois par jour. J'ai les mollets d'un jeune homme et le cœur d'un vieux.", {}), L("La nuit, je regarde la mer et je compte les lumières. Celle du village, celle de la jungle… et parfois une lueur bleue, sous l'eau, loin à l'ouest. Je n'en ai jamais parlé à personne.", {"affinite_min": 30})],
 				"ile": [L("La pointe est battue par les vents. Les agaves aiment ça. Moi aussi.", {})],
 				"rumeur": [L("Le professeur Moreau, à l'hôtel, cherche une cité engloutie. Il ne trouvera que des oursins.", {}), L("Fernand pêchait avec mon frère, autrefois. On ne se parle plus. Une histoire de filet.", {"affinite_min": 20})],
@@ -233,7 +244,10 @@ static func _all() -> Array:
 			"aime": {"glace": 3.0, "coquillage": 2.0, "cerf_volant": 2.0, "croissant": 1.0}, "deteste": {"sardine": -1.0},
 			"repliques": {
 				"accueil": [L("Salut ! Moi c'est Nina, j'ai sept ans et demi. Et toi ? T'es un aventurier ? T'as une épée ? Tu me la montres ?", {"visites_max": 1}, "rire"), L("C'est toi ! Tu joues avec moi ?", {"visites_min": 2}, "rire")],
-				"humeur": [L("Super ! J'ai vu un dauphin ce matin. Enfin, peut-être un gros poisson. Mais je dis dauphin.", {})],
+				"humeur": [
+					L("Moi, j'aime bien quand tout est noir. On voit plein d'étoiles ! Mais ne le dis pas à maman, elle cherche ses allumettes.", {"q56": "histoire_ch1=en_cours", "pas_trouve": "ch1_garde"}),
+					L("C'est vrai que ta flamme elle a un monocle ? Elle peut lire l'heure avec ? Elle sait compter jusqu'à combien ?", {"a_trouve": "ch1_garde"}, "rire"),
+					L("Super ! J'ai vu un dauphin ce matin. Enfin, peut-être un gros poisson. Mais je dis dauphin.", {})],
 				"lui": [L("Quand je serai grande, je serai capitaine de bateau, comme Léon. Ou glacière, comme Bruno. Ou les deux.", {}), L("Maman dit que je pose trop de questions. Pourquoi elle dit ça ?", {"sujet_min": ["lui", 1]})],
 				"ile": [L("La fontaine, c'est la meilleure. Si tu jettes une pièce, ton vœu se réalise. J'ai fait le vœu d'avoir un chien.", {})],
 				"rumeur": [L("Moi je sais qui vole les croissants. C'est un petit chien tout blanc ! Il les cache près des caisses, au bout du quai. Mais je l'aime bien, alors chut.", {"q56": "voleur=en_cours"}), L("Théo, le garçon de l'hôtel, il a perdu son cerf-volant. Il pleure tout le temps. C'est un bébé.", {"q56": "cerf_volant="})],
@@ -348,7 +362,9 @@ static func _all() -> Array:
 			"aime": {"rouage": 3.0, "tisane_lune": 2.0, "fleur_lune": 2.0}, "deteste": {},
 			"repliques": {
 				"accueil": [L("Bonjour, jeune personne. Quelle heure est-il ? Ah, pardon. Plus personne ne le sait, ici.", {"visites_max": 1, "q56": "horloge="}), L("Ah, c'est vous. Toujours pas de rouage, je suppose.", {"visites_min": 2, "q56": "horloge=en_cours"}), L("Écoutez ! Elle sonne ! Ma vieille horloge sonne !", {"q56": "horloge=finie"}, "rire")],
-				"humeur": [L("Triste. L'horloge s'est arrêtée. Une place sans horloge, c'est un cœur sans battement.", {"q56": "horloge="}), L("Heureuse comme une jeune fille. Toutes les heures, la cloche chante.", {"q56": "horloge=finie"})],
+				"humeur": [
+					L("Vingt-deux heures pile, et rien ne s'éteint. Vous n'imaginez pas comme c'est reposant, une heure qui ne fait rien.", {"a_trouve": "ch1_garde"}),
+					L("Triste. L'horloge s'est arrêtée. Une place sans horloge, c'est un cœur sans battement.", {"q56": "horloge="}), L("Heureuse comme une jeune fille. Toutes les heures, la cloche chante.", {"q56": "horloge=finie"})],
 				"lui": [L("Je remonte l'horloge depuis cinquante-deux ans. Mon père le faisait avant moi. Et son père avant lui.", {}), L("Mon fiancé est parti en mer quand j'avais vingt ans. Je lui avais promis d'entendre la cloche sonner son retour. Il n'est jamais revenu, mais je n'ai jamais cessé d'écouter.", {"affinite_min": 35})],
 				"ile": [L("Autrefois la cloche réglait toute la vie de la ville : le marché à huit heures, la sieste à une heure, l'apéritif à sept heures. Surtout l'apéritif.", {})],
 				"rumeur": [L("Rita m'a dit que l'horloge sonnerait de nouveau grâce à un étranger. Je ne crois pas à ces bêtises. Mais je vous regarde, quand même.", {"q56": "horloge="})],
@@ -377,7 +393,10 @@ static func _all() -> Array:
 			"boutique": {"vend": {"punch_coco": 6, "biere_naine": 7, "ragout_nain": 9}, "achete": {"noix_coco": 3, "miel": 4}},
 			"repliques": {
 				"accueil": [L("Bienvenue au Perroquet Bleu ! Ici, la boisson est fraîche, la musique est chaude et le perroquet est en bois. Qu'est-ce que je te sers ?", {"visites_max": 1}, "rire"), L("Ah ! Mon client ! Assieds-toi, assieds-toi.", {"visites_min": 2}), L("Te voilà, {surnom} ! Django va bientôt jouer.", {"soir": true, "visites_min": 2})],
-				"humeur": [L("Toujours bonne ! Un patron de bar triste, c'est comme une bouteille vide.", {}, "rire")],
+				"humeur": [
+					L("Sombre. Au sens propre. J'ai servi un punch à un tabouret, hier soir.", {"q56": "histoire_ch1=en_cours", "pas_trouve": "ch1_garde"}, "rire"),
+					L("Mes guirlandes sont rentrées toutes seules, par la fenêtre ! On a rejoué la partie de cartes, en pleine lumière. Lucas a perdu. Tout est rentré dans l'ordre.", {"a_trouve": "ch1_garde"}, "rire"),
+					L("Toujours bonne ! Un patron de bar triste, c'est comme une bouteille vide.", {}, "rire")],
 				"lui": [L("J'ai ouvert le Perroquet il y a vingt ans avec mes économies et un perroquet. Le perroquet s'est envolé. J'ai gardé le nom.", {}, "rire"), L("Mon punch, c'est ma fierté. Mais il me manque des noix de coco : le bateau de la jungle n'est pas venu.", {"q56": "punch="})],
 				"ile": [L("Le soir, tout Port-Azur finit ici : les pêcheurs, les touristes, le maire. Même Anselme, parfois, quand il oublie son phare.", {})],
 				"rumeur": [L("Django a perdu sa partition, ce matin, sur le quai. Le vent l'a éparpillée. Il ne joue plus que trois chansons, et il les déteste.", {"q56": "partition="}), L("Le Lord anglais paie toujours avec des pièces d'or. Je n'ai jamais assez de monnaie.", {})],
@@ -644,7 +663,10 @@ static func _all() -> Array:
 			"aime": {"glace": 3.0, "croissant": 2.0}, "deteste": {"vieille_botte": -1.0},
 			"repliques": {
 				"accueil": [L("Brigadier Lefort, garde municipal. Circulez… non, attendez. Vous avez l'air débrouillard. J'ai peut-être besoin de vous.", {"visites_max": 1}), L("Brigadier Lefort. Rien à signaler. Enfin, presque.", {"visites_min": 2})],
-				"humeur": [L("Préoccupé. Une affaire de vol en série. Des croissants. C'est grave, des croissants.", {"q56": "voleur="}), L("Satisfait. L'affaire des croissants est classée.", {"q56": "voleur=finie"})],
+				"humeur": [
+					L("Douze réverbères disparus, zéro coupable. Enfin, si. Mais on ne met pas les menottes à une hélice.", {"q56": "histoire_ch1=en_cours", "pas_trouve": "ch1_garde"}),
+					L("Affaire classée. J'ai dressé un procès-verbal au robot. Il flottait. Il a répondu : « Merci de votre compréhension. »", {"a_trouve": "ch1_garde"}, "rire"),
+					L("Préoccupé. Une affaire de vol en série. Des croissants. C'est grave, des croissants.", {"q56": "voleur="}), L("Satisfait. L'affaire des croissants est classée.", {"q56": "voleur=finie"})],
 				"lui": [L("Vingt-deux ans de service. Trois arrestations : un voleur de poules, un voleur de poules, et le même voleur de poules.", {}), L("Entre nous, j'aurais voulu être maître-nageur. Mais je ne sais pas nager. Alors je surveille la ville. C'est une grande piscine, sans eau.", {"affinite_min": 30})],
 				"ile": [L("Port-Azur est une ville tranquille. Je veille à ce qu'elle le reste. Pas de cris après minuit, pas de chiens sur la plage, pas de vélo sur le quai.", {})],
 				"rumeur": [L("Les témoins, dans l'affaire des croissants : la boulangère, sa fille Nina, et Bruno le glacier, qui ferme tard. Interrogez-les pour moi.", {"q56": "voleur=en_cours"})],
@@ -671,7 +693,10 @@ static func _all() -> Array:
 			"boutique": {"vend": {"glace": 3}, "achete": {"noix_coco": 3, "miel": 4, "baies": 1}},
 			"repliques": {
 				"accueil": [L("Une glace ? Vanille, fraise, coco, ou la spéciale Bruno : les trois à la fois !", {"visites_max": 1}, "rire"), L("Ah ! Mon gourmand préféré !", {"visites_min": 2})],
-				"humeur": [L("Fondant ! Comme mes glaces. Il fait si chaud.", {}, "rire")],
+				"humeur": [
+					L("Le brigadier me surveille. Il me surveille avec deux boules pistache, un cornet et une cuillère.", {"q56": "histoire_ch1=en_cours", "pas_trouve": "ch1_garde"}, "rire"),
+					L("Innocent ! Je suis innocent ! Pour s'excuser, le brigadier m'a acheté une glace. Trois boules. C'est presque des aveux.", {"a_trouve": "ch1_garde"}, "rire"),
+					L("Fondant ! Comme mes glaces. Il fait si chaud.", {}, "rire")],
 				"lui": [L("Je fais mes glaces moi-même, la nuit, avec le lait des chèvres de la colline et la glace qui arrive par bateau. Le brigadier en mange trois par jour. C'est un secret d'État.", {})],
 				"ile": [L("De mon kiosque je vois la plage, la promenade et la paillote. Je sais tout ce qui se passe ici. Enfin, tout ce qui se passe entre dix heures et vingt heures.", {})],
 				"rumeur": [L("Le voleur de croissants ? Hier soir, en fermant, j'ai vu une petite ombre blanche filer vers le quai, côté est, avec un croissant dans la gueule. Un chien, je dirais.", {"q56": "voleur=en_cours"}), L("Kiki m'a piqué ma recette de glace coco. Je l'ai piquée à ma grand-mère, alors on est quittes.", {})],

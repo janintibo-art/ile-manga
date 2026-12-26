@@ -7,6 +7,9 @@ extends Node3D
 ## API : setup(main), cible / vitesse / regard (le déplacement), arrive(), dire(texte, s),
 ## aspirer(depuis, couleur, fin, flamme), relacher(vers, couleur, fin, flamme), hoquet(), fuir(direction),
 ## bocal_pos(), nb_lumieres().
+## V283 : echelle et echelle_bocal (à donner avant setup) : les Ramasseurs, tout petits, et le grand collecteur
+## au « bocal familial » de la garde du phare ; boire(depuis, k) : le rayon continu d'une grosse lumière ;
+## remplissage (0 à 1) : le bocal qui s'illumine ; casser_bocal() ; tomber(élan) : il vrille jusqu'à la mer (plouf).
 
 const SON_VOL := "res://assets/sons/sfx/drone_vol_1.ogg"
 
@@ -16,6 +19,16 @@ var vitesse: float = 4.0
 var regard := Vector3.INF                  # un point à regarder (INF : regarder où l'on va)
 var fuite: bool = false
 var parti: bool = false                    # loin, plus besoin de lui (histoire_v282 le retire)
+var echelle: float = 1.0                   # V283 : la taille de tout le robot
+var echelle_bocal: float = 1.0             # V283 : la taille du bocal seul
+var remplissage: float = 0.0               # V283 : une très grosse lumière dans le bocal (0 à 1)
+var chute: bool = false                    # V283 : il tombe
+var plouf_fait: bool = false
+var _rayon_mi: MeshInstance3D              # V283 : le rayon continu (boire)
+var _rayon_mat: ShaderMaterial
+var _boit_t: float = 0.0
+var _vrille := Vector3.ZERO
+var _masse_mi: MeshInstance3D              # V283 : la lumière qui remplit le bocal
 var corps: Node3D
 var bocal: Node3D
 var nez: Node3D                           # le bout du suceur
@@ -224,9 +237,16 @@ func _construire() -> void:
 	parole.no_depth_test = true
 	parole.modulate = Color(0.62, 0.95, 1.0)
 	parole.outline_modulate = Color(0.02, 0.07, 0.16)
-	parole.position = Vector3(0, 1.05, 0)
+	parole.position = Vector3(0, 1.05 * maxf(echelle, 0.6), 0)
 	parole.visible = false
 	add_child(parole)
+	# V283 : les autres modèles (les petits Ramasseurs, le grand au bocal familial)
+	corps.scale = Vector3.ONE * echelle
+	bocal.scale = Vector3.ONE * echelle_bocal
+	bocal.position.y = -0.22 - 0.28 * echelle_bocal
+	if echelle < 0.8:
+		parole.pixel_size = 0.0042
+		lampe.omni_range = 4.5
 
 
 # =================================================================== ce qu'on lui demande
@@ -293,12 +313,90 @@ func fuir(direction: Vector3) -> void:
 	regard = Vector3.INF
 
 
+## V283 : il boit une grosse lumière (la lentille du phare) : un rayon continu, à redonner à chaque image ;
+## k : son épaisseur. Il s'éteint tout seul quand on ne le redonne plus.
+func boire(depuis: Vector3, k: float = 1.0) -> void:
+	_boit_t = 0.12
+	if _rayon_mi == null:
+		_rayon_mat = ShaderMaterial.new()
+		_rayon_mat.shader = load("res://shaders/filet_lumiere_v283.gdshader")
+		_rayon_mi = MeshInstance3D.new()
+		_rayon_mi.mesh = _cyl(0.05, 0.15, 1.0, 20)
+		_rayon_mi.material_override = _rayon_mat
+		_rayon_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		main.add_child(_rayon_mi)
+	var a: Vector3 = nez.global_position
+	var l: float = a.distance_to(depuis)
+	if l < 0.1:
+		return
+	_rayon_mat.set_shader_parameter("force", 1.0 + 0.2 * sin(_t * 17.0))
+	var up: Vector3 = (a - depuis).normalized()
+	var side: Vector3 = up.cross(Vector3.FORWARD if absf(up.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
+	var e: float = k * (1.0 + 0.18 * sin(_t * 11.0))
+	_rayon_mi.global_transform = Transform3D(Basis(side * e, up * l, side.cross(up) * e), (a + depuis) * 0.5)
+	_rayon_mi.visible = true
+
+
+## V283 : le verre vole en éclats, il n'y a plus de bocal (les lumières, c'est l'affaire de qui l'a cassé).
+func casser_bocal() -> void:
+	for l in _lumieres:
+		(l["node"] as Node).queue_free()
+	_lumieres.clear()
+	remplissage = 0.0
+	if _masse_mi != null:
+		_masse_mi.queue_free()
+		_masse_mi = null
+	_etincelles(bocal_pos(), [Color(1, 1, 1), Color(0.7, 0.9, 1.0)], 60)
+	bocal.visible = false
+
+
+## V283 : touché pour de bon : il vrille et tombe dans la mer (élan : la vitesse qu'il garde).
+func tomber(elan: Vector3) -> void:
+	chute = true
+	vel = elan
+	regard = Vector3.INF
+	_vrille = Vector3(_rng.randf_range(-3.0, 3.0), _rng.randf_range(5.0, 9.0) * (1.0 if _rng.randf() < 0.5 else -1.0), _rng.randf_range(-3.0, 3.0))
+	_fumee(global_position)
+
+
+func _tomber(delta: float) -> void:
+	vel.y -= 7.5 * delta
+	global_position += vel * delta
+	corps.rotation += _vrille * delta
+	if son != null:
+		son.pitch_scale = clampf(1.0 - vel.y * 0.04, 0.6, 1.9)
+	for h in _helices:
+		(h as Node3D).rotation.y += delta * 9.0
+	if fmod(_t, 0.22) < delta:
+		_fumee(global_position)
+	var fond: float = maxf(float(main._height_at(global_position.x, global_position.z)), -0.42) if main.has_method("_height_at") else -0.42
+	if global_position.y <= fond:
+		plouf_fait = true
+		parti = true
+		if son != null:
+			son.stop()
+
+
 # =================================================================== chaque image
 
 func _process(delta: float) -> void:
 	if main == null:
 		return
 	_t += delta
+	if _boit_t > 0.0:
+		_boit_t -= delta
+	elif _rayon_mi != null:
+		_rayon_mi.visible = false
+	_lueurs()
+	if _parole_t > 0.0:
+		_parole_t -= delta
+		parole.modulate.a = clampf(_parole_t * 1.5, 0.0, 1.0)
+		if _parole_t <= 0.0:
+			parole.visible = false
+	if chute:
+		if not parti:
+			_tomber(delta)
+		return
 	# vers la cible, en douceur (il freine en arrivant)
 	var to: Vector3 = cible - global_position
 	var d: float = to.length()
@@ -330,7 +428,16 @@ func _process(delta: float) -> void:
 		(_feux[i] as Node3D).visible = fmod(_t + i * 0.13, 1.1) < 0.18
 	if son != null:
 		son.pitch_scale = 0.85 + minf(vel.length(), 10.0) * 0.035 + (0.25 * sec)
-	# les lumières tournent dans le bocal
+	if fuite:
+		var p: Vector3 = main._player_pos_v27()
+		if global_position.distance_to(p) > 170.0:
+			parti = true
+			if son != null:
+				son.stop()
+
+
+## Les lumières tournent dans le bocal (et l'éclairent) ; une très grosse lumière le remplit.
+func _lueurs() -> void:
 	var sum := Color(0, 0, 0)
 	for l in _lumieres:
 		var a: float = float(l["a"]) + _t * (1.6 if not bool(l["flamme"]) else 1.1)
@@ -338,22 +445,35 @@ func _process(delta: float) -> void:
 		(l["node"] as Node3D).position = Vector3(cos(a) * 0.11, y, sin(a) * 0.11)
 		sum += l["col"]
 	var n: int = _lumieres.size()
+	var e: float = 0.0
 	if n > 0:
 		lampe.light_color = Color(sum.r / n, sum.g / n, sum.b / n).lerp(Color(1.0, 0.85, 0.6), 0.35)
-		lampe.light_energy = minf(0.6 + n * 0.28, 3.4) * (0.85 + 0.15 * sin(_t * 7.0))
-	else:
-		lampe.light_energy = 0.0
-	if _parole_t > 0.0:
-		_parole_t -= delta
-		parole.modulate.a = clampf(_parole_t * 1.5, 0.0, 1.0)
-		if _parole_t <= 0.0:
-			parole.visible = false
-	if fuite:
-		var p: Vector3 = main._player_pos_v27()
-		if global_position.distance_to(p) > 170.0:
-			parti = true
-			if son != null:
-				son.stop()
+		e = minf(0.6 + n * 0.28, 3.4) * (0.85 + 0.15 * sin(_t * 7.0))
+	if remplissage > 0.0:
+		if _masse_mi == null:
+			var m := StandardMaterial3D.new()
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			_masse_mi = MeshInstance3D.new()
+			_masse_mi.mesh = _cyl(0.17, 0.17, 0.4, 20)
+			_masse_mi.material_override = m
+			_masse_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			bocal.add_child(_masse_mi)
+		var k: float = clampf(remplissage, 0.02, 1.0)
+		var bat: float = 1.0 + (0.12 * sin(_t * 26.0) if remplissage >= 0.95 else 0.0)
+		_masse_mi.scale = Vector3(bat, k, bat)
+		_masse_mi.position = Vector3(0, -0.21 + 0.2 * k, 0)
+		(_masse_mi.material_override as StandardMaterial3D).albedo_color = Color(1.0, 0.82, 0.5).lerp(Color(1.6, 1.5, 1.35), k)
+		lampe.light_color = Color(1.0, 0.86, 0.6)
+		e = maxf(e, 1.0 + 4.0 * k * bat)
+	elif _masse_mi != null:
+		_masse_mi.queue_free()
+		_masse_mi = null
+	lampe.light_energy = e
+
+
+func _exit_tree() -> void:
+	if _rayon_mi != null and is_instance_valid(_rayon_mi):
+		_rayon_mi.queue_free()
 
 
 # =================================================================== les lumières du bocal
@@ -516,9 +636,16 @@ class Comete:
 	var lampe: OmniLight3D
 	var haut: float = 1.0
 	var finie: bool = false
+	var grosseur: float = 1.0              # V283 : (avant lancer) une grosse lumière, qu'on voit de loin
+	var arc: float = -1.0                  # V283 : la hauteur de l'arc (-1 : selon la distance)
+	var sans_lampe: bool = false           # V283 : pas de petite lampe (quand il y en a beaucoup)
+	var ruban: bool = false                # V283 : un long vol : une traîne d'un seul tenant (pas des boules)
+
+	var _dernier := Vector3.ZERO
 
 	func lancer(a: Vector3, rob: Node3D, b: Vector3, c: Color, d: float, flamme: bool, f: Callable) -> void:
 		de = a
+		_dernier = a
 		robot = rob
 		vers = b
 		duree = maxf(d, 0.1)
@@ -528,17 +655,30 @@ class Comete:
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		var r: float = 0.1 if flamme else 0.14
-		for k in range(7):
+		var r: float = (0.1 if flamme else 0.14) * grosseur
+		ruban = de.distance_to(_but()) > 25.0
+		for k in range(12 if ruban else 7):
 			var mi := MeshInstance3D.new()
-			var s := SphereMesh.new()
-			s.radius = r * (1.0 - k * 0.12)
-			s.height = s.radius * 2.0
-			s.radial_segments = 10
-			s.rings = 5
-			mi.mesh = s
 			var mk: StandardMaterial3D = m.duplicate() as StandardMaterial3D
-			mk.albedo_color = Color(c.r, c.g, c.b, 1.0 - k * 0.13) if k > 0 else m.albedo_color
+			if ruban and k > 0:
+				var cy := CylinderMesh.new()
+				cy.top_radius = r * 0.8 * (1.0 - (k - 1) / 11.0)
+				cy.bottom_radius = r * 0.8 * (1.0 - k / 11.0)
+				cy.height = 1.0
+				cy.radial_segments = 8
+				cy.rings = 1
+				cy.cap_top = false
+				cy.cap_bottom = false
+				mi.mesh = cy
+				mk.albedo_color = Color(c.r, c.g, c.b, 0.6 * pow(1.0 - (k - 1) / 11.0, 1.5))
+			else:
+				var s := SphereMesh.new()
+				s.radius = r * (1.0 - k * 0.12)
+				s.height = s.radius * 2.0
+				s.radial_segments = 10
+				s.rings = 5
+				mi.mesh = s
+				mk.albedo_color = Color(c.r, c.g, c.b, 1.0 - k * 0.13) if k > 0 else m.albedo_color
 			mi.material_override = mk
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(mi)
@@ -546,21 +686,23 @@ class Comete:
 				tete = mi
 			else:
 				traine.append(mi)
-		if not flamme:
+		if not flamme and not sans_lampe:
 			lampe = OmniLight3D.new()
 			lampe.light_color = c
-			lampe.omni_range = 4.0
+			lampe.omni_range = 4.0 * maxf(grosseur, 1.0)
 			lampe.light_energy = 1.2
 			lampe.shadow_enabled = false
 			add_child(lampe)
 		var b0: Vector3 = _but()
-		haut = clampf(de.distance_to(b0) * 0.22, 0.6, 6.0)
+		haut = arc if arc >= 0.0 else clampf(de.distance_to(b0) * 0.22, 0.6, 6.0)
 		_placer(0.0)
 
 	func _but() -> Vector3:
 		if robot != null and is_instance_valid(robot) and robot.has_method("bocal_pos"):
-			return robot.bocal_pos()
-		return vers
+			_dernier = robot.bocal_pos()
+			return _dernier
+		# (le robot a disparu pendant le vol : là où il était)
+		return _dernier if vers == Vector3.INF else vers
 
 	func _point(k: float) -> Vector3:
 		var b: Vector3 = _but()
@@ -571,8 +713,21 @@ class Comete:
 
 	func _placer(k: float) -> void:
 		tete.global_position = _point(k)
-		for i in range(traine.size()):
-			(traine[i] as Node3D).global_position = _point(maxf(k - (i + 1) * 0.035, 0.0))
+		if ruban:
+			var p0: Vector3 = tete.global_position
+			for i in range(traine.size()):
+				var p1: Vector3 = _point(maxf(k - (i + 1) * 0.02, 0.0))
+				var l: float = p0.distance_to(p1)
+				var mi: Node3D = traine[i]
+				mi.visible = l > 0.01
+				if l > 0.01:
+					var y: Vector3 = (p0 - p1) / l
+					var x: Vector3 = y.cross(Vector3.FORWARD if absf(y.z) < 0.9 else Vector3.RIGHT).normalized()
+					mi.global_transform = Transform3D(Basis(x, y * l, x.cross(y)), (p0 + p1) * 0.5)
+				p0 = p1
+		else:
+			for i in range(traine.size()):
+				(traine[i] as Node3D).global_position = _point(maxf(k - (i + 1) * 0.035, 0.0))
 		if lampe != null:
 			lampe.global_position = tete.global_position
 

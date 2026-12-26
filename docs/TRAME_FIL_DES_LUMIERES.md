@@ -38,7 +38,9 @@ reste avec lui.
 - **Prologue — « La nuit où la teuf s'est éteinte »** (V282, l'île du village) : la panne de la teuf, Mèche, la
   poursuite du robot, l'étiquette « Livraison : Entrepôt 9 », Lyra.
 - **Acte I — Les lumières volées de notre monde**
-  1. Les pannes de Port-Azur (le phare).
+  1. **Les pannes de Port-Azur** (V283, `docs/V283_PANNES_DE_PORT_AZUR.md`) : douze réverbères volés, les témoins,
+     la garde sur la galerie du phare, le registre (les cinq sœurs « livrées, Entrepôt 9 » ; les lumières
+     anciennes), le monocle de Mèche.
   2. Les cristaux qui se souviennent (l'Atlantide, le Cœur-de-Pierre, Astralys).
   3. Le batteur et les plans (Gédéon des Rats de Cale, la page cachée des Plans du Lisse-Center).
   4. Néopolis, la ville qui brille trop (Glitch, l'Entrepôt 9, les bocaux libérés ; OPTIMUS s'enfuit par le
@@ -58,6 +60,8 @@ reste avec lui.
 
 - `pcvr/scripts/histoire_v282.gd` tient le fil : l'état de l'histoire (sauvé avec la partie, clé « histoire »),
   le démarrage, les scènes, Mèche, le robot, le résumé du carnet, les cibles de la carte.
+- Depuis la V283, chaque chapitre a son fichier dans `pcvr/scripts/histoire/` (`chapitre1_v283.gd`…), que
+  `histoire_v282.gd` appelle.
 - Chaque chapitre est une quête du carnet (`journal_v56.gd`, sorte **« Grande histoire »**, en tête de la liste
   QUETES : épinglée en haut des quêtes en cours, icône ❂, cadre de braise) ; ses étapes « etat » regardent les
   trouvailles de l'histoire (`histoire_v282.trouvailles()`).

@@ -49,6 +49,7 @@ func _serie() -> void:
 	H._session = 13.0
 	var ok1_282: bool = await _jusqua282(func(): return journal_v56.state(Q) == "en_cours", 3.0)
 	_ok(ok1_282, "le prologue commence tout seul : « La nuit où la teuf s'est éteinte »")
+	H.demarrage_auto = false                          # (le chapitre 1, qui suit, a sa série : 98_trame_chapitre1)
 	var l282: Array = journal_v56.listing()["en_cours"]
 	var e282: Dictionary = l282[0] if not l282.is_empty() else {}
 	_ok(str(e282.get("id", "")) == Q and str(e282.get("sorte", "")) == "Grande histoire" and str(e282.get("qui", "")) == "Le Fil des Lumières", "épinglée en tête des quêtes en cours (sorte « Grande histoire », « Le Fil des Lumières »)")
@@ -160,7 +161,7 @@ func _serie() -> void:
 	for e2 in fin282:
 		if str(e2["id"]) == Q:
 			rc282 = str(e2["texte"])
-	_ok(rc282.contains("Lyra a lu l'étiquette") and rc282.contains("prochaine version"), "le résumé de l'histoire jusqu'ici, et « la suite arrive »")
+	_ok(rc282.contains("Lyra a lu l'étiquette") and rc282.contains("Port-Azur, et son phare"), "le résumé de l'histoire jusqu'ici, et la suite : Port-Azur, et son phare")
 	_ok(bool(H.etat["dit_fin"]) and str(H.meche.derniere).begins_with("Port-Azur"), "Mèche : « Port-Azur ! Le phare ! »")
 	# --- la sauvegarde et le rechargement
 	_ok(_save_slot(1), "la partie est sauvegardée")

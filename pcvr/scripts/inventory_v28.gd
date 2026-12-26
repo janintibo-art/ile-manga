@@ -183,6 +183,9 @@ const ITEMS := {
 	# V282 : la grande histoire (le prologue : l'étiquette tombée du robot collecteur ; modèle : histoire/objets_histoire_v282.gd)
 	"etiquette_lueurs": {"name": "Étiquette de livraison", "art": "une étiquette de livraison", "kind": "quete", "max": 1,
 		"desc": "Une étiquette de carton tombée du robot voleur de lumières. Imprimé dessus : « LUEURS & CIE — Service des Lueurs. Collecte n° 4812. Livraison : Entrepôt 9. Fragile : contient de la lumière. »"},
+	# V283 : le chapitre 1 (la garde du phare de Port-Azur)
+	"registre_lueurs": {"name": "Registre des collectes", "art": "le registre des collectes", "kind": "quete", "max": 1,
+		"desc": "Le registre du grand robot de « Lueurs & Cie », tombé sur la galerie du phare. Des colonnes, des numéros, des tampons « MERCI ». Collecte n° 4812 : flammes de bambou, cinq. Livrées : Entrepôt 9. À la dernière page : « Objectifs prioritaires : les lumières anciennes. »"},
 	"carte_postale": {"name": "Carte postale", "art": "une carte postale", "kind": "quete", "max": 10,
 		"desc": "Une carte postale de Port-Azur : le phare, la baie, et au dos, l'écriture ronde de Nadine."},
 	"partition": {"name": "Page de partition", "art": "une page de partition", "kind": "quete", "max": 3,

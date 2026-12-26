@@ -12,9 +12,12 @@ extends Node3D
 ## Rien ne prend la caméra : elle vit dans le monde.
 ## API : setup(main), dire(texte, s, prioritaire), voler_vers(pos, s, fin), naitre(pos), peur(s), suivre(),
 ## bavarde (ses remarques à elle, en plus des répliques de l'histoire).
+## V283 : etincelle(cible, fin) : elle lance une étincelle (une petite comète) sur un robot ; monocle(oui) : le
+## cadeau d'Anselme, un œilleton de phare : elle voit (et éclaire) plus loin.
 
 const FLAMME := "res://shaders/meche_v282.gdshader"
 const TELEPORT: float = 25.0
+const Collecteur = preload("res://scripts/histoire/collecteur_v282.gd")
 
 ## Ce qu'elle dit d'elle-même, de temps en temps (toutes les quatre à sept minutes).
 const BAVARDAGES := [
@@ -72,6 +75,9 @@ var _vie_avant: int = -1
 var _aie_t: float = 0.0
 var _cacher_t: float = -1.0
 var _premier: bool = true
+var portee: float = 1.0                   # V283 : le monocle : elle éclaire plus loin
+var _monocle: Node3D
+var _elan: float = 0.0                    # V283 : elle bondit en lançant son étincelle
 
 
 func setup(m: Node) -> void:
@@ -85,8 +91,12 @@ func setup(m: Node) -> void:
 	# lumière vivante, pas seulement une flamme de bougie
 	var halo_tex := GradientTexture2D.new()
 	var g := Gradient.new()
-	g.set_color(0, Color(1.0, 0.62, 0.25, 0.55))
+	# (V283 : il s'efface en courbe ; en ligne droite, on voyait le bord du disque la nuit)
+	g.set_color(0, Color(1.0, 0.62, 0.25, 0.62))
 	g.set_color(1, Color(1.0, 0.45, 0.1, 0.0))
+	g.add_point(0.2, Color(1.0, 0.58, 0.22, 0.36))
+	g.add_point(0.42, Color(1.0, 0.53, 0.17, 0.135))
+	g.add_point(0.68, Color(1.0, 0.48, 0.13, 0.03))
 	halo_tex.gradient = g
 	halo_tex.fill = GradientTexture2D.FILL_RADIAL
 	halo_tex.fill_from = Vector2(0.5, 0.5)
@@ -101,7 +111,7 @@ func setup(m: Node) -> void:
 	halo_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	halo_mat.render_priority = -1
 	var hq := QuadMesh.new()
-	hq.size = Vector2(0.42, 0.42)
+	hq.size = Vector2(0.54, 0.54)
 	_maille(corps, hq, halo_mat, Vector3(0, 0.07, -0.01))
 	flamme_mat = ShaderMaterial.new()
 	flamme_mat.shader = load(FLAMME)
@@ -251,12 +261,68 @@ func peur(secondes: float) -> void:
 	_peur_t = maxf(_peur_t, secondes)
 
 
+## V283 : une étincelle file jusqu'à la cible (un robot : elle le suit) ; fin() quand elle touche.
+func etincelle(cible: Node3D, fin: Callable = Callable(), vers: Vector3 = Vector3.INF) -> void:
+	_elan = 0.28
+	var c: Node3D = Collecteur.Comete.new()
+	main.add_child(c)
+	c.grosseur = 0.62
+	c.arc = 0.12
+	var but: Vector3 = vers if cible == null else cible.global_position
+	var d: float = global_position.distance_to(but)
+	c.lancer(global_position + Vector3.UP * 0.08, cible, vers, Color(1.0, 0.58, 0.18), clampf(d / 26.0, 0.1, 0.6), true, fin)
+	if main.has_method("sfx"):
+		main.sfx("flamme_lance", global_position, -9.0)
+
+
+## V283 : l'œilleton de l'ancienne lentille du phare, cerclé de laiton : un monocle. Elle en est très fière.
+func monocle(oui: bool) -> void:
+	portee = 1.6 if oui else 1.0
+	if not oui:
+		if _monocle != null:
+			_monocle.queue_free()
+			_monocle = null
+		return
+	if _monocle != null or yeux.size() < 2:
+		return
+	_monocle = Node3D.new()
+	_monocle.name = "Monocle"
+	_monocle.position = (yeux[1] as Node3D).position + Vector3(0, 0, 0.012)
+	visage.add_child(_monocle)
+	var laiton := _mat_visage(Color(0.86, 0.62, 0.2), 6)
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.0245
+	tm.outer_radius = 0.0305
+	tm.rings = 22
+	tm.ring_segments = 6
+	var cercle: MeshInstance3D = _maille(_monocle, tm, laiton, Vector3.ZERO)
+	cercle.rotation.x = PI * 0.5
+	var verre := _mat_visage(Color(0.75, 0.92, 1.0, 0.22), 5)
+	var cy := CylinderMesh.new()
+	cy.top_radius = 0.025
+	cy.bottom_radius = 0.025
+	cy.height = 0.001
+	cy.radial_segments = 20
+	cy.rings = 1
+	var v: MeshInstance3D = _maille(_monocle, cy, verre, Vector3.ZERO)
+	v.rotation.x = PI * 0.5
+	# la chaînette, qui pend sur le côté
+	for k in range(6):
+		var b := SphereMesh.new()
+		b.radius = 0.0024
+		b.height = 0.0048
+		b.radial_segments = 6
+		b.rings = 3
+		_maille(_monocle, b, laiton, Vector3(0.03 + sin(k * 0.5) * 0.008, -0.012 - k * 0.0085, 0.0))
+
+
 # =================================================================== chaque image
 
 func _process(delta: float) -> void:
 	if main == null:
 		return
 	_t += delta
+	_elan = maxf(_elan - delta, 0.0)
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	match mode:
 		"suit", "cachee":
@@ -358,7 +424,7 @@ func _animer(delta: float, cam: Camera3D) -> void:
 	_peur_t = maxf(_peur_t - delta, 0.0)
 	var tremble: float = sin(_t * 47.0) * 0.012 * minf(_peur_t, 1.0)
 	corps.position = Vector3(tremble, sin(_t * 2.6) * 0.012, 0.0)
-	var s: float = taille * (0.7 if _vr() else 1.0) * (1.0 - 0.22 * minf(_peur_t, 1.0))
+	var s: float = taille * (0.7 if _vr() else 1.0) * (1.0 - 0.22 * minf(_peur_t, 1.0)) * (1.0 + 0.5 * sin(_elan / 0.28 * PI))
 	# la flamme respire (et s'étire quand elle vole)
 	var etire: float = 1.0 + (0.25 if mode == "vole" else 0.0) + sin(_t * 5.3) * 0.04
 	corps.scale = Vector3(s, s * etire, s)
@@ -393,7 +459,7 @@ func _animer(delta: float, cam: Camera3D) -> void:
 	flamme_mat.set_shader_parameter("eclat", lerpf(1.0, 1.7, noir))
 	coeur_mat.set_shader_parameter("eclat", lerpf(1.05, 1.9, noir))
 	halo_mat.albedo_color = Color(1, 1, 1, lerpf(0.12, 1.0, noir))
-	lumiere.omni_range = lerpf(3.0, 6.5, noir)
+	lumiere.omni_range = lerpf(3.0, 6.5, noir) * portee
 	lumiere.visible = mode != "cachee"
 	corps.visible = mode != "cachee"
 

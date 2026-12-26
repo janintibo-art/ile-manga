@@ -2507,6 +2507,13 @@ func _doors_update_v27() -> void:
 		if donjon_v35 != null:
 			donjon_v35.show_vr_hint(_player_pos_v27(), false)
 		return
+	# V283 : la garde du phare : l'étincelle, ce qu'il reste au phare
+	if playing and histoire_v282 != null and histoire_v282.invite_v283() != "":
+		if door_prompt_v27 != null:
+			door_prompt_v27.text = histoire_v282.invite_v283() if not xr_active else ""
+		if donjon_v35 != null:
+			donjon_v35.show_vr_hint(_player_pos_v27(), false)
+		return
 	var text: String = houses_v27.prompt(_player_pos_v27(), xr_active) if playing else ""
 	# V28 : l'objet à ramasser passe avant la porte s'il est plus proche.
 	if playing and inventory_v28 != null and not xr_active:
@@ -2815,6 +2822,9 @@ func _door_distance_v28() -> float:
 
 ## E : bateau (monter / débarquer), sinon ramasser l'objet le plus proche, sinon la porte.
 func _interact_v28() -> void:
+	# V283 : la garde du phare (la grande histoire) : E lance l'étincelle de Mèche
+	if histoire_v282 != null and histoire_v282.capte_tir():
+		return
 	# V225 : au volant du Bourlingueur, E : descendre
 	if planete_v222 != null and planete_v222.en_rover():
 		planete_v222.descendre_rover()
@@ -3119,6 +3129,9 @@ func _vr_actions_v28(delta: float) -> void:
 		return
 	if a_edge:
 		vr_jump_v28()
+	# V283 : la garde du phare : la main droite vise, la gâchette lance l'étincelle de Mèche
+	if histoire_v282 != null and histoire_v282.vr_tick(right_hand.get_float("trigger")):
+		return
 	# V63 : pouvoirs des sceaux (B), garde (grip gauche), esquive et tournoyante (clics des sticks)
 	if progression_v63 != null:
 		progression_v63.vr_tick(delta)
