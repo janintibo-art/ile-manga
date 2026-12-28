@@ -11,6 +11,8 @@ extends RefCounted
 ## pnj_azur_v56._arrive l'appelle quand un habitant arrive à un lieu où il s'assied.
 
 const Table = preload("res://scripts/pnj/assises_table_v181.gd")
+const Dessus = preload("res://scripts/pnj/assises_dessus_v285.gd")
+const Bancs183 = preload("res://scripts/pnj/bancs_v183.gd")
 const BOIS := "res://assets/textures/beau163/bois_flotte"
 const PLANCHES := "res://assets/textures/beau165/planches_pirate"
 const ECORCE := "res://assets/textures/beau164/ecorce_buche"
@@ -48,7 +50,35 @@ static var _mats: Dictionary = {}
 
 ## La correction du lieu « lieu » de la ville « ville » (rien si ce lieu va bien) : on déplace l'habitant,
 ## et l'on pose le tabouret s'il le faut. Rend vrai si l'on a corrigé quelque chose.
+## V285 : puis chacun s'assied à SA hauteur : le dessus du siège est connu (assises_dessus_v285.gd, mesuré par
+## l'audit), le bassin se pose dessus, qu'on soit petit ou géant.
 static func corriger(npc: Node3D, ville: Object, lieu: String) -> bool:
+	var fait: bool = _placer(npc, ville, lieu)
+	return _hauteur(npc, ville, lieu) or fait
+
+
+static func _hauteur(npc: Node3D, ville: Object, lieu: String) -> bool:
+	if not actif or ville == null or ville.get_script() == null:
+		return false
+	var cle: String = (ville.get_script() as Script).resource_path.get_file() + ":" + lieu
+	if not Dessus.TABLE.has(cle):
+		return false
+	var h: float = Bancs183.bassin(npc, {"lire": "v56/lire", "guitare": "v56/guitare"}.get(str(npc.get("pose")), "v28/sit"))
+	if is_nan(h):
+		h = Bancs183.bassin(npc, "v28/sit")
+	if is_nan(h):
+		return false
+	var mod: Variant = npc.get("model")
+	var s: float = (mod as Node3D).global_transform.basis.get_scale().y if mod is Node3D else 1.0
+	var y: float = float(Dessus.TABLE[cle]) + 0.1 * s - h
+	# (plus d'un mètre d'écart : ce n'est pas ce siège-là)
+	if absf(y - npc.global_position.y) > 1.0:
+		return false
+	npc.global_position.y = y
+	return true
+
+
+static func _placer(npc: Node3D, ville: Object, lieu: String) -> bool:
 	if not actif or ville == null or ville.get_script() == null:
 		return false
 	var nom_ville: String = (ville.get_script() as Script).resource_path.get_file()

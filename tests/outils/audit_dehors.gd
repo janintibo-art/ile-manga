@@ -338,6 +338,7 @@ func _ad_mesurer(i: int, npc: Node3D, heure: float) -> void:
 			var y3: float = _ad_dessous(space, hb + dp, 0.1, 0.6, corps)
 			if y3 > -INF and hb.y - y3 < d3:
 				d3 = hb.y - y3
+		_ad_dessus(npc, hb, space)
 		if d3 > 0.3 * ech:
 			_ad_dire(i, heure, nom, etat, anim_n, "bassin", "assis_dans_le_vide", d3, 0.0, r3, hb)
 			_ad_siege(i, heure, nom, etat, anim_n, npc, hb, space)
@@ -1388,3 +1389,19 @@ func _ad_radars_chemins(items: Array, dossier: String) -> void:
 		f.store_string(JSON.stringify({"lo": [lo.x, lo.y], "ech": ech, "w": w_px, "h": h_px}))
 		f.close()
 		print("RADAR_CHEMIN ", it["nom"])
+
+
+## V285 : le dessus du siège (ce qu'on voit sous le bassin, le plus haut de cinq rayons), et le sol qu'on voit devant
+## les pieds : une ligne « AUDIT_DESSUS » : ville:lieu, le dessus, le sol, le bassin.
+func _ad_dessus(npc: Node3D, hb: Vector3, space: PhysicsDirectSpaceState3D) -> void:
+	var ville: Variant = npc.get("azur")
+	if not (ville is Object):
+		return
+	var h: float = -INF
+	for dp in [Vector3.ZERO, Vector3(0.1, 0, 0), Vector3(-0.1, 0, 0), Vector3(0, 0, 0.1), Vector3(0, 0, -0.1)]:
+		var q := PhysicsRayQueryParameters3D.create(hb + dp + Vector3.UP * 0.25, hb + dp + Vector3.DOWN * 0.8, AD_COUCHE)
+		var r: Dictionary = space.intersect_ray(q)
+		if not r.is_empty():
+			h = maxf(h, (r["position"] as Vector3).y)
+	if h > -INF:
+		print("AUDIT_DESSUS\t%s:%s\t%.3f\t%.3f\t%.3f" % [((ville as Object).get_script() as Script).resource_path.get_file(), str(npc.get("target_spot")), h, npc.global_position.y, hb.y])

@@ -285,6 +285,8 @@ func demarrer_casque_simule_v281() -> void:
 	if xr_active or simulateur_v281 != null:
 		return
 	casque_simule_v281 = true
+	if portee_v192 != null:
+		portee_v192.passer_au_casque()
 	if fluidite_v199 == null:
 		fluidite_v199 = preload("res://scripts/vr_fluidite_v199.gd").new()
 		fluidite_v199.setup(self)
@@ -1168,6 +1170,8 @@ func _init_native_xr() -> void:
 	if xr_active:
 		XRServer.primary_interface = native_vr
 		get_viewport().use_xr = true
+		if portee_v192 != null:
+			portee_v192.passer_au_casque()   # V285 : au casque, les lampes lointaines sont éteintes par défaut
 		# V199 : la fluidité sans toucher à l'image au centre : la carte graphique calcule moins finement
 		# le bord de l'image (que les lentilles du casque rendent flou de toute façon), le centre reste net
 		get_viewport().vrs_mode = Viewport.VRS_XR

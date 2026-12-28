@@ -3535,7 +3535,9 @@ static func _academie(M) -> void:
 		M.say("Tu t'assois au fond de la classe. Au tableau, des rouages, des flèches, et une formule qui finit par « = MERVEILLEUX ».", 5.0)
 	M.act(R.P(3.3, 0, -hd + 3.0 + 2 * 1.3 + 0.9), "E : s'asseoir et écouter le cours", cours, 1.2)
 	var lignes: Array = ["Silence dans les rangs ! Les engrenages travaillent.", "Qui peut me dire pourquoi la vapeur monte ? … Oui, parce qu'elle est chaude.", "L'erreur est la mère de l'invention. Et l'explosion, sa cousine."]
-	_marchand(M, -0.8, -hd + 1.2, 0.0, "enseigner", "femme", "Madame Manivelle", lignes, {"bonjour": "Bienvenue à l'Académie des Ingénieurs ! Un nouvel élève ?", "infos": ["Ici, on apprend à visser, à dévisser, et surtout à ne pas tout faire sauter. Surtout."]})
+	var prof285: Node = _marchand(M, -0.8, -hd + 1.2, 0.0, "enseigner", "femme", "Madame Manivelle", lignes, {"bonjour": "Bienvenue à l'Académie des Ingénieurs ! Un nouvel élève ?", "infos": ["Ici, on apprend à visser, à dévisser, et surtout à ne pas tout faire sauter. Surtout."]})
+	if prof285 != null and prof285.get("npc") is Node3D:
+		(prof285.npc as Node3D).global_position.y += 0.2      # V285 : sur l'estrade, pas dedans
 	M.ctx["cloche170"] = false
 	M.ctx["bonjour170"] = ["Ah ! Un nouvel élève ? Assieds-toi au fond.", "Bienvenue à l'Académie ! Le cours a commencé."]
 	M.ctx["entree"] = "L'Académie des Ingénieurs : le tableau noir couvert de rouages, les pupitres alignés, un grand mécanisme qui tourne au mur."

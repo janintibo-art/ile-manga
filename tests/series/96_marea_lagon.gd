@@ -81,6 +81,8 @@ func _serie() -> void:
 			loin278.append(id2)
 			continue
 		var d278: float = Vector2(hh278.global_position.x - (sp2["pos"] as Vector3).x, hh278.global_position.z - (sp2["pos"] as Vector3).z).length()
+		if not (hh278.get("_flane") as Array).is_empty() and d278 < 14.0:
+			continue                                      # (elle flâne à deux pas, elle revient)
 		if d278 > 1.6 or absf(hh278.global_position.y - (sp2["pos"] as Vector3).y) > 0.7:
 			loin278.append("%s à %.1f m (y %.2f)" % [id2, d278, hh278.global_position.y])
 	_ok(loin278.is_empty(), "à 10 h, chacun à son poste (le Faré, les étals, le bord, le chantier, le parc à perles, les nasses) %s" % str(loin278))

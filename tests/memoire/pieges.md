@@ -391,3 +391,5 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
   rien de lourd à côté (sinon le noyau le tue, code 137).
 - (V284) `--affiner` deux fois sur le même siège empile les corrections (chaque habitant a sa taille) : garder la
   première, puis vérifier avec `--lieux --noms`. Le château d'Ombrelac règle ses sièges lui-même.
+- (V285) Un siège se règle par la hauteur de son dessus (`assises_dessus_v285.gd`), pas par un décalage de l'habitant :
+  un décalage n'est juste que pour la taille de celui qu'on a mesuré.

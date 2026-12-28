@@ -1487,7 +1487,8 @@ static func _a_louer(C, plan: Dictionary) -> void:
 	# un local vide : les bâches, l'escabeau, les pots de peinture, les tréteaux et les plans
 	var bache: String = Mb.mc(C, "bache250", Color(0.85, 0.85, 0.82), 0.95)
 	C.boite(0.4, 0.0, D - 1.6, W * 0.6, 0.02, D - 0.4, bache, 1.0, F_H)
-	var xe: float = W * 0.6
+	# V285 : l'escabeau contre le mur (au milieu, dans les petits locaux, l'habitant était planté dedans)
+	var xe: float = W - 0.5
 	for s in [-1.0, 1.0]:
 		C.k.box(C.L(xe + s * 0.2, 0.85, D - 1.15) * Transform3D(Basis(Vector3.RIGHT, s * 0.18), Vector3.ZERO), Vector3(0.45, 1.75, 0.04), "alu250", 1.0)
 	C.bloc(xe - 0.3, 0.0, D - 1.6, xe + 0.3, 1.8, D - 0.7)
@@ -1497,9 +1498,9 @@ static func _a_louer(C, plan: Dictionary) -> void:
 	if W > 3.4 and D > 3.6:
 		Mb.table_carree(C, maxf(C.xr + 0.6, W * 0.35), 2.2, 1.4, 0.7, 0.85, "chene250", "alu250")
 		C.boite(maxf(C.xr + 0.6, W * 0.35) - 0.5, 0.85, 2.0, maxf(C.xr + 0.6, W * 0.35) + 0.3, 0.852, 2.45, "blanc250", 1.0, F_H)
-		plan["vendeur"] = [maxf(C.xr + 0.6, W * 0.35), 2.85, 180.0, "debout"]
+		plan["vendeur"] = [minf(maxf(C.xr + 0.6, W * 0.35), W - 1.3), 2.85, 180.0, "debout"]
 	else:
-		plan["vendeur"] = [W * 0.5, D - 1.0, 0.0, "debout"]
+		plan["vendeur"] = [maxf(0.55, minf(W * 0.35, W - 1.3)), D - 1.2, 0.0, "debout"]
 	plan["caisse"] = []
 	# une ampoule nue au plafond
 	Mb.suspension(C, W * 0.5, D * 0.5, 2.6, 0.05, Mb.lueur(C, "ampoule250", Color(1.0, 0.92, 0.75), 3.0))

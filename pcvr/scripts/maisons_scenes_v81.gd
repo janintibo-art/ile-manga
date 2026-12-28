@@ -1540,6 +1540,8 @@ static func _b_travaux(M) -> void:
 	R.echelle(-hw * 0.2, -hd + 0.5, 0, 2.4)
 	for k in range(5):
 		var pp := Vector3(r.randf_range(-hw + 0.6, hw - 0.6), 0, r.randf_range(-hd + 0.8, hd - 1.5))
+		if Vector2(pp.x + hw * 0.2, pp.z + hd - 1.0).length() < 0.5:
+			pp.z += 0.7                                   # V285 : pas de pot sous les pieds du peintre
 		R.kit.cyl(R.L(pp.x, 0, pp.z), 0.13, 0.13, 0.2, "metal", 12)
 		R.kit.cyl(R.L(pp.x, 0.2, pp.z), 0.12, 0.12, 0.01, "tissu_" + str(_pick(M, ["rose", "vert", "jaune", "bleu"])), 12)
 	for k2 in range(6):

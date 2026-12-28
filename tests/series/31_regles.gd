@@ -196,6 +196,13 @@ func _serie() -> void:
 		if is_instance_valid(l2_248) and (l2_248 as Light3D).distance_fade_enabled:
 			avec248 += 1
 	_ok(portee_v192.libelle_lampes() == "Lampes lointaines : allumées" and avec248 == 0 and torche248.distance_fade_enabled, "« allumées » : elles brillent de loin comme avant ; les lampes enfermées gardent leur fondu (%d)" % avec248)
+	# V285 : au casque, éteintes tant qu'on n'a pas choisi ; un réglage à part de celui de l'écran
+	var cfg285 := ConfigFile.new()
+	cfg285.load(portee_v192.REGLAGES)
+	if not cfg285.has_section_key("image", "lampes_loin_eteintes_casque"):
+		portee_v192.passer_au_casque()
+		_ok(portee_v192.lampes_loin_eteintes and portee_v192.cle_lampes == "lampes_loin_eteintes_casque", "au casque : les lampes lointaines sont éteintes par défaut")
+		portee_v192.cle_lampes = "lampes_loin_eteintes"
 	portee_v192.regler_lampes_loin(choix248, false)
 	# dans les Paramètres (Image et fluidité) : la ligne existe, et la choisir bascule le réglage
 	var m248: Node = game_menu

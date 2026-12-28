@@ -34,6 +34,7 @@ ap.add_argument("--lieux", action="store_true")
 ap.add_argument("--assises", action="store_true")
 ap.add_argument("--debug", action="store_true")
 ap.add_argument("--affiner", action="store_true")
+ap.add_argument("--dessus", action="store_true")     # (V285) mesure le dessus des sièges -> assises_dessus_v285.gd
 ap.add_argument("--choix", action="store_true")      # (avec --lieux, --affiner) seulement les lieux donnés au choix
 ap.add_argument("--noms", default="")      # (avec --lieux) « ville.gd:lieu,… » : ces lieux, avec tous ceux qui y vont
 ap.add_argument("--radar", default="")
@@ -267,7 +268,7 @@ if args.radar:
 
 lancer.synchroniser()
 params = {"de": args.de, "a": args.a, "heures": [float(h) for h in args.heures.split(",") if h],
-          "ids": [x for x in args.ids.split(",") if x], "lieux": args.lieux or args.assises or args.affiner,
+          "ids": [x for x in args.ids.split(",") if x], "lieux": args.lieux or args.dessus or args.assises or args.affiner,
           "sans_assises": args.assises, "debug": args.debug, "affiner": args.affiner, "choix": args.choix, "noms": [x for x in args.noms.split(",") if x]}
 with open(os.path.join(lancer.COPIE, "pcvr", "audit_args.json"), "w", encoding="utf-8") as f:
     json.dump(params, f)
@@ -343,6 +344,21 @@ if args.assises or args.affiner:
         f.write("}\n")
     sortes = collections.Counter(e[0] for e in table.values())
     print("assises : %d lieux à corriger %s -> %s" % (len(table), dict(sortes), dst))
+if args.dessus:
+    # V285 : la hauteur du dessus de chaque siège, ajoutée à la table (un siège : 12 cm à 1,3 m au-dessus des pieds, ou
+    # le bord d'un quai) ; le château règle ses sièges lui-même
+    import re
+    dst1 = os.path.join(lancer.REPO, "pcvr", "scripts", "pnj", "assises_dessus_v285.gd")
+    t0 = open(dst1, encoding="utf-8").read()
+    dessus = {m.group(1): float(m.group(2)) for m in re.finditer(r'"([^"]+:[^"]+)": ([-0-9.]+)', t0.split("const TABLE")[1])}
+    for x in lignes:
+        if x.startswith("AUDIT_DESSUS\t"):
+            c = x.split("\t")
+            if not c[1].startswith("vie_ombrelac.gd:"):
+                dessus.setdefault(c[1], float(c[2]))
+    with open(dst1, "w", encoding="utf-8") as f:
+        f.write(t0.split("const TABLE")[0] + "const TABLE := {\n" + "".join('\t"%s": %.3f,\n' % (k, dessus[k]) for k in sorted(dessus)) + "}\n")
+    print("dessus : %d sièges" % len(dessus))
 print("%d habitants, %d cas, code %d -> %s" % (len(pnj), len(cas), rc, out))
 for x in fin + erreurs[:5]:
     print(x)

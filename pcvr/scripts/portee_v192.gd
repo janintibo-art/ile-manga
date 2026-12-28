@@ -257,6 +257,7 @@ const REGLAGES := "user://reglages_son.cfg"
 var lampes_v248: int = 0                  # les lampes enfermées qui ont reçu leur fondu
 var lampes_libres: Array = []             # les lampes à l'air libre (celles que le réglage concerne)
 var lampes_loin_eteintes: bool = false    # le réglage : les lampes lointaines s'effacent-elles ?
+var cle_lampes: String = "lampes_loin_eteintes"    # le nom du réglage (le casque a le sien)
 var _libres_tri: int = 2000               # au-delà, on retire de la liste les lampes détruites depuis
 
 
@@ -340,6 +341,15 @@ func _revoir_lampe(n: Variant, etape: int) -> void:
 		(_files[etape + 1] as Array).append([l, Time.get_ticks_msec() + int(REVOIR_MS[etape + 1]), etape + 1])
 
 
+## V285 (choix de l'auteur) : au casque (et au casque simulé), les lampes lointaines sont éteintes tant qu'on ne les
+## a pas rallumées dans le menu ; le casque a son réglage à lui, l'écran garde le sien.
+func passer_au_casque() -> void:
+	cle_lampes = "lampes_loin_eteintes_casque"
+	var cfg := ConfigFile.new()
+	cfg.load(REGLAGES)
+	regler_lampes_loin(bool(cfg.get_value("image", cle_lampes, true)), false)
+
+
 func libelle_lampes() -> String:
 	return "Lampes lointaines : éteintes" if lampes_loin_eteintes else "Lampes lointaines : allumées"
 
@@ -350,7 +360,7 @@ func regler_lampes_loin(eteintes: bool, garder: bool = true) -> void:
 	if garder:
 		var cfg := ConfigFile.new()
 		cfg.load(REGLAGES)
-		cfg.set_value("image", "lampes_loin_eteintes", eteintes)
+		cfg.set_value("image", cle_lampes, eteintes)
 		cfg.save(REGLAGES)
 	var vivantes: Array = []
 	for l in lampes_libres:
