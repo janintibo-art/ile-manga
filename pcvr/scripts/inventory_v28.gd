@@ -1540,6 +1540,7 @@ const ObjetsCapitale261 := preload("res://scripts/planete_v222/objets_capitale_v
 const ObjetsMonuments262 := preload("res://scripts/planete_v222/objets_monuments_v262.gd")
 const ObjetsCour263 := preload("res://scripts/planete_v222/objets_cour_v263.gd")
 const ObjetsPort264 := preload("res://scripts/planete_v222/objets_port_v264.gd")
+const ObjetsModeles284 := preload("res://scripts/objets_modeles_v284.gd")
 const ObjetsPeche274 := preload("res://scripts/planete_v268/objets_peche.gd")
 const ObjetsLagon278 := preload("res://scripts/planete_v268/objets_lagon.gd")
 const ObjetsHistoire282 := preload("res://scripts/histoire/objets_histoire_v282.gd")
@@ -2346,6 +2347,9 @@ func make_model(id: String) -> Node3D:
 	elif ObjetsHistoire282.a(id):
 		# V282 : la grande histoire (l'étiquette tombée du robot collecteur)
 		ObjetsHistoire282.modele(self, m, id)
+	elif ObjetsModeles284.a(id):
+		# V284 : les 176 objets qui n'avaient pas de modèle (le grand check-up)
+		ObjetsModeles284.modele(self, m, id)
 	elif ObjetsPeche274.a(id):
 		# V274 : la pêche de Maréa (les cannes, les moulinets, les fils, les appâts, les leurres, les poissons)
 		ObjetsPeche274.modele(self, m, id)

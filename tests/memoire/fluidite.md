@@ -95,3 +95,5 @@ deux donjons (375 carrés de moins sur 21 777, une fois l'île visitée).)
 - (V282) Mèche ajoute une OmniLight sans ombre qui suit le joueur dès le prologue (portée 3 à 6,5 m) ; le robot
   du prologue une autre, et ses comètes une petite lampe chacune le temps de leur vol (au plus 5 à la fois).
   À surveiller au casque, mais c'est le prix d'une lumière éclairée : pas d'ombre, peu de pixels couverts.
+- (V284) La veille (V218) reste éveillée sur Ysmara et Maréa : 117 habitants au ralenti là-bas, aucun habitant lointain
+  à chaque image (avant : tous). Pas encore mesuré au casque.

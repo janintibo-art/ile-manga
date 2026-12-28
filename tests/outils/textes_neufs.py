@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[2]
+ECHAP = {"n": "\n", "t": "\t", "r": "\r"}
 CHAINE = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
 
@@ -29,7 +30,7 @@ def chaines(chemin: str) -> list:
         if code.lstrip().startswith("#"):
             continue
         for m in CHAINE.finditer(code):
-            s = bytes(m.group(1), "utf-8").decode("unicode_escape").encode("latin-1").decode("utf-8")
+            s = re.sub(r"\\(.)", lambda e: ECHAP.get(e.group(1), e.group(1)), m.group(1))
             if s.startswith(("res://", "q56:", "user://")) or "/" in s and " " not in s:
                 continue
             if " " not in s and not re.search(r"[À-ÿ]", s):
@@ -46,7 +47,7 @@ def main() -> None:
     liste = []
     for f in sys.argv[1:]:
         for s in chaines(f):
-            if s in deja or s.replace("%s", "{}").replace("%d", "{n}") in deja or s in vus:
+            if s in deja or re.sub(r"%[+0-9]*(\.\d+)?[df]", "{n}", s.replace("%s", "{}")).replace("%%", "%") in deja or s in vus:
                 continue
             vus.add(s)
             liste.append(s)

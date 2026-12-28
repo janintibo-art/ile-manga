@@ -17,7 +17,7 @@ const AD_MORCEAUX := [
 	["Spine01", "", 0.085, "ventre"], ["Hips", "", 0.075, "bassin"], ["LeftLeg", "", 0.05, "genou_g"],
 	["RightLeg", "", 0.05, "genou_d"], ["LeftHand", "", 0.03, "main_g"], ["RightHand", "", 0.03, "main_d"],
 ]
-const AD_MAX_FACES := 900000          # un maillage plus gros (le relief d'une île) : le sol solide suffit
+const AD_MAX_FACES := 300000          # un maillage plus gros (le relief d'une île) : le sol solide suffit
 var _ad_args: Dictionary = {}
 var _ad_n: int = 0
 var _ad_cas: int = 0
@@ -190,7 +190,7 @@ func _ad_triangles(p: Vector3, sauf: Array) -> void:
 
 
 ## On rend les triangles des endroits qu'on a quittés (plus de 150 m).
-func _ad_oublier(p: Vector3, rayon: float = 150.0) -> void:
+func _ad_oublier(p: Vector3, rayon: float = 60.0) -> void:
 	for cle in _ad_faits.keys():
 		var sb: Variant = _ad_faits[cle]
 		if sb is StaticBody3D and is_instance_valid(sb) and ((sb as Node).get_meta("ad_pos") as Vector3).distance_to(p) > rayon:
@@ -230,14 +230,25 @@ func _ad_lieux(liste: Array, heure: float) -> void:
 		if not is_instance_valid(npc) or npc.get("azur") == null or not (npc.get("agenda") is Array):
 			continue
 		var az: Object = npc.get("azur")
+		# V284 : un lieu peut être donné au choix (une liste) : avant, ceux-là n'étaient jamais regardés
+		var noms: Array = []
 		for e in npc.get("agenda"):
-			var nm: String = str(e[2]) if (e is Array and (e as Array).size() > 2) else ""
+			if e is Array and (e as Array).size() > 2 and (e[2] is Array or not _ad_args.get("choix", false)):
+				for w in (e[2] if e[2] is Array else [e[2]]):
+					noms.append(str(w))
+		for nm in noms:
 			if nm == "" or nm == "maison" or nm.begins_with("course:"):
 				continue
 			var sp: Dictionary = az.call("spot", nm)
 			if sp.is_empty() or not (str(sp.get("pose", "")) in ["assis", "lire", "guitare"]):
 				continue
 			var cle: String = str(az.get_instance_id()) + ":" + nm
+			# (--noms : ces lieux-là seulement, avec tous ceux qui y vont)
+			var voulus: Array = _ad_args.get("noms", [])
+			if not voulus.is_empty():
+				if not voulus.has(((az.get_script() as Script).resource_path.get_file()) + ":" + nm):
+					continue
+				cle += ":" + str(i)
 			if faits.has(cle):
 				continue
 			faits[cle] = true

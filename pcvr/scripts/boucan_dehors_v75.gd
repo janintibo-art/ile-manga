@@ -352,8 +352,11 @@ func _casse() -> void:
 	# le dragon de ferraille (12 m : une échine de poutres, des côtes, une tête, des ailes de tôle)
 	var dx: Transform3D = GX(R.CASSE.x + 10.0, R.CASSE.y + 4.0, -1.0, 0.4)
 	_dragon(dx)
-	city._pt("ca_dragon", dx * Vector3(0, 0.05, 6.0))
-	city._spot("casse_dragon", dx * Vector3(1.0, 0.05, 5.0), dx.basis * Vector3(0, 0, -1), "observer", "ca_dragon")
+	# V284 : devant le dragon, les pieds par terre (la casse est en pente : Ferraille l'admirait de l'intérieur, en l'air)
+	var dp: Vector3 = dx * Vector3(1.2, 0, 8.4)
+	var dq: Vector3 = dx * Vector3(0, 0, 9.4)
+	city._pt("ca_dragon", Vector3(dq.x, ile.height(dq.x, dq.z) + 0.05, dq.z))
+	city._spot("casse_dragon", Vector3(dp.x, ile.height(dp.x, dp.z) + 0.05, dp.z), dx.basis * Vector3(0, 0, -1), "observer", "ca_dragon")
 	# des robots-fleurs (des sculptures : une tige de tuyau, une tête de phare, des pétales de tôle)
 	for k2 in range(5):
 		var fp: Vector3 = G(R.CASSE.x - 18.0 + k2 * 4.0, R.CASSE.y + 18.0)

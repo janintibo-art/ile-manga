@@ -891,7 +891,9 @@ func _port() -> void:
 	crate.material_override = kit.mat("bois")
 	crate.position = Vector3(0, -5.8, -12.0)
 	_crane_jib.add_child(crate)
-	_spot("port_grue", 10.5, -92.0, 8.0, -94.0, "bricoler", "")
+	# V284 : la grue et le quai, à la hauteur du port (PY) : à celle de la ville haute, le grutier et les flâneurs du
+	# quai se tenaient dans le ciel, 28 m au-dessus de l'eau
+	_spot("port_grue", 10.5, -92.0, 8.0, -94.0, "bricoler", "", PY - Y)
 	# le remorqueur à vapeur « le Petit Piston », amarré
 	var tug: Transform3D = PF(52.0, -103.0, 90.0, -1.9)
 	kit.box(tug * Transform3D(Basis(), Vector3(0, 0.6, 0)), Vector3(3.6, 1.8, 11.0), "peinture_rouge", 2.0)
@@ -912,7 +914,7 @@ func _port() -> void:
 	kit.globe_lamp(P(26.0, -86.5))
 	kit.globe_lamp(P(60.0, -86.5))
 	for k in range(3):
-		_spot("port_quai_%d" % (k + 1), -30.0 + k * 28.0, -93.0, -30.0 + k * 28.0, -110.0, "debout", "")
+		_spot("port_quai_%d" % (k + 1), -30.0 + k * 28.0, -93.0, -30.0 + k * 28.0, -110.0, "debout", "", PY - Y)
 	# V181 : à la hauteur du port (P), pas de la ville haute (T) : on pêchait assis dans le ciel ; assis
 	# sur le mur du quai (1,4 m au-dessus du port, 0,7 m de large), les jambes côté mer
 	_spot_w("port_peche_1", P(-50.0, -97.45, 1.02), P(-50.0, -110.0), "assis", "")

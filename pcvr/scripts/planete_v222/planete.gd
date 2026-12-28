@@ -43,7 +43,10 @@ const EVEILLES := ["Portee_v192", "Socle_VR_v205", "Joueur_ecran", "Heros_PC", "
 ## Éveillés, mais leurs décors s'endorment (ils tiennent des choses dont tout le jeu se sert).
 const EVEILLES_VIDES := {"Temple_englouti_v35": ["_vr_hint"]}
 ## Ces systèmes-là travaillent sur les décors de notre monde : ils s'endorment avec lui.
-const ENDORMIS_AUSSI := ["Allege_loin_v211", "Cache_v215", "Veille_v218"]
+## V284 : plus la veille (V218). Endormie avec notre monde, elle laissait les cent habitants d'Ysmara, leurs visages
+## et leurs particules se calculer à chaque image, où que soit le joueur. Elle reste éveillée ici aussi : les habitants
+## de chez nous (leur île est à l'arrêt) ne sont pas visités, ceux d'ici passent au ralenti loin du joueur.
+const ENDORMIS_AUSSI := ["Allege_loin_v211", "Cache_v215"]
 
 var main: Node
 var sol: Node3D
@@ -620,9 +623,8 @@ func _endormir_terre_corps_v240() -> void:
 	if not _endormis.is_empty():
 		return
 	var t0: int = Time.get_ticks_msec()
-	# V225 : la veille (V218) s'endort avec notre monde. Les habitants qu'elle tenait « au ralenti » ne
-	# seraient plus jamais visités ni réveillés : au deuxième voyage, ceux d'Ysmara (mis au ralenti pendant
-	# qu'on était rentré chez nous) restaient figés, visage immobile. On les lui fait tous rendre d'abord.
+	# V225 : la veille (V218) rend d'abord tous les habitants qu'elle tenait « au ralenti » : ceux de chez nous sont
+	# rangés ici avec leur vrai mode de calcul, et ceux d'Ysmara repartent éveillés (V284 : elle les reprend ensuite)
 	var veille: Node = main.get("veille_v218")
 	if veille != null and veille.has_method("tout_reveiller"):
 		veille.tout_reveiller()

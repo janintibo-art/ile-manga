@@ -162,7 +162,13 @@ func setup(main_node: Node) -> void:
 		_variants(str(name))
 
 
+## V284 : six bruitages demandés n'existaient pas (et play() se taisait) : les portes de la capsule, des cabines et
+## d'Ombrelac, l'enclume du phare de Hautefond, les pages, les boutons… Ils prennent un son qui existe.
+const ALIAS := {"porte": "porte_ouvre", "enclume": "forge_marteau", "page": "carte", "pop": "confettis", "clic": "dalle_clic", "installe": "equiper"}
+
+
 func _variants(name: String) -> Array:
+	name = str(ALIAS.get(name, name))
 	if variants.has(name):
 		return variants[name]
 	var list: Array = []

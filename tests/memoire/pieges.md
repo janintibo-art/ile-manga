@@ -381,3 +381,13 @@ Chaque ligne a coûté du temps une fois. La relire avant de toucher au même en
 - (V283) `61_coups_spectacle`, relancée seule trois fois : un succès, deux échecs (« elle se dessine, puis s'efface »
   une fois, « un éclat et une vague au sol » avec elle ; l'autre fois un autre contrôle) sans que la V283 touche aux
   coups. Elle compte des images (`_images(4)`) : toujours à revoir avec `_att()`.
+- (V284) Un objet du sac sans modèle (`make_model` ne trouve rien) ne donne aucune erreur : on ne voit que son éclat.
+  Pareil pour un bruitage absent (`sfx_v50.play` se tait). La série `70_objets_modeles` les compte.
+- (V284) `ENDORMIS_AUSSI` (planete.gd) : ce qui s'arrête avec notre monde s'arrête aussi pour Ysmara et Maréa.
+- (V284) Dans une ville à deux hauteurs (Cliquetis : `T` la ville haute, `P` le port), `_spot` prend la haute :
+  passer `PY - Y`. La série `58_lieux_sol` vérifie que chaque lieu des habitants a un sol.
+- (V284) Un lieu d'un emploi du temps peut être une liste (au choix) : un outil qui fait `str(e[2])` les rate tous.
+- (V284) La machine a 8 Go : le jeu en prend 4,7 au départ ; `audit_dehors` par lots de 25 habitants, pas plus, et
+  rien de lourd à côté (sinon le noyau le tue, code 137).
+- (V284) `--affiner` deux fois sur le même siège empile les corrections (chaque habitant a sa taille) : garder la
+  première, puis vérifier avec `--lieux --noms`. Le château d'Ombrelac règle ses sièges lui-même.

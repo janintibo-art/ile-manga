@@ -256,7 +256,7 @@ func _serie() -> void:
 	_ok(ys225.ciel.env.ambient_light_energy < 0.8 and ys225.ciel.vespa.light_energy < 1.05, "à midi : le ciel éclaire %.2f, Vespa %.2f (avant : 1,00 et 1,25)" % [ys225.ciel.env.ambient_light_energy, ys225.ciel.vespa.light_energy])
 	ys225.ciel.regler(h225)
 
-	# --- de retour chez nous il dort ; la veille rend ses habitants avant de s'endormir
+	# --- de retour chez nous il dort ; la veille rend ses habitants avant le voyage
 	var meme225: Node3D = ys225.givres.by_id.get("verglas") if ys225.givres != null else null
 	ys225.givres.tous_nes()
 	meme225 = ys225.givres.by_id.get("verglas")
@@ -269,9 +269,35 @@ func _serie() -> void:
 		_ok(meme225.process_mode == Node.PROCESS_MODE_DISABLED and veille_v218.lents.has(meme225.get_instance_id()), "chez nous, la veille met Mémé Verglas au ralenti (elle est à 8 km)")
 		ys225.load_data({"lieu": "ysmara", "voyages": 2})
 		await _att(0.6)
-		_ok(meme225.process_mode != Node.PROCESS_MODE_DISABLED and not veille_v218.lents.has(meme225.get_instance_id()), "au deuxième voyage : la veille l'a rendue avant de s'endormir (elle vit, elle n'est pas figée)")
+		# V284 : la veille reste éveillée sur Ysmara : on va la voir, elle vit ; ceux qui sont loin sont au ralenti
+		place_player_v35(meme225.global_position + Vector3(3.0, 0.3, 0.0), Vector3.LEFT)
+		await _att(1.6)
+		_ok(meme225.process_mode != Node.PROCESS_MODE_DISABLED and not veille_v218.lents.has(meme225.get_instance_id()), "au deuxième voyage : près du joueur, elle vit (elle n'est pas figée)")
+		var lents284: int = 0
+		var eveil284: int = 0
+		for np284 in npcs_v31:
+			if not is_instance_valid(np284) or not (np284 as Node).is_inside_tree() or not (np284.get_parent() as Node).can_process():
+				continue
+			if veille_v218.lents.has(np284.get_instance_id()):
+				lents284 += 1
+			elif np284.can_process() and np284.is_processing() and np284.global_position.distance_to(_player_pos_v27()) > 340.0:
+				eveil284 += 1
+		_ok(lents284 >= 40 and eveil284 <= 4, "sur Ysmara, les habitants lointains sont au ralenti (%d ; encore à chaque image : %d)" % [lents284, eveil284])
 		ys225.load_data({"lieu": "terre", "voyages": 2})
 		await _att(0.4)
+		var chez284: Node3D = null
+		for np285 in npcs_v31:
+			if is_instance_valid(np285) and str(np285.profile.get("id", "")) == "leon":
+				chez284 = np285
+		if chez284 == null:
+			for np286 in npcs_v31:
+				if is_instance_valid(np286) and (np286 as Node3D).global_position.z < 4000.0 and np286.get("hidden_home") != true and float(np286.get("sleep_far")) > 0.0:
+					chez284 = np286
+					break
+		if _note(chez284 != null, "un habitant de chez nous"):
+			place_player_v35(chez284.global_position + Vector3(3.0, 0.3, 0.0), Vector3.LEFT)
+			await _att(1.6)
+			_ok(chez284.can_process() and not veille_v218.lents.has(chez284.get_instance_id()), "de retour chez nous, un habitant près du joueur vit (%s)" % str(chez284.get("display_name")))
 	# --- V229 : envoyé chez nous d'un coup depuis Ysmara (le mode testeur) : les deux mondes ne se mélangent pas
 	ys225.load_data({"lieu": "ysmara", "voyages": 2})
 	await _att(0.6)

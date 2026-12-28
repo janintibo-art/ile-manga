@@ -34,6 +34,8 @@ ap.add_argument("--lieux", action="store_true")
 ap.add_argument("--assises", action="store_true")
 ap.add_argument("--debug", action="store_true")
 ap.add_argument("--affiner", action="store_true")
+ap.add_argument("--choix", action="store_true")      # (avec --lieux, --affiner) seulement les lieux donnés au choix
+ap.add_argument("--noms", default="")      # (avec --lieux) « ville.gd:lieu,… » : ces lieux, avec tous ceux qui y vont
 ap.add_argument("--radar", default="")
 ap.add_argument("--dossier", default="")
 ap.add_argument("--chemins", action="store_true")
@@ -266,7 +268,7 @@ if args.radar:
 lancer.synchroniser()
 params = {"de": args.de, "a": args.a, "heures": [float(h) for h in args.heures.split(",") if h],
           "ids": [x for x in args.ids.split(",") if x], "lieux": args.lieux or args.assises or args.affiner,
-          "sans_assises": args.assises, "debug": args.debug, "affiner": args.affiner}
+          "sans_assises": args.assises, "debug": args.debug, "affiner": args.affiner, "choix": args.choix, "noms": [x for x in args.noms.split(",") if x]}
 with open(os.path.join(lancer.COPIE, "pcvr", "audit_args.json"), "w", encoding="utf-8") as f:
     json.dump(params, f)
 os.makedirs(lancer.SORTIES, exist_ok=True)
@@ -310,7 +312,8 @@ if args.assises or args.affiner:
     for x in lignes:
         if x.startswith("AUDIT_ASSISE\t"):
             c = x.split("\t")
-            if c[1] in table:
+            # (le château d'Ombrelac règle lui-même ses sièges : une correction n'y est pas appliquée)
+            if c[1] in table or c[1].startswith("vie_ombrelac.gd:"):
                 continue
             e = [c[2]] + [float(v) for v in c[3].split(",")]
             if c[2] == "tabouret":
